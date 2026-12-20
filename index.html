@@ -953,9 +953,14 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 #descform textarea{width:100%;box-sizing:border-box;padding:10px 12px;background:rgba(0,0,0,.35);border:1px solid rgba(233,239,228,.22);color:var(--ink);font:inherit;display:block}#descform{display:grid;gap:10px}
 /* Zarząd: sekcje układają się w dwie kolumny bez pustych dziur, pusty nagłówek panelu znika */
 .mgr{columns:2 430px;column-gap:16px}.mgr>section{break-inside:avoid;display:block;margin:0 0 16px;width:auto}.mgr>section:first-child{display:none}
+.pfm{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start}.pfa{text-align:center}.pfa .crestimg{width:150px;height:150px;font-size:48px;margin:0 auto}.pfa b{display:block;margin-top:10px;font:800 22px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.pfr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid rgba(233,239,228,.08)}.pfr:nth-child(odd){background:rgba(233,239,228,.05)}.pfr span{color:var(--muted)}.pfr b{text-align:right}
+.pfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.pft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.pft div{padding:16px 10px;text-align:center;background:rgba(0,0,0,.4);border:1px solid rgba(233,239,228,.1)}.pft b{color:var(--gold);font-size:18px}
+.pside .btn{width:100%;margin-bottom:8px}
+@media(max-width:760px){.pfm{grid-template-columns:1fr}.pfs,.pft{grid-template-columns:1fr}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=32"></script>
-<script src="ui.js?v=48"></script>
+<script src="ui.js?v=49"></script>
 </body>
 </html>
