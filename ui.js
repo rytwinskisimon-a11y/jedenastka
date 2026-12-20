@@ -1,5 +1,5 @@
 // Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
-let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='';
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null;
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function flag(code){
   const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
@@ -406,11 +406,17 @@ function vTrening(){
   }
   return `<div class="cols">${tabs}${body}</div>`;
 }
+// Sklep: rodzaje sprzętu jako kafle z ikoną, pod nimi lista przedmiotów wybranego rodzaju, po sześć klas na stronie
+const SHOP_CATS=[['ko','Koszulki'],['sp','Spodenki'],['ge','Getry'],['kr','Korki'],['op','Opaski'],['rk','Rękawice'],['pi','Piłki']],SHOP_PER=6;
 function shopPanel(){
-  const U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),from=shopAll?0:Math.max(0,top-1),to=Math.min(TIERS.length-1,top+1),rows=[];
-  for(let t=to;t>=from;t--){const lock=U<TIERS[t];rows.push(`<p class="note" style="margin-top:10px"><i class="dot" style="--cc:${TCOL[t]}"></i><b>Klasa ${t+1} z ${TIERS.length}</b> · od ${fmt(TIERS[t])} um${lock?' · zablokowana, brakuje '+fmt(TIERS[t]-U)+' um':t===top?' · najlepsza dostępna':''}</p><div class="rows">${ITEMS.filter(it=>it.t===t).map(it=>{const on=S.items[it.slot]===it.id,has=S.inv.includes(it.id);return `<div class="row">${itemIcon(it)}<div class="grow"><b>${it.n}</b> <span class="tag">${it.slot}</span><div class="note">${itemText(it)}</div></div>${on?'<span class="tag on">Założone</span>':has?'<span class="tag">Masz w Szatni</span>':lock?'<span class="tag">zablokowane</span>':`<button class="btn" data-act="buy" data-id="${it.id}">Kup za ${fmt(it.eur)} €</button>`}</div>`}).join('')}</div>`)}
-  return `<section class="panel span"><h2>Sklep ze sprzętem <span class="num">klasa ${top+1} z ${TIERS.length}</span></h2><div class="in"><p class="note">Sprzęt dodaje stałą liczbę um. Kolejne klasy odblokowują się wraz z Twoim łącznym um (teraz ${fmt(U)}) i są wyraźnie mocniejsze, więc warto wymieniać sprzęt co klasę. Kupione rzeczy zostają w Szatni.</p>
-  <div class="seg"><button class="btn ghost" data-act="shopall" aria-pressed="${shopAll}">${shopAll?'Pokaż tylko klasy w zasięgu':'Pokaż wszystkie klasy'}</button></div>${rows.join('')}</div></section>`;
+  const U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),list=ITEMS.filter(it=>!it.x&&it.id.startsWith(shopCat+'_')),pages=Math.ceil(list.length/SHOP_PER),pg=Math.max(0,Math.min(pages-1,shopPg==null?Math.floor(top/SHOP_PER):shopPg));
+  const cats=`<div class="shopcats" role="group" aria-label="Rodzaj sprzętu">${SHOP_CATS.map(c=>`<button type="button" data-act="shopcat" data-id="${c[0]}" aria-pressed="${shopCat===c[0]}">${itemIcon(ITEM[c[0]+'_'+top],1)}<span>${c[1]}</span></button>`).join('')}</div>`;
+  const rows=list.slice(pg*SHOP_PER,pg*SHOP_PER+SHOP_PER).map(it=>{const on=S.items[it.slot]===it.id,has=S.inv.includes(it.id),lock=U<it.req,c=itemCost(it),have=colCount(c.col);
+    return `<div class="shoprow ${lock?'lock':''}">${itemIcon(it,1)}<div class="grow"><b>${it.n}</b><span class="note">Minimalny poziom um: ${fmt(it.req)}${lock?' · brakuje '+fmt(it.req-U):''}</span></div><div class="sc"><span class="note">Umiejętności</span><b>${itemText(it)}</b></div><div class="sc"><span class="note">Koszt</span><b><i class="dot" style="--cc:${COLS[c.col].c}"></i>${pl(c.n,KARTN)} · ${COLS[c.col].n}</b><span class="note">masz ${have} z tej kolekcji</span></div><div class="sa">${on?'<span class="tag on">Założone</span>':has?'<span class="tag">Masz w Szatni</span>':lock?'<span class="tag">Zablokowane</span>':`<button class="btn" data-act="buy" data-id="${it.id}" ${have>=c.n?'':'disabled'}>${have>=c.n?'Kup':'Brakuje kart'}</button>`}</div></div>`}).join('');
+  return `<section class="panel span"><h2>Sklep <span class="num">Twoja klasa sprzętu: ${top+1} z ${TIERS.length}</span></h2><div class="in">${cats}
+  <div class="pager" role="group" aria-label="Strony listy">${Array.from({length:pages},(_,i)=>`<button class="btn ghost" data-act="shoppg" data-id="${i}" aria-pressed="${i===pg}">Klasy ${i*SHOP_PER+1}–${Math.min(list.length,i*SHOP_PER+SHOP_PER)}</button>`).join('')}</div>
+  <div class="shoplist">${rows}</div>
+  <p class="note">Sprzęt kupujesz za karty legend, które losujesz w Mieście. Każdy przedmiot kosztuje karty z jednej kolekcji: Snajperzy, Rozgrywający, Żelazna defensywa albo Ludzie z bramki. Im wyższa klasa, tym więcej kart: od 1 w pierwszej klasie do 11 w ostatniej. Przy zakupie oddajesz najpierw zwykłe karty, których masz najwięcej sztuk, a rzadkie dopiero na końcu. Kolejne klasy odblokowują się wraz z Twoim łącznym um (teraz ${fmt(U)}). Kupione rzeczy zostają w Szatni.</p></div></section>`;
 }
 // ===== Wygląd sprzętu =====
 // Każdy przedmiot ma własny wygląd: klasa sprzętu wyznacza dwie barwy i wzór, osobny dla koszulek, spodenek, getrów, korków, rękawic, opasek i piłek.
@@ -1003,7 +1009,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane

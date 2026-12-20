@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=2;
+const CORE_V=3;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -603,7 +603,19 @@ function duel(i){
 function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosztuje '+fmt(c)+' €.');S.eur-=c;S.camps++;S.pot+=25;toast('Talent +25')}
 function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));S.en-=n;S.eur+=p;S.sk.produkcja+=n;toast(j.n+': wypłata '+fmt(p)+' €, Produkcja +'+n)}
 function collect(){fixJob()}
-function buy(id){ensureKit();const it=ITEM[id];if(!it||it.x||S.inv.includes(id))return;if(um()<it.req)return toast('Ten przedmiot wymaga '+fmt(it.req)+' um łącznie.');if(S.eur<it.eur)return toast('Za mało euro. Potrzebujesz '+fmt(it.eur)+' €.');S.eur-=it.eur;S.inv.push(id);const cu=ITEM[S.items[it.slot]];if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast('Kupiono i założono: '+it.n)}else toast('Kupiono: '+it.n+'. Leży w Szatni jako zapasowy.')}
+// Sprzęt kupuje się za karty legend, nie za euro. Im wyższa klasa przedmiotu, tym więcej kart, a kolekcja zależy od rodzaju i klasy,
+// więc na komplet stroju jednej klasy potrzeba kart z różnych kolekcji
+const COLK=['sn','rz','df','br'],KARTN=['karta','karty','kart'];
+function itemCost(it){const si=Math.max(0,SLOTDEF.findIndex(d=>it.id.startsWith(d[0]+'_')));return {n:1+Math.floor(it.t/2),col:COLK[(si+it.t)%4]}}
+function colCount(col){let n=0;for(const c of CARDS)if(c.col===col)n+=S.cards[c.id]||0;return n}
+// Przy zakupie gracz oddaje najpierw zwykłe karty, których ma najwięcej sztuk, a rzadkie dopiero na końcu
+function payCards(col,n){for(let i=0;i<n;i++){const own=CARDS.filter(c=>c.col===col&&S.cards[c.id]>0).sort((a,b)=>a.r-b.r||S.cards[b.id]-S.cards[a.id]||a.no-b.no);if(!own.length)return;useCard(own[0].id)}}
+function buy(id){
+  ensureTrain();ensureKit();const it=ITEM[id];if(!it||it.x||S.inv.includes(id))return;if(um()<it.req)return toast('Ten przedmiot wymaga '+fmt(it.req)+' um łącznie.');
+  const c=itemCost(it),have=colCount(c.col);if(have<c.n)return toast('Za mało kart. Ten przedmiot kosztuje '+pl(c.n,KARTN)+' z kolekcji '+COLS[c.col].n+', masz '+have+'.');
+  payCards(c.col,c.n);S.inv.push(id);const cu=ITEM[S.items[it.slot]];
+  if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast('Kupiono i założono: '+it.n)}else toast('Kupiono: '+it.n+'. Leży w Szatni jako zapasowy.');
+}
 const CLUB_UM=100;
 function found(name){
   if(um()<CLUB_UM)return toast('Żeby założyć klub, potrzebujesz co najmniej '+CLUB_UM+' um łącznie. Masz '+fmt(um())+'.');
