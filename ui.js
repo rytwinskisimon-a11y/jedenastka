@@ -952,7 +952,7 @@ function tick(){
   if(tl&&S.tr.cur){const left=Math.max(0,S.tr.cur.end-now()),tot=trTime(trLvl(S.tr.cur.id));tl.textContent='zostało '+Math.floor(left/60000)+' min '+Math.floor(left%60000/1000)+' s';const tb=$('#tr-bar');if(tb)tb.style.width=Math.min(100,(1-left/tot)*100)+'%'}
   const e=energy(),mx=enMax(),ql=$('#q-left');
   if(ql&&S.q.length){const left=Math.max(0,S.qAt+tMs()-now());ql.textContent='zostało '+Math.ceil(left/1000)+' s';const qb=$('#q-bar');if(qb)qb.style.width=Math.min(100,(1-left/tMs())*100)+'%'}
-  $('#s-um').textContent=fmt(um());$('#s-pot').textContent=fmt(potential());$('#s-mult').textContent='Potencjał · '+Math.round(devPct()*100)+'%';
+  {const ib=itemSum();$('#s-um').textContent=fmt(um());$('#s-umn').textContent=ib?'UM łącznie · sprzęt +'+fmt(ib):'UM łącznie'}$('#s-pot').textContent=fmt(potential());$('#s-mult').textContent='Potencjał · '+Math.round(devPct()*100)+'%';
   $('#s-en').textContent=e+' / '+mx;$('#s-enbar').style.width=Math.min(100,e/mx*100)+'%';
   $('#s-next').textContent=e>=mx?'Energia · pełna':'Energia · +1 za '+Math.max(1,Math.ceil((EN_MS-(now()-S.enAt))/1000))+' s';
   $('#s-eur').textContent=fmt(S.eur)+' €';$('#s-ovr').textContent=fmt(S.pot);$('#s-tal').textContent='Talent · trening ×'+f2(potMult());
