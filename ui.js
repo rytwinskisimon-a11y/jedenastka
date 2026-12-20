@@ -318,13 +318,13 @@ function vStatystyki(){
   const w=POS[S.pos].w,eq=Object.values(S.items).map(id=>ITEM[id]).filter(Boolean),kv=(a,b,c)=>`<div class="kv ${c||''}"><span>${a}</span><b class="num">${b}</b></div>`;
   const av=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar),ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
   const C=S.club&&S.career.length?S.career[S.career.length-1]:null,cs=careerSum,f=form();
-  return `<div class="cols">
-  <section class="panel span"><h2>Informacje główne</h2><div class="in"><div class="idc">
+  return `<div class="cols st2">
+  <section class="panel"><h2>Informacje główne</h2><div class="in"><div class="idc">
     <div class="idc-av"><button type="button" class="bigav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar">${av?`<img src="${S.avatar}" alt="">`:ini}</button><b>${POS[S.pos].n}</b><div class="formb">Forma <b class="num">${f}%</b><div class="bar"><i style="width:${f}%"></i></div></div></div>
     <div class="kvl">${kv('Imię',esc(S.name))}${kv('Pozycja',POS[S.pos].n)}${kv('Reprezentacja',NAT[S.nat]?flag(S.nat)+NAT[S.nat][0]:'Nie wybrano')}${kv('Klub',S.club?esc(S.club.name)+' ('+S.lg.level+'. liga)':'Bez klubu')}${kv('Wiek zawodnika',S.age+' lat')}${kv('Wartość',fmt(value())+' €')}${kv('Sprzęt',eq.length?eq.length+' z '+SLOT.length+' przedmiotów':'Brak')}</div></div>
     <details class="hint"><summary>Zmień pozycję</summary><form class="form" id="posform"><label class="field">Nowa pozycja<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form></details>
     ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
-  <section class="panel span"><h2>Umiejętności <span class="num">${fmt(um())}</span></h2><div class="in">
+  <section class="panel"><h2>Umiejętności <span class="num">${fmt(um())}</span></h2><div class="in">
     <div class="skg">${Object.keys(SK).map(k=>{const b=bonus(k);return kv(SK[k],fmt(S.sk[k])+(b?' <span class="note">+'+fmt(b)+'</span>':''),w[k]?'key':'')}).join('')}</div>
     <div class="trio"><div><span class="note">Potencjał</span><br><b class="num">${fmt(potential())}</b></div><div><span class="note">Talent</span><br><b class="num">${fmt(S.pot)} pkt</b></div><div><span class="note">Idealny rozwój</span><br><b class="num">${Math.round(devPct()*100)}%</b></div></div>
     <div class="skg">${kv('Mnożnik treningu','×'+f2(potMult()))}${kv('Maks. energia',enMax())}${kv('Bonus ze sprzętu','+'+fmt(itemSum())+' um')}</div>
