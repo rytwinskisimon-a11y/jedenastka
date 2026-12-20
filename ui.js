@@ -187,6 +187,34 @@ function casView(back){
   <p class="note">Gra toczy się wyłącznie o euro z gry. Stawka zależy od Twoich zarobków w pracy: teraz od ${fmt(mn)} do ${fmt(casMax())} €, najwyżej ${CAS_MAX} gier dziennie. W każdej grze kasyno ma niewielką przewagę, około 2–3%, więc na dłuższą metę kasyno wygrywa. To rozrywka, a nie sposób na zarabianie.</p></div></section>`;
   return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
 }
+// Praca: menu z boku, w środku wybrana praca z kalkulatorem wypłaty albo drabinka ofert
+let workTab='p',workN=0,jobManual=false;
+function workPay(J,n){return Math.round(jobRate(J)*n*(evToday('pay')?1.25:1))}
+function workView(back){
+  ensureTrain();const U=um(),e=energy(),D=S.day,open=JOBS.filter(j=>U>=j.req),next=JOBS.find(j=>U<j.req);if(!jobManual||jobSel<0||U<JOBS[jobSel].req){jobSel=bestJob();jobManual=false}
+  const J=JOBS[jobSel],rate=jobRate(J),pay=evToday('pay'),pm=Math.round((prodMult()-1)*100);workN=Math.max(0,Math.min(e,Math.floor(workN)||0));if(!workN&&e)workN=e;
+  const menu=`<section class="panel"><h2>Praca</h2><nav class="vmenu" aria-label="Praca"><button type="button" data-act="worktab" data-id="p" aria-pressed="${workTab!=='o'}"><span>Idź do pracy</span><small>${fmt(rate)} € za energię</small></button><button type="button" data-act="worktab" data-id="o" aria-pressed="${workTab==='o'}"><span>Oferty pracy</span><small>${open.length} z ${JOBS.length}</small></button></nav></section>
+  <section class="panel"><h2>Dziś</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Zarobione dziś</span><b class="num">${fmt(D.wk||0)} €</b></div><div class="kv"><span>Przepracowana energia</span><b class="num">${fmt(D.wkE||0)}</b></div><div class="kv"><span>Energia teraz</span><b class="num">${e} / ${enMax()}</b></div><div class="kv"><span>Produkcja</span><b class="num">${fmt(S.sk.produkcja)}</b></div><div class="kv"><span>Premia za Produkcję</span><b class="num">+${pm}%</b></div></div><div class="bar"><i style="width:${pm}%"></i></div><p class="note">Każdy punkt energii w pracy to +1 Produkcji. Premia rośnie coraz wolniej, najwyżej do +100%.</p></div></section>`;
+  let body;
+  if(workTab==='o'){
+    body=`<section class="panel span"><h2>Oferty pracy <span class="num">${open.length} z ${JOBS.length}</span></h2><div class="in">
+    <p class="lead">Im więcej masz um z treningu (teraz ${fmt(U)}), tym lepsze oferty.${next?' Następna odblokuje się przy '+fmt(next.req)+' um.':' Masz dostęp do wszystkich.'}</p>
+    <div class="tbl"><table class="t1 tt trt ptop"><thead><tr><th>Nr</th><th>Praca</th><th>Wymagane um</th><th>Za punkt energii</th><th>Za 100 energii</th><th></th></tr></thead><tbody>
+    ${JOBS.slice().reverse().map(j=>{const ok=U>=j.req;return `<tr class="${j.i===jobSel?'rec':ok?'':'done'}"><td class="num">${j.i+1}.</td><td><b>${j.n}</b></td><td class="num">${fmt(j.req)}</td><td class="num">${fmt(jobRate(j))} €</td><td class="num">${fmt(workPay(j,100))} €</td><td>${j.i===jobSel?'<span class="tag on">wybrana</span>':ok?`<button class="btn ghost" data-act="job" data-id="${j.i}">Wybierz</button>`:`<span class="tag">brakuje ${fmt(j.req-U)} um</span>`}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="note">Stawki w tabeli zawierają już Twoją premię za Produkcję${pay?' i dzisiejszy Dzień wypłaty (+25%)':''}. Lepsza praca zawsze płaci więcej, więc gra sama wybiera najlepszą dostępną.</p></div></section>`;
+  }else{
+    body=`<section class="panel span"><h2>${J.n} <span class="num">${fmt(rate)} € za punkt energii</span></h2><div class="in">
+    <p class="lead">Wydajesz energię, a wypłatę dostajesz od ręki. Najlepiej pracować energią, która zostaje po dziennym treningu.</p>
+    ${pay?'<div class="casres win"><b>Dzień wypłaty</b><span class="note">dziś każda praca płaci o 25% więcej</span></div>':''}
+    <form class="wkf" id="workform"><div class="stk"><label class="field">Energia do przepracowania<input id="f-work" type="number" min="1" max="${e}" step="1" inputmode="numeric" value="${workN||''}" placeholder="masz ${e}"></label><div class="seg">${[['10','10'],['50','50'],['100','100'],['all','Cała']].map(b=>`<button class="btn ghost" type="button" data-act="wkn" data-id="${b[0]}" ${e?'':'disabled'}>${b[1]}</button>`).join('')}</div></div>
+    <div class="wkout"><div><span class="note">Wypłata</span><b class="num" id="wk-pay">${fmt(workPay(J,workN))} €</b></div><div><span class="note">Produkcja</span><b class="num" id="wk-prod">+${fmt(workN)}</b></div><div><span class="note">Zostanie energii</span><b class="num" id="wk-left">${e-workN}</b></div><button class="btn big" type="submit" ${e?'':'disabled'}>Pracuj</button></div></form>
+    ${e?'':'<p class="empty">Nie masz energii. Wróć, gdy się odnowi, albo odpocznij w domu.</p>'}
+    <h3 class="sec">Następna oferta</h3>
+    ${next?`<div class="rewg"><div class="kv"><span>Praca</span><b>${next.n}</b></div><div class="kv"><span>Stawka</span><b class="num">${fmt(jobRate(next))} € za energię</b></div><div class="kv"><span>Wymaga</span><b class="num">${fmt(next.req)} um</b></div><div class="kv"><span>Brakuje</span><b class="num">${fmt(next.req-U)} um</b></div></div><div class="bar"><i style="width:${Math.min(100,U/next.req*100)}%"></i></div>`:'<p class="note">Masz już najlepszą pracę w grze.</p>'}
+    <p class="note">Stawka zależy od pracy i od Produkcji. Lepsze prace odblokowują się razem z um z treningu, a Produkcję podnosi sama praca. Od Twojej stawki liczą się też inne kwoty w grze: kontrakt sponsora, nagrody za obecność, ceny losowań kart, stawki w kasynie i zarobek fabryki.</p></div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
+}
 // Fabryka łatek: menu z boku, a w środku szycie, gotowe łatki albo magazyn i rozbudowa
 let fabTab='a',fabAll=false,ptPick={};
 function patchIcon(t,big){const a=TCOL[t]||'#8a8f96',b=KIT2[t]||'#20262b';return `<svg class="iico${big?' big':''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v12c0 9-6 14-14 17C12 34 6 29 6 20V8z" fill="${a}" stroke="rgba(0,0,0,.45)"/><path d="M20 7.500 30 11v9c0 6.500-4 10.500-10 12.800C14 30.500 10 26.500 10 20v-9z" fill="none" stroke="${b}" stroke-width="1.600" stroke-dasharray="2.600 2"/><text x="20" y="24.500" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="2.400" paint-order="stroke">${t+1}</text></svg>`}
@@ -857,16 +885,7 @@ function cityStatus(id){
 function vMiasto(){
   ensureTrain();
   const back='<div class="seg span"><button class="btn ghost" data-act="cityBack">← Miasto</button></div>';
-  if(cityTab==='praca'){
-    const U=um(),e=energy(),open=JOBS.filter(j=>U>=j.req),next=JOBS.find(j=>U<j.req);if(jobSel<0||U<JOBS[jobSel].req)jobSel=bestJob();const J=JOBS[jobSel];
-    return `<div class="cols">${back}<section class="panel"><h2>${J.n}</h2><div class="in">
-    <p class="note">Za każdy wydany punkt energii dostajesz ${fmt(jobRate(J))} €. Wypłata jest od ręki. Każdy punkt energii w pracy to także +1 Produkcji. Produkcja podnosi stawki coraz wolniej, najwyżej dwukrotnie (masz ${fmt(S.sk.produkcja)}, czyli +${Math.round((prodMult()-1)*100)}%).</p>
-    <form class="form" id="workform"><label class="field">Chcę przeznaczyć (energia)<input id="f-work" type="number" min="1" max="${e}" step="1" inputmode="numeric" placeholder="masz ${e}"></label><button class="btn" type="submit" ${e?'':'disabled'}>Pracuj</button><button class="btn ghost" type="button" data-act="workAll" ${e?'':'disabled'}>Całą energię: ${fmt(jobRate(J)*e)} €</button></form></div></section>
-    <section class="panel span"><h2>Oferty pracy <span class="num">${open.length} z ${JOBS.length}</span></h2><div class="in">
-    <p class="note">Im więcej masz um łącznie (teraz ${fmt(U)}), tym lepsze oferty.${next?' Następna odblokuje się przy '+fmt(next.req)+' um.':''}</p>
-    <div class="tbl"><table class="t1"><thead><tr><th>Praca</th><th>Wymagane um</th><th>Za punkt energii</th><th></th></tr></thead><tbody>
-    ${JOBS.slice().reverse().map(j=>{const ok=U>=j.req;return `<tr class="${j.i===jobSel?'me':''}"><td>${j.n}</td><td class="num">${fmt(j.req)}</td><td class="num">${fmt(jobRate(j))} €</td><td>${j.i===jobSel?'<span class="tag on">wybrana</span>':ok?`<button class="btn ghost" data-act="job" data-id="${j.i}">Wybierz</button>`:'<span class="tag">zablokowana</span>'}</td></tr>`}).join('')}</tbody></table></div></div></section></div>`;
-  }
+  if(cityTab==='praca')return workView(back);
   if(cityTab==='gwiazdy')return starsView(back);
   if(cityTab==='skaut'){cityTab=null;achTab='n';achCat='';goTab('osiagniecia');return vOsiagniecia()}
   if(cityTab==='dom')return propView(back);
@@ -1318,11 +1337,11 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
-  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
-const jobNow=()=>jobSel<0?bestJob():jobSel,stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
+const jobNow=()=>jobManual&&jobSel>=0&&um()>=JOBS[jobSel].req?jobSel:bestJob(),stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
 function swapAct(si,bi){xiSel=null;return [S.match&&!S.match.done?'sub':'xi',si,bi]}
 const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel:id=>['cancel',+id],claim:id=>['claim',id],express:id=>['express',id],unlearn:()=>['unlearn'],bankAll:()=>['bankAll'],bankOut:()=>['bankOut',null],fabCollect:()=>['fabCollect'],fabUp:()=>['fabUp'],
   duel:id=>['duel',+id],reroll:()=>['reroll'],draw:id=>['draw',+id],trade:id=>['trade',+id],buyDraw:id=>['buyDraw',+id],exchange:id=>['exchange',id],
@@ -1357,7 +1376,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='posform')srv('pos',val('f-newpos'));
   else if(f.id==='cxform')srv('cx',val('f-cxc'),val('f-cxr'));
   else if(f.id==='findform'){findQ=val('f-find');render();const el=$('#f-find');if(el)el.focus()}
-  else if(f.id==='workform')srv('work',jobNow(),+val('f-work')||0);
+  else if(f.id==='workform'){const n=Math.floor(+val('f-work')||0);workN=0;srv('work',jobNow(),n)}
   else if(f.id==='boutform')srv('bankOut',+val('f-bout')||0);
   else if(f.id==='bankform')srv('bankIn',+val('f-bank')||0);
   else if(f.id==='renform')srv('ren',val('f-ren'));
@@ -1367,7 +1386,7 @@ document.addEventListener('submit',e=>{
     if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast(n===1?'Zaznacz liczbę od 1 do 10.':'Zaznacz liczbę przy każdym z '+n+' współczynników.');
     srv('learn',trSel,seq).then(ok=>{if(ok&&S&&S.tr.cur){trPick=[];render()}})}
 });
-$('#view').addEventListener('input',e=>{if(e.target.id==='f-pass')pwMeter();if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
+$('#view').addEventListener('input',e=>{if(e.target.id==='f-pass')pwMeter();if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.id==='f-work'){const en=energy();workN=Math.max(0,Math.min(en,Math.floor(+e.target.value||0)));const J=JOBS[jobNow()],q=(i,t)=>{const x=$('#'+i);if(x)x.textContent=t};q('wk-pay',fmt(workPay(J,workN))+' €');q('wk-prod','+'+fmt(workN));q('wk-left',en-workN)}if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
 $('#view').addEventListener('change',e=>{const t=e.target.id;if(t==='f-shopsk'){shopSkBy[shopCat]=e.target.value;return render()}if(e.target.dataset&&e.target.dataset.pt){ptPick[e.target.dataset.pt]=e.target.value;return}if(t!=='f-give'&&t!=='f-want')return;if(t==='f-give')fGive=e.target.value;else fWant=e.target.value;render();const el=document.getElementById(t);if(el)el.focus()});
 // Skład: przeciąganie rezerwowego na zawodnika z tej samej pozycji
 function boardUp(e){

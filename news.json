@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Praca w nowym wyglądzie",
+  "x": "Kalkulator wypłaty przed wyjściem do pracy, podgląd następnej oferty i licznik dzisiejszych zarobków."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Wersja 0.70: nowa strona główna",
   "x": "Opis gry, aktualności, galeria zrzutów, poradnik i publiczny ranking dostępne bez logowania."
  },

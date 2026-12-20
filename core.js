@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=14;
+const CORE_V=15;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -749,7 +749,7 @@ function pvpServe(op,state,data,t){
   return {ok:true,state:S,view:pub(),toasts:OUT.toasts,nav:null,fx:{},changed:true,rec:r};
 }
 function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosztuje '+fmt(c)+' €.');S.eur-=c;S.camps++;S.pot+=25;toast('Talent +25')}
-function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));S.en-=n;S.eur+=p;S.sk.produkcja+=n;toast(j.n+': wypłata '+fmt(p)+' €, Produkcja +'+n)}
+function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));S.en-=n;S.eur+=p;S.sk.produkcja+=n;S.day.wk=(S.day.wk||0)+p;S.day.wkE=(S.day.wkE||0)+n;S.earned=(S.earned||0)+p;toast(j.n+': wypłata '+fmt(p)+' €, Produkcja +'+n)}
 function collect(){fixJob()}
 // Sprzęt kupuje się za karty legend, nie za euro. Im wyższa klasa przedmiotu, tym więcej kart, a kolekcja zależy od rodzaju i klasy,
 // więc na komplet stroju jednej klasy potrzeba kart z różnych kolekcji
