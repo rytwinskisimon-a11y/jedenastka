@@ -226,7 +226,7 @@ function vOsiagniecia(){
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
 const MON=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'],MONG=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'],WD=['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'],WDN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
-let calOff=0,calSel=null;
+let calOff=0,calSel=null,calTab='m';
 function calData(){
   const D={},g=k=>D[k]||(D[k]={w:0,d:0,l:0,ach:[],log:[]});
   if(S.club)for(const e of S.club.log||[]){const o=g(dkey(new Date(e.t)));o.log.push(e);if(e.k==='win')o.w++;else if(e.k==='draw')o.d++;else if(e.k==='loss')o.l++}
@@ -235,26 +235,37 @@ function calData(){
 }
 function vKalendarz(){
   ensureTrain();const now=new Date(),first=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=first.getFullYear(),mo=first.getMonth(),n=new Date(y,mo+1,0).getDate(),lead=(first.getDay()+6)%7,tk=today(),D=calData(),L=loginState(),got=new Set(L.days),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),sk=calSel||tk;
-  let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<lead;i++)cells+='<span></span>';
-  for(let d=1;d<=n;d++){const dt=new Date(y,mo,d),k=dkey(dt),ev=WEEK[dt.getDay()],o=D[k];
-    cells+=`<button class="${k===tk?'today':dt.getTime()<t0?'past':''}" data-act="calday" data-id="${k}" aria-pressed="${sk===k}" aria-label="${d} ${MONG[mo]}${ev?', '+ev.n:''}"><b class="num">${d}</b>${ev?`<span>${ev.n}</span>`:''}<div class="mk">${got.has(k)?'<i title="Nagroda za obecność odebrana">✓</i>':''}${o&&o.w?`<i title="Wygrane">${o.w} W</i>`:''}${o&&o.d?`<i title="Remisy">${o.d} R</i>`:''}${o&&o.l?`<i title="Porażki">${o.l} P</i>`:''}${o&&o.ach.length?`<i title="Wykonane zadania">★ ${o.ach.length}</i>`:''}</div></button>`}
-  const [sy,sm,sd]=sk.split('-').map(Number),sdt=new Date(sy,sm-1,sd),sev=WEEK[sdt.getDay()],so=D[sk],hm=t=>new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
-  const claimed=L.last===tk,ci=claimed?(L.streak-1)%7:L.streak%7,wkd=evNow();
-  return `<div class="cols"><section class="panel span"><h2>${MON[mo]} ${y} <span class="sub">${calOff?'':'bieżący miesiąc'}</span></h2><div class="in">
-  <div class="seg"><button class="btn ghost" data-act="calnav" data-id="-1">Poprzedni</button><button class="btn ghost" data-act="calnav" data-id="0" ${calOff?'':'disabled'}>Dziś</button><button class="btn ghost" data-act="calnav" data-id="1">Następny</button></div>
-  <div class="cal">${cells}</div>
-  <p class="note">Żółte pole to dzisiejszy dzień, ciemnoczerwone to dni minione. Na dniach widać wydarzenie tygodnia oraz znaczniki: ✓ odebrana nagroda za obecność, W, R i P to wygrane, remisy i porażki klubu, ★ to zdobyte osiągnięcia. Kliknij dzień, żeby zobaczyć szczegóły.</p></div></section>
-  <section class="panel"><h2>${WDN[sdt.getDay()]}, ${sd} ${MONG[sm-1]} <span class="num">${sy}</span></h2><div class="in">
-  ${sev?`<div class="row"><div class="grow"><b>${sev.n}</b><div class="note">${sev.d} Gdzie: ${sev.w}.</div></div>${sk===tk?'<span class="tag on">trwa</span>':''}</div>`:'<p class="note">Zwykły dzień, bez wydarzenia tygodnia.</p>'}
-  ${got.has(sk)?'<div class="kv"><span>Nagroda za obecność</span><b>odebrana</b></div>':''}
-  ${so&&so.ach.length?`<div><p class="note">Wykonane zadania</p>${so.ach.map(a=>`<div class="kv"><span>[${a.l+1}] ${a.n}</span><b class="num">${esc(a.r)}</b></div>`).join('')}</div>`:''}
-  ${so&&so.log.length?`<div><p class="note">Z życia klubu</p>${so.log.map(e=>`<div class="row"><div class="grow"><span class="tag">${hm(e.t)}</span> ${esc(e.m)}</div></div>`).join('')}</div>`:(sdt.getTime()<=t0?'<p class="note">Brak zapisanych zdarzeń klubu z tego dnia. Dziennik pamięta 40 ostatnich wpisów.</p>':'')}</div></section>
-  <section class="panel"><h2>Nagroda za obecność <span class="num">seria ${L.streak}</span></h2><div class="in">
-  <p class="note">Raz dziennie odbierz nagrodę. Każdy kolejny dzień z rzędu to następny stopień, a po siódmym cykl zaczyna się od nowa. Opuszczony dzień zeruje serię.</p>
-  <div>${LOGIN.map((r,i)=>`<div class="kv ${i===ci?'key':''}"><span>Dzień ${i+1}${i===ci?(claimed?' · odebrane dziś':' · do odebrania'):''}</span><b class="num">${loginText(i)}</b></div>`).join('')}</div>
-  <button class="btn" data-act="login" ${claimed?'disabled':''}>${claimed?'Odebrane, wróć jutro':'Odbierz: '+loginText(ci)}</button></div></section>
-  <section class="panel span"><h2>Wydarzenia tygodnia</h2><div class="in"><div class="rows">${[1,3,5,6,0].map(d=>`<div class="row"><div class="grow"><b>${WEEK[d].n}</b> <span class="tag">${WDN[d]}</span>${d===wkd?' <span class="tag on">dziś</span>':''}<div class="note">${WEEK[d].d}</div></div></div>`).join('')}</div>
-  <p class="note">Wydarzenia wracają co tydzień w ten sam dzień. W sobotę i niedzielę w zakładce Trening czeka też trening weekendowy.</p></div></section></div>`;
+  const claimed=L.last===tk,ci=claimed?(L.streak-1)%7:L.streak%7,wkd=evNow(),tev=WEEK[wkd];
+  const menu=`<section class="panel"><h2>Kalendarz</h2><nav class="vmenu" aria-label="Kalendarz">${[['m','Miesiąc',MON[now.getMonth()]],['n','Nagroda za obecność',claimed?'odebrana':'do odebrania'],['w','Wydarzenia tygodnia',tev?'dziś: '+tev.n:'']].map(t=>`<button type="button" data-act="caltab" data-id="${t[0]}" aria-pressed="${calTab===t[0]}"><span>${t[1]}</span><small>${t[2]}</small></button>`).join('')}</nav></section>
+  <section class="panel"><h2>Dziś <span>${WDN[now.getDay()]}, ${now.getDate()} ${MONG[now.getMonth()]}</span></h2><div class="in">
+  <div class="advice"><span class="note">Wydarzenie dnia</span><b>${tev?tev.n:'Zwykły dzień'}</b><span class="note">${tev?tev.d:'Dziś nie ma wydarzenia tygodnia.'}</span></div>
+  <button class="btn" data-act="login" ${claimed?'disabled':''}>${claimed?'Nagroda odebrana':'Odbierz: '+loginText(ci)}</button><p class="note">Seria obecności: ${pl(L.streak,['dzień','dni','dni'])}.</p></div></section>`;
+  let body;
+  if(calTab==='n'){
+    const inMonth=L.days.filter(k=>{const p=k.split('-');return +p[0]===now.getFullYear()&&+p[1]===now.getMonth()+1}).length;
+    body=`<section class="panel span"><h2>Nagroda za obecność <span class="num">seria ${L.streak}</span></h2><div class="in">
+    <p class="lead">Raz dziennie odbierz nagrodę. Każdy kolejny dzień z rzędu to następny stopień, a po siódmym cykl zaczyna się od nowa. Opuszczony dzień zeruje serię.</p>
+    <div class="lgw">${LOGIN.map((r,i)=>{const st=i<ci||(i===ci&&claimed)?'got':i===ci?'now':'';return `<div class="lgd ${st}"><span class="note">Dzień ${i+1}</span><b>${loginText(i)}</b><span class="tag ${st?'on':''}">${st==='got'?'odebrane':st==='now'?'dziś':'przed Tobą'}</span></div>`}).join('')}</div>
+    <div class="trgo"><button class="btn" data-act="login" ${claimed?'disabled':''}>${claimed?'Odebrane, wróć jutro':'Odbierz: '+loginText(ci)}</button><span class="note">W tym miesiącu odebrane: ${pl(inMonth,['dzień','dni','dni'])}. Nagrody w euro liczą się od Twojej stawki w pracy.</span></div></div></section>`;
+  }else if(calTab==='w'){
+    body=`<section class="panel span"><h2>Wydarzenia tygodnia <span>wracają co tydzień w ten sam dzień</span></h2><div class="in">
+    <div class="wkw">${[1,2,3,4,5,6,0].map(d=>{const e=WEEK[d];return `<div class="wkd ${d===wkd?'now':''} ${e?'':'off'}"><span class="note">${WDN[d]}${d===wkd?' · dziś':''}</span><b>${e?e.n:'Zwykły dzień'}</b><span>${e?e.d:'Bez wydarzenia.'}</span>${e?`<em>${e.w}</em>`:''}</div>`}).join('')}</div>
+    <p class="note">W sobotę i niedzielę w zakładce Trening czeka też trening weekendowy. Ranking pojedynków na triki zamyka się w niedzielę o północy, a nagrodę za tydzień odbierasz od poniedziałku.</p></div></section>`;
+  }else{
+    let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<lead;i++)cells+='<span></span>';
+    for(let d=1;d<=n;d++){const dt=new Date(y,mo,d),k=dkey(dt),ev=WEEK[dt.getDay()],o=D[k];
+      cells+=`<button class="${k===tk?'today':dt.getTime()<t0?'past':''}" data-act="calday" data-id="${k}" aria-pressed="${sk===k}" aria-label="${d} ${MONG[mo]}${ev?', '+ev.n:''}"><b class="num">${d}</b>${ev?`<span>${ev.n}</span>`:''}<div class="mk">${got.has(k)?'<i class="ok" title="Nagroda za obecność odebrana">✓</i>':''}${o&&o.w?`<i class="w" title="Wygrane">${o.w} W</i>`:''}${o&&o.d?`<i class="d" title="Remisy">${o.d} R</i>`:''}${o&&o.l?`<i class="l" title="Porażki">${o.l} P</i>`:''}${o&&o.ach.length?`<i class="st" title="Wykonane zadania">★ ${o.ach.length}</i>`:''}</div></button>`}
+    const [sy,sm,sd]=sk.split('-').map(Number),sdt=new Date(sy,sm-1,sd),sev=WEEK[sdt.getDay()],so=D[sk],hm=t=>new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+    body=`<section class="panel span"><h2>${MON[mo]} ${y} <span class="evnav"><button class="btn ghost" data-act="calnav" data-id="-1" aria-label="Poprzedni miesiąc">«</button><button class="btn ghost" data-act="calnav" data-id="0" ${calOff?'':'disabled'}>Dziś</button><button class="btn ghost" data-act="calnav" data-id="1" aria-label="Następny miesiąc">»</button></span></h2><div class="in">
+    <div class="cal">${cells}</div>
+    <div class="callg"><span><i class="ok">✓</i> nagroda za obecność</span><span><i class="w">W</i> wygrane klubu</span><span><i class="d">R</i> remisy</span><span><i class="l">P</i> porażki</span><span><i class="st">★</i> wykonane zadania</span></div>
+    <h3 class="sec">${WDN[sdt.getDay()]}, ${sd} ${MONG[sm-1]} ${sy} <span>${sk===tk?'dzisiaj':sdt.getTime()<t0?'dzień miniony':'przed nami'}</span></h3>
+    <div class="rewg"><div class="kv"><span>Wydarzenie dnia</span><b>${sev?sev.n:'brak'}</b></div><div class="kv"><span>Nagroda za obecność</span><b>${got.has(sk)?'odebrana':sk===tk?'czeka na odbiór':sdt.getTime()<t0?'nieodebrana':'przed nami'}</b></div><div class="kv"><span>Mecze klubu</span><b class="num">${so?so.w+' W · '+so.d+' R · '+so.l+' P':'brak'}</b></div><div class="kv"><span>Wykonane zadania</span><b class="num">${so?so.ach.length:0}</b></div></div>
+    ${sev?`<p class="lead">${sev.d} Gdzie: ${sev.w}.</p>`:''}
+    ${so&&so.ach.length?`<div class="evt">${so.ach.map(a=>`<div class="ev win"><time>zadanie</time><span>[${a.l+1}] ${a.n}: ${esc(a.r)}</span></div>`).join('')}</div>`:''}
+    ${so&&so.log.length?`<div class="evt">${so.log.map(e=>`<div class="ev ${e.k}"><time>${hm(e.t)}</time><span>${esc(e.m)}</span></div>`).join('')}</div>`:(sdt.getTime()<=t0?'<p class="note">Brak zapisanych zdarzeń klubu z tego dnia. Dziennik klubu pamięta 40 ostatnich wpisów.</p>':'')}</div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
 function wkView(){
   const on=isWeekend(),used=S.wk===wkId();
@@ -1221,7 +1232,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
