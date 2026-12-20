@@ -1421,7 +1421,7 @@ function render(){
   $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
 }
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
-function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
+function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
 // ===== Konto gracza i połączenie z serwerem =====
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
@@ -1694,3 +1694,5 @@ document.addEventListener('click',e=>{
   if(h==='klub')clubTab='g';else if(h==='liga'){lgTab='t';lgOld=false}else if(h==='rozgrywki')cupTab='k';else if(h==='toplisty'){topSel='';topTab='um'}else if(h==='miasto')cityTab=null;else if(h==='mecz')sparShow=false;
   if(location.hash.slice(1)===h){e.preventDefault();render();window.scrollTo(0,0)}
 });
+// Zmiana podstrony w bocznym menu sekcji (na przykład Przegląd, Stadion, Zarząd) też wraca na górę ekranu
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('.vmenu button'))setTimeout(()=>{try{window.scrollTo(0,0)}catch(x){}},0)});
