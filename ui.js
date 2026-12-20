@@ -349,12 +349,16 @@ function vKariera(){
   <section class="panel span"><h2>Sezon po sezonie</h2><div class="in"><div class="tbl"><table><thead><tr><th>Sezon</th><th>Klub</th><th>Liga</th><th>Miejsce</th><th>M</th><th>Gole</th><th>Asysty</th></tr></thead><tbody>
   ${rows.reverse().map(s=>`<tr class="${s.place==='trwa'?'me':''}"><td class="num">${s.no}</td><td>${esc(s.club)}</td><td class="num">${s.level}. liga</td><td class="num">${s.place===null?'odejście w trakcie':s.place}</td><td class="num">${s.m}</td><td class="num">${s.g}</td><td class="num">${s.a}</td></tr>`).join('')}</tbody></table></div></div></section></div>`;
 }
+function dailyBonus(){
+  const D=S.day;
+  if(D.bonus)return `<p class="note">Dzisiejsza nagroda odebrana: ${REW[D.bonus][0]}. Kolejna jutro.</p>`;
+  if(D.done>=DAY_CAP)return `<p class="note">Pełny trening ukończony. Wybierz jedną nagrodę:</p><div>${Object.keys(REW).map(id=>`<div class="row"><div class="grow"><b>${REW[id][0]}</b><div class="note">${REW[id][1]()}</div></div><button class="btn" data-act="claim" data-id="${id}">Wybieram</button></div>`).join('')}</div>`;
+  return `<p class="note">Ukończ dziś pełny zwykły trening (${DAY_CAP} energii), a wybierzesz jedną z nagród:</p><div class="rewg">${Object.keys(REW).map(id=>`<div class="kv"><span>${REW[id][0]}</span><b>${REW[id][1]()}</b></div>`).join('')}</div>`;
+}
+function dailyBar(){const D=S.day;return `<div class="daybar"><div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div>${giftStrip()}</div>`}
 function dailyPanel(){
-  const D=S.day;let bonus;
-  if(D.bonus)bonus=`<p class="note">Dzisiejsza nagroda odebrana: ${REW[D.bonus][0]}. Kolejna jutro.</p>`;
-  else if(D.done>=DAY_CAP)bonus=`<p class="note">Pełny trening ukończony. Wybierz jedną nagrodę:</p><div>${Object.keys(REW).map(id=>`<div class="row"><div class="grow"><b>${REW[id][0]}</b><div class="note">${REW[id][1]()}</div></div><button class="btn" data-act="claim" data-id="${id}">Wybieram</button></div>`).join('')}</div>`;
-  else bonus=`<p class="note">Ukończ dziś pełny zwykły trening (${DAY_CAP} energii), a wybierzesz jedną z nagród:</p><div>${Object.keys(REW).map(id=>`<div class="kv"><span>${REW[id][0]}</span><b>${REW[id][1]()}</b></div>`).join('')}</div>`;
-  return `<section class="panel"><h2>Dzienny trening <span class="num">${D.used} / ${DAY_CAP}</span></h2><div class="in"><div><div class="note">Ukończono ${D.done} z ${DAY_CAP} energii zwykłego treningu. Limit odnawia się o północy.</div>${giftStrip()}<div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div></div>${bonus}</div></section>`;
+  const D=S.day;
+  return `<section class="panel"><h2>Dzienny trening <span class="num">${D.used} / ${DAY_CAP}</span></h2><div class="in"><div><div class="note">Ukończono ${D.done} z ${DAY_CAP} energii zwykłego treningu. Limit odnawia się o północy.</div>${giftStrip()}<div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div></div>${dailyBonus()}</div></section>`;
 }
 function vTrening(){
   ensureTrain();
@@ -362,7 +366,10 @@ function vTrening(){
   const stripe=k=>w[k]>=.2?'var(--accent)':w[k]?'var(--gold)':k==='kondycja'?'#4aa3d8':'#5a2a26';
   const cell=(k,extra)=>`<td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b>${extra||''}<div class="note">${hint(k)}</div></td>`;
   const legend='Kolor z lewej: zielony to umiejętność kluczowa na Twojej pozycji, żółty pomocnicza, niebieski Kondycja, ciemnoczerwony bez wpływu na mecz na tej pozycji.';
-  const tabs=`<div class="seg span" role="group" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['e','Trening ekspresowy'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy']].map(t=>`<button class="btn ghost" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const tinfo={z:S.q.length+' / '+Q_MAX,e:'od ręki',o:D.center?'wykorzystany':'1 dziennie',t:Object.values(S.tr.lv).reduce((a,b)=>a+b,0)+' poz.',g:D.star?'wykorzystany':'1 dziennie',w:'sobota i niedziela'};
+  const tabs=`<section class="panel"><h2>Trening</h2><nav class="vmenu" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['e','Trening ekspresowy'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy']].map(t=>`<button type="button" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}"><span>${t[1]}</span><small>${tinfo[t[0]]}</small></button>`).join('')}</nav></section>`;
+  const side=`<section class="panel"><h2>Rada trenera</h2><div class="in"><div class="advice"><span class="note">Teraz najwięcej da</span><b>${SK[best]}</b><span class="note">Potencjał ${fmt(potential())} · idealny rozwój ${Math.round(devPct()*100)}%</span></div><p class="note">To umiejętność z Twojej pozycji, która najbardziej odstaje od pozostałych względem swojej wagi, więc jej trening najmocniej podniesie potencjał. W meczu najlepiej wypadasz, gdy umiejętności z zielonym i żółtym paskiem rozwijasz równo, w proporcji do ich wag.</p></div></section>
+  <section class="panel"><h2>Obóz talentów</h2><div class="in"><p class="note">Jednorazowo +25 talentu. Każdy kolejny obóz jest droższy.</p><button class="btn ghost" data-act="camp">Jedź za ${fmt(campCost())} €</button></div></section>`;
   let body;
   if(trainTab==='e'){
     const en=T_EN*X_N,blocked=D.used+en>DAY_CAP;
@@ -395,16 +402,17 @@ function vTrening(){
   }else{
     const blocked=D.used+T_EN>DAY_CAP||S.q.length>=Q_MAX,up=k=>(Math.pow(1+g/S.sk[k],w[k])-1)*100;
     const pct=k=>w[k]?'waga '+Math.round(w[k]*100)+'%':k==='kondycja'?'maks. energia':'bez wpływu';
-    const q=S.q.length?S.q.map((k,i)=>`<div class="row"><div class="grow"><b>${SK[k]}</b> <span class="note">${i?'czeka w kolejce':'<span id="q-left"></span>'}</span>${i?'':'<div class="bar"><i id="q-bar"></i></div>'}</div><button class="btn ghost" data-act="cancel" data-id="${i}" aria-label="Anuluj trening: ${SK[k]}">Anuluj</button></div>`).join(''):'<p class="note">Kolejka jest pusta. Wybierz umiejętność z tabeli poniżej.</p>';
-    body=`<section class="panel"><h2>Kolejka treningów <span class="num">${S.q.length} / ${Q_MAX}</span></h2><div class="in"><div>${q}</div></div></section>${dailyPanel()}
-    <section class="panel span"><h2>Lista treningów <span class="num">+${g} um</span></h2><div class="in">
-    <p class="note">Kliknij kafelek, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i ${T_EUR} €, trwa ${Math.round(tMs()/1000)} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. Treningi z kolejki wykonują się po kolei, także gdy gra jest zamknięta.</p>
-    <div class="tgrid">${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<button class="ttile" style="--cc:${stripe(k)}" data-act="train" data-id="${k}" ${blocked?'disabled':''}><b>${SK[k]}</b>${k===best?'<span class="tag on">polecane</span>':''}<span>Poziom: <em class="num">${fmt(S.sk[k])}</em></span><span>${Math.round(tMs()/1000)} s · ${T_EN} energii · ${T_EUR} €</span><span>+${g} um · ${pct(k)}</span></button>`).join('')}</div>
-    <p class="note">${legend}${D.used+T_EN>DAY_CAP?' Dzienny limit jest wykorzystany.':S.q.length>=Q_MAX?' Kolejka jest pełna.':''}</p></div></section>
-    <section class="panel"><h2>Co trenować?</h2><div class="in"><p class="note">Teraz najwięcej da <b>${SK[best]}</b>: to umiejętność z Twojej pozycji, która najbardziej odstaje od pozostałych względem swojej wagi, więc jej trening najmocniej podniesie potencjał (teraz ${fmt(potential())}, idealny rozwój ${Math.round(devPct()*100)}%). W meczu najlepiej wypadasz, gdy umiejętności z zielonym i żółtym paskiem rozwijasz równo, w proporcji do ich wag.</p></div></section>
-    <section class="panel"><h2>Obóz talentów</h2><div class="in"><div class="row"><div class="grow">Jednorazowo +25 talentu. Każdy kolejny obóz jest droższy.</div><button class="btn ghost" data-act="camp">Jedź za ${fmt(campCost())} €</button></div></div></section>`;
+    const q=S.q.length?S.q.map((k,i)=>`<div class="row"><div class="grow"><b>${SK[k]}</b> <span class="note">${i?'czeka w kolejce':'<span id="q-left"></span>'}</span>${i?'':'<div class="bar"><i id="q-bar"></i></div>'}</div><button class="btn ghost" data-act="cancel" data-id="${i}" aria-label="Anuluj trening: ${SK[k]}">Anuluj</button></div>`).join(''):'<p class="note">Nic się teraz nie trenuje. Wybierz umiejętność z tabeli poniżej.</p>';
+    const sec=Math.round(tMs()/1000),order=Object.keys(SK).filter(k=>k!=='produkcja').sort((a,b)=>(w[b]||0)-(w[a]||0)||(b==='kondycja')-(a==='kondycja'));
+    body=`<section class="panel span"><h2>Zwykły trening <span class="num">+${g} um za trening</span></h2><div class="in trz">
+    <h3 class="sec">Aktualnie trenowane <span class="num">${S.q.length} / ${Q_MAX}</span></h3><div class="qlist">${q}</div>
+    <h3 class="sec">Dziś wytrenowałeś <b class="num">${D.done}</b> z ${DAY_CAP} energii <span class="num">limit ${D.used} / ${DAY_CAP}</span></h3>${dailyBar()}
+    <div class="tbl"><table class="t1 tt trt"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Na Twojej pozycji</th><th>Czas</th><th>Koszt</th><th></th></tr></thead><tbody>
+    ${order.map(k=>`<tr class="${k===best?'rec':''}"><td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b>${k===best?' <span class="tag on">polecane</span>':''}</td><td class="num">${fmt(S.sk[k])}</td><td>${pct(k)}</td><td class="num">${sec} s</td><td class="num">${T_EN} energii · ${T_EUR} €</td><td><button class="btn" data-act="train" data-id="${k}" ${blocked?'disabled':''}>Trenuj +${g}</button></td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Kliknij „Trenuj”, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i ${T_EUR} €, trwa ${sec} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. Treningi z kolejki wykonują się po kolei, także gdy gra jest zamknięta. ${legend}${D.used+T_EN>DAY_CAP?' Dzienny limit jest wykorzystany.':S.q.length>=Q_MAX?' Kolejka jest pełna.':''}</p>
+    <h3 class="sec">Bonus za pełny trening</h3>${dailyBonus()}</div></section>`;
   }
-  return `<div class="cols">${tabs}${body}</div>`;
+  return `<div class="trn"><div class="trside">${tabs}${side}</div><div class="cols">${body}</div></div>`;
 }
 // Sklep: rodzaje sprzętu jako kafle z ikoną, pod nimi lista przedmiotów wybranego rodzaju, po sześć klas na stronie
 // Lista umiejętności do wyboru dla koszulki
