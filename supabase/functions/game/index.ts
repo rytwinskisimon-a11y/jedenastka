@@ -209,7 +209,13 @@ Deno.serve(async (req: Request) => {
           if (!saved || !saved.length) continue;
         }
       }
-      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, clubMove) } : {}) });
+      // Starsze konto bez wizytówki dostaje ją przy pierwszym wejściu do ligi, żeby jego klub mógł zająć miejsce w tabeli
+      let lgFresh = clubMove;
+      if (wantLg && row && r.card) {
+        const { data: up } = await admin.from("players").update({ pub: r.card }).eq("user_id", uid).is("pub", null).select("user_id");
+        if (up && up.length) lgFresh = true;
+      }
+      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, lgFresh) } : {}) });
     }
     return json({ ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() }, 409);
   } catch (e) {
