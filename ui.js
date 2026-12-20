@@ -1060,6 +1060,18 @@ function vPuchar(){
   }
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
+// Sparing: mecz towarzyski z drużyną komputera, na żądanie. Trwający albo właśnie zakończony mecz pokazuje stary ekran meczu.
+let sparShow=false;
+function vMecz(){
+  const M=S.match;if(S.club&&S.lg&&M&&!M.done)sparShow=true;
+  if(S.club&&S.lg&&M&&sparShow){clubTab='m';return vKlub()}
+  if(!S.club||!S.lg)return `<section class="panel" style="max-width:680px"><h2>Sparing</h2><div class="in"><p class="note">Sparingi rozgrywa właściciel klubu. Przejmij klub bez właściciela w zakładce Liga albo załóż własny w zakładce Klub.</p></div></section>`;
+  ensureTrain();const sp=sparList(),sl=S.day.spar||0,e=energy(),left=SPAR_MAX-sl;
+  return `<div class="trn"><div class="trside"><section class="panel"><h2>Sparing</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Dziś zostało</span><b class="num">${left} z ${SPAR_MAX}</b></div><div class="kv"><span>Koszt</span><b class="num">10 energii</b></div><div class="kv"><span>Energia teraz</span><b class="num">${e} / ${enMax()}</b></div></div>
+  <p class="note">Sparing nie liczy się do tabeli. Daje małą premię, trochę talentu i +1% zgrania drużyny. Mecze ligi i pucharu gra serwer sam, o stałych godzinach.</p>${M?'<button class="btn ghost" type="button" data-act="sparlast">Pokaż ostatni mecz</button>':''}</div></section></div>
+  <div class="cols"><section class="panel span"><h2>Wybierz rywala <span class="num">${sp.length}</span></h2><div class="in"><div class="tbl"><table class="t1 tt trt lgt lgk"><thead><tr><th>Nr</th><th>Rywal</th><th>Kto prowadzi</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${sp.map((o,i)=>({o,i})).sort((a,b)=>a.o.s-b.o.s).map((x,k)=>`<tr><td class="num">${k+1}.</td><td><b>${esc(x.o.n)}</b></td><td>komputer</td><td class="num">${f1(x.o.s)}</td><td><button class="btn ghost" data-act="spar" data-id="${x.i}" ${left<=0||e<10?'disabled':''}>Zagraj sparing</button></td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Twoja drużyna ma siłę ${f1(strength())}. ${left<=0?'Na dziś koniec sparingów, limit wraca o północy.':e<10?'Masz za mało energii na sparing.':''}</p></div></section></div></div>`;
+}
 function vLigaRoute(){return lgOld&&['c','p','f'].includes(clubTab)&&S.club&&S.lg?vKlub():vLiga()}
 // Toplisty: ranking prawdziwych graczy z serwera. Menu kategorii z boku, w środku tabela.
 let TOP=null,topAt=0,topTry=0,topPos='';
@@ -1087,6 +1099,12 @@ function vToplisty(){
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
 function vKlub(){
+  if(!S.club&&S.team){
+    if(!LG||Date.now()-lgAt>300000)lgFetch();const m=LG&&LG.mine;
+    return `<div class="cols"><section class="panel span"><h2>${esc(S.team.n)} <span class="num">${LGN[S.team.lg]||'liga'}</span></h2><div class="in"><div class="lgch">${crest(S.team.n,1)}<div class="grow"><b class="lgcn">${esc(S.team.n)}</b><div class="chips"><span class="tag on">grasz w kadrze</span>${MYN?`<span class="tag">${MYN.place}. miejsce</span>`:''}</div></div><div class="lgca">${m?`<button class="btn" type="button" data-act="lgclub" data-id="${m.id}">Profil i kadra klubu</button><button class="btn ghost" type="button" data-act="lgapi" data-id="quit|${m.id}|">Odejdź z klubu</button>`:''}</div></div>
+    <h3 class="sec">Najbliższy mecz</h3>${lgNextHtml()}
+    <p class="note">Jesteś zawodnikiem klubu innego gracza. Za każdy mecz ligi i pucharu dostajesz te same nagrody co właściciel, a Twój potencjał podnosi siłę drużyny. Budżetem, stadionem i sparingami zarządza właściciel. Żeby założyć albo przejąć własny klub, najpierw odejdź z tego.</p></div></section></div>`;
+  }
   if(!S.club){
     // gracz bez klubu: menu z boku i jeden panel, tak jak w Treningu
     const U=um(),okU=U>=CLUB_UM,okE=S.eur>=5000,chk=(ok,a,b)=>`<div class="kv ${ok?'ok':'no'}"><span>${a}</span><b class="num">${b} ${ok?'<i class="tag on">spełnione</i>':'<i class="tag">brakuje</i>'}</b></div>`;
@@ -1218,7 +1236,7 @@ function clubHero(){
   const tile=(i,v,n)=>`<div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${i}</svg><b class="num">${v}</b><span>${n}</span></div>`;
   return `<section class="panel span"><div class="hero-in"><div class="hero-club">${crest()}<div><h2 class="hero-n">${esc(K.name)}</h2><div class="chips"><span class="tag on">${MYN?LGN[MYN.lg]:'poza ligą'}</span>${MYN?`<span class="tag">${MYN.place}. miejsce</span><span class="tag">sezon ${MYN.season}</span>`:''}</div>
   <div class="formrow" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):'<span class="note">Sezon jeszcze bez meczu</span>'}</div></div></div>
-  <div class="vs"><div class="vs-t">${crest(K.name,1)}${esc(K.name)}<span class="num">${fmt(me)}</span></div><div class="vs-m"><span class="note">kolejka ${L.round+1} z ${NR}</span><button class="btn big" data-act="match" ${live?'disabled':''}>${live?'Mecz trwa':'Zagraj mecz'}</button><span class="note">20 energii · pod herbami siła drużyn</span></div><div class="vs-t">${crest(opp.n,1)}${esc(opp.n)}<span class="num">${fmt(opp.s)}</span></div></div></div>
+  ${lgNextHtml()}</div>
   <div class="tiles">${tile(ICON.bank,short(K.budget)+' €','budżet klubu')}${tile(ICON.stadion,fmt(Math.min(stCap(),K.fans))+' / '+fmt(stCap()),'kibice na stadionie')}${tile(ICON.ranking,K.zg+'%','zgranie')}${tile(ICON.gwiazdy,fmt(K.q),'potencjał kadry')}${tile(ICON.praca,K.sponsor?esc(K.sponsor.n):'brak','sponsor')}${tile(ICON.fabryka,fmt(K.lastInc||0)+' €','ostatni mecz')}</div></section>`;
 }
 const PCOL={BR:'#e0a11b',OBR:'#3b8bd9',POM:'#2fa565',NAP:'#d9523f'};
@@ -1274,7 +1292,7 @@ function euView(){
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
-const VIEWS={osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vLigaRoute,liga:vLigaRoute,rozgrywki:vPuchar},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+const VIEWS={osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,liga:vLigaRoute,rozgrywki:vPuchar},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
@@ -1293,7 +1311,7 @@ function render(){
   $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
 }
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
-function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
+function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
 // ===== Konto gracza i połączenie z serwerem =====
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
@@ -1468,7 +1486,7 @@ async function enter(){
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
 const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
-  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false;if(lgTab==='c')lgTab='t'},lgclub:id=>{lgClubSel=+id;lgTab='c';lgOld=false;if(tab!=='liga')goTab('liga')},cuptab:id=>{cupTab=id},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false;if(lgTab==='c')lgTab='t'},lgclub:id=>{lgClubSel=+id;lgTab='c';lgOld=false;if(tab!=='liga')goTab('liga')},cuptab:id=>{cupTab=id},sparlast:()=>{sparShow=true},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobManual&&jobSel>=0&&um()>=JOBS[jobSel].req?jobSel:bestJob(),stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
