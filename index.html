@@ -633,10 +633,31 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 @media (max-width:1100px){.st2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.idc{grid-template-columns:minmax(0,1fr)}.skg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:440px){.skg{grid-template-columns:minmax(0,1fr)}}
+/* Szatnia: scena z piłkarzem z lewej, założony sprzęt z prawej */
+.lock{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
+.lock-scene{position:relative;background:#07120c;border-right:1px solid var(--line)}
+.scene{display:block;width:100%;height:auto}
+.lock-bonus{position:absolute;right:10px;bottom:10px;max-width:46%;padding:9px 12px;font-size:13px;line-height:1.5;background:rgba(3,10,6,.88);border:1px solid var(--line)}
+.lock-bonus b{display:block;margin-bottom:2px;font:700 15px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.lock-bonus i{font-style:normal;color:var(--muted)}
+.lock-bonus .num{color:var(--accent);font-weight:600}
+.lock-bonus .sum{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);font-weight:600}
+.lock-slots{display:flex;flex-direction:column}
+.slot{flex:1;display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--row)}
+.slot:last-child{border-bottom:0}
+.slot .grow,.item .grow{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.slot .tag{align-self:flex-start}
+.slot.empty b{color:var(--dim);font-weight:500}
+.iico{width:44px;height:44px;margin-right:0}
+.iico.big{flex:none;width:60px;height:60px}
+.iico.ph{display:block;border:1px dashed var(--line)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:8px 10px;background:rgba(233,239,228,.05);border:1px solid var(--row)}
+@media (max-width:900px){.lock{grid-template-columns:minmax(0,1fr)}.lock-scene{border-right:0;border-bottom:1px solid var(--line)}}
 #toast{color:var(--ink);background:#0d2a17;border:1px solid rgba(233,239,228,.4);border-left:4px solid var(--club);border-radius:2px}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=6"></script>
-<script src="ui.js?v=6"></script>
+<script src="core.js?v=7"></script>
+<script src="ui.js?v=7"></script>
 </body>
 </html>

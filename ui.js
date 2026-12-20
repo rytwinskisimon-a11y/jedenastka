@@ -1,5 +1,5 @@
 // Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
-let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n';
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='';
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function flag(code){
   const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
@@ -412,63 +412,156 @@ function shopPanel(){
   return `<section class="panel span"><h2>Sklep ze sprzętem <span class="num">klasa ${top+1} z ${TIERS.length}</span></h2><div class="in"><p class="note">Sprzęt dodaje stałą liczbę um. Kolejne klasy odblokowują się wraz z Twoim łącznym um (teraz ${fmt(U)}) i są wyraźnie mocniejsze, więc warto wymieniać sprzęt co klasę. Kupione rzeczy zostają w Szatni.</p>
   <div class="seg"><button class="btn ghost" data-act="shopall" aria-pressed="${shopAll}">${shopAll?'Pokaż tylko klasy w zasięgu':'Pokaż wszystkie klasy'}</button></div>${rows.join('')}</div></section>`;
 }
-function itemIcon(it){
-  const c=it.c,k=it.id.slice(0,2),d=it.x?'#f2d16b':'#000',o=it.x?.9:.28;let s;
-  if(it.slot==='Koszulka')s=`<path d="M12 4q6 4 12 0l8 3 3 9-6 2-2-4v18H9V14l-2 4-6-2 3-9z" fill="${c}"/><path d="M12 4q6 4 12 0" fill="none" stroke="${d}" stroke-opacity="${o}" stroke-width="2"/>`;
-  else if(it.slot==='Spodenki')s=`<path d="M6 6h24l2 22H20l-2-12-2 12H4z" fill="${c}"/><path d="M6 10h24" stroke="${d}" stroke-opacity="${o}" stroke-width="2"/>`;
-  else if(it.slot==='Getry')s=`<path d="M11 3h12v17l5 7q1 5-5 5h-9q-4-1-3-6z" fill="${c}"/><path d="M11 8h12" stroke="${d}" stroke-opacity="${o}" stroke-width="3"/>`;
-  else if(it.slot==='Korki')s=`<path d="M4 10h10l6 8 12 3q2 5-2 6H4z" fill="${c}"/><path d="M7 27v4M14 27v4M21 27v4M28 27v4" stroke="${c}" stroke-width="2.4"/><path d="M15 13l5 6" stroke="${d}" stroke-opacity="${o}" stroke-width="2"/>`;
-  else if(it.slot==='Piłka')s=`<circle cx="18" cy="18" r="14" fill="#f1f2f3"/><path d="M18 10l7 5-3 8h-8l-3-8z" fill="${c}"/><path d="M18 10V4M25 15l6-3M22 23l4 7M14 23l-4 7M11 15l-6-3" stroke="${c}" stroke-width="2"/>`;
-  else if(k==='rk')s=`<path d="M10 32V17l-3-6q0-3 3-2l3 5V5q2-3 4 0v8-10q2-3 4 0v10-8q2-3 4 0v10-6q2-3 4 0v14q0 6-4 12z" fill="${c}"/><path d="M10 27h18" stroke="${d}" stroke-opacity="${o}" stroke-width="2.5"/>`;
-  else s=`<rect x="4" y="11" width="28" height="14" rx="3" fill="${c}"/><path d="M13 14v8l5-4 5 4v-8" fill="none" stroke="${d}" stroke-opacity="${it.x?.9:.45}" stroke-width="2"/>`;
-  return `<svg class="iico" viewBox="0 0 36 36" aria-hidden="true">${s}</svg>`;
+// ===== Wygląd sprzętu =====
+// Każdy przedmiot ma własny wygląd: klasa sprzętu wyznacza dwie barwy i wzór, osobny dla koszulek, spodenek, getrów, korków, rękawic, opasek i piłek.
+// Ten sam rysunek trafia na piłkarza w Szatni i na ikonę przedmiotu, więc w sklepie widać dokładnie to, co potem ma się na sobie.
+const KIT2=['#3c434b','#2f3a46','#1f2a36','#1f5a2a','#f2f2f2','#0f3d3a','#f2f2f2','#101a3a','#f4d35e','#1d3b1f','#1c1c1c','#7a1f1f','#1b2a4a','#f2f2f2','#f2d16b','#1a1a2e','#f2f2f2','#f4d35e','#111827','#f2f2f2','#b8860b','#c9a227'];
+const P_SHIRT='M132 96 L104 102 Q84 108 76 128 L68 172 L98 180 L104 150 L108 250 L192 250 L196 150 L202 180 L232 172 L224 128 Q216 108 196 102 L168 96 Q150 116 132 96 Z',P_SHORTS='M108 238 L192 238 L198 318 L156 318 L150 272 L144 318 L102 318 Z';
+const P_SOCKL='M116 362 Q112 405 121 454 L143 454 Q150 405 147 362 Z',P_SOCKR='M184 362 Q188 405 179 454 L157 454 Q150 405 153 362 Z',P_BOOTL='M112 450 L146 450 L148 470 Q149 483 132 484 L118 484 Q106 483 108 468 Z',P_BOOTR='M188 450 L154 450 L152 470 Q151 483 168 484 L182 484 Q194 483 192 468 Z';
+const P_GLOVEL='M69 257 L95 257 L97 284 Q95 297 82 297 Q67 297 67 282 Z',P_GLOVER='M231 257 L205 257 L203 284 Q205 297 218 297 Q233 297 233 282 Z',P_BAND='M199 147 L229 139 L233 157 L201 166 Z';
+function kitKind(it){return it.slot==='Koszulka'?'ko':it.slot==='Spodenki'?'sp':it.slot==='Getry'?'ge':it.slot==='Korki'?'kr':it.slot==='Piłka'?'pi':/rk/.test(it.id)?'rk':'op'}
+function kitLook(it){return it.x?{a:it.c,b:'#f2d16b',p:99,v:1}:{a:it.c,b:KIT2[it.t]||'#20262b',p:it.t,v:it.t>=11?1:0}}
+function drawShirt(it){
+  const {a,b,p,v}=kitLook(it),q=p%11,rows=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');let pat='';
+  if(p===99)pat=`<path d="M100 128 150 176 200 128" fill="none" stroke="${b}" stroke-width="11"/><path d="M100 150 150 198 200 150" fill="none" stroke="${b}" stroke-width="4"/>`;
+  else if(q===1)pat=rows(6,i=>`<rect x="${84+i*24}" y="90" width="12" height="166" fill="${b}"/>`);
+  else if(q===2)pat=rows(5,i=>`<rect x="60" y="${120+i*27}" width="180" height="13" fill="${b}"/>`);
+  else if(q===3)pat=`<path d="M98 100 130 94 200 252 162 252Z" fill="${b}"/>`;
+  else if(q===4)pat=`<rect x="150" y="88" width="92" height="170" fill="${b}"/>`;
+  else if(q===5)pat=`<path d="M100 138 150 186 200 138" fill="none" stroke="${b}" stroke-width="13"/>`;
+  else if(q===6)pat=rows(13,i=>`<rect x="${82+i*11.5}" y="90" width="2.4" height="166" fill="${b}"/>`);
+  else if(q===7)pat=`<path d="M104 102Q84 108 76 128L68 172 98 180 104 150ZM196 102Q216 108 224 128L232 172 202 180 196 150Z" fill="${b}"/>`;
+  else if(q===8)pat=`<rect x="150" y="88" width="92" height="86" fill="${b}"/><rect x="58" y="174" width="92" height="84" fill="${b}"/>`;
+  else if(q===9)pat=`<rect x="58" y="144" width="184" height="30" fill="${b}"/><rect x="58" y="180" width="184" height="5" fill="${b}"/>`;
+  else if(q===10)pat=rows(5,i=>`<path d="M${62+i*36} 262 L${124+i*36} 88" stroke="${b}" stroke-width="11"/>`);
+  const collar=v?`<path d="M132 96 150 122 168 96" fill="none" stroke="${b}" stroke-width="6"/><path d="M132 96 144 112 150 100ZM168 96 156 112 150 100Z" fill="${b}"/>`:`<path d="M132 96Q150 116 168 96" fill="none" stroke="${q?b:'#fff'}" stroke-opacity="${q?1:.55}" stroke-width="6"/>`;
+  return `<path d="${P_SHIRT}" fill="${a}"/><g clip-path="url(#kc-ko)">${pat}</g><path d="M68 172 98 180M232 172 202 180" stroke="${b}" stroke-width="${v?8:5}"/>${collar}<path d="M172 126h14v9q-7 7-14 0z" fill="${p===99?b:'#fff'}" fill-opacity="${p===99?1:.8}"/><path d="${P_SHIRT}" fill="url(#k-sh)"/><path d="M104 150 108 250M196 150 192 250" stroke="#000" stroke-opacity=".18" stroke-width="2"/>`;
 }
-function kitSvg(){
-  const g=s=>ITEM[S.items[s]],ko=g('Koszulka'),sp=g('Spodenki'),ge=g('Getry'),kr=g('Korki'),re=g('Ręce'),pi=g('Piłka'),B='url(#mb)',glove=re&&re.id.slice(0,2)==='rk';
-  const shirt='M154 92Q180 108 206 92L238 104 258 152 233 162 226 140 223 228H137L134 140 127 162 102 152 122 104Z',shorts='M137 224H223L229 296H187L180 256 173 296H131Z';
-  let pat='';
-  if(ko){const t=ko.x?4:ko.t%4;
-    if(t===1)pat=[112,134,156,178,200,222,244].map(x=>`<rect x="${x}" y="88" width="11" height="146" fill="#000" fill-opacity=".2"/>`).join('');
-    else if(t===2)pat=[112,138,164,190,216].map(y=>`<rect x="98" y="${y}" width="164" height="13" fill="#000" fill-opacity=".2"/>`).join('');
-    else if(t===3)pat='<path d="M122 104 150 94 236 228H204Z" fill="#fff" fill-opacity=".26"/>';
-    else if(t===4)pat='<path d="M134 128 180 172 226 128" fill="none" stroke="#f2d16b" stroke-width="9"/>';
-  }
-  return `<svg class="kit" viewBox="0 0 360 470" role="img" aria-label="Manekin w Twoim sprzęcie"><defs>
-  <linearGradient id="mb" x1="0" x2="1"><stop offset="0" stop-color="#7d848b"/><stop offset=".5" stop-color="#cfd3d7"/><stop offset="1" stop-color="#7d848b"/></linearGradient>
-  <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-opacity=".42"/><stop offset=".32" stop-opacity="0"/><stop offset=".68" stop-opacity="0"/><stop offset="1" stop-opacity=".42"/></linearGradient>
-  <linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18201b"/><stop offset="1" stop-color="#0b0f0d"/></linearGradient>
-  <radialGradient id="sp"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="bl" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9bec4"/></radialGradient>
-  <clipPath id="cs"><path d="${shirt}"/></clipPath></defs>
-  <rect width="360" height="470" fill="url(#wl)"/>
-  ${[0,1,2,3,4,5].map(i=>`<rect x="${6+i*59}" y="28" width="53" height="292" fill="#151c18" stroke="#222c25" stroke-width="2"/><path d="M${20+i*59} 52h25M${20+i*59} 60h25M${20+i*59} 68h25" stroke="#0a0e0c" stroke-width="3"/><rect x="${48+i*59}" y="168" width="5" height="18" fill="#2c382f"/>`).join('')}
-  <rect y="320" width="360" height="150" fill="#0d1210"/><rect x="0" y="330" width="360" height="12" fill="#3a2c1f"/><rect x="0" y="342" width="360" height="4" fill="#1d1610"/>
-  <ellipse cx="180" cy="436" rx="150" ry="26" fill="url(#sp)"/><ellipse cx="180" cy="440" rx="70" ry="9" fill="#000" fill-opacity=".55"/>
-  <path d="M162 238Q156 290 160 326M198 238Q204 290 200 326" stroke="${B}" stroke-width="34" stroke-linecap="round" fill="none"/>
-  <path d="M160 326Q156 370 160 410M200 326Q204 370 200 410" stroke="${B}" stroke-width="26" stroke-linecap="round" fill="none"/>
-  <path d="M130 114Q110 150 112 186M230 114Q250 150 248 186" stroke="${B}" stroke-width="25" stroke-linecap="round" fill="none"/>
-  <path d="M112 186Q108 222 112 250M248 186Q252 222 248 250" stroke="${B}" stroke-width="20" stroke-linecap="round" fill="none"/>
-  <path d="M152 94Q180 110 208 94L236 106 228 150 224 236H136L132 150 124 106Z" fill="${B}"/>
-  <rect x="170" y="78" width="20" height="24" rx="6" fill="#8a9097"/><ellipse cx="180" cy="56" rx="23" ry="29" fill="${B}"/>
-  <ellipse cx="111" cy="262" rx="11" ry="14" fill="${glove?re.c:B}"/><ellipse cx="249" cy="262" rx="11" ry="14" fill="${glove?re.c:B}"/>${glove?`<path d="M101 250h21M239 250h21" stroke="#000" stroke-opacity=".35" stroke-width="5"/>`:''}
-  ${ge?`<path d="M160 334Q156 372 160 408M200 334Q204 372 200 408" stroke="${ge.c}" stroke-width="28" stroke-linecap="round" fill="none"/><path d="M146 338h28M186 338h28" stroke="#fff" stroke-opacity=".4" stroke-width="7"/>`:''}
-  ${kr?`<path d="M142 404h34l5 22q-22 9-44 0zM184 404h34l5 22q-22 9-44 0z" fill="${kr.c}"/><path d="M141 428h38M181 428h38" stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="M150 410l18 8M192 410l18 8" stroke="#000" stroke-opacity=".3" stroke-width="3"/>`:`<ellipse cx="159" cy="418" rx="19" ry="10" fill="${B}"/><ellipse cx="201" cy="418" rx="19" ry="10" fill="${B}"/>`}
-  ${sp?`<path d="${shorts}" fill="${sp.c}"/><path d="${shorts}" fill="url(#sh)"/><path d="M137 232H223" stroke="#000" stroke-opacity=".3" stroke-width="5"/>${sp.t%2?`<path d="M139 240 134 294M221 240 226 294" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>`:''}`:''}
-  ${ko?`<path d="${shirt}" fill="${ko.c}"/><g clip-path="url(#cs)">${pat}</g><path d="${shirt}" fill="url(#sh)"/><path d="M154 92Q180 108 206 92" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5"/><path d="M103 150 126 160M257 150 234 160" stroke="#000" stroke-opacity=".3" stroke-width="4"/><circle cx="204" cy="126" r="7" fill="#000" fill-opacity=".28"/><text x="180" y="196" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="40" fill="#000" fill-opacity=".4">11</text>`:''}
-  ${re&&!glove?`<path d="M103 150 126 160" stroke="${re.c}" stroke-width="13"/><path d="M106 144 127 153" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`:''}
-  ${pi?`<circle cx="286" cy="414" r="27" fill="url(#bl)" stroke="#000" stroke-opacity=".5" stroke-width="2"/><path d="M286 400l13 9-5 15h-16l-5-15z" fill="${pi.c}" stroke="#000" stroke-opacity=".5"/><path d="M286 400v-12M299 409l12-5M294 424l8 12M278 424l-8 12M273 409l-12-5" stroke="#000" stroke-opacity=".45" stroke-width="2"/>`:''}
-  </svg>`;
+function drawShorts(it){
+  const {a,b,p}=kitLook(it),q=p%6;let pat='';
+  if(p===99)pat=`<path d="M100 300h100v20H100z" fill="${b}"/><path d="M108 246h84" stroke="${b}" stroke-width="5"/>`;
+  else if(q===1)pat=`<path d="M111 238 105 318M189 238 195 318" stroke="${b}" stroke-width="9"/>`;
+  else if(q===2)pat=`<path d="M100 304h100v16H100z" fill="${b}"/>`;
+  else if(q===3)pat=`<path d="M108 238 100 320 124 320ZM192 238 200 320 176 320Z" fill="${b}"/>`;
+  else if(q===4)pat=`<path d="M100 320 150 262 200 320Z" fill="${b}"/>`;
+  else if(q===5)pat=`<path d="M113 238 108 318M119 238 115 318M187 238 192 318M181 238 185 318" stroke="${b}" stroke-width="2.6"/>`;
+  return `<path d="${P_SHORTS}" fill="${a}"/><g clip-path="url(#kc-sp)">${pat}</g><path d="M108 242h84" stroke="${q?'#000':b}" stroke-opacity="${q?.3:1}" stroke-width="7"/><path d="${P_SHORTS}" fill="url(#k-sh)"/><path d="M150 272v-26" stroke="#000" stroke-opacity=".22" stroke-width="2"/>`;
 }
+function drawSocks(it){
+  const {a,b,p}=kitLook(it),q=p%5;let pat='';
+  if(p===99)pat=`<rect x="108" y="360" width="84" height="16" fill="${b}"/><rect x="108" y="384" width="84" height="4" fill="${b}"/><rect x="108" y="438" width="84" height="18" fill="${b}"/>`;
+  else if(q===0)pat=`<rect x="108" y="360" width="84" height="15" fill="${b}"/>`;
+  else if(q===1)pat=[378,400,422].map(y=>`<rect x="108" y="${y}" width="84" height="10" fill="${b}"/>`).join('');
+  else if(q===2)pat=`<rect x="108" y="416" width="84" height="40" fill="${b}"/>`;
+  else if(q===3)pat=`<rect x="108" y="364" width="84" height="5" fill="${b}"/><rect x="108" y="374" width="84" height="5" fill="${b}"/>`;
+  else pat=`<rect x="128" y="360" width="7" height="96" fill="${b}"/><rect x="165" y="360" width="7" height="96" fill="${b}"/>`;
+  return `<path d="${P_SOCKL}${P_SOCKR}" fill="${a}"/><g clip-path="url(#kc-ge)">${pat}</g><path d="${P_SOCKL}${P_SOCKR}" fill="url(#k-sh2)"/>`;
+}
+function drawBoots(it){
+  const {a,b,p}=kitLook(it),q=p%6;let pat='';
+  if(p===99)pat=`<rect x="104" y="448" width="92" height="10" fill="${b}"/><path d="M118 462l14 10M182 462l-14 10" stroke="${b}" stroke-width="4"/>`;
+  else if(q===1)pat=`<rect x="104" y="472" width="92" height="14" fill="${b}"/>`;
+  else if(q===2)pat=`<rect x="104" y="458" width="92" height="8" fill="${b}"/>`;
+  else if(q===3)pat=`<rect x="128" y="446" width="44" height="42" fill="${b}"/>`;
+  else if(q===4)pat=`<path d="M122 450h14l-2 22h-10zM178 450h-14l2 22h10z" fill="${b}"/>`;
+  else if(q===5)pat=`<rect x="104" y="448" width="92" height="7" fill="${b}"/><path d="M110 466 146 478M190 466 154 478" stroke="${b}" stroke-width="3"/>`;
+  return `<path d="${P_BOOTL}${P_BOOTR}" fill="${a}"/><g clip-path="url(#kc-kr)">${pat}</g><path d="M122 456h14M123 462h13M124 468h11M178 456h-14M177 462h-13M176 468h-11" stroke="#fff" stroke-opacity=".8" stroke-width="1.6"/><path d="M110 484h36M190 484h-36" stroke="${q===0&&p!==99?b:'#0b0f0c'}" stroke-width="4"/><path d="M114 486v4M128 486v4M142 486v4M186 486v4M172 486v4M158 486v4" stroke="#cfd4d0" stroke-width="3"/><path d="${P_BOOTL}${P_BOOTR}" fill="url(#k-sh2)"/>`;
+}
+function drawGloves(it){
+  const {a,b,p}=kitLook(it),q=p%5;let pat='';
+  if(q===1)pat=[272,279,286].map(y=>`<rect x="60" y="${y}" width="180" height="3" fill="${b}"/>`).join('');
+  else if(q===2)pat=`<path d="M74 268h16v18H74zM210 268h16v18h-16z" fill="${b}"/>`;
+  else if(q===3)pat=`<rect x="60" y="282" width="180" height="16" fill="${b}"/>`;
+  else if(q===4)pat=[[76,272],[84,272],[80,280],[76,288],[84,288],[216,272],[224,272],[220,280],[216,288],[224,288]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="2.4" fill="${b}"/>`).join('');
+  return `<path d="${P_GLOVEL}${P_GLOVER}" fill="${a}"/><g clip-path="url(#kc-rk)">${pat}</g><path d="M69 261h26M205 261h26" stroke="${b}" stroke-width="7"/><path d="M77 290v6M83 291v6M89 290v6M211 290v6M217 291v6M223 290v6" stroke="#000" stroke-opacity=".3" stroke-width="1.6"/><path d="${P_GLOVEL}${P_GLOVER}" fill="url(#k-sh2)"/>`;
+}
+function drawBand(it){
+  const {a,b,p}=kitLook(it),q=p%5;let pat='';
+  if(p===99)pat=`<path d="M216 143l2.300 5.200 5.700.500-4.300 3.800 1.300 5.600-5-3-5 3 1.300-5.600-4.300-3.800 5.700-.500z" fill="${b}"/>`;
+  else if(q===0)pat=`<path d="M200 156 232 147" stroke="${b}" stroke-width="5"/>`;
+  else if(q===1)pat=`<path d="M210 145 213 163M220 142 223 160" stroke="${b}" stroke-width="4"/>`;
+  else if(q===2)pat=`<path d="M200 151 231 143M201 162 233 153" stroke="${b}" stroke-width="2.6"/>`;
+  else if(q===3)pat=`<path d="M208 148l6 6-4 8M217 146l6 6-4 8" fill="none" stroke="${b}" stroke-width="3"/>`;
+  else pat=`<circle cx="216" cy="153" r="5.500" fill="${b}"/>`;
+  return `<path d="${P_BAND}" fill="${a}"/><g clip-path="url(#kc-op)">${pat}</g><path d="${P_BAND}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>`;
+}
+function drawBall(it){
+  const {a,b,p}=kitLook(it),q=p%6,cx=250,cy=478;let pat;
+  if(q===1)pat=`<path d="M250 460l5.300 11.800 12.900 1.300-9.700 8.600 2.800 12.700-11.300-6.600-11.300 6.600 2.800-12.700-9.700-8.600 12.900-1.300z" fill="${a}"/>`;
+  else if(q===2)pat=`<rect x="222" y="468" width="56" height="9" fill="${a}"/><rect x="222" y="481" width="56" height="5" fill="${b}"/>`;
+  else if(q===3)pat=`<path d="M250 454l12 18h-24zM232 492l6-18 12 16zM268 492l-6-18-12 16z" fill="${a}"/><path d="M238 474h24l-12 16z" fill="${b}"/>`;
+  else if(q===4)pat=`<circle cx="250" cy="478" r="15" fill="none" stroke="${a}" stroke-width="6"/><circle cx="250" cy="478" r="5" fill="${b}"/>`;
+  else if(q===5)pat=`<path d="M228 470q22-14 44 0M226 484q24 16 48 0" fill="none" stroke="${a}" stroke-width="6"/><path d="M250 454v48" stroke="${b}" stroke-width="3"/>`;
+  else pat=`<path d="M250 466l11 8-4 13h-14l-4-13z" fill="${a}"/><path d="M250 466v-12M261 474l12-4M257 487l8 11M243 487l-8 11M239 474l-12-4" stroke="${a}" stroke-width="3"/>`;
+  return `<circle cx="${cx}" cy="${cy}" r="24" fill="url(#k-ball)"/><g clip-path="url(#kc-pi)">${p===99?`<circle cx="250" cy="478" r="24" fill="${a}" fill-opacity=".35"/>`:''}${pat}</g><circle cx="${cx}" cy="${cy}" r="24" fill="none" stroke="#06100a" stroke-opacity=".6" stroke-width="2"/>`;
+}
+function pieceSvg(it){return ({ko:drawShirt,sp:drawShorts,ge:drawSocks,kr:drawBoots,rk:drawGloves,op:drawBand,pi:drawBall})[kitKind(it)](it)}
+const KIT_VB={ko:'62 88 176 168',sp:'98 234 104 88',ge:'106 356 88 104',kr:'104 444 48 50',rk:'62 252 40 48',op:'194 134 44 36',pi:'222 450 56 56'};
+function itemIcon(it,big){return `<svg class="iico${big?' big':''}" viewBox="${KIT_VB[kitKind(it)]}" aria-hidden="true">${pieceSvg(it)}</svg>`}
+// Piłkarz w szatni. Ciało jest stałe, a na nim leżą warstwy założonego sprzętu
+function playerSvg(){
+  const g=s=>ITEM[S.items[s]],ko=g('Koszulka'),sp=g('Spodenki'),ge=g('Getry'),kr=g('Korki'),re=g('Ręce'),pi=g('Piłka'),SK1='url(#k-skin)';
+  return `<g>
+  <ellipse cx="150" cy="492" rx="92" ry="11" fill="#000" fill-opacity=".5"/>
+  <path d="M112 236Q108 300 118 352L146 352Q152 300 150 240ZM188 236Q192 300 182 352L154 352Q148 300 150 240Z" fill="${SK1}"/>
+  <path d="M118 352Q112 400 122 452L142 452Q150 400 146 352ZM182 352Q188 400 178 452L158 452Q150 400 154 352Z" fill="${SK1}"/>
+  <path d="M118 352h28M154 352h28" stroke="#7a5238" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M114 452h32l2 16q1 14-16 15h-10q-12-1-10-15zM186 452h-32l-2 16q-1 14 16 15h10q12-1 10-15z" fill="${SK1}"/>
+  <path d="M100 106Q84 112 80 150L76 196 96 198 104 150ZM200 106Q216 112 220 150L224 196 204 198 196 150Z" fill="${SK1}"/>
+  <path d="M76 196Q70 230 74 262L90 262Q96 230 96 198ZM224 196Q230 230 226 262L210 262Q204 230 204 198Z" fill="${SK1}"/>
+  <ellipse cx="82" cy="276" rx="10" ry="14" fill="${SK1}"/><ellipse cx="218" cy="276" rx="10" ry="14" fill="${SK1}"/>
+  <path d="M100 104Q150 92 200 104L192 170Q188 210 188 240L112 240Q112 210 108 170Z" fill="${SK1}"/>
+  <path d="M128 150q22 10 44 0M150 150v60" fill="none" stroke="#7a5238" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="138" y="72" width="24" height="32" rx="6" fill="#b17e59"/>
+  <ellipse cx="124" cy="54" rx="5" ry="8" fill="#c08a63"/><ellipse cx="176" cy="54" rx="5" ry="8" fill="#c08a63"/>
+  <ellipse cx="150" cy="50" rx="25" ry="30" fill="${SK1}"/>
+  <path d="M124 48Q121 15 150 14Q179 15 176 48Q172 31 150 28Q128 31 124 48Z" fill="#231811"/>
+  <path d="M135 44h11M154 44h11" stroke="#231811" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="140.500" cy="51" rx="2.600" ry="2" fill="#1c130d"/><ellipse cx="159.500" cy="51" rx="2.600" ry="2" fill="#1c130d"/>
+  <path d="M150 53v9q0 3-4 3" fill="none" stroke="#8a5a40" stroke-width="1.800" stroke-linecap="round"/><path d="M142 70q8 3 16 0" fill="none" stroke="#7d4a3a" stroke-width="2.200" stroke-linecap="round"/>
+  ${sp?'':`<path d="M108 238 L192 238 L195 296 L156 296 L150 268 L144 296 L105 296 Z" fill="#262d29"/>`}
+  ${ge?drawSocks(ge):''}${kr?drawBoots(kr):''}${sp?drawShorts(sp):''}${ko?drawShirt(ko):''}${re?(kitKind(re)==='rk'?drawGloves(re):drawBand(re)):''}${pi?drawBall(pi):''}</g>`;
+}
+function sceneSvg(){
+  const lockers=Array.from({length:7},(_,i)=>{const x=14+i*134;return `<rect x="${x}" y="34" width="128" height="362" fill="url(#k-lock)" stroke="#07140c" stroke-width="3"/><rect x="${x+8}" y="44" width="112" height="118" fill="#000" fill-opacity=".16"/><path d="M${x+38} 62h52M${x+38} 72h52M${x+38} 82h52" stroke="#06110a" stroke-width="4"/><rect x="${x+106}" y="214" width="7" height="30" rx="2" fill="#8c988f"/><rect x="${x+48}" y="118" width="32" height="18" rx="2" fill="#0a1a10" stroke="#3a5a45"/><text x="${x+64}" y="132" text-anchor="middle" font-family="Big Shoulders Display,Arial,sans-serif" font-weight="800" font-size="14" fill="#a8b9a6">${i+5}</text>`}).join('');
+  return `<svg class="scene" viewBox="0 0 960 540" role="img" aria-label="Twój piłkarz w szatni, w założonym sprzęcie">
+  <rect width="960" height="540" fill="#0a1610"/><rect width="960" height="34" fill="#050c08"/>${lockers}
+  <rect y="396" width="960" height="144" fill="url(#k-floor)"/><rect y="396" width="960" height="7" fill="#000" fill-opacity=".5"/>
+  <path d="M0 440h960M0 492h960M120 396 40 540M320 396 280 540M640 396 680 540M840 396 920 540M480 396v144" stroke="#000" stroke-opacity=".22" stroke-width="2"/>
+  <g><rect x="640" y="404" width="300" height="16" rx="3" fill="url(#k-wood)"/><rect x="640" y="420" width="300" height="5" fill="#2a1c10"/><path d="M668 425v62M912 425v62" stroke="#1b2420" stroke-width="9"/><path d="M652 487h32M896 487h32" stroke="#1b2420" stroke-width="6"/></g>
+  <g><rect x="20" y="404" width="190" height="16" rx="3" fill="url(#k-wood)"/><rect x="20" y="420" width="190" height="5" fill="#2a1c10"/><path d="M48 425v62M182 425v62" stroke="#1b2420" stroke-width="9"/><path d="M32 487h32M166 487h32" stroke="#1b2420" stroke-width="6"/></g>
+  <g><path d="M716 404q0-46 70-46t70 46z" fill="#141a17"/><path d="M716 404h140" stroke="#0a0e0c" stroke-width="4"/><path d="M748 362q38-34 76 0" fill="none" stroke="#2c3531" stroke-width="7"/><path d="M736 384h100" stroke="#3b4741" stroke-width="3" stroke-dasharray="5 4"/><rect x="772" y="372" width="28" height="10" rx="2" fill="#e9efe4" fill-opacity=".8"/></g>
+  <ellipse cx="480" cy="250" rx="330" ry="290" fill="url(#k-spot)"/>
+  <g transform="translate(330 22)">${playerSvg()}</g></svg>`;
+}
+// Wspólne definicje dla rysunków sprzętu: obrysy do przycinania wzorów, cienie i materiały. Wstawiane do strony raz
+function kitDefs(){
+  return `<svg id="kdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="kc-ko"><path d="${P_SHIRT}"/></clipPath><clipPath id="kc-sp"><path d="${P_SHORTS}"/></clipPath><clipPath id="kc-ge"><path d="${P_SOCKL}${P_SOCKR}"/></clipPath><clipPath id="kc-kr"><path d="${P_BOOTL}${P_BOOTR}"/></clipPath><clipPath id="kc-rk"><path d="${P_GLOVEL}${P_GLOVER}"/></clipPath><clipPath id="kc-op"><path d="${P_BAND}"/></clipPath><clipPath id="kc-pi"><circle cx="250" cy="478" r="24"/></clipPath>
+  <linearGradient id="k-sh" x1="0" x2="1"><stop offset="0" stop-opacity=".4"/><stop offset=".3" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset="1" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="k-sh2" x1="0" x2="1"><stop offset="0" stop-opacity=".3"/><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="k-skin" x1="0" x2="1"><stop offset="0" stop-color="#a97752"/><stop offset=".45" stop-color="#dba783"/><stop offset="1" stop-color="#a5714d"/></linearGradient>
+  <radialGradient id="k-ball" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b4bab6"/></radialGradient>
+  <linearGradient id="k-lock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b4029"/><stop offset="1" stop-color="#0f2819"/></linearGradient>
+  <linearGradient id="k-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232d27"/><stop offset="1" stop-color="#0b110e"/></linearGradient>
+  <linearGradient id="k-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94693c"/><stop offset="1" stop-color="#5c3f22"/></linearGradient>
+  <radialGradient id="k-spot"><stop offset="0" stop-color="#eaf6e4" stop-opacity=".2"/><stop offset="1" stop-color="#eaf6e4" stop-opacity="0"/></radialGradient>
+  </defs></svg>`;
+}
+document.body.insertAdjacentHTML('beforeend',kitDefs());
 function vSzatnia(){
   ensureTrain();
-  const worn=SLOT.map(s=>ITEMS.find(i=>i.id===S.items[s])).filter(Boolean),spare=S.inv.map(id=>ITEMS.find(i=>i.id===id)).filter(it=>it&&S.items[it.slot]!==it.id);
   const tabs=`<div class="seg span" role="group" aria-label="Szatnia"><button class="btn ghost" data-act="sztab" data-id="s" aria-pressed="${szTab==='s'}">Szatnia</button><button class="btn ghost" data-act="sztab" data-id="k" aria-pressed="${szTab==='k'}">Sklep</button></div>`;
   if(szTab==='k')return `<div class="cols">${tabs}${shopPanel()}</div>`;
-  return `<div class="cols">${tabs}<section class="panel"><h2>Szatnia</h2><div class="in">${kitSvg()}</div></section>
-  ${bonusPanel()}
-  <section class="panel"><h2>Założony sprzęt <span class="num">${worn.length} / ${SLOT.length}</span></h2><div class="in"><div>${SLOT.map(s=>{const it=ITEMS.find(i=>i.id===S.items[s]);return `<div class="row">${it?itemIcon(it):''}<div class="grow"><span class="tag">${s}</span> <b>${it?it.n:'puste miejsce'}</b>${it?`<div class="note">${itemText(it)}</div>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div>
-  <p class="note">${worn.length?'Przedmioty dodają: '+worn.map(it=>itemText(it)).join('; ')+'.':'Nic nie masz na sobie. Sprzęt kupisz w Sklepie.'}</p></div></section>
-  <section class="panel span"><h2>Zapasowe przedmioty <span class="num">${spare.length}</span></h2><div class="in">${spare.length?`<div class="rows">${spare.map(it=>`<div class="row">${itemIcon(it)}<div class="grow"><b>${it.n}</b> <span class="tag">${it.slot}</span><div class="note">${itemText(it)}</div></div><button class="btn" data-act="wear" data-id="${it.id}">Załóż</button></div>`).join('')}</div>`:'<p class="note">Nie masz zapasowych przedmiotów. Kupione rzeczy, których nie nosisz, trafiają tutaj.</p>'}</div></section></div>`;
+  const worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean),tot=worn.reduce((a,it)=>a+itemAmt(it),0),spare=S.inv.map(id=>ITEM[id]).filter(it=>it&&S.items[it.slot]!==it.id).sort((a,b)=>itemRank(b)-itemRank(a)),shown=spare.filter(it=>!szFilter||it.slot===szFilter);
+  return `<div class="cols">${tabs}
+  <section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock">
+    <div class="lock-scene">${sceneSvg()}<div class="lock-bonus"><b>Przedmioty dodają</b>${worn.length?worn.map(it=>`<div><span class="num">+${fmt(itemAmt(it))}</span> ${it.sk==='key'?'kluczowe um':it.sk==='top'?SK[topKey()]:SK[it.sk]} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(tot)} um</span></div>`:'<div>Nic nie masz na sobie. Sprzęt kupisz w Sklepie.</div>'}</div></div>
+    <div class="lock-slots">${SLOT.map(s=>{const it=ITEM[S.items[s]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${s}</span><b>${it?it.n:'Puste miejsce'}</b>${it?`<span class="note">${itemText(it)}</span>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div>
+  </div></section>
+  <section class="panel span"><h2>Zapasowe przedmioty <span class="num">${spare.length}</span></h2><div class="in">
+    <div class="seg" role="group" aria-label="Rodzaj przedmiotu">${[['','Wszystkie']].concat(SLOT.map(x=>[x,x])).map(f=>`<button class="btn ghost" data-act="szf" data-id="${f[0]}" aria-pressed="${szFilter===f[0]}">${f[1]}</button>`).join('')}</div>
+    ${shown.length?`<div class="items">${shown.map(it=>`<div class="item">${itemIcon(it,1)}<div class="grow"><b>${it.n}</b><span class="note">${itemText(it)}</span></div><button class="btn" data-act="wear" data-id="${it.id}">Załóż</button></div>`).join('')}</div>`:`<p class="note">${spare.length?'Nie masz zapasowych przedmiotów tego rodzaju.':'Nie masz zapasowych przedmiotów. Kupione rzeczy, których nie nosisz, trafiają tutaj.'}</p>`}
+  </div></section></div>`;
 }
 function cityStatus(id){
   if(id==='praca')return fmt(jobRate(JOBS[bestJob()]))+' € za punkt energii';
@@ -910,7 +1003,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},shopall:()=>{shopAll=!shopAll},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
