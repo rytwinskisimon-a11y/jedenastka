@@ -1,5 +1,5 @@
 // Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
-let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null;
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSk='key';
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function flag(code){
   const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
@@ -407,13 +407,16 @@ function vTrening(){
   return `<div class="cols">${tabs}${body}</div>`;
 }
 // Sklep: rodzaje sprzętu jako kafle z ikoną, pod nimi lista przedmiotów wybranego rodzaju, po sześć klas na stronie
+// Lista umiejętności do wyboru dla koszulki
+function skOpts(cur){return `<option value="key" ${cur==='key'?'selected':''}>Kluczowe um, według wag</option>`+Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}" ${cur===k?'selected':''}>${SK[k]}</option>`).join('')}
 const SHOP_CATS=[['ko','Koszulki'],['sp','Spodenki'],['ge','Getry'],['kr','Korki'],['op','Opaski'],['rk','Rękawice'],['pi','Piłki']],SHOP_PER=6;
 function shopPanel(){
   const U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),list=ITEMS.filter(it=>!it.x&&it.id.startsWith(shopCat+'_')),pages=Math.ceil(list.length/SHOP_PER),pg=Math.max(0,Math.min(pages-1,shopPg==null?Math.floor(top/SHOP_PER):shopPg));
   const cats=`<div class="shopcats" role="group" aria-label="Rodzaj sprzętu">${SHOP_CATS.map(c=>`<button type="button" data-act="shopcat" data-id="${c[0]}" aria-pressed="${shopCat===c[0]}">${itemIcon(ITEM[c[0]+'_'+top],1)}<span>${c[1]}</span></button>`).join('')}</div>`;
   const rows=list.slice(pg*SHOP_PER,pg*SHOP_PER+SHOP_PER).map(it=>{const on=S.items[it.slot]===it.id,has=S.inv.includes(it.id),lock=U<it.req,c=itemCost(it),have=colCount(c.col);
-    return `<div class="shoprow ${lock?'lock':''}">${itemIcon(it,1)}<div class="grow"><b>${it.n}</b><span class="note">Minimalny poziom um: ${fmt(it.req)}${lock?' · brakuje '+fmt(it.req-U):''}</span></div><div class="sc"><span class="note">Umiejętności</span><b>${itemText(it)}</b></div><div class="sc"><span class="note">Koszt</span><b><i class="dot" style="--cc:${COLS[c.col].c}"></i>${pl(c.n,KARTN)} · ${COLS[c.col].n}</b><span class="note">masz ${have} z tej kolekcji</span></div><div class="sa">${on?'<span class="tag on">Założone</span>':has?'<span class="tag">Masz w Szatni</span>':lock?'<span class="tag">Zablokowane</span>':`<button class="btn" data-act="buy" data-id="${it.id}" ${have>=c.n?'':'disabled'}>${have>=c.n?'Kup':'Brakuje kart'}</button>`}</div></div>`}).join('');
+    return `<div class="shoprow ${lock?'lock':''}">${itemIcon(it,1)}<div class="grow"><b>${it.n}</b><span class="note">Minimalny poziom um: ${fmt(it.req)}${lock?' · brakuje '+fmt(it.req-U):''}</span></div><div class="sc"><span class="note">Umiejętności</span><b>${shopCat==='ko'&&!has?(shopSk==='key'?'kluczowe um':SK[shopSk])+' +'+fmt(it.b)+' um'+(shopSk==='key'?' łącznie, według wag':''):itemText(it)}</b></div><div class="sc"><span class="note">Koszt</span><b><i class="dot" style="--cc:${COLS[c.col].c}"></i>${pl(c.n,KARTN)} · ${COLS[c.col].n}</b><span class="note">masz ${have} z tej kolekcji</span></div><div class="sa">${on?'<span class="tag on">Założone</span>':has?'<span class="tag">Masz w Szatni</span>':lock?'<span class="tag">Zablokowane</span>':`<button class="btn" data-act="buy" data-id="${it.id}" ${have>=c.n?'':'disabled'}>${have>=c.n?'Kup':'Brakuje kart'}</button>`}</div></div>`}).join('');
   return `<section class="panel span"><h2>Sklep <span class="num">Twoja klasa sprzętu: ${top+1} z ${TIERS.length}</span></h2><div class="in">${cats}
+  ${shopCat==='ko'?`<div class="form"><label class="field">Kupowana koszulka ma dawać<select id="f-shopsk">${skOpts(shopSk)}</select></label><p class="note">Wybór dotyczy koszulek, które kupisz. Potem zmienisz go w Szatni.</p></div>`:''}
   <div class="pager" role="group" aria-label="Strony listy">${Array.from({length:pages},(_,i)=>`<button class="btn ghost" data-act="shoppg" data-id="${i}" aria-pressed="${i===pg}">Klasy ${i*SHOP_PER+1}–${Math.min(list.length,i*SHOP_PER+SHOP_PER)}</button>`).join('')}</div>
   <div class="shoplist">${rows}</div>
   <p class="note">Sprzęt kupujesz za karty legend, które losujesz w Mieście. Każdy przedmiot kosztuje karty z jednej kolekcji: Snajperzy, Rozgrywający, Żelazna defensywa albo Ludzie z bramki. Im wyższa klasa, tym więcej kart: od 1 w pierwszej klasie do 11 w ostatniej. Przy zakupie oddajesz najpierw zwykłe karty, których masz najwięcej sztuk, a rzadkie dopiero na końcu. Kolejne klasy odblokowują się wraz z Twoim łącznym um (teraz ${fmt(U)}). Kupione rzeczy zostają w Szatni.</p></div></section>`;
@@ -561,8 +564,8 @@ function vSzatnia(){
   const worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean),tot=worn.reduce((a,it)=>a+itemAmt(it),0),spare=S.inv.map(id=>ITEM[id]).filter(it=>it&&S.items[it.slot]!==it.id).sort((a,b)=>itemRank(b)-itemRank(a)),shown=spare.filter(it=>!szFilter||it.slot===szFilter);
   return `<div class="cols">${tabs}
   <section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock">
-    <div class="lock-scene">${sceneSvg()}<div class="lock-bonus"><b>Przedmioty dodają</b>${worn.length?worn.map(it=>`<div><span class="num">+${fmt(itemAmt(it))}</span> ${it.sk==='key'?'kluczowe um':it.sk==='top'?SK[topKey()]:SK[it.sk]} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(tot)} um</span></div>`:'<div>Nic nie masz na sobie. Sprzęt kupisz w Sklepie.</div>'}</div></div>
-    <div class="lock-slots">${SLOT.map(s=>{const it=ITEM[S.items[s]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${s}</span><b>${it?it.n:'Puste miejsce'}</b>${it?`<span class="note">${itemText(it)}</span>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div>
+    <div class="lock-scene">${sceneSvg()}<div class="lock-bonus"><b>Przedmioty dodają</b>${worn.length?worn.map(it=>`<div><span class="num">+${fmt(itemAmt(it))}</span> ${itemSk(it)==='key'?'kluczowe um':itemSk(it)==='top'?SK[topKey()]:SK[itemSk(it)]} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(tot)} um</span></div>`:'<div>Nic nie masz na sobie. Sprzęt kupisz w Sklepie.</div>'}</div></div>
+    <div class="lock-slots">${SLOT.map(s=>{const it=ITEM[S.items[s]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${s}</span><b>${it?it.n:'Puste miejsce'}</b>${it?`<span class="note">${itemText(it)}</span>`:''}${it&&s==='Koszulka'?`<label class="isk">Daje um<select data-isk="${it.id}" aria-label="Umiejętność, do której koszulka daje bonus">${skOpts(itemSk(it))}</select></label>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div>
   </div></section>
   <section class="panel span"><h2>Zapasowe przedmioty <span class="num">${spare.length}</span></h2><div class="in">
     <div class="seg" role="group" aria-label="Rodzaj przedmiotu">${[['','Wszystkie']].concat(SLOT.map(x=>[x,x])).map(f=>`<button class="btn ghost" data-act="szf" data-id="${f[0]}" aria-pressed="${szFilter===f[0]}">${f[1]}</button>`).join('')}</div>
@@ -1020,7 +1023,7 @@ const REMOTE={train:id=>['train',id],cancel:id=>['cancel',+id],claim:id=>['claim
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
   match:()=>['match'],mskip:()=>['mskip'],cup:()=>['cup'],eu:()=>['eu'],spar:id=>['spar',+id],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
-  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id],sew:id=>['sew',id],buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>id.startsWith('ko_')?['buy',id,shopSk]:['buy',id],sew:id=>['sew',id],buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
   signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
   tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],
@@ -1053,7 +1056,7 @@ document.addEventListener('submit',e=>{
     srv('learn',trSel,seq).then(ok=>{if(ok&&S&&S.tr.cur){trPick=[];render()}})}
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
-$('#view').addEventListener('change',e=>{const t=e.target.id;if(t!=='f-give'&&t!=='f-want')return;if(t==='f-give')fGive=e.target.value;else fWant=e.target.value;render();const el=document.getElementById(t);if(el)el.focus()});
+$('#view').addEventListener('change',e=>{const t=e.target.id;if(e.target.dataset&&e.target.dataset.isk)return srv('isk',e.target.dataset.isk,e.target.value);if(t==='f-shopsk'){shopSk=e.target.value;return render()}if(t!=='f-give'&&t!=='f-want')return;if(t==='f-give')fGive=e.target.value;else fWant=e.target.value;render();const el=document.getElementById(t);if(el)el.focus()});
 // Skład: przeciąganie rezerwowego na zawodnika z tej samej pozycji
 function boardUp(e){
   const d=dragB;dragB=null;if(!d||!d.on)return;

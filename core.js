@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=3;
+const CORE_V=4;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -83,9 +83,12 @@ const fmt=x=>Math.round(x).toLocaleString('de-DE');
 const f1=x=>x>=100?fmt(x):x.toFixed(1).replace('.',',');
 const f2=x=>x.toFixed(2).replace('.',',');
 const short=x=>x>=1e9?f2(x/1e9)+' mld':x>=1e6?f2(x/1e6)+' mln':fmt(x);
-function bonus(k){let b=0;const w=POS[S.pos].w,tk=topKey();for(const id of Object.values(S.items)){const it=ITEM[id];if(!it)continue;const hit=it.sk===k?1:it.sk==='key'&&w[k]?w[k]:it.sk==='top'&&k===tk?1:0;if(hit)b+=(it.pu?um()*it.pu/100:itemB(it))*hit}return Math.round(b)}
+// Koszulka daje bonus do umiejętności, którą wybrał gracz. Bez wyboru rozkłada go na kluczowe um według wag pozycji
+function itemSk(it){return it.slot==='Koszulka'&&S.isk&&S.isk[it.id]?S.isk[it.id]:it.sk}
+function setItemSk(id,sk){const it=ITEM[id];if(!it||it.slot!=='Koszulka'||!S.inv.includes(id))return toast('Umiejętność wybierasz tylko dla koszulki, którą masz.');S.isk=S.isk||{};if(sk==='key')delete S.isk[id];else S.isk[id]=sk;toast(it.n+' daje teraz: '+(sk==='key'?'kluczowe um według wag':SK[sk]))}
+function bonus(k){let b=0;const w=POS[S.pos].w,tk=topKey();for(const id of Object.values(S.items)){const it=ITEM[id];if(!it)continue;const sk=itemSk(it),hit=sk===k?1:sk==='key'&&w[k]?w[k]:sk==='top'&&k===tk?1:0;if(hit)b+=(it.pu?um()*it.pu/100:itemB(it))*hit}return Math.round(b)}
 function topKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]-w[a])[0]}
-function itemText(it){const v=it.pu?'+'+fmt(Math.round(um()*it.pu/100))+' um, czyli '+it.pu+'% Twoich um łącznie':'+'+fmt(itemB(it))+' um'+(mqLv(it)?' (przeszyte +'+mqLv(it)*MQ_STEP+'%)':'');return it.sk==='key'?'kluczowe um '+v+(it.pu?', rozdzielone według wag':' łącznie, według wag'):it.sk==='top'?SK[topKey()]+' '+v+' (Twoja najważniejsza um)':SK[it.sk]+' '+v}
+function itemText(it){const v=it.pu?'+'+fmt(Math.round(um()*it.pu/100))+' um, czyli '+it.pu+'% Twoich um łącznie':'+'+fmt(itemB(it))+' um'+(mqLv(it)?' (przeszyte +'+mqLv(it)*MQ_STEP+'%)':'');const sk=itemSk(it);return sk==='key'?'kluczowe um '+v+(it.pu?', rozdzielone według wag':' łącznie, według wag'):sk==='top'?SK[topKey()]+' '+v+' (Twoja najważniejsza um)':SK[sk]+' '+v}
 function ensureKit(){
   if(!S.inv){S.inv=Object.values(S.items||{});S.kitV=0}
   if(S.kitV===3)return;
@@ -610,10 +613,10 @@ function itemCost(it){const si=Math.max(0,SLOTDEF.findIndex(d=>it.id.startsWith(
 function colCount(col){let n=0;for(const c of CARDS)if(c.col===col)n+=S.cards[c.id]||0;return n}
 // Przy zakupie gracz oddaje najpierw zwykłe karty, których ma najwięcej sztuk, a rzadkie dopiero na końcu
 function payCards(col,n){for(let i=0;i<n;i++){const own=CARDS.filter(c=>c.col===col&&S.cards[c.id]>0).sort((a,b)=>a.r-b.r||S.cards[b.id]-S.cards[a.id]||a.no-b.no);if(!own.length)return;useCard(own[0].id)}}
-function buy(id){
+function buy(id,sk){
   ensureTrain();ensureKit();const it=ITEM[id];if(!it||it.x||S.inv.includes(id))return;if(um()<it.req)return toast('Ten przedmiot wymaga '+fmt(it.req)+' um łącznie.');
   const c=itemCost(it),have=colCount(c.col);if(have<c.n)return toast('Za mało kart. Ten przedmiot kosztuje '+pl(c.n,KARTN)+' z kolekcji '+COLS[c.col].n+', masz '+have+'.');
-  payCards(c.col,c.n);S.inv.push(id);const cu=ITEM[S.items[it.slot]];
+  payCards(c.col,c.n);S.inv.push(id);if(it.slot==='Koszulka'&&sk&&sk!=='key')(S.isk=S.isk||{})[id]=sk;const cu=ITEM[S.items[it.slot]];
   if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast('Kupiono i założono: '+it.n)}else toast('Kupiono: '+it.n+'. Leży w Szatni jako zapasowy.');
 }
 const CLUB_UM=100;
@@ -878,7 +881,8 @@ const ACT={
   workAll:{v:a=>isInt(a[0],0,JOBS.length-1),f:a=>work(a[0],energy())},
   rest:{f:()=>rest()},
   house:{v:a=>isInt(a[0],1,HOUSES.length-1),f:a=>buyHouse(a[0])},
-  buy:{v:a=>own(ITEM,a[0]),f:a=>buy(a[0])},
+  buy:{v:a=>own(ITEM,a[0])&&(a[1]==null||a[1]==='key'||skT(a[1])),f:a=>buy(a[0],a[1])},
+  isk:{v:a=>own(ITEM,a[0])&&(a[1]==='key'||skT(a[1])),f:a=>setItemSk(a[0],a[1])},
   wear:{v:a=>own(ITEM,a[0]),f:a=>wear(a[0])},
   unwear:{v:a=>SLOT.includes(a[0]),f:a=>unwear(a[0])},
   sew:{v:a=>own(ITEM,a[0]),f:a=>sew(a[0])},
