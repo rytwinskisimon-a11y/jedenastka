@@ -17,7 +17,7 @@ function flag(code){
   return `<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="${n[0]}">${s}<rect x=".4" y=".4" width="29.2" height="19.2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".8"/></svg>`;
 }
 function natOptions(){return Object.keys(NAT).sort((a,b)=>a==='PL'?-1:b==='PL'?1:NAT[a][0].localeCompare(NAT[b][0],'pl')).map(c=>`<option value="${c}">${NAT[c][0]}</option>`).join('')}
-const CITY=[['praca','Praca'],['dom','Dom'],['sklep','Sklep'],['bank','Bank'],['fabryka','Fabryka'],['pojedynek','Pojedynek na triki'],['gwiazdy','Pojedynki z gwiazdami'],['kasyno','Kasyno'],['stadion','Stadion',1],['karty','Karty'],['szpital','Szpital',1],['ranking','Ranking',2],['rynek','Rynek transferowy',2]];
+const CITY=[['praca','Praca'],['dom','Dom i majątek'],['sklep','Sklep'],['bank','Bank'],['fabryka','Fabryka'],['pojedynek','Pojedynek na triki'],['gwiazdy','Pojedynki z gwiazdami'],['kasyno','Kasyno'],['stadion','Stadion',1],['karty','Karty'],['szpital','Szpital',1],['ranking','Ranking',2],['rynek','Rynek transferowy',2]];
 const ICON={
   praca:'<rect x="3" y="8" width="18" height="11"/><path d="M9 8V5h6v3" fill="none" stroke="currentColor" stroke-width="2"/>',
   sklep:'<path d="M5 9h14l-1.5 11h-11z"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -84,6 +84,69 @@ function pvpView(back){
     ${rows.length?`<div class="tbl"><table class="t1 tt trt"><thead><tr><th>Gracz</th><th>Pozycja</th><th>Siła zestawu</th><th>Punkty w tygodniu</th><th>Za wygraną</th><th></th></tr></thead><tbody>${rows.map(p=>{const used=T[String(p.id).slice(0,12)]||0,why=!set.length?'Naucz się triku':left<1?'Limit na dziś':used>=PVP_SAME?'Dziś już 2 razy':e<PVP_EN?'Brak energii':'';return `<tr><td><b>${esc(p.n)}</b></td><td>${POS[p.pos]?POS[p.pos].n:''}</td><td class="num">${p.pow} <span class="note">(${pl(p.cnt,['trik','triki','trików'])})</span></td><td class="num">${pts[p.id]||0}</td><td class="num">+${Math.max(1,Math.min(6,Math.round(3*Math.max(1,p.pow)/Math.max(1,pow))))} pkt</td><td>${why?`<span class="tag">${why}</span>`:`<button class="btn" data-act="pvp" data-id="${esc(p.id)}">Wyzwij</button>`}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="empty">${PVP?'Na razie nie ma innych graczy, którzy umieją choć jeden trik. Do tego czasu trenuj w sparingu z komputerem.':'Wczytuję listę graczy…'}</p>`}
     ${none?`<p class="note">${pl(none,['gracz','graczy','graczy'])} bez żadnego triku nie ma na liście.</p>`:''}
     <p class="note">Najbliżej Twojej siły są na górze. Siła zestawu to suma poziomów trzech trików wystawionych do pojedynku. Za wygraną dostajesz punkty rankingowe, ${fmt(pvpPrize())} € i +2 talentu, czasem też losowanie karty. Z tym samym graczem możesz walczyć najwyżej ${PVP_SAME} razy dziennie.</p></div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
+}
+// Majątek: domy, pojazdy i samoloty. Rysunki są umowne, każdy poziom wygląda inaczej.
+let propTab='h';
+const PSKY='<rect width="150" height="100" fill="#8fc3e6"/><ellipse cx="118" cy="22" rx="16" ry="6" fill="#fff" fill-opacity=".8"/><ellipse cx="36" cy="14" rx="20" ry="6" fill="#fff" fill-opacity=".65"/>';
+function houseSvg(i){
+  const w=34+i*8,fl=1+Math.floor(i/3),h=16+fl*13,x=75-w/2,y=84-h,wall=['#d9c9a8','#e6d6b8','#efe2c6','#f3e9d2','#f6efe0','#f8f4ea','#fbf8f0','#fdfbf5','#fff','#e8e4dc','#f4ecd8'][i],roof=['#7a5a3a','#8a4a32','#a3472f','#b5482c','#9c3b26','#5a6f86','#46607e','#3d5a7a','#c9a227','#56606e','#b8860b'][i];
+  let s=PSKY+(i===8?'<rect y="78" width="150" height="22" fill="#2f8fb8"/><ellipse cx="75" cy="86" rx="68" ry="10" fill="#e3cf8f"/>':'<rect y="80" width="150" height="20" fill="#4f9a45"/>');
+  if(i>=4&&i!==8)s+='<circle cx="16" cy="70" r="11" fill="#2f7a34"/><rect x="14" y="74" width="4" height="12" fill="#6b4a2b"/><circle cx="136" cy="72" r="9" fill="#2f7a34"/><rect x="134.500" y="76" width="3" height="10" fill="#6b4a2b"/>';
+  if(i===8)s+='<path d="M22 84q2-22 4-30" stroke="#6b4a2b" stroke-width="3" fill="none"/><path d="M26 54q-14-4-18 6M26 54q12-8 20 0M26 54q-2-12-12-12M26 54q8-10 16-8" stroke="#2f7a34" stroke-width="3" fill="none"/>';
+  if(i>=9)s+=`<rect x="${x-9}" y="${y-12}" width="12" height="${h+12}" fill="${wall}"/><path d="M${x-11} ${y-12}h16l-8-12z" fill="${roof}"/><rect x="${x+w-3}" y="${y-12}" width="12" height="${h+12}" fill="${wall}"/><path d="M${x+w-5} ${y-12}h16l-8-12z" fill="${roof}"/>`;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}" stroke="rgba(0,0,0,.25)"/><path d="M${x-5} ${y}L75 ${y-10-i*1.200}L${x+w+5} ${y}z" fill="${roof}"/>`;
+  const cols=Math.max(2,Math.round(w/16));
+  for(let f=0;f<fl;f++)for(let c=0;c<cols;c++){const wx=x+(c+.5)*w/cols-3.500,wy=y+5+f*13;if(f===fl-1&&c===Math.floor(cols/2)&&cols%2)continue;s+=`<rect x="${wx.toFixed(1)}" y="${wy}" width="7" height="7" fill="#33526b" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>`}
+  s+=`<rect x="71.500" y="${84-11}" width="7" height="11" fill="#6b4a2b"/>`;
+  if(i>=6&&i<9)for(let c=0;c<4;c++)s+=`<rect x="${(x+4+c*(w-10)/3).toFixed(1)}" y="${y+h-13}" width="2.400" height="13" fill="#fff" fill-opacity=".85"/>`;
+  return s;
+}
+function carSvg(i){
+  const col=['','#9aa3ad','#2f8a57','#7fb5c9','#3b7a3f','#d9523f','#4a5a3a','#c9a227','#1c1c1c','#c7162b'][i],W=(x,r)=>`<circle cx="${x}" cy="${84-r}" r="${r}" fill="#1b1b1b"/><circle cx="${x}" cy="${84-r}" r="${r*.45}" fill="#b9c0c7"/>`;
+  let s=PSKY+'<rect y="80" width="150" height="20" fill="#5d646b"/><path d="M0 90h150" stroke="#fff" stroke-opacity=".5" stroke-dasharray="10 8"/>';
+  if(i===1)s+=W(52,5)+W(98,5)+`<path d="M50 78h50M98 78V44M92 44h12" stroke="${col}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`;
+  else if(i===2)s+=W(46,13)+W(104,13)+`<path d="M46 71 66 46h28l10 25M66 46l10 25 18-25M62 46h8M94 46l-3-8h8" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if(i===3)s+=W(48,8)+W(104,8)+`<path d="M40 70q2-10 16-10h18l6-12h14q10 0 12 22l6 4H58q-2-6-10-6-6 0-8 2z" fill="${col}"/><path d="M96 48V36h10" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="58" y="54" width="20" height="5" rx="2" fill="#3a2a1f"/>`;
+  else if(i===4)s+=W(44,12)+W(108,12)+`<path d="M44 72 64 56h30l14 16M60 58l-8-10h22l6 8M94 56l4-12h8" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M58 52h30q10 0 12 10H62z" fill="${col}"/><rect x="50" y="44" width="24" height="5" rx="2" fill="#1b1b1b"/>`;
+  else{const L=[0,0,0,0,0,74,84,92,112,96][i],H=[0,0,0,0,0,30,36,22,26,19][i],x0=75-L/2,top=80-8-H,r=i===6?10:8,sp=i===7||i===9;
+    s+=`<path d="M${x0} 76V${80-8-H*.45}q0-4 5-5l${L*.14} -2 ${L*.16} ${-H*.5}q2-3 6-3h${L*.3}q4 0 7 3l${L*.16} ${H*.5} ${L*.14} 2q5 1 5 5V76z" fill="${col}" stroke="rgba(0,0,0,.3)"/><path d="M${x0+L*.2} ${80-8-H*.5}l${L*.13} ${-H*.4}h${L*.34}l${L*.13} ${H*.4}z" fill="#33526b" fill-opacity=".85"/>`;
+    if(sp)s+=`<path d="M${x0+L-4} ${80-8-H*.5}h8v-5" stroke="${i===9?'#111':'#333'}" stroke-width="2.400" fill="none"/>`;
+    if(i===8)s+=`<path d="M75 ${top+3}v${H*.45}" stroke="rgba(255,255,255,.35)"/>`;
+    s+=W(x0+L*.2,r)+W(x0+L*.8,r)}
+  return s;
+}
+function planeSvg(i){
+  let s=PSKY;
+  if(i===1)s+='<path d="M75 8q-30 0-30 30 0 20 24 38h12q24-18 24-38 0-30-30-30z" fill="#d9523f"/><path d="M75 8q-12 0-12 30 0 20 8 38M75 8q12 0 12 30 0 20-8 38" fill="#f4d35e"/><path d="M75 8v68" stroke="#3b8bd9" stroke-width="7"/><path d="M69 76l2 10M81 76l-2 10" stroke="#6b4a2b"/><rect x="69" y="86" width="12" height="8" fill="#8a5a2b"/>';
+  else if(i===2)s+='<path d="M20 34 75 22l55 12-55 6z" fill="#f4d35e" stroke="#b8860b"/><path d="M75 30v26M62 58h26M75 40 60 58M75 40l15 18" stroke="#333" stroke-width="2" fill="none"/><circle cx="75" cy="52" r="5" fill="#d9523f"/><circle cx="64" cy="62" r="3.500" fill="#1b1b1b"/><circle cx="86" cy="62" r="3.500" fill="#1b1b1b"/><path d="M90 50h10" stroke="#333" stroke-width="4"/>';
+  else if(i===3)s+='<path d="M22 56q0-8 14-8h70l16-16h8l-6 20q-2 10-20 10H38q-16 0-16-6z" fill="#f2f2f2" stroke="rgba(0,0,0,.3)"/><path d="M28 54h92" stroke="#d9523f" stroke-width="3"/><path d="M52 36h46v8H52z" fill="#d9523f"/><path d="M60 44v6M90 44v6" stroke="#333" stroke-width="2"/><rect x="36" y="49" width="14" height="5" fill="#33526b"/><path d="M20 46v20" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="70" r="4" fill="#1b1b1b"/><circle cx="92" cy="70" r="4" fill="#1b1b1b"/><path d="M50 62v6M92 62v6" stroke="#333" stroke-width="2"/>';
+  else if(i===4)s+='<path d="M20 30h96" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M68 30v8" stroke="#333" stroke-width="3"/><path d="M40 52q0-14 22-14h18q20 0 24 14l28-4v6l-28 6q-6 8-18 8H60q-20 0-20-16z" fill="#2a6fb8" stroke="rgba(0,0,0,.3)"/><path d="M46 52q0-9 14-9h8v12H48z" fill="#bfe0f5"/><path d="M128 40v16" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M52 76h44M60 68v8M88 68v8" stroke="#333" stroke-width="2.600" stroke-linecap="round"/>';
+  else if(i===5)s+='<path d="M14 54q4-10 30-10h70l14-18h8l-6 24q-2 12-22 12H40q-22 0-26-8z" fill="#f4f4f4" stroke="rgba(0,0,0,.3)"/><path d="M62 54 44 74h14l28-20zM70 44 58 30h10l22 14z" fill="#c9cfd6"/><path d="M26 50h22" stroke="#33526b" stroke-width="4" stroke-linecap="round"/><path d="M60 49h44" stroke="#33526b" stroke-width="3" stroke-dasharray="4 4"/><rect x="98" y="38" width="16" height="7" rx="3.500" fill="#8a9099"/><path d="M40 60h84" stroke="#c9a227" stroke-width="2"/>';
+  else if(i===6)s+='<path d="M8 54q4-12 26-12h84l12-22h10l-6 30q-2 14-24 14H36q-24 0-28-10z" fill="#fff" stroke="rgba(0,0,0,.3)"/><path d="M70 56 40 84h16l40-28zM74 42 60 22h12l26 20z" fill="#c9cfd6"/><path d="M18 50h16" stroke="#33526b" stroke-width="4" stroke-linecap="round"/><path d="M40 48h76" stroke="#33526b" stroke-width="3" stroke-dasharray="3 3"/><ellipse cx="62" cy="74" rx="8" ry="4" fill="#8a9099"/><ellipse cx="84" cy="64" rx="7" ry="3.500" fill="#8a9099"/><path d="M130 22l-6 20h12z" fill="#c9a227"/><path d="M14 58h108" stroke="#c9a227" stroke-width="2.400"/>';
+  return s;
+}
+function propPic(kind,i){return `<svg class="ppic" viewBox="0 0 150 100" aria-hidden="true">${kind==='h'?houseSvg(i):kind==='c'?carSvg(i):planeSvg(i)}</svg>`}
+function propFx(kind,x){const p=v=>Math.round(v*100)+'%';return kind==='h'?[`Skraca zwykły trening i naukę trików o <b>${p(x.cut)}</b>`,`Odpoczynek daje <b>+${x.rest} energii</b>`]:kind==='c'?[`Obniża ceny trenerów w ośrodku o <b>${p(x.cut)}</b>`,`Obniża cenę treningu ekspresowego o <b>${p(x.cut)}</b>`]:[`Skraca szycie łatek o <b>${p(x.cut)}</b>`,`Powiększa zapas energii o <b>${x.en}</b>`]}
+function propView(back){
+  ensureTrain();const U=um(),rl=REST_MAX-(S.day.rest||0),H=house(),K={h:{l:HOUSES,k:'house',act:'house',n:'Domy',own:'mieszkasz tu'},c:{l:CARS,k:'car',act:'car',n:'Pojazdy',own:'jeździsz tym'},p:{l:PLANES,k:'plane',act:'plane',n:'Samoloty',own:'latasz tym'}};
+  const menu=`<section class="panel"><h2>Majątek</h2><nav class="vmenu" aria-label="Majątek">${['c','h','p'].map(k=>`<button type="button" data-act="proptab" data-id="${k}" aria-pressed="${propTab===k}"><span>${K[k].n}</span><small>${S[K[k].k]||0} z ${K[k].l.length-1}</small></button>`).join('')}<button type="button" data-act="proptab" data-id="m" aria-pressed="${propTab==='m'}"><span>Moje rzeczy</span><small>prestiż ${prestige()}</small></button></nav></section>
+  <section class="panel"><h2>Odpoczynek <span class="num">${rl} z ${REST_MAX}</span></h2><div class="in"><p class="note">W domu odzyskujesz energię. Koszt ${REST_EUR} €, lepszy dom daje więcej.</p><button class="btn" data-act="rest" ${rl>0?'':'disabled'}>Odpocznij +${H.rest} energii</button></div></section>`;
+  const row=(kind,x,i,cur)=>`<div class="proprow ${U<x.req&&i>cur?'lock':''}">${propPic(kind,i)}<div class="grow"><b>${x.n}</b>${propFx(kind,x).map(t=>`<span>${t}</span>`).join('')}</div><div class="sc"><span class="note">Minimum: ${fmt(x.req)} um</span>${i===cur?`<span class="tag on">${K[kind].own}</span>`:i<cur?'<span class="tag">masz lepszy</span>':U<x.req?`<span class="tag">brakuje ${fmt(x.req-U)} um</span>`:`<button class="btn" data-act="${K[kind].act}" data-id="${i}" ${S.eur>=x.eur?'':'disabled'}>Kup za ${fmt(x.eur)} €</button>`}</div></div>`;
+  let body;
+  if(propTab==='m'){
+    const own=['h','c','p'].map(k=>({k,i:S[K[k].k]||0})),tot=own.reduce((s,o)=>s+(K[o.k].l[o.i].eur||0),0);
+    body=`<section class="panel span"><h2>Moje rzeczy <span class="num">prestiż ${prestige()}</span></h2><div class="in">
+    <div class="proplist">${own.map(o=>o.i||o.k==='h'?row(o.k,K[o.k].l[o.i],o.i,o.i):`<div class="proprow lock"><svg class="ppic" viewBox="0 0 150 100" aria-hidden="true"><rect width="150" height="100" fill="rgba(233,239,228,.06)"/><text x="75" y="56" text-anchor="middle" fill="currentColor" style="font:700 15px var(--display);letter-spacing:.08em">BRAK</text></svg><div class="grow"><b>${o.k==='c'?'Bez pojazdu':'Bez samolotu'}</b><span>Kup pierwszy w zakładce ${K[o.k].n}.</span></div><div class="sc"><button class="btn ghost" data-act="proptab" data-id="${o.k}">${K[o.k].n}</button></div></div>`).join('')}</div>
+    <h3 class="sec">Co daje Twój majątek</h3>
+    <div class="rewg"><div class="kv"><span>Czas zwykłego treningu</span><b class="num">${Math.round(tMs()/1000)} s</b></div><div class="kv"><span>Odpoczynek</span><b class="num">+${H.rest} energii</b></div><div class="kv"><span>Trenerzy i trening ekspresowy</span><b class="num">−${Math.round(car().cut*100)}%</b></div><div class="kv"><span>Szycie łatek</span><b class="num">−${Math.round(plane().cut*100)}%</b></div><div class="kv"><span>Zapas energii</span><b class="num">${enMax()}</b></div><div class="kv"><span>Wydane na majątek</span><b class="num">${fmt(tot)} €</b></div></div>
+    <p class="note">Prestiż rośnie z każdym lepszym domem, pojazdem i samolotem: dom i pojazd dają po 10 punktów za poziom, samolot 15.</p></div></section>`;
+  }else{
+    const T=K[propTab]||K.h,kind=K[propTab]?propTab:'h',cur=S[T.k]||0;
+    body=`<section class="panel span"><h2>${T.n} <span>${cur?T.l[cur].n:kind==='h'?T.l[0].n:'jeszcze nie masz'}</span></h2><div class="in">
+    <p class="lead">${kind==='h'?'Lepszy dom skraca trening i daje więcej energii z odpoczynku.':kind==='c'?'Z własnym pojazdem szybciej dojeżdżasz na zajęcia, więc trenerzy i trening ekspresowy kosztują mniej.':'Samolotem latasz po materiały i na zgrupowania: łatki szyją się szybciej, a Ty mieścisz więcej energii.'} Nowy zakup zastępuje poprzedni, pieniądze za stary nie wracają.</p>
+    <div class="proplist">${T.l.map((x,i)=>i?row(kind,x,i,cur):'').join('')}</div></div></section>`;
   }
   return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
 }
@@ -711,7 +774,7 @@ function vSzatnia(){
 }
 function cityStatus(id){
   if(id==='praca')return fmt(jobRate(JOBS[bestJob()]))+' € za punkt energii';
-  if(id==='dom')return house().n;
+  if(id==='dom')return house().n+(S.car?' · '+car().n:'')+(S.plane?' · '+plane().n:'');
   if(id==='gwiazdy')return 'pokonane: '+starsWon()+' z '+STARS_N+' · dziś '+Math.max(0,STARS_DAY-(S.day.sd||0))+' z '+STARS_DAY;
   if(id==='skaut'){const n=QUESTS.filter(q=>{const l=S.quests[q.id]||0;return l<q.t.length&&q.v()>=q.t[l]}).length;return n?'zadania do odebrania: '+n:'lista zadań · wykonane: '+questDone()}
   if(id==='sklep')return 'masz: '+S.inv.length+' z '+ITEMS.filter(i=>!i.x).length;
@@ -737,15 +800,7 @@ function vMiasto(){
   }
   if(cityTab==='gwiazdy')return `<div class="cols">${back}${starsView()}</div>`;
   if(cityTab==='skaut'){cityTab=null;achTab='n';achCat='';goTab('osiagniecia');return vOsiagniecia()}
-  if(cityTab==='dom'){
-    const hi=S.house||0,H=house(),U=um(),rl=REST_MAX-(S.day.rest||0);
-    return `<div class="cols">${back}<section class="panel"><h2>Mój dom <span>${H.n}</span></h2><div class="in"><div class="kvs"><div class="kv"><span>Czas treningu</span><b class="num">${Math.round(tMs()/1000)} s</b></div><div class="kv"><span>Skrócenie treningu</span><b class="num">${Math.round(H.cut*100)}%</b></div><div class="kv"><span>Odpoczynek</span><b class="num">+${H.rest} energii</b></div></div>
-    <div class="row"><div class="grow"><b>Odpocznij</b><div class="note">Koszt ${REST_EUR} €. Zostało dziś: ${rl} z ${REST_MAX}.</div></div><button class="btn" data-act="rest" ${rl>0?'':'disabled'}>Odpocznij +${H.rest}</button></div>
-    <p class="note">Lepszy dom skraca zwykły trening i naukę trików oraz daje więcej energii z odpoczynku.</p></div></section>
-    <section class="panel span"><h2>Kup dom</h2><div class="in"><div class="tbl"><table class="t1"><thead><tr><th>Dom</th><th>Wymagane um</th><th>Trening krótszy o</th><th>Odpoczynek</th><th>Cena</th><th></th></tr></thead><tbody>
-    ${HOUSES.slice(1).map((x,k)=>{const i=k+1;return `<tr class="${i===hi?'me':''}"><td>${x.n}</td><td class="num">${fmt(x.req)}</td><td class="num">${Math.round(x.cut*100)}%</td><td class="num">+${x.rest}</td><td class="num">${fmt(x.eur)} €</td><td>${i===hi?'<span class="tag on">mieszkasz tu</span>':i<hi?'<span class="tag">gorszy</span>':U<x.req?'<span class="tag">za mało um</span>':`<button class="btn" data-act="house" data-id="${i}">Kup</button>`}</td></tr>`}).join('')}</tbody></table></div>
-    <p class="note">Nowy dom zastępuje poprzedni. Pieniądze za stary nie wracają.</p></div></section></div>`;
-  }
+  if(cityTab==='dom')return propView(back);
   if(cityTab==='sklep')return `<div class="cols">${back}${shopPanel()}</div>`;
   if(cityTab==='bank'){
     const b=bankBal(),d=bankDaily();
@@ -1166,7 +1221,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
@@ -1177,7 +1232,7 @@ const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
   match:()=>['match'],mskip:()=>['mskip'],cup:()=>['cup'],eu:()=>['eu'],spar:id=>['spar',+id],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
-  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],car:id=>['car',+id],plane:id=>['plane',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
   signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
   tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],
