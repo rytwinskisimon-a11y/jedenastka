@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=9;
+const CORE_V=10;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -457,34 +457,51 @@ function changePos(pos){
 }
 function careerSum(k){return (S.career||[]).reduce((s,e)=>s+(e[k]||0),0)}
 function questDone(){return Object.values(S.quests).reduce((a,b)=>a+b,0)}
+// Zadania: jedna lista dla całej gry. Każde zadanie ma poziomy o rosnącym progu, nagrodę odbiera gracz.
+// Progi są dobrane do tempa sumiennego gracza: ok. 1.000 um po pierwszej dobie, 5.000 po tygodniu, 30–50 tys. po miesiącu,
+// 100 tys. po dwóch miesiącach, 500 tys. po pięciu i milion najwcześniej po pół roku.
+// Nagrody: eur to stała kwota, w to wielokrotność stawki w najlepszej pracy, pot to talent, los to losowania kart,
+// um to wielokrotność jednego treningu dodana do najważniejszej umiejętności, nici to nici do łatek.
+const QCAT=[['roz','Rozwój'],['sk','Mistrzostwo umiejętności'],['mecz','Mecze i liga'],['maj','Praca i majątek'],['kol','Kolekcje i sprzęt']];
+const GEN={atak:'Ataku',obrona:'Obrony',podania:'Podań',bronienie:'Bronienia',celnosc:'Celności',strzaly:'Strzałów',dosrodkowania:'Dośrodkowań',skutecznosc:'Skuteczności',kondycja:'Kondycji',szybkosc:'Szybkości',produkcja:'Produkcji'};
+const QN=(t,one,few,many)=>t===1?one:t+' '+(t%10>=2&&t%10<=4&&(t%100<12||t%100>14)?few:many);
 const QUESTS=[
-  {id:'um',n:'Wszechstronnie uzdolniony',d:()=>'Zdobądź łącznie um',v:()=>um(),t:[500,2000,10000,50000,200000,500000,1000000,2000000,5000000],r:['eur',[5000,20000,100000,500000,2500000,10000000,40000000,150000000,600000000]]},
-  {id:'top',n:'Gwiazda swojej pozycji',d:()=>'Rozwiń umiejętność '+SK[topKey()],v:()=>S.sk[topKey()],t:[300,1500,8000,40000,150000,500000],r:['um',[10,20,40,80,160,320]]},
-  {id:'val',n:'Hit transferowy',d:()=>'Osiągnij wartość w euro',v:()=>value(),t:[100000,1000000,10000000,100000000],r:['eur',[10000,80000,600000,5000000]]},
-  {id:'mecz',n:'Gwiazda murawy',d:()=>'Zagraj mecze ligowe',v:()=>careerSum('m'),t:[10,50,200],r:['eur',[10000,100000,1000000]]},
-  {id:'gole',n:'Łowca bramek',d:()=>'Zdobądź gole i asysty w lidze',v:()=>careerSum('g')+careerSum('a'),t:[5,25,100],r:['pot',[20,60,150]]},
-  {id:'wierny',n:'Wierny klubowi',d:()=>'Zakończ sezony w jednym klubie',v:()=>Math.max(0,...(S.career||[]).map(e=>e.seasons.filter(x=>x.place!==null).length)),t:[1,3,5],r:['pot',[15,40,100]]},
-  {id:'awans',n:'W górę tabel',d:()=>'Wywalcz awanse do wyższej ligi',v:()=>careerSum('promo'),t:[1,3,7],r:['eur',[15000,150000,2000000]]},
-  {id:'puchar',n:'Zdobywca pucharu',d:()=>'Zdobądź Puchar Krajowy',v:()=>S.trophies||0,t:[1,3],r:['pot',[50,150]]},
-  {id:'duel',n:'Król podwórka',d:()=>'Wygraj pojedynki na triki',v:()=>S.duelWins||0,t:[5,25,100],r:['los',[2,5,12]]},
-  {id:'trik',n:'Trikmistrz',d:()=>'Zdobądź poziomy trików',v:()=>Object.values(S.tr.lv).reduce((a,b)=>a+b,0),t:[5,25,70],r:['eur',[8000,60000,500000]]},
-  {id:'karty',n:'Kolekcjoner',d:()=>'Miej naraz różne karty',v:()=>Object.keys(S.cards).length,t:[5,10,20],r:['los',[2,4,10]]},
-  {id:'prod',n:'Pracuś',d:()=>'Rozwiń Produkcję',v:()=>S.sk.produkcja,t:[100,1000,10000],r:['eur',[5000,50000,500000]]},
-  {id:'talent',n:'Urodzony talent',d:()=>'Zdobądź punkty talentu',v:()=>S.pot,t:[500,2000,8000,20000,40000],r:['los',[2,4,8,12,20]]},
-  {id:'potn',n:'Wielki potencjał',d:()=>'Osiągnij potencjał',v:()=>potential(),t:[1000,10000,100000,1000000,5000000],r:['eur',[5000,50000,1000000,30000000,300000000]]},
-  {id:'dev',n:'Wzorowy rozwój',d:()=>'Idealny rozwój w procentach, przy co najmniej 2.000 um',v:()=>um()>=2000?Math.floor(devPct()*100):0,t:[80,90,97],r:['pot',[30,80,200]]},
-  {id:'sprzet',n:'Dobrze ubrany',d:()=>'Załóż 6 przedmiotów co najmniej tej klasy',v:()=>Math.min(...SLOT.map(s=>{const it=ITEM[S.items[s]];return it?(it.x?99:it.t+1):0})),t:[1,5,10,15,20],r:['pot',[10,40,100,250,600]]},
-  {id:'dom',n:'Na swoim',d:()=>'Kup dom co najmniej tego poziomu',v:()=>S.house||0,t:[1,3,5,7,9],r:['eur',[2000,50000,1000000,20000000,300000000]]},
-  {id:'fab',n:'Przemysłowiec',d:()=>'Rozbuduj fabrykę do poziomu',v:()=>S.fab.lv,t:[3,6,10],r:['eur',[20000,300000,3000000]]},
-  {id:'kibice',n:'Ulubieniec trybun',d:()=>'Zbierz kibiców swojego klubu',v:()=>S.club?S.club.fans||0:0,t:[1000,10000,40000],r:['pot',[20,80,250]]},
-  {id:'sety',n:'Handlarz kolekcji',d:()=>'Wymień zestawy kart',v:()=>S.setsDone||0,t:[1,5,20],r:['los',[2,5,12]]},
-  {id:'leg',n:'Uczeń legend',d:()=>'Odbądź treningi z legendą',v:()=>S.starN||0,t:[1,10,30],r:['um',[10,30,80]]},
-  {id:'pupil',n:'Pupil łowcy',d:()=>'Wykonaj zadania łowcy talentów',v:()=>questDone(),t:[5,15,30,50,75],r:['eur',[20000,200000,2000000,20000000,200000000]]}];
-function qRew(q,l){const x=q.r[1][l];return q.r[0]==='eur'?fmt(x)+' €':q.r[0]==='pot'?'+'+x+' talentu':q.r[0]==='los'?pl(x,LOS)+' kart':SK[topKey()]+' +'+fmt(x*trainGain())+' um'}
+  {id:'um',g:'roz',n:'Ogólny rozwój',d:t=>'Zdobądź '+fmt(t)+' um z treningu',v:()=>um(),t:[100,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000],r:['eur',[800,4000,8000,20000,40000,80000,200000,400000,800000,2000000,4000000,8000000]]},
+  {id:'top',g:'roz',n:'Gwiazda swojej pozycji',d:t=>'Rozwiń umiejętność '+SK[topKey()]+' do '+fmt(t),v:()=>S.sk[topKey()],t:[50,300,1500,8000,30000,100000,300000],r:['um',[3,6,12,24,40,60,80]]},
+  {id:'potn',g:'roz',n:'Wielki potencjał',d:t=>'Osiągnij potencjał '+fmt(t),v:()=>potential(),t:[1000,5000,20000,100000,400000,1000000,2000000],r:['eur',[4000,20000,80000,400000,1600000,4000000,8000000]]},
+  {id:'talent',g:'roz',n:'Urodzony talent',d:t=>'Zdobądź '+fmt(t)+' punktów talentu',v:()=>S.pot,t:[200,500,1500,4000,8000,12000],r:['los',[1,2,3,5,8,12]]},
+  {id:'dev',g:'roz',n:'Wzorowy rozwój',d:t=>'Miej idealny rozwój '+t+'% przy co najmniej 2.000 um',v:()=>um()>=2000?Math.floor(devPct()*100):0,t:[80,90,97],r:['pot',[30,80,200]]},
+  ...Object.keys(SK).filter(k=>k!=='produkcja').map(k=>({id:'m_'+k,g:'sk',n:'Mistrz '+GEN[k],d:t=>'Zdobądź '+fmt(t)+' '+GEN[k],v:()=>S.sk[k],t:[500,2500,10000,25000,50000,100000,200000,300000],r:['eur',[2500,12500,50000,125000,250000,500000,1000000,1500000]]})),
+  {id:'mecz',g:'mecz',n:'Weteran boisk',d:t=>'Rozegraj '+pl(t,['mecz ligowy','mecze ligowe','meczów ligowych']),v:()=>careerSum('m'),t:[5,25,100,300,750],r:['pot',[10,25,60,120,250]]},
+  {id:'wygr',g:'mecz',n:'Seryjny zwycięzca',d:t=>'Wygraj '+pl(t,['mecz ligowy','mecze ligowe','meczów ligowych']),v:()=>careerSum('w'),t:[5,25,100,250,600],r:['w',[50,120,300,600,1200]]},
+  {id:'gole',g:'mecz',n:'Łowca bramek',d:t=>'Strzel '+pl(t,['gola','gole','goli'])+' w lidze',v:()=>careerSum('g'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
+  {id:'asy',g:'mecz',n:'Mózg drużyny',d:t=>'Zalicz '+pl(t,['asystę','asysty','asyst'])+' w lidze',v:()=>careerSum('a'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
+  {id:'awans',g:'mecz',n:'W górę tabel',d:t=>'Wywalcz '+QN(t,'awans','awanse','awansów')+' do wyższej ligi',v:()=>careerSum('promo'),t:[1,3,5,7],r:['w',[150,400,800,1500]]},
+  {id:'tyt',g:'mecz',n:'Mistrz ligi',d:t=>t===1?'Wygraj ligę':'Wygraj ligę '+t+' razy',v:()=>S.titles||0,t:[1,3,10],r:['w',[300,800,2000]]},
+  {id:'puchar',g:'mecz',n:'Zdobywca pucharów',d:t=>t===1?'Zdobądź Puchar Krajowy':'Zdobądź Puchar Krajowy '+t+' razy',v:()=>S.trophies||0,t:[1,3,10],r:['pot',[50,150,400]]},
+  {id:'wierny',g:'mecz',n:'Wierny klubowi',d:t=>'Zakończ '+QN(t,'sezon','sezony','sezonów')+' w jednym klubie',v:()=>Math.max(0,...(S.career||[]).map(e=>e.seasons.filter(x=>x.place!==null).length)),t:[1,3,5],r:['pot',[15,40,100]]},
+  {id:'kibice',g:'mecz',n:'Ulubieniec trybun',d:t=>'Zbierz '+fmt(t)+' kibiców swojego klubu',v:()=>S.club?S.club.fans||0:0,t:[1000,10000,40000],r:['pot',[20,80,250]]},
+  {id:'val',g:'maj',n:'Hit transferowy',d:t=>'Osiągnij wartość '+fmt(t)+' €',v:()=>value(),t:[100000,1000000,10000000,50000000,150000000],r:['eur',[5000,40000,300000,1200000,3000000]]},
+  {id:'prod',g:'maj',n:'Pracuś',d:t=>'Rozwiń Produkcję do '+fmt(t),v:()=>S.sk.produkcja,t:[500,5000,20000,50000,100000],r:['w',[50,100,200,400,800]]},
+  {id:'dom',g:'maj',n:'Na swoim',d:t=>'Zamieszkaj w domu poziomu '+t+' lub wyższego',v:()=>S.house||0,t:[1,3,5,7,9],r:['eur',[1000,10000,100000,1500000,25000000]]},
+  {id:'fab',g:'maj',n:'Przemysłowiec',d:t=>'Rozbuduj fabrykę do poziomu '+t,v:()=>S.fab.lv,t:[3,6,10],r:['nici',[50,150,400]]},
+  {id:'spons',g:'maj',n:'Twarz reklamy',d:t=>'Podpisz '+QN(t,'kontrakt','kontrakty','kontraktów')+' ze sponsorem',v:()=>S.pspN||0,t:[1,4,12,26],r:['los',[1,2,4,8]]},
+  {id:'sprzet',g:'kol',n:'Dobrze ubrany',d:t=>'Załóż 6 przedmiotów co najmniej klasy '+t,v:()=>Math.min(...SLOT.map(s=>{const it=ITEM[S.items[s]];return it?(it.x?99:it.t+1):0})),t:[1,5,10,15,20],r:['pot',[10,40,100,250,600]]},
+  {id:'latki',g:'kol',n:'Krawiec',d:t=>'Noś '+QN(t,'przedmiot','przedmioty','przedmiotów')+' z przyszytą łatką',v:()=>SLOT.filter(s=>S.items[s]&&ptOf(S.items[s])).length,t:[1,3,6],r:['nici',[30,80,200]]},
+  {id:'karty',g:'kol',n:'Kolekcjoner',d:t=>'Miej naraz '+t+' różnych kart',v:()=>Object.keys(S.cards).filter(k=>S.cards[k]>0).length,t:[5,15,30,50],r:['los',[1,2,4,8]]},
+  {id:'sety',g:'kol',n:'Handlarz kolekcji',d:t=>'Wymień '+QN(t,'zestaw','zestawy','zestawów')+' kart',v:()=>S.setsDone||0,t:[1,5,20],r:['los',[2,5,12]]},
+  {id:'leg',g:'kol',n:'Uczeń legend',d:t=>'Odbądź '+QN(t,'trening','treningi','treningów')+' z legendą',v:()=>S.starN||0,t:[1,10,30,90],r:['um',[3,8,20,40]]},
+  {id:'trik',g:'kol',n:'Trikmistrz',d:t=>'Zdobądź '+t+' poziomów trików',v:()=>Object.values(S.tr.lv).reduce((a,b)=>a+b,0),t:[5,25,70,140],r:['w',[60,200,600,1500]]},
+  {id:'duel',g:'kol',n:'Król podwórka',d:t=>'Wygraj '+t+' pojedynków na triki',v:()=>S.duelWins||0,t:[5,25,100,300],r:['los',[2,4,8,15]]},
+  {id:'kolek',g:'kol',n:'Łowca zadań',d:t=>'Wykonaj '+t+' poziomów zadań',v:()=>questDone(),t:[10,25,50,100,150],r:['pot',[20,50,120,300,600]]}];
+const ACH_PTS=10,QTOT=QUESTS.reduce((s,q)=>s+q.t.length,0);
+function qRew(q,l){const x=q.r[1][l],k=q.r[0];return k==='eur'?fmt(x)+' €':k==='w'?fmt(Math.round(x*wage()/100)*100)+' €':k==='pot'?'+'+x+' talentu':k==='los'?pl(x,LOS)+(x===1?' karty':' kart'):k==='nici'?x+' nici':SK[topKey()]+' +'+fmt(x*trainGain())+' um'}
 function claimQuest(id){
   ensureTrain();const q=QUESTS.find(x=>x.id===id),l=q?S.quests[id]||0:0;if(!q||l>=q.t.length||q.v()<q.t[l])return;
-  const x=q.r[1][l],txt=qRew(q,l);if(q.r[0]==='eur')S.eur+=x;else if(q.r[0]==='pot')S.pot+=x;else if(q.r[0]==='los')addDraw(x);else S.sk[topKey()]+=x*trainGain();
-  S.quests[id]=l+1;addDraw(1);toast('Zadanie wykonane: '+q.n+'. Nagroda: '+txt+' i 1 losowanie karty');
+  const x=q.r[1][l],k=q.r[0],txt=qRew(q,l);
+  if(k==='eur')S.eur+=x;else if(k==='w')S.eur+=Math.round(x*wage()/100)*100;else if(k==='pot')S.pot+=x;else if(k==='los')addDraw(x);else if(k==='nici'){nici();S.nici+=x}else S.sk[topKey()]+=x*trainGain();
+  S.quests[id]=l+1;(S.qlog=S.qlog||[]).unshift({id,l,t:now(),r:txt});if(S.qlog.length>250)S.qlog.length=250;
+  toast('Zadanie wykonane: ['+(l+1)+'] '+q.n+'. Nagroda: '+txt+', +'+ACH_PTS+' pkt');
 }
 function bankBal(){const b=S.bank;if(!b.amt)return 0;return Math.floor(b.amt*(1+BANK_RATE*Math.min(BANK_DAYS,(now()-b.at)/864e5)))}
 function bankIn(x){
@@ -505,24 +522,10 @@ function fabUp(){
   if(S.fab.lv>=10)return;const c=fabCost();if(S.eur+fabStock()<c)return toast('Rozbudowa kosztuje '+fmt(c)+' €.');
   S.eur+=fabStock()-c;S.fab.at=now();S.fab.lv++;toast('Fabryka na poziomie '+S.fab.lv);
 }
-const GEN={atak:'Ataku',obrona:'Obrony',podania:'Podań',bronienie:'Bronienia',celnosc:'Celności',strzaly:'Strzałów',dosrodkowania:'Dośrodkowań',skutecznosc:'Skuteczności',kondycja:'Kondycji',szybkosc:'Szybkości',produkcja:'Produkcji'};
-const ACH=[],ACH_PTS=10;
-{const add=(ch,n,ic,ts,v,d,eur)=>ts.forEach((t,l)=>ACH.push({id:ch+'_'+l,ch,l,n,ic,t,v,d:d(t),eur:eur(t,l)})),rn=x=>{const q=Math.pow(10,Math.max(0,Math.floor(Math.log10(x))-2));return Math.round(x/q)*q},E5=(t,l)=>[5000,30000,150000,1000000,10000000][l],E3=(t,l)=>[50000,500000,10000000][l];
-  for(const k in SK)add('m_'+k,'Mistrz '+GEN[k],'sk',[1000,5000,10000,25000,50000,100000,250000,500000,1000000,2500000],()=>S.sk[k],t=>'Zdobądź '+fmt(t)+' '+GEN[k],t=>rn(t*2.5));
-  add('um','Ogólny rozwój','um',[5000,20000,50000,100000,250000,500000,1000000,2000000,5000000],()=>um(),t=>'Zdobądź '+fmt(t)+' umiejętności łącznie',t=>rn(t*.4));
-  add('gole','Łowca bramek','gol',[10,50,150,400,1000],()=>careerSum('g'),t=>'Strzel '+fmt(t)+' goli w lidze',E5);
-  add('asy','Mózg drużyny','gol',[10,50,150,400,1000],()=>careerSum('a'),t=>'Zalicz '+fmt(t)+' asyst w lidze',E5);
-  add('mecze','Weteran boisk','mecz',[10,50,150,400,1000],()=>careerSum('m'),t=>'Rozegraj '+fmt(t)+' meczów ligowych',E5);
-  add('wygr','Seryjny zwycięzca','mecz',[5,25,100,250,600],()=>careerSum('w'),t=>'Wygraj '+fmt(t)+' meczów ligowych',E5);
-  add('tyt','Mistrz ligi','puchar',[1,3,10],()=>S.titles||0,t=>t===1?'Wygraj ligę':'Wygraj ligę '+t+' razy',E3);
-  add('puch','Zdobywca pucharów','puchar',[1,3,10],()=>S.trophies||0,t=>t===1?'Zdobądź Puchar Krajowy':'Zdobądź Puchar Krajowy '+t+' razy',E3);}
-function checkAch(silent){
-  if(!S)return 0;const A=S.ach||(S.ach={});let n=0,eur=0,last=null;
-  for(const a of ACH){if(A[a.id])continue;if(a.v()>=a.t){A[a.id]=now();S.eur+=a.eur;eur+=a.eur;n++;last=a}}
-  if(n&&!silent)toast(n===1?'Osiągnięcie: ['+(last.l+1)+'] '+last.n+'. Nagroda '+fmt(eur)+' €, +'+ACH_PTS+' pkt':'Nowe osiągnięcia: '+n+'. Nagroda łącznie '+fmt(eur)+' €, +'+n*ACH_PTS+' pkt');
-  return n;
-}
-function achPts(){return Object.keys(S.ach||{}).length*ACH_PTS}
+// Dawne osiągnięcia zaliczały się same. Teraz wszystko jest na jednej liście zadań, a stary zapis nie jest już potrzebny.
+// Przy pierwszym wejściu po zmianie zadania zaczynają się od zera, bo progi i nagrody są inne niż wcześniej.
+function checkAch(){if(!S)return 0;let n=0;if(S.ach){delete S.ach;n=1}if(S.qv!==2){S.quests={};S.qlog=[];S.qv=2;n=1}return n}
+function achPts(){return questDone()*ACH_PTS}
 function questState(q){const l=S.quests[q.id]||0,end=l>=q.t.length,v=q.v();return {l,end,v,ok:!end&&v>=q.t[l]}}
 const LOGIN=[['en',30],['eur',30],['en',50],['eur',60],['pot',5],['en',80],['los',2]];
 function loginText(i){const r=LOGIN[i];return r[0]==='en'?'+'+r[1]+' energii':r[0]==='eur'?'+'+fmt(Math.round(r[1]*wage()/10)*10)+' €':r[0]==='pot'?'+'+r[1]+' talentu':pl(r[1],LOS)+' kart i +10 talentu'}
@@ -909,7 +912,7 @@ const NAME_RE=/^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u;
 function cleanName(x,min){if(typeof x!=='string')return null;const n=x.trim().replace(/\s+/g,' ');return n.length>=min&&n.length<=24&&NAME_RE.test(n)?n:null}
 function matchLive(){return !!(S.match&&!S.match.done)}
 // Czy jakieś osiągnięcie czeka na zaliczenie. Przeglądarka pyta o to, żeby wiedzieć, kiedy odświeżyć stan z serwera
-function achDue(){const A=S.ach||{};return ACH.some(a=>!A[a.id]&&a.v()>=a.t)}
+function achDue(){return false}
 // Lista akcji. v sprawdza dane od gracza, f wykonuje akcję, c:1 oznacza akcję dostępną tylko z klubem
 const ACT={
   train:{v:a=>skT(a[0]),f:a=>train(a[0])},

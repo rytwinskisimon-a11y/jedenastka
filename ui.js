@@ -80,36 +80,49 @@ function crest(nm,sm){
 }
 let achTab='n';
 const AICO={lup:'<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',sk:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.5 3.3-1.7 5.2H9.2L7.5 10.3z"/>',um:'<path d="M4 20v-7h3v7zM10.5 20V9h3v11zM17 20V4h3v16z"/>',gol:'<path d="M3 19V6h18v13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 6v13M12 6v13M16.5 6v13M3 10.5h18M3 15h18" fill="none" stroke="currentColor" stroke-width="1"/>',mecz:'<path d="M8 3q4 3 8 0l5 2 1 5-4 1-1-2v12H7V9l-1 2-4-1 1-5z"/>',puchar:'<path d="M7 3h10v5a5 5 0 0 1-10 0zM10.5 14h3v4H17v3H7v-3h3.5z"/><path d="M7 5H3q0 5 5 6M17 5h4q0 5-5 6" fill="none" stroke="currentColor" stroke-width="2"/>'};
-function achRow(a){
-  const done=S.ach[a.id],v=a.v(),dt=done?new Date(done).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
-  return `<div class="ach ${done?'done':''}"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${AICO[a.ic]}</svg></div><div class="tx"><b>[${a.l+1}] ${a.n}</b><span class="note">${a.d}${done?'':' · masz '+fmt(Math.floor(v))}</span>${done?'':`<div class="bar"><i style="width:${Math.min(100,v/a.t*100)}%"></i></div>`}<em>Nagroda: ${fmt(a.eur)} €</em></div><div class="pt"><b>+${ACH_PTS}</b>${done?dt:'punktów osiągnięć'}</div></div>`;
-}
-function questRow(q){
-  const {l,end,v,ok}=questState(q);
-  return `<div class="ach ${end?'done':ok?'rdy':''}"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${AICO.lup}</svg></div><div class="tx"><b>[${Math.min(l+1,q.t.length)}] ${q.n}</b><span class="note">${end?'Wszystkie poziomy wykonane':q.d()+': '+fmt(v)+' / '+fmt(q.t[l])}</span>${end?'':`<div class="bar"><i style="width:${Math.min(100,v/q.t[l]*100)}%"></i></div><em>Nagroda: ${qRew(q,l)} i 1 losowanie karty</em>`}</div><div class="pt">${end?'<b>'+q.t.length+'/'+q.t.length+'</b>ukończone':ok?`<button class="btn" data-act="quest" data-id="${q.id}">Odbierz</button>`:`<b>${l}/${q.t.length}</b>poziom`}</div></div>`;
+// Zadania: menu z boku (lista, zakończone, kategorie), w środku tabela pogrupowana kategoriami. Gotowe do odbioru są zawsze na górze.
+let achCat='';
+function questTr(q){
+  const {l,end,v,ok}=questState(q),t=q.t[l];
+  return `<tr class="${ok?'rec':''}"><td><b><span class="qlv">[${l+1}]</span> ${q.n}</b><div class="note">poziom ${l+1} z ${q.t.length}</div></td><td>${q.d(t)}</td><td><div class="qpr"><div class="bar"><i style="width:${Math.min(100,v/t*100)}%"></i></div><span class="num">${fmt(Math.floor(Math.min(v,t)))} / ${fmt(t)}</span></div></td><td class="qrw">${qRew(q,l)}</td><td>${ok?`<button class="btn" data-act="quest" data-id="${q.id}">Odbierz</button>`:`<span class="tag">${Math.floor(Math.min(99,v/t*100))}%</span>`}</td></tr>`;
 }
 function vOsiagniecia(){
-  const A=S.ach||{},done=ACH.filter(a=>A[a.id]).sort((a,b)=>A[b.id]-A[a.id]||b.t-a.t),next=[],seen={};
-  for(const a of ACH)if(!A[a.id]&&!seen[a.ch]){seen[a.ch]=1;next.push(a)}
-  next.sort((a,b)=>b.v()/b.t-a.v()/a.t);ensureTrain();const qs=QUESTS.map(q=>({q,s:questState(q)})).sort((a,b)=>(b.s.ok-a.s.ok)||(a.s.end-b.s.end)||((b.s.end?0:b.s.v/b.q.t[b.s.l])-(a.s.end?0:a.s.v/a.q.t[a.s.l]))),qn=qs.filter(x=>x.s.ok).length,qtot=QUESTS.reduce((s,q)=>s+q.t.length,0);const list=achTab==='z'?done:next,kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
-  return `<div class="cols"><section class="panel span"><h2>Osiągnięcia i zadania <span class="num">${fmt(achPts())} pkt</span></h2><div class="in"><div class="kvs">${kv('Zdobyte',done.length+' z '+ACH.length)}${kv('Punkty osiągnięć',fmt(achPts()))}${kv('Nagrody łącznie',fmt(done.reduce((s,a)=>s+a.eur,0))+' €')}${kv('Zadania łowcy talentów',questDone()+' z '+qtot)}</div>
-  <p class="note">${achTab==='q'?'Łowca talentów zleca zadania o rosnącym poziomie trudności. Po spełnieniu wymagania odbierz nagrodę, a zadanie przejdzie na kolejny poziom. Każde wykonane zadanie daje też 1 losowanie karty.':'Osiągnięcia zaliczają się same, gdy spełnisz warunek. Każde daje nagrodę w euro i '+ACH_PTS+' punktów osiągnięć. Po zdobyciu poziomu pojawia się kolejny, trudniejszy.'}</p>
-  <div class="seg" role="group" aria-label="Lista osiągnięć">${[['n','Do zdobycia ('+next.length+')'],['z','Zdobyte ('+done.length+')'],['q','Łowca talentów'+(qn?' (do odebrania: '+qn+')':'')]].map(t=>`<button class="btn ghost" data-act="achtab" data-id="${t[0]}" aria-pressed="${achTab===t[0]}">${t[1]}</button>`).join('')}</div>
-  <div>${achTab==='q'?qs.map(x=>questRow(x.q)).join(''):list.map(achRow).join('')||`<p class="note">${achTab==='z'?'Nie masz jeszcze żadnego osiągnięcia. Pierwsze wpadnie przy 1.000 um w jednej umiejętności.':'Wszystko zdobyte.'}</p>`}</div></div></section></div>`;
+  ensureTrain();const st=QUESTS.map(q=>({q,s:questState(q)})),open=st.filter(x=>!x.s.end),rdy=open.filter(x=>x.s.ok),log=S.qlog||[],done=questDone();
+  const cnt=g=>open.filter(x=>x.q.g===g).length,head='<thead><tr><th>Zadanie</th><th>Opis</th><th>Postęp</th><th>Nagroda</th><th></th></tr></thead>';
+  const menu=`<section class="panel"><h2>Zadania</h2><nav class="vmenu" aria-label="Zadania"><button type="button" data-act="achtab" data-id="n" aria-pressed="${achTab!=='z'&&!achCat}"><span>Lista zadań</span><small>${rdy.length?'do odebrania: '+rdy.length:open.length}</small></button><button type="button" data-act="achtab" data-id="z" aria-pressed="${achTab==='z'}"><span>Zakończone zadania</span><small>${done}</small></button></nav></section>
+  <section class="panel"><h2>Kategorie</h2><nav class="vmenu" aria-label="Kategorie zadań">${QCAT.map(c=>{const r=rdy.filter(x=>x.q.g===c[0]).length;return `<button type="button" data-act="achcat" data-id="${c[0]}" aria-pressed="${achTab!=='z'&&achCat===c[0]}"><span>${c[1]}</span><small>${r?'do odebrania: '+r:cnt(c[0])}</small></button>`}).join('')}</nav></section>
+  <section class="panel"><h2>Punkty <span class="num">${fmt(achPts())}</span></h2><div class="in"><div class="bar"><i style="width:${done/QTOT*100}%"></i></div><p class="note">Wykonane poziomy: ${done} z ${QTOT}. Każdy daje ${ACH_PTS} punktów.</p></div></section>`;
+  let body;
+  if(achTab==='z'){
+    const day=t=>new Date(t).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}),full=st.filter(x=>x.s.end);
+    body=`<section class="panel span"><h2>Zakończone zadania <span class="num">${done} z ${QTOT}</span></h2><div class="in">
+    ${log.length?`<div class="tbl"><table class="t1 tt trt qt"><thead><tr><th>Zadanie</th><th>Opis</th><th>Wykonane</th><th>Nagroda</th></tr></thead><tbody>${log.map(e=>{const q=QUESTS.find(x=>x.id===e.id);return q?`<tr><td><b><span class="qlv">[${e.l+1}]</span> ${q.n}</b></td><td>${q.d(q.t[e.l])}</td><td class="num">${day(e.t)}</td><td class="qrw">${esc(e.r)}</td></tr>`:''}).join('')}</tbody></table></div>`:'<p class="empty">Nie masz jeszcze żadnego wykonanego zadania. Pierwsze wpadnie przy 100 um z treningu.</p>'}
+    ${full.length?`<h3 class="sec">Zadania ukończone w całości</h3><div class="rewg">${full.map(x=>`<div class="kv"><span>${x.q.n}</span><b>${x.q.t.length} z ${x.q.t.length} poziomów</b></div>`).join('')}</div>`:''}</div></section>`;
+  }else{
+    const cats=QCAT.filter(c=>!achCat||c[0]===achCat),tbl=rows=>`<div class="tbl"><table class="t1 tt trt qt">${head}<tbody>${rows.map(x=>questTr(x.q)).join('')}</tbody></table></div>`;
+    const rd=rdy.filter(x=>!achCat||x.q.g===achCat);
+    body=`<section class="panel span"><h2>Lista dostępnych zadań <span>${achCat?QCAT.find(c=>c[0]===achCat)[1]:'wszystkie kategorie'}</span></h2><div class="in">
+    <p class="lead">Każde zadanie ma poziomy o rosnącym progu. Gdy spełnisz warunek, odbierz nagrodę, a zadanie przejdzie na kolejny poziom.</p>
+    ${rd.length?`<h3 class="sec">Do odebrania <span>${rd.length}</span></h3>${tbl(rd)}`:''}
+    ${cats.map(c=>{const rows=open.filter(x=>x.q.g===c[0]&&!x.s.ok);return rows.length?`<h3 class="sec">${c[1]} <span>${rows.length}</span></h3>${tbl(rows)}`:''}).join('')}
+    ${open.length?'':'<p class="empty">Wszystkie zadania wykonane. Gratulacje.</p>'}
+    <p class="note">W każdej kategorii zadania stoją w stałej kolejności, a gotowe do odbioru są zawsze na górze. Nagrody w euro przy meczach, pracy i trikach liczą się od Twojej stawki w najlepszej dostępnej pracy, więc rosną razem z Tobą. Nagroda w um trafia do najważniejszej umiejętności Twojej pozycji.</p></div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
 const MON=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'],MONG=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'],WD=['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'],WDN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 let calOff=0,calSel=null;
 function calData(){
   const D={},g=k=>D[k]||(D[k]={w:0,d:0,l:0,ach:[],log:[]});
   if(S.club)for(const e of S.club.log||[]){const o=g(dkey(new Date(e.t)));o.log.push(e);if(e.k==='win')o.w++;else if(e.k==='draw')o.d++;else if(e.k==='loss')o.l++}
-  for(const id in S.ach||{}){const a=ACH.find(x=>x.id===id);if(a)g(dkey(new Date(S.ach[id]))).ach.push(a)}
+  for(const e of S.qlog||[]){const q=QUESTS.find(x=>x.id===e.id);if(q)g(dkey(new Date(e.t))).ach.push({l:e.l,n:q.n,r:e.r})}
   return D;
 }
 function vKalendarz(){
   ensureTrain();const now=new Date(),first=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=first.getFullYear(),mo=first.getMonth(),n=new Date(y,mo+1,0).getDate(),lead=(first.getDay()+6)%7,tk=today(),D=calData(),L=loginState(),got=new Set(L.days),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),sk=calSel||tk;
   let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<lead;i++)cells+='<span></span>';
   for(let d=1;d<=n;d++){const dt=new Date(y,mo,d),k=dkey(dt),ev=WEEK[dt.getDay()],o=D[k];
-    cells+=`<button class="${k===tk?'today':dt.getTime()<t0?'past':''}" data-act="calday" data-id="${k}" aria-pressed="${sk===k}" aria-label="${d} ${MONG[mo]}${ev?', '+ev.n:''}"><b class="num">${d}</b>${ev?`<span>${ev.n}</span>`:''}<div class="mk">${got.has(k)?'<i title="Nagroda za obecność odebrana">✓</i>':''}${o&&o.w?`<i title="Wygrane">${o.w} W</i>`:''}${o&&o.d?`<i title="Remisy">${o.d} R</i>`:''}${o&&o.l?`<i title="Porażki">${o.l} P</i>`:''}${o&&o.ach.length?`<i title="Osiągnięcia">★ ${o.ach.length}</i>`:''}</div></button>`}
+    cells+=`<button class="${k===tk?'today':dt.getTime()<t0?'past':''}" data-act="calday" data-id="${k}" aria-pressed="${sk===k}" aria-label="${d} ${MONG[mo]}${ev?', '+ev.n:''}"><b class="num">${d}</b>${ev?`<span>${ev.n}</span>`:''}<div class="mk">${got.has(k)?'<i title="Nagroda za obecność odebrana">✓</i>':''}${o&&o.w?`<i title="Wygrane">${o.w} W</i>`:''}${o&&o.d?`<i title="Remisy">${o.d} R</i>`:''}${o&&o.l?`<i title="Porażki">${o.l} P</i>`:''}${o&&o.ach.length?`<i title="Wykonane zadania">★ ${o.ach.length}</i>`:''}</div></button>`}
   const [sy,sm,sd]=sk.split('-').map(Number),sdt=new Date(sy,sm-1,sd),sev=WEEK[sdt.getDay()],so=D[sk],hm=t=>new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   const claimed=L.last===tk,ci=claimed?(L.streak-1)%7:L.streak%7,wkd=evNow();
   return `<div class="cols"><section class="panel span"><h2>${MON[mo]} ${y} <span class="sub">${calOff?'':'bieżący miesiąc'}</span></h2><div class="in">
@@ -119,7 +132,7 @@ function vKalendarz(){
   <section class="panel"><h2>${WDN[sdt.getDay()]}, ${sd} ${MONG[sm-1]} <span class="num">${sy}</span></h2><div class="in">
   ${sev?`<div class="row"><div class="grow"><b>${sev.n}</b><div class="note">${sev.d} Gdzie: ${sev.w}.</div></div>${sk===tk?'<span class="tag on">trwa</span>':''}</div>`:'<p class="note">Zwykły dzień, bez wydarzenia tygodnia.</p>'}
   ${got.has(sk)?'<div class="kv"><span>Nagroda za obecność</span><b>odebrana</b></div>':''}
-  ${so&&so.ach.length?`<div><p class="note">Osiągnięcia</p>${so.ach.map(a=>`<div class="kv"><span>[${a.l+1}] ${a.n}</span><b class="num">+${fmt(a.eur)} €</b></div>`).join('')}</div>`:''}
+  ${so&&so.ach.length?`<div><p class="note">Wykonane zadania</p>${so.ach.map(a=>`<div class="kv"><span>[${a.l+1}] ${a.n}</span><b class="num">${esc(a.r)}</b></div>`).join('')}</div>`:''}
   ${so&&so.log.length?`<div><p class="note">Z życia klubu</p>${so.log.map(e=>`<div class="row"><div class="grow"><span class="tag">${hm(e.t)}</span> ${esc(e.m)}</div></div>`).join('')}</div>`:(sdt.getTime()<=t0?'<p class="note">Brak zapisanych zdarzeń klubu z tego dnia. Dziennik pamięta 40 ostatnich wpisów.</p>':'')}</div></section>
   <section class="panel"><h2>Nagroda za obecność <span class="num">seria ${L.streak}</span></h2><div class="in">
   <p class="note">Raz dziennie odbierz nagrodę. Każdy kolejny dzień z rzędu to następny stopień, a po siódmym cykl zaczyna się od nowa. Opuszczony dzień zeruje serię.</p>
@@ -348,7 +361,7 @@ function vStatystyki(){
   const w=POS[S.pos].w,eq=Object.values(S.items).map(id=>ITEM[id]).filter(Boolean),kv=(a,b,c)=>`<div class="kv ${c||''}"><span>${a}</span><b class="num">${b}</b></div>`;
   const av=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar),ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
   const C=S.club&&S.career.length?S.career[S.career.length-1]:null,cs=careerSum,f=form();
-  const sp=pspOn(),menu=`<section class="panel"><h2>Zawodnik</h2><nav class="vmenu" aria-label="Zawodnik"><button type="button" data-act="stattab" data-id="s" aria-pressed="${statTab!=='p'}"><span>Statystyki</span></button><button type="button" data-act="stattab" data-id="p" aria-pressed="${statTab==='p'}"><span>Sponsor</span><small>${sp?esc(sp.n):'brak'}</small></button><button type="button" data-act="gotab" data-id="kariera"><span>Kariera</span></button><button type="button" data-act="gotab" data-id="osiagniecia"><span>Osiągnięcia</span></button></nav></section>`;
+  const sp=pspOn(),menu=`<section class="panel"><h2>Zawodnik</h2><nav class="vmenu" aria-label="Zawodnik"><button type="button" data-act="stattab" data-id="s" aria-pressed="${statTab!=='p'}"><span>Statystyki</span></button><button type="button" data-act="stattab" data-id="p" aria-pressed="${statTab==='p'}"><span>Sponsor</span><small>${sp?esc(sp.n):'brak'}</small></button><button type="button" data-act="gotab" data-id="kariera"><span>Kariera</span></button><button type="button" data-act="gotab" data-id="osiagniecia"><span>Zadania i osiągnięcia</span></button></nav></section>`;
   if(statTab==='p')return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${sponsorView()}</div></div>`;
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols st2">
   <section class="panel"><h2>Informacje główne</h2><div class="in"><div class="idc">
@@ -648,7 +661,7 @@ function cityStatus(id){
   if(id==='praca')return fmt(jobRate(JOBS[bestJob()]))+' € za punkt energii';
   if(id==='dom')return house().n;
   if(id==='gwiazdy')return 'pokonane: '+starsWon()+' z '+STARS_N+' · dziś '+Math.max(0,STARS_DAY-(S.day.sd||0))+' z '+STARS_DAY;
-  if(id==='skaut'){const n=QUESTS.filter(q=>{const l=S.quests[q.id]||0;return l<q.t.length&&q.v()>=q.t[l]}).length;return n?'do odebrania: '+n:'wykonane: '+questDone()}
+  if(id==='skaut'){const n=QUESTS.filter(q=>{const l=S.quests[q.id]||0;return l<q.t.length&&q.v()>=q.t[l]}).length;return n?'zadania do odebrania: '+n:'lista zadań · wykonane: '+questDone()}
   if(id==='sklep')return 'masz: '+S.inv.length+' z '+ITEMS.filter(i=>!i.x).length;
   if(id==='bank')return fmt(bankBal())+' € na lokacie';
   if(id==='fabryka'){const P=S.pt,f=P?P.list.filter(p=>!p.on).length:0;return (P&&P.cur?'szyje się łatka':f?'wolne łatki: '+f:'łatki do sprzętu')+' · '+fmt(fabStock())+' € do odbioru'}
@@ -671,13 +684,7 @@ function vMiasto(){
     ${JOBS.slice().reverse().map(j=>{const ok=U>=j.req;return `<tr class="${j.i===jobSel?'me':''}"><td>${j.n}</td><td class="num">${fmt(j.req)}</td><td class="num">${fmt(jobRate(j))} €</td><td>${j.i===jobSel?'<span class="tag on">wybrana</span>':ok?`<button class="btn ghost" data-act="job" data-id="${j.i}">Wybierz</button>`:'<span class="tag">zablokowana</span>'}</td></tr>`}).join('')}</tbody></table></div></div></section></div>`;
   }
   if(cityTab==='gwiazdy')return `<div class="cols">${back}${starsView()}</div>`;
-  if(cityTab==='skaut'){
-    const tot=QUESTS.reduce((s,q)=>s+q.t.length,0);
-    return `<div class="cols">${back}<section class="panel span"><h2>Łowca talentów <span class="num">${questDone()} z ${tot}</span></h2><div class="in">
-    <p class="note">Łowca talentów zleca zadania o rosnącym poziomie trudności. Po spełnieniu wymagania odbierz nagrodę, a zadanie przejdzie na kolejny poziom. Każde wykonane zadanie daje też 1 losowanie karty.</p>
-    <div class="tbl"><table class="t1 tt"><thead><tr><th>Zadanie</th><th>Wymaganie</th><th>Nagroda</th><th></th></tr></thead><tbody>
-    ${QUESTS.map(q=>{const l=S.quests[q.id]||0,end=l>=q.t.length,v=q.v(),ok=!end&&v>=q.t[l];return `<tr class="${ok?'me':''}"><td><b>${q.n}</b><div class="note">poziom ${Math.min(l+1,q.t.length)} z ${q.t.length}</div></td><td class="num" style="white-space:normal">${end?'wszystkie poziomy wykonane':q.d()+': '+fmt(v)+' / '+fmt(q.t[l])}</td><td class="num">${end?'':qRew(q,l)}</td><td>${end?'<span class="tag on">ukończone</span>':ok?`<button class="btn" data-act="quest" data-id="${q.id}">Odbierz</button>`:'<span class="tag">w toku</span>'}</td></tr>`}).join('')}</tbody></table></div></div></section></div>`;
-  }
+  if(cityTab==='skaut'){cityTab=null;achTab='n';achCat='';goTab('osiagniecia');return vOsiagniecia()}
   if(cityTab==='dom'){
     const hi=S.house||0,H=house(),U=um(),rl=REST_MAX-(S.day.rest||0);
     return `<div class="cols">${back}<section class="panel"><h2>Mój dom <span>${H.n}</span></h2><div class="in"><div class="kvs"><div class="kv"><span>Czas treningu</span><b class="num">${Math.round(tMs()/1000)} s</b></div><div class="kv"><span>Skrócenie treningu</span><b class="num">${Math.round(H.cut*100)}%</b></div><div class="kv"><span>Odpoczynek</span><b class="num">+${H.rest} energii</b></div></div>
@@ -1026,7 +1033,7 @@ function applyState(r,quiet){
   if(fx.ld)lastDraw=fx.ld.map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
   if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;
   if(fx.kLast){kLast=fx.kLast.map(x=>({c:KCARDS.find(c=>c.no===x.c),isNew:!!x.n})).filter(x=>x.c);kSel=fx.kSel}
-  if(!S.ach)S.ach={};ensureTrain();ensureClub();
+  ensureTrain();ensureClub();
   if(quiet)syncWait=due()?Math.min(30000,syncWait*2):2500;else syncWait=2500;
   if(r.nav)goClub(r.nav);
   // Odświeżenie w tle nie przerysowuje ekranu, gdy gracz coś wpisuje albo ogląda mecz na żywo
@@ -1112,7 +1119,7 @@ async function enter(){
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
 const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
-  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobSel<0?bestJob():jobSel,stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
