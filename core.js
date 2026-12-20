@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=22;
+const CORE_V=23;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -777,10 +777,13 @@ const CLUB_UM=100;
 // Nagrody z bazy (mecze ligi i pucharu, koniec sezonu). Każda ma numer; gracz pamięta ostatni odebrany, więc żadna nie wpadnie dwa razy.
 // Kwota to mnożnik stawki z najlepszej dostępnej pracy, więc rośnie razem z graczem. Mecz dopisuje się też do statystyk kariery.
 function inboxApply(rows){
-  ensureTrain();let n=0,eur=0,pot=0,los=0,last='';const num=(x,mx)=>Math.max(0,Math.min(mx,Math.floor(+x||0)));
+  ensureTrain();let n=0,eur=0,pot=0,los=0,last='',mails=0;const num=(x,mx)=>Math.max(0,Math.min(mx,Math.floor(+x||0)));
   for(const r of Array.isArray(rows)?rows.slice(0,60):[]){
     let club='';const id=r&&+r.id,d=r&&r.d&&typeof r.d==='object'?r.d:{};if(!Number.isInteger(id)||id<=(S.rwId||0))continue;S.rwId=id;
-    const e=Math.round(num(d.w,5000)*wage()/100)*100,p=num(d.pot,50),l=num(d.los,10);S.eur+=e;S.pot+=p;if(l)addDraw(l);eur+=e;pot+=p;los+=l;
+    const msg=d.k==='msg',e=Math.round(num(d.w,5000)*wage()/100)*100+(msg?0:num(d.eur,1e12)),p=num(d.pot,50),l=num(d.los,10);S.eur+=e;
+    // pensje: stała kwota w euro dla zawodnika (pole eur wyżej) i odpis z budżetu klubu właściciela
+    if(d.bud&&S.club&&!msg){ensureClub();S.club.budget=Math.max(0,S.club.budget+Math.max(-1e12,Math.min(1e12,Math.round(+d.bud||0))))}
+    if(msg){mails++;last='Nowa wiadomość od: '+String(d.from||'gracz').slice(0,24)+'.';n++;continue}S.pot+=p;if(l)addDraw(l);eur+=e;pot+=p;los+=l;
     // przyjęcie do klubu innego gracza albo odejście z niego: zawodnik bez własnego klubu dostaje wpis w karierze
     if('team' in d){
       if(d.team&&typeof d.team==='object'&&!S.club){const nm=cleanName(String(d.team.n||''),3);if(nm){ensureCareer();if(S.team){const O=cur();if(O&&!O.to)O.to=now()}S.team={n:nm,lg:String(d.team.lg||'').slice(0,2)};S.career.push(newEntry(nm))}}
@@ -801,7 +804,7 @@ function inboxApply(rows){
     if(typeof d.t==='string'){last=d.t.slice(0,140);if(S.club){ensureClub();clubLog(['win','loss','draw','info'].includes(d.k)?d.k:'info',last+(e?' Premia '+fmt(e)+' €.':'')+club)}}
     n++;
   }
-  if(n)toast((n===1?last+' Premia '+fmt(eur)+' €':'Nowe wyniki i nagrody: '+n+'. Premie razem '+fmt(eur)+' €')+(pot?', talent +'+pot:'')+(los?', losowania kart +'+los:'')+'.');
+  if(n){const ex=(pot?', talent +'+pot:'')+(los?', losowania kart +'+los:'');toast(n===1?last+(eur||ex?' Na konto '+fmt(eur)+' €'+ex+'.':''):'Nowe w poczcie: '+n+(mails?' (wiadomości od graczy: '+mails+')':'')+'.'+(eur||ex?' Na konto razem '+fmt(eur)+' €'+ex+'.':''))}
   return n;
 }
 // Opłata naliczona przez bazę (na przykład powiększenie kadry klubu): w stawkach z najlepszej pracy albo w euro.

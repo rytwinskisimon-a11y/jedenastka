@@ -144,7 +144,7 @@ async function api(uid: string, args: unknown[]): Promise<any> {
   if (changed && !(await saveRow(uid, row, r.state, now, r.card))) return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
   const res = await call(true);
   if (!res.ok) return { ok: false, err: res.err ?? "Nie udało się wykonać akcji.", now };
-  return { ok: true, state: r.view, toasts: [...(r.toasts ?? []), ...(res.msg ? [String(res.msg)] : [])], nav: null, fx: {}, now, v: G.CORE_V,
+  return { ok: true, state: r.view, toasts: [...(r.toasts ?? []), ...(res.msg ? [String(res.msg)] : [])], nav: null, fx: {}, now, v: G.CORE_V, data: res.data ?? null,
     lg: await lgInfo(uid, typeof arg.lg === "string" ? arg.lg : undefined, true) };
 }
 // Zapis stanu gracza z kontrolą wersji. Zwraca false, gdy w międzyczasie zapis zmienił się gdzie indziej.

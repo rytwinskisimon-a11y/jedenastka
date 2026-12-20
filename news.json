@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Poczta, kontrakty i pensje",
+  "x": "Zawodnik w klubie innego gracza podpisuje kontrakt do końca sezonu i dostaje codzienną pensję z budżetu klubu. W nowej zakładce Poczta są wiadomości od gry i od innych graczy."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Klub: stadion, budynki i finanse",
   "x": "Mecze ligi zasilają budżet klubu: bilety z meczów u siebie, sklep kibica i sponsor. Stadion ma 15 poziomów, a sześć budynków klubowych po 10. Koszty i wpływy rosną razem z rozwojem gracza."
  },
