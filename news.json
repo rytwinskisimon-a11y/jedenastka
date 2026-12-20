@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Klub: stadion, budynki i finanse",
+  "x": "Mecze ligi zasilają budżet klubu: bilety z meczów u siebie, sklep kibica i sponsor. Stadion ma 15 poziomów, a sześć budynków klubowych po 10. Koszty i wpływy rosną razem z rozwojem gracza."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Sparingi i przekazanie klubu",
   "x": "Wrócił sparing na żądanie: trzy dziennie, po 10 energii. Gdy właściciel odchodzi, klub przejmuje najlepszy zawodnik kadry. Gole w statystykach kariery zgadzają się ze strzelcami pod meczem."
  },

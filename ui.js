@@ -1062,6 +1062,37 @@ function vPuchar(){
 }
 // Sparing: mecz towarzyski z drużyną komputera, na żądanie. Trwający albo właśnie zakończony mecz pokazuje stary ekran meczu.
 let sparShow=false;
+// Klub: stadion, budynki i finanse. Koszty i wpływy liczą się w stawkach (płaca za punkt energii w najlepszej pracy), więc rosną razem z graczem.
+function clubKv(a,b){return `<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`}
+function stadView(){
+  const K=S.club,cap=stCap(),att=Math.round(Math.min(cap,K.fans)),mx=K.st>=15,cost=stCost();
+  return `<section class="panel span"><h2>Stadion <span class="num">poziom ${K.st} z 15</span></h2><div class="in">
+  <p class="lead">Im większy stadion, tym więcej widzów na meczu u siebie i tym większy wpływ z biletów do budżetu klubu. Mecz u siebie masz raz dziennie, drugi tego dnia grasz na wyjeździe.</p>
+  <div class="rewg">${clubKv('Pojemność',fmt(cap)+' miejsc')}${clubKv('Kibice klubu',fmt(K.fans))}${clubKv('Widzów na meczu',fmt(att))}${clubKv('Zapełnienie',Math.round(att/cap*100)+'%')}${clubKv('Wpływ z meczu u siebie',fmt(homeInc())+' €')}${clubKv('Budżet klubu',fmt(K.budget)+' €')}</div>
+  <div class="bar"><i style="width:${Math.min(100,att/cap*100)}%"></i></div>
+  ${mx?'<p class="note">Stadion ma najwyższy poziom.</p>':`<div class="row"><div class="grow"><b>Rozbudowa do poziomu ${K.st+1}</b><div class="note">${fmt(stCap(K.st+1))} miejsc · przy pełnych trybunach ${fmt(Math.round(stCap(K.st+1)*.015*wage()*(1+.05*bld('b'))/10)*10)} € z meczu</div></div><button class="btn" data-act="stUp" ${K.budget>=cost?'':'disabled'}>Rozbuduj za ${fmt(cost)} €</button></div>`}
+  <h3 class="sec">Poziomy stadionu</h3>
+  <div class="tbl"><table class="t1 tt trt lgt"><thead><tr><th>Poziom</th><th>Pojemność</th><th>Pełne trybuny dają</th><th>Koszt rozbudowy</th></tr></thead><tbody>${Array.from({length:15},(_,i)=>i+1).map(l=>`<tr class="${l===K.st?'rec':l<K.st?'done':''}"><td class="num">${l}.</td><td>${fmt(stCap(l))} miejsc</td><td class="num">${fmt(Math.round(stCap(l)*.015*wage()*(1+.05*bld('b'))/10)*10)} €</td><td class="num">${l<=K.st?'zbudowany':fmt(Math.round(60*(l-1)*(l-1)*wage()/100)*100)+' €'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Kibiców przybywa po wygranych (3% i 40 osób) i remisach (1% i 10 osób), a ubywa 1% po porażkach. Klub może mieć najwyżej o 30% więcej kibiców niż miejsc na stadionie, więc większy stadion pozwala też urosnąć kibicom. Dział marketingu przyspiesza przyrost kibiców i podnosi wpływy z biletów. Kwoty w tabeli zależą od Twojej stawki (teraz ${fmt(wage())} € za punkt energii).</p></div></section>`;
+}
+function bldView(){
+  const K=S.club,now1={a:l=>'+'+2*l+'% siły drużyny',b:l=>'+'+5*l+'% z biletów, +'+10*l+'% przyrostu kibiców',c:l=>'forma wraca o '+5*l+'% szybciej',d:l=>'+'+3*l+'% potencjału zawodników komputera',e:l=>fmt(Math.round(6*l*wage()/10)*10)+' € po każdym meczu',f:l=>'+'+10*l+'% od sponsora'};
+  return `<section class="panel span"><h2>Budynki klubowe <span class="num">budżet ${fmt(K.budget)} €</span></h2><div class="in">
+  <p class="lead">Sześć budynków po 10 poziomów. Każdy poziom działa od razu i na stałe. Płacisz z budżetu klubu, a budżet zasilają bilety, sklep kibica, sponsor i Twoje wpłaty.</p>
+  ${Object.keys(BLD).map(k=>{const l=bld(k),mx=l>=BLD_MAX,c=bldCost(k);return `<div class="row"><div class="grow"><b>${BLD[k].n} <span class="tag ${l?'on':''}">poziom ${l} z ${BLD_MAX}</span></b><div class="note">${BLD[k].d}. Teraz: ${l?now1[k](l):'brak'}${mx?'':' · po rozbudowie: '+now1[k](l+1)}</div><div class="bar"><i style="width:${l/BLD_MAX*100}%"></i></div></div>${mx?'<span class="tag on">maksimum</span>':`<button class="btn" data-act="bld" data-id="${k}" ${K.budget>=c?'':'disabled'}>Rozbuduj za ${fmt(c)} €</button>`}</div>`}).join('')}
+  <p class="note">Koszt poziomu rośnie z kwadratem poziomu i z Twoją stawką (teraz ${fmt(wage())} € za punkt energii): pierwszy poziom ośrodka treningowego to 40 stawek, dziesiąty 4000. Droższe budynki kosztują półtora raza albo dwa razy tyle.</p></div></section>`;
+}
+function finView(){
+  const K=S.club,sp=K.sponsor,of=sponsorOffers(),shop=Math.round(6*bld('e')*wage()/10)*10;
+  return `<section class="panel span"><h2>Finanse i sponsor <span class="num">budżet ${fmt(K.budget)} €</span></h2><div class="in">
+  <div class="rewg">${clubKv('Budżet klubu',fmt(K.budget)+' €')}${clubKv('Ostatni mecz dał',fmt(K.lastInc||0)+' €')}${clubKv('Bilety, mecz u siebie',fmt(homeInc())+' €')}${clubKv('Sklep kibica, każdy mecz',fmt(shop)+' €')}${clubKv('Sponsor, każdy mecz',sp?fmt(sp.pay)+' €':'brak')}${clubKv('Sponsor, za wygraną',sp&&sp.win?'+'+fmt(sp.win)+' €':'brak')}</div>
+  <h3 class="sec">Wpłata do budżetu</h3>
+  <form class="form" id="donform"><label class="field">Kwota z Twojego konta (masz ${fmt(S.eur)} €)<input id="f-don" type="number" min="1" max="${Math.floor(S.eur)}" step="1" inputmode="numeric" placeholder="euro"></label><button class="btn" type="submit">Wpłać do budżetu klubu</button></form>
+  <p class="note">Budżet klubu jest osobny od Twoich euro. Wpłaty idą tylko w jedną stronę: z budżetu opłacasz stadion, budynki, kadrę i trening zgrania.</p>
+  <h3 class="sec">Sponsor klubu <span class="num">${sp?'jeszcze '+sp.left+' meczów':'brak umowy'}</span></h3>
+  ${sp?`<div class="row"><div class="grow"><b>${esc(sp.n)}</b><div class="note">${fmt(sp.pay)} € po każdym meczu ligi i pucharu${sp.win?', dodatkowo '+fmt(sp.win)+' € za wygraną':''}. Nową umowę podpiszesz, gdy ta się skończy.</div></div><span class="tag on">umowa trwa</span></div>`:of.map((o,i)=>`<div class="row"><div class="grow"><b>${esc(o.n)}</b><div class="note">${fmt(o.pay)} € po każdym meczu${o.win?', dodatkowo '+fmt(o.win)+' € za wygraną':''} · umowa na ${o.left} meczów</div></div><button class="btn" data-act="signSp" data-id="${i}">Podpisz</button></div>`).join('')}
+  <p class="note">Oferty rosną z liczbą kibiców (do trzech razy przy 40 tysiącach) i z poziomem lóż biznesowych. Kwoty zapisują się w dniu podpisania, więc przy szybkim rozwoju lepiej brać krótsze umowy.</p></div></section>`;
+}
 function vMecz(){
   const M=S.match;if(S.club&&S.lg&&M&&!M.done)sparShow=true;
   if(S.club&&S.lg&&M&&sparShow){clubTab='m';return vKlub()}
@@ -1125,7 +1156,7 @@ function vKlub(){
   const tabs=G.t.length>1?`<section class="panel"><h2>${{klub:'Menu',liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>${tab==='klub'?`<section class="panel"><h2>Inne</h2>${vm([['l','Tabela ligi',MYN?LGN[MYN.lg]:''],['t','Terminarz'],['r','Puchar kraju'],['eu','Puchary europejskie']],'Inne')}</section>`:''}`:'';
   const NR=L.t.length-1,ZK=zoneK(),opp=L.t[1+(L.round%NR)],kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
   let body;
-  if(clubTab==='sk'){body=skSplit();}else if(clubTab==='pir'){body=pirView();}else if(clubTab==='eu'){body=euView();}else if(clubTab==='pm'){body=mgrView();}else if(clubTab==='kt'){body=tcView();}else if(clubTab==='kk'){body=kkView();}else if(clubTab==='m'){
+  if(clubTab==='s'){body=stadView();}else if(clubTab==='bd'){body=bldView();}else if(clubTab==='fi'){body=finView();}else if(clubTab==='sk'){body=skSplit();}else if(clubTab==='pir'){body=pirView();}else if(clubTab==='eu'){body=euView();}else if(clubTab==='pm'){body=mgrView();}else if(clubTab==='kt'){body=tcView();}else if(clubTab==='kk'){body=kkView();}else if(clubTab==='m'){
     const M=S.match;
     if(!M)body=`<section class="panel span"><h2>Mecz</h2><div class="in"><p class="note">Nie rozegrano jeszcze meczu. Zacznij go przyciskiem „Zagraj mecz” w zakładce Klub.</p></div></section>`;
     else body=`<section class="panel span"><h2>${M.done?'Ostatni mecz':'Mecz na żywo'} <span class="sub">${M.type==='gw'?'mecz z drużyną gwiazd':M.type==='spar'?'sparing':M.type==='eu'?(ECUP[M.eid]||ECUP.e).n+', '+(CUP[M.cr]||CUP[0]).n:M.type==='cup'?'Puchar Krajowy, '+(CUP[M.cr]||CUP[0]).n:'liga, kolejka '+(M.r+1)}</span></h2><div class="in"><div id="mlive">${matchInner()}</div>
@@ -1222,7 +1253,7 @@ function vKlub(){
   }
   return tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
 }
-const CLUBNAV={klub:{t:[['g','Przegląd'],['sk','Skład i taktyka'],['z','Zawodnicy'],['s','Stadion i sponsor'],['pm','Zarząd'],['kt','Karty taktyczne'],['kk','Karty klubowe']]},
+const CLUBNAV={klub:{t:[['g','Przegląd'],['s','Stadion'],['bd','Budynki klubowe'],['fi','Finanse i sponsor'],['sk','Skład i taktyka'],['z','Zawodnicy'],['pm','Zarząd'],['kt','Karty taktyczne'],['kk','Karty klubowe']]},
   mecz:{t:[['m','Mecz']]},
   liga:{t:[['l','Tabela'],['t','Terminarz'],['pir','Ligi polskie'],['k','Kluby'],['f','Szukaj zawodnika']],x:['c','p']},
   rozgrywki:{t:[['r','Puchar Krajowy i sparingi'],['eu','Puchary europejskie']]}};
