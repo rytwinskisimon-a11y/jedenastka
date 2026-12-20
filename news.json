@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Finanse klubu krok po kroku",
+  "x": "Zakładka Finanse pokazuje etap rozwoju klubu, skąd i kiedy wpływają pieniądze, co najbardziej podniesie wpływy i po ilu meczach się zwróci oraz kiedy kończy się umowa sponsora i przy ilu kibicach rosną oferty."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Nowy profil klubu",
   "x": "Profil klubu ma teraz ten sam układ co profil zawodnika: herb, liga i miejsce w tabeli do kliknięcia, trzy najbliższe mecze oraz zakładki Kadra, Mecze i Tytuły."
  },
