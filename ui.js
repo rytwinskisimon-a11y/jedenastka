@@ -1670,3 +1670,11 @@ async function start(){
   if(session)enter();else showAuth();
 }
 start();
+// Menu po lewej zawsze prowadzi na główny ekran sekcji. Kliknięcie „Klub” z dowolnej podstrony klubu wraca do Przeglądu,
+// także wtedy, gdy adres strony się nie zmienia.
+document.addEventListener('click',e=>{
+  const a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a||!S||a.closest('#view'))return;
+  const h=a.getAttribute('href').slice(1);if(!VIEWS[h])return;
+  if(h==='klub')clubTab='g';else if(h==='liga'){lgTab='t';lgOld=false}else if(h==='rozgrywki')cupTab='k';else if(h==='toplisty'){topSel='';topTab='um'}else if(h==='miasto')cityTab=null;else if(h==='mecz')sparShow=false;
+  if(location.hash.slice(1)===h){e.preventDefault();render();window.scrollTo(0,0)}
+});
