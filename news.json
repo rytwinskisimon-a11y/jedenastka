@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Czat ogólny i regulamin",
+  "x": "W sekcji Zawodnik jest czat wszystkich graczy z minutą przerwy między wiadomościami i odliczaniem. Zasady czatu i roboczy regulamin gry są dostępne z zakładki Czat."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Poczta, kontrakty i pensje",
   "x": "Zawodnik w klubie innego gracza podpisuje kontrakt do końca sezonu i dostaje codzienną pensję z budżetu klubu. W nowej zakładce Poczta są wiadomości od gry i od innych graczy."
  },

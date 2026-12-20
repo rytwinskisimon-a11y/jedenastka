@@ -1150,7 +1150,23 @@ function vPoczta(){
   <div class="cols"><section class="panel span"><h2>Poczta <span class="num">${MAIL?MAIL.length:''}</span></h2><div class="in">${contractBox()}${ME?'<h3 class="sec">Wiadomości</h3>':''}${!MAIL?'<p class="empty">Wczytuję pocztę.</p>':list?`<div class="evt">${list}</div>`:'<p class="empty">Skrzynka jest pusta. Trafią tu wyniki meczów, kontrakty, pensje i wiadomości od graczy.</p>'}${REPORTS?`<h3 class="sec">Zgłoszone wiadomości <span class="num">${REPORTS.length}</span></h3>${REPORTS.length?`<div class="evt">${REPORTS.map(x=>`<div class="ev loss"><time>${LGD.format(x.at)}, ${LGT.format(x.at)}</time><span><b>${esc(x.from||'')}</b> do <b>${esc(x.to||'')}</b>: ${esc(x.t||'')}</span></div>`).join('')}</div>`:'<p class="note">Nikt nie zgłosił żadnej wiadomości. Tę listę widzi tylko administrator.</p>'}`:''}</div></section></div></div>`;
 }
 // Czat ogólny. Wpisy czytamy prosto z bazy (co kilka sekund, gdy zakładka jest otwarta), wysyłamy przez serwer gry, który pilnuje minuty przerwy.
-let CHAT=null,chatAt=0;
+let CHAT=null,chatAt=0,chatSent=0;
+// Ile sekund zostało do następnej wiadomości: liczone od własnego ostatniego wpisu na czacie albo od chwili wysłania
+function chatWait(){let last=chatSent;for(const m of CHAT||[])if(PID&&m.pid===PID)last=Math.max(last,new Date(m.at).getTime()-clockFix);return Math.max(0,Math.ceil((last+60000-Date.now())/1000))}
+function chatTick(){const b=document.getElementById('chatsend'),n=document.getElementById('chatwait');if(!b)return;const w=chatWait();b.disabled=w>0;b.textContent=w>0?'Za '+w+' s':'Wyślij';if(n)n.textContent=w>0?'Następną wiadomość wyślesz za '+w+' s.':'Możesz pisać.'}
+setInterval(chatTick,1000);
+const RULES=['Szanuj innych graczy. Bez obrażania, gróźb, nękania i mowy nienawiści.','Bez wulgaryzmów, treści erotycznych i brutalnych.','Bez spamu, reklam, linków i handlu kontami.','Nie podawaj haseł ani danych osobowych, swoich i cudzych.','Nie podszywaj się pod administratora ani innych graczy.','Te same zasady dotyczą wiadomości prywatnych, nazw, opisów i herbów klubów oraz avatarów.','Za złamanie zasad administrator może usunąć treść, wyciszyć gracza na czacie albo zablokować konto.'];
+function vRegulamin(){
+  const sec=(t,a)=>`<h3 class="sec">${t}</h3><ol class="reg">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  return `<section class="panel" style="max-width:920px"><h2>Regulamin gry <span class="num">projekt, wersja z 20.12.2026</span></h2><div class="in">
+  <p class="lead">To roboczy regulamin na czas testów. Przed zaproszeniem graczy właściciel gry powinien uzupełnić dane administratora i kontakt oraz dać całość do sprawdzenia prawnikowi.</p>
+  ${sec('1. Gra i konto',['Jedenastka to darmowa gra przeglądarkowa o karierze piłkarza. Do gry potrzebne jest konto założone na adres e-mail.','Jedna osoba prowadzi jedno konto. Konta nie wolno sprzedawać, pożyczać ani udostępniać.','Gracz odpowiada za swoje hasło. Administrator nigdy o nie nie prosi.','Nazwa piłkarza i klubu nie może być wulgarna, obraźliwa ani podszywać się pod inną osobę lub prawdziwy klub.'])}
+  ${sec('2. Uczciwa gra',['Zabronione jest używanie botów, skryptów i błędów gry dla zysku. Znaleziony błąd zgłoś administratorowi.','Zabronione jest zakładanie dodatkowych kont, żeby pomagać kontu głównemu.','Wynik każdej akcji liczy serwer. Administrator może cofnąć korzyści zdobyte nieuczciwie.'])}
+  ${sec('3. Czat, wiadomości i treści graczy',RULES)}
+  ${sec('4. Moderacja',['Każdy wpis na czacie i każdą wiadomość można zgłosić przyciskiem „zgłoś”.','Administrator może usunąć treść, wyciszyć gracza na czacie na czas określony albo zablokować konto przy poważnych lub powtarzających się naruszeniach.','Od decyzji można się odwołać, pisząc na adres kontaktowy administratora.'])}
+  ${sec('5. Dane i zmiany',['Gra przechowuje adres e-mail konta oraz stan gry. Adresu e-mail nie widzą inni gracze. Szczegóły opisze polityka prywatności.','Gra jest w fazie testów: zasady, ceny i nagrody mogą się zmieniać, a postęp może zostać wyzerowany, o czym administrator uprzedzi w aktualnościach.','Zmiany regulaminu są ogłaszane w aktualnościach. Dalsza gra po zmianie oznacza jej akceptację.'])}
+  <p class="note">Administrator gry i adres kontaktowy: do uzupełnienia przez właściciela gry.</p></div></section>`;
+}
 function chatHtml(){
   const adm=REPORTS!==null;
   return (CHAT||[]).map(m=>`<div class="ev info"><time>${LGT.format(new Date(m.at))}</time><span><button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>: ${esc(m.body)} <button class="lnk cm" type="button" data-act="lgapi" data-id="chatrep|${m.id}|">zgłoś</button>${adm?` <button class="lnk cm" type="button" data-act="lgapi" data-id="chatdel|${m.id}|">usuń</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|60|${m.pid}">wycisz 1 h</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|1440|${m.pid}">wycisz 24 h</button>`:''}</span></div>`).join('')||'<p class="empty">Nikt jeszcze nic nie napisał. Zacznij rozmowę.</p>';
@@ -1162,9 +1178,9 @@ function chatLoad(){
 setInterval(()=>{if(S&&tab==='czat'&&Date.now()-chatAt>7000)chatLoad()},2000);
 function vCzat(){
   if(!CHAT||Date.now()-chatAt>7000)chatLoad();setTimeout(()=>{const el=document.getElementById('chatlist');if(el)el.scrollTop=el.scrollHeight},0);
-  return `<div class="trn"><div class="trside"><section class="panel"><h2>Czat ogólny</h2><div class="in pside"><p class="note">Rozmowa wszystkich graczy. Po wysłaniu wiadomości jest minuta przerwy. Do 200 znaków, bez linków. Nie podawaj haseł ani danych osobowych. Wpis łamiący zasady zgłosisz przyciskiem „zgłoś”, a administrator może go usunąć i wyciszyć autora.</p></div></section></div>
+  return `<div class="trn"><div class="trside"><section class="panel"><h2>Czat ogólny</h2><div class="in pside"><p class="lead" id="chatwait">${chatWait()?'Następną wiadomość wyślesz za '+chatWait()+' s.':'Możesz pisać.'}</p><p class="note">Rozmowa wszystkich graczy. Po wysłaniu wiadomości jest minuta przerwy. Do 200 znaków, bez linków.</p></div></section><section class="panel"><h2>Zasady czatu</h2><div class="in pside"><ol class="reg">${RULES.map(x=>`<li>${x}</li>`).join('')}</ol><a class="btn ghost" href="#regulamin">Cały regulamin gry</a></div></section></div>
   <div class="cols"><section class="panel span"><h2>Czat <span class="num">${CHAT?CHAT.length+' ostatnich wpisów':''}</span></h2><div class="in"><div class="evt chatl" id="chatlist">${CHAT?chatHtml():'<p class="empty">Wczytuję czat.</p>'}</div>
-  <form class="form" id="chatform"><input id="f-chat" type="text" maxlength="200" autocomplete="off" placeholder="Napisz wiadomość" aria-label="Wiadomość na czat"><button class="btn" type="submit">Wyślij</button></form></div></section></div></div>`;
+  <form class="form" id="chatform"><input id="f-chat" type="text" maxlength="200" autocomplete="off" placeholder="Napisz wiadomość" aria-label="Wiadomość na czat"><button class="btn" type="submit" id="chatsend" ${chatWait()?'disabled':''}>${chatWait()?'Za '+chatWait()+' s':'Wyślij'}</button></form></div></section></div></div>`;
 }
 function vMecz(){
   const M=S.match;if(S.club&&S.lg&&M&&!M.done)sparShow=true;
@@ -1418,7 +1434,7 @@ function euView(){
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
-const VIEWS={czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,liga:vLigaRoute,rozgrywki:vPuchar},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+const VIEWS={regulamin:vRegulamin,czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,liga:vLigaRoute,rozgrywki:vPuchar},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
@@ -1652,7 +1668,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='donform')srv('donate',+val('f-don')||0);
   else if(f.id==='pidform')srv('api','find',{name:val('f-pid'),lg:lgSel});
   else if(f.id==='descform')srv('api','descr',{text:val('f-desc'),lg:lgSel});
-  else if(f.id==='chatform'){const t=val('f-chat');if(t.trim()){chatAt=0;srv('api','chat',{text:t,lg:lgSel})}}
+  else if(f.id==='chatform'){const t=val('f-chat');if(t.trim()&&!chatWait()){chatAt=0;srv('api','chat',{text:t,lg:lgSel}).then(ok=>{if(ok){chatSent=Date.now();chatLoad();chatTick()}})}}
   else if(f.id==='mailform'){mailTo=val('f-mto');mailTry=0;mailAt=0;srv('api','msg',{name:val('f-mto'),text:val('f-mtx'),lg:lgSel})}
   else if(f.id==='posform')srv('pos',val('f-newpos'));
   else if(f.id==='cxform')srv('cx',val('f-cxc'),val('f-cxr'));
