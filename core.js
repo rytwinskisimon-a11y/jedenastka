@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=7;
+const CORE_V=8;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -342,6 +342,17 @@ function reroll(){
 }
 const BUY_MAX=5,CARD={um:.5,pot:1,en:30,eur:50,los:.6,one:{um:.25,en:10,eur:20},star:3,starPot:2,draw:80};
 function wage(){return jobRate(JOBS[bestJob()])}
+// Sponsor zawodnika: kontrakt na 7 dni, cała kwota od razu. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
+// Kwota to równowartość określonej liczby energii przepracowanej w najlepszej dostępnej pracy, więc rośnie razem z graczem.
+const PSP=[['Warzywniak Burak',250,150,'#8a2346'],['Myjnia Bąbel',2000,250,'#2a7fb8'],['Meble Sęk',10000,400,'#8a5a2b'],['Radio Trybuna',50000,600,'#c7462e'],['Napoje Źródło',200000,800,'#1f8a70'],['Bank Skarbonka',1000000,1000,'#b8860b'],['Linie Bocian',3000000,1200,'#3d4fb8']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3]})),PSP_DAYS=7;
+function pspVal(i){return Math.round(PSP[i].k*wage()/100)*100}
+function pspOn(){return S.psp&&now()<S.psp.until?S.psp:null}
+function pspSign(i){
+  ensureTrain();const o=PSP[i];if(!o)return;
+  if(pspOn())return toast('Masz już sponsora. Nowy kontrakt podpiszesz, gdy obecny wygaśnie.');
+  if(um()<o.req)return toast(o.n+' podpisuje kontrakty od '+fmt(o.req)+' um z treningu.');
+  const v=pspVal(i);S.eur+=v;S.psp={i,n:o.n,val:v,at:now(),until:now()+PSP_DAYS*864e5};S.pspN=(S.pspN||0)+1;toast('Kontrakt podpisany: '+o.n+'. Na konto wpływa '+fmt(v)+' €.');
+}
 function drawPrice(n){return Math.round(CARD.draw*wage()*(n>=5?4.5:1)/100)*100}
 function buyMax(){return BUY_MAX+(evToday('cards')?3:0)}
 function buyLeft(){ensureTrain();return Math.max(0,buyMax()-(S.day.buy||0))}
@@ -925,6 +936,7 @@ const ACT={
   ptOn:{v:a=>isInt(a[0],1,1e9)&&own(ITEM,a[1]),f:a=>ptOn(a[0],a[1])},
   ptOff:{v:a=>isInt(a[0],1,1e9),f:a=>ptOff(a[0])},
   buyNici:{f:()=>buyNici()},
+  pspSign:{v:a=>isInt(a[0],0,PSP.length-1),f:a=>pspSign(a[0])},
   bankIn:{v:a=>isNum(a[0]),f:a=>bankIn(a[0])},
   bankAll:{f:()=>bankIn(S.eur)},
   bankOut:{v:a=>a[0]==null||isNum(a[0]),f:a=>bankOut(a[0]==null?undefined:a[0])},
