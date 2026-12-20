@@ -708,7 +708,7 @@ function pvpClaim(d){
   if(S.pvpClaimed===d.wk)return 'Nagroda za zeszły tydzień jest już odebrana.';
   if(!(d.rank>=1)||!(d.pts>=1))return 'W zeszłym tygodniu nie zdobyłeś punktów w pojedynkach.';
   const r=pvpRank(d.rank,d.pts);addDraw(r.los);S.pot+=r.pot;S.pvpClaimed=d.wk;
-  toast('Ranking pojedynków, miejsce '+d.rank+': '+pl(r.los,LOS)+' kart i +'+r.pot+' talentu.');return {};
+  toast('Ranking pojedynków, miejsce '+d.rank+': '+pl(r.los,LOS)+(r.los===1?' karty':' kart')+' i +'+r.pot+' talentu.');return {};
 }
 // Wejście dla serwera: działania, do których potrzebne są dane innych graczy. Te dane podaje wyłącznie serwer, nigdy przeglądarka.
 function pvpServe(op,state,data,t){
