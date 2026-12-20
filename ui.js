@@ -763,7 +763,8 @@ function vKlub(){
   ensureClub();
   const L=S.lg,K=S.club;L.t[0].s=strength();
   const G=CLUBNAV[tab]||CLUBNAV.klub;if(!G.t.some(x=>x[0]===clubTab)&&!(G.x||[]).includes(clubTab))clubTab=G.t[0][0];
-  const tabs=G.t.length>1?`<div class="seg span" role="group" aria-label="Sekcje">${G.t.map(t=>`<button class="btn ghost" data-act="ctab" data-id="${t[0]}" aria-pressed="${clubTab===t[0]}">${t[1]}</button>`).join('')}</div>`:'';
+  const vm=(list,lab)=>`<nav class="vmenu" aria-label="${lab}">${list.map(t=>`<button type="button" data-act="ctab" data-id="${t[0]}" aria-pressed="${clubTab===t[0]}"><span>${t[1]}</span>${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('')}</nav>`;
+  const tabs=G.t.length>1?`<section class="panel"><h2>${{klub:'Menu',liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>${tab==='klub'?`<section class="panel"><h2>Inne</h2>${vm([['m','Mecz',S.match&&!S.match.done?'trwa':''],['l','Tabela ligi',L.level+'. liga'],['t','Terminarz'],['r','Puchar Krajowy'],['eu','Puchary europejskie']],'Inne')}</section>`:''}`:'';
   const NR=L.t.length-1,ZK=zoneK(),opp=L.t[1+(L.round%NR)],kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
   let body;
   if(clubTab==='sk'){body=skSplit();}else if(clubTab==='pir'){body=pirView();}else if(clubTab==='eu'){body=euView();}else if(clubTab==='pm'){body=mgrView();}else if(clubTab==='kt'){body=tcView();}else if(clubTab==='kk'){body=kkView();}else if(clubTab==='m'){
@@ -835,16 +836,22 @@ function vKlub(){
     ${(S.lgHist||[]).length?`<section class="panel span"><h2>Historia ligi</h2><div class="in"><div class="tbl"><table><thead><tr><th>Sezon</th><th>Twój klub</th><th>Liga</th><th>Mistrz ligi</th><th>Twoje miejsce</th></tr></thead><tbody>${S.lgHist.map(x=>`<tr class="${x.place===1?'me':''}"><td class="num">${x.no}</td><td>${esc(x.club)}</td><td class="num">${x.level}. liga</td><td class="num">${esc(x.champ)}</td><td class="num">${x.place} z ${x.n}</td></tr>`).join('')}</tbody></table></div></div></section>`:''}`;
   }else{
     const day=t=>new Date(t).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    body=`${clubHero()}
-    <section class="panel span"><h2>Zarządzanie <span class="num">${fmt(K.budget)} €</span></h2><div class="in"><div>
+    const live=S.match&&!S.match.done,place=sorted().findIndex(t=>t.i===0)+1,last=L.res.slice(-5),c2=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+    body=`<section class="panel span"><h2>${esc(K.name)} <span>${L.level}. liga · ${place}. miejsce · sezon ${L.season}</span></h2><div class="in">
+    <div class="clubcard"><div class="kvl ck">${c2('Zawodników',squad(0).length)}${c2('Kibice',fmt(Math.min(stCap(),K.fans))+' / '+fmt(stCap()))}${c2('Właściciel',esc(S.name))}${c2('Ustawienie',FORMS.includes(K.fm)?K.fm:'4-4-2')}${c2('Budżet',fmt(K.budget)+' €')}${c2('Zgranie',K.zg+'%')}${c2('Dochód z ostatniego meczu',fmt(K.lastInc||0)+' €')}${c2('Taktyka',(TAC[K.tac]||TAC.n).l)}${c2('Potencjał kadry',fmt(K.q))}${c2('Liga',L.level+'. liga, '+place+'. miejsce')}${c2('Siła drużyny',fmt(strength()))}${c2('Sponsor',K.sponsor?esc(K.sponsor.n):'brak')}</div>
+    <div class="ccrest">${crest()}<div class="formrow" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):'<span class="note">bez meczu</span>'}</div></div></div>
+    <h3 class="sec">Najbliższy mecz <span>kolejka ${L.round+1} z ${NR}</span></h3>
+    <div class="vs"><div class="vs-t">${crest(K.name,1)}${esc(K.name)}<span class="num">${fmt(strength())}</span></div><div class="vs-m"><button class="btn big" data-act="match" ${live?'disabled':''}>${live?'Mecz trwa':'Zagraj mecz'}</button><span class="note">20 energii · pod herbami siła drużyn</span></div><div class="vs-t">${crest(opp.n,1)}${esc(opp.n)}<span class="num">${fmt(opp.s)}</span></div></div>
+    <h3 class="sec">Zarządzanie <span>budżet ${fmt(K.budget)} €</span></h3><div>
     <div class="row"><div class="grow"><b>Kadra ${f1(K.q)}</b><div class="note">+10% do potencjału komputerowych zawodników</div></div><button class="btn ghost" data-act="squad">Wzmocnij za ${fmt(squadCost())} €</button></div>
     <div class="row"><div class="grow"><b>Zgranie ${K.zg}%</b><div class="note">+5%, każdy mecz dodaje 2%. Pełne zgranie to +25% siły</div></div><button class="btn ghost" data-act="zgTrain">Trenuj za ${fmt(zgCost())} €</button></div></div>
     <form class="form" id="donform"><label class="field">Wpłata z Twoich euro do budżetu<input id="f-don" type="number" min="1" step="1" inputmode="numeric" placeholder="np. 10000"></label><button class="btn" type="submit">Wpłać</button></form>
     <p class="note">Kadra, zgranie i stadion są opłacane z budżetu klubu. Budżet zasilają bilety, sponsor, premie za sezon i Twoje wpłaty.</p>
-    ${askLeave?`<div class="row"><div class="grow"><b>Na pewno odejść?</b><div class="note">Klub zostanie rozwiązany razem z budżetem. Jego historia zostanie w Karierze.</div></div><span class="seg"><button class="btn ghost" data-act="leaveNo">Zostaję</button><button class="btn" data-act="leaveYes">Odchodzę</button></span></div>`:`<div class="row"><div class="grow"><span class="note">Po odejściu możesz założyć nowy klub.</span></div><button class="btn ghost" data-act="leaveAsk">Odejdź z klubu</button></div>`}</div></section>
-    <section class="panel span"><h2>Wydarzenia klubowe</h2><div class="in"><div>${K.log.length?K.log.map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${esc(e.m)}</span></div>`).join(''):'<p class="note">Nic się jeszcze nie wydarzyło. Zagraj pierwszy mecz.</p>'}</div></div></section>`;
+    <h3 class="sec">Wydarzenia klubowe</h3><div class="evlist">${K.log.length?K.log.map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${esc(e.m)}</span></div>`).join(''):'<p class="note">Nic się jeszcze nie wydarzyło. Zagraj pierwszy mecz.</p>'}</div>
+    <h3 class="sec">Odejście z klubu</h3>
+    ${askLeave?`<div class="row"><div class="grow"><b>Na pewno odejść?</b><div class="note">Klub zostanie rozwiązany razem z budżetem. Jego historia zostanie w Karierze.</div></div><span class="seg"><button class="btn ghost" data-act="leaveNo">Zostaję</button><button class="btn" data-act="leaveYes">Odchodzę</button></span></div>`:`<div class="row"><div class="grow"><span class="note">Po odejściu możesz założyć nowy klub.</span></div><button class="btn ghost" data-act="leaveAsk">Odejdź z klubu</button></div>`}</div></section>`;
   }
-  return `<div class="cols">${tabs}${body}</div>`;
+  return tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
 }
 const CLUBNAV={klub:{t:[['g','Przegląd'],['sk','Skład i taktyka'],['z','Zawodnicy'],['s','Stadion i sponsor'],['pm','Zarząd'],['kt','Karty taktyczne'],['kk','Karty klubowe']]},
   mecz:{t:[['m','Mecz']]},

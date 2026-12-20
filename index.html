@@ -743,9 +743,17 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .rewg .kv b{display:flex;align-items:center;gap:8px}.rewg .kv i{font-style:normal}
 .rewg .kv.no b{color:var(--muted)}
 .lead b{color:var(--gold)}
+.clubcard{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:center}
+.ck{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ck .kv span{color:var(--dim)}
+.ccrest{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ccrest .crest{width:132px;height:158px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.evlist{max-height:300px;overflow:auto}
+.trz .vs,.panel .in>.vs{background:rgba(8,16,11,.5)}
+@media(max-width:820px){.clubcard{grid-template-columns:minmax(0,1fr)}.ccrest{order:-1}.ck{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=14"></script>
-<script src="ui.js?v=17"></script>
+<script src="ui.js?v=18"></script>
 </body>
 </html>
