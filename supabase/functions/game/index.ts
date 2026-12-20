@@ -93,7 +93,7 @@ async function lgInfo(uid: string, want?: unknown, fresh = false): Promise<any> 
   if (!lg && mine && mine.lg !== d.lg) d = await lgRead(mine.lg);
   const { own: _own, clubs, ...rest } = d;
   return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg } : null,
-    clubs: (Array.isArray(clubs) ? clubs : []).map((c: any) => ({ id: c.id, n: c.n, o: c.o, s: c.s })) };
+    clubs: (Array.isArray(clubs) ? clubs : []).map(({ oid: _oid, ...c }: any) => c) };
 }
 // Gracz przejmuje klub bez właściciela i zostaje jego właścicielem.
 async function lgJoin(uid: string, args: unknown[]): Promise<any> {
@@ -116,6 +116,36 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
     return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
   }
   return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, lg: await lgInfo(uid, undefined, true) };
+}
+// Pozostałe akcje ligowe (podania do klubów, kadra) obsługuje baza w funkcji player_api. Najpierw pytamy, czy akcja jest możliwa
+// i ile kosztuje, potem pobieramy opłatę ze stanu gracza, a na końcu baza wykonuje akcję.
+async function api(uid: string, args: unknown[]): Promise<any> {
+  const op = args[0], arg = args[1] && typeof args[1] === "object" ? args[1] as any : {};
+  const now = Date.now();
+  if (typeof op !== "string" || !/^[a-z]{2,20}$/.test(op)) return { ok: false, err: "Nieprawidłowe żądanie.", now };
+  const call = async (commit: boolean) => {
+    const { data, error } = await admin.rpc("player_api", { p_uid: uid, p_op: op, p_arg: arg, p_commit: commit });
+    if (error) throw error;
+    return data ?? {};
+  };
+  const pre = await call(false);
+  if (!pre.ok) return { ok: false, err: pre.err ?? "Nie udało się wykonać akcji.", now };
+  const { data: row, error } = await admin.from("players").select("state, rev").eq("user_id", uid).maybeSingle();
+  if (error) throw error;
+  if (!row) return { ok: false, err: "Najpierw stwórz piłkarza.", now };
+  let r = G.serve(row.state, "sync", [], now);
+  if (!r.ok) return { ok: false, err: r.err, now };
+  let changed = !!r.changed;
+  if (pre.cost) {
+    const q = G.pvp("pay", r.state, pre.cost, now);
+    if (!q.ok) return { ok: false, err: q.err, now };
+    r = q; changed = true;
+  }
+  if (changed && !(await saveRow(uid, row, r.state, now, r.card))) return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
+  const res = await call(true);
+  if (!res.ok) return { ok: false, err: res.err ?? "Nie udało się wykonać akcji.", now };
+  return { ok: true, state: r.view, toasts: [...(r.toasts ?? []), ...(res.msg ? [String(res.msg)] : [])], nav: null, fx: {}, now, v: G.CORE_V,
+    lg: await lgInfo(uid, typeof arg.lg === "string" ? arg.lg : undefined, true) };
 }
 // Zapis stanu gracza z kontrolą wersji. Zwraca false, gdy w międzyczasie zapis zmienił się gdzie indziej.
 async function saveRow(uid: string, row: { rev: number }, state: unknown, now: number, card?: unknown) {
@@ -182,6 +212,7 @@ Deno.serve(async (req: Request) => {
       return json(out, out.ok || out.now ? 200 : 409);
     }
     if (act === "lgJoin") return json(await lgJoin(uid, args));
+    if (act === "api") return json(await api(uid, args));
     // Nazwa nowego klubu nie może powtarzać nazwy klubu z ligi
     if (act === "found" && typeof args[0] === "string") {
       const { data: taken, error: e } = await admin.rpc("league_name_taken", { p_name: args[0] });
