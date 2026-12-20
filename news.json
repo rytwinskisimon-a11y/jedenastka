@@ -1,0 +1,50 @@
+[
+ {
+  "d": "20.12.2026",
+  "k": "new",
+  "t": "Wersja 0.70: nowa strona główna",
+  "x": "Opis gry, aktualności, galeria zrzutów, poradnik i publiczny ranking dostępne bez logowania."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
+  "t": "Pojedynki na triki z innymi graczami",
+  "x": "Zestaw trzech trików, ranking tygodnia z nagrodami i historia pojedynków. Sparing z komputerem został."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
+  "t": "Dom i majątek: pojazdy i samoloty",
+  "x": "Pojazdy obniżają ceny trenerów, samoloty skracają szycie łatek i powiększają zapas energii."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
+  "t": "Fabryka łatek i sponsor zawodnika",
+  "x": "Łatki szyje się na czas i przyszywa do sprzętu. Sponsor podpisuje kontrakt na 7 dni."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "fix",
+  "t": "Ekonomia dopasowana do tempa gry",
+  "x": "Zarobki, nagrody i zadania są ustawione tak, żeby milion um był celem na około pół roku."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
+  "t": "Jedna lista zadań i osiągnięć",
+  "x": "37 zadań w pięciu kategoriach, 205 poziomów."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "info",
+  "t": "Nowy wygląd zakładek",
+  "x": "Trening, Klub, Kalendarz, Szatnia, profile zawodników i karty legend w jednym stylu."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "info",
+  "t": "Start wersji online",
+  "x": "Konta graczy, logowanie e-mailem i hasłem, a każdą akcję liczy serwer."
+ }
+]

@@ -1113,7 +1113,7 @@ function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fG
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
 let sb=null,busy=false,pending=null,syncAt=0,syncWait=2500,forceSync=false,authTab='in',authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
-function shell(on){document.body.classList.toggle('playing',on);$('#status').hidden=!on;$('#side').hidden=!on}
+function shell(on){document.body.classList.toggle('playing',on);$('#status').hidden=!on;$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links');if(n)n.hidden=true;if(f)f.hidden=true}
 function box(title,inner){return `<section class="panel auth"><h2>${title}</h2><div class="in">${inner}</div></section>`}
 // Jedno żądanie do serwera gry. Wysyła nazwę akcji i jej dane, dostaje nowy stan gry
 async function api(act,args){
@@ -1192,18 +1192,68 @@ function authErr(e){
   return 'Nie udało się. Spróbuj ponownie.';
 }
 function showAuth(msg){S=null;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
-function renderAuth(){
-  const t=authTab,mail=`<label class="field">E-mail<input id="f-mail" type="email" autocomplete="username" required maxlength="120" value="${esc(authMail)}"></label>`,pass=(l,ac)=>`<label class="field">${l}<input id="f-pass" type="password" autocomplete="${ac}" minlength="6" maxlength="72" required></label>`;
-  const msg=authMsg?`<p class="amsg" role="status">${esc(authMsg)}</p>`:'',tabs=`<div class="seg" role="group" aria-label="Konto"><button class="btn ghost" type="button" data-auth="in" aria-pressed="${t==='in'}">Logowanie</button><button class="btn ghost" type="button" data-auth="up" aria-pressed="${t==='up'}">Rejestracja</button></div>`;
+// Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
+let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
+const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.70';
+const GAL=[['statystyki','Statystyki zawodnika'],['trening','System treningowy'],['miasto','Miasto'],['szatnia','Szatnia'],['mecz','Przebieg meczu'],['liga','Tabela ligowa']];
+const PI={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM1 21q0-7 8-7t8 7zM17 11a3.500 3.500 0 1 0-1-6.800M17 14q6 0 6 7h-3"/>',shield:'<path d="M12 2 20 5v6c0 6-3.500 9-8 11-4.500-2-8-5-8-11V5z"/>',ball:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.500 3.300-1.700 5.200H9.200L7.500 10.300z"/>'};
+function loadPublic(){
+  if(Date.now()-pubLoaded<60000)return;pubLoaded=Date.now();
+  fetch(PUB_URL).then(r=>r.json()).then(d=>{srvOk=!!(d&&d.ok);if(srvOk)PUB=d}).catch(()=>{srvOk=false}).then(()=>fillPublic());
+  if(!NEWS)fetch('news.json?v='+VER+'-'+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(d=>{NEWS=Array.isArray(d)?d:[]}).catch(()=>{NEWS=[]}).then(()=>fillPublic());
+}
+function newsRow(n){return `<div class="nrow ${n.k==='fix'?'fix':n.k==='info'?'info':'new'}"><time>${esc(n.d||'')}</time><div><b>${esc(n.t||'')}</b>${n.x?`<span>${esc(n.x)}</span>`:''}</div></div>`}
+function topTable(n){const t=(PUB&&PUB.top||[]).slice(0,n);return `<div class="tbl"><table class="t1 tt trt ptop"><thead><tr><th>Miejsce</th><th>Zawodnik</th><th>Klub</th><th>UM</th></tr></thead><tbody>${t.map((p,i)=>`<tr><td class="num">${i+1}.</td><td><b>${esc(p.n)}</b></td><td>${p.club?esc(p.club):'bez klubu'}</td><td class="num"><b>${fmt(p.um)}</b></td></tr>`).join('')}</tbody></table></div>`}
+function fillPublic(inRender){
+  if(!pubOn)return;const set=(id,h)=>{const e=$('#'+id);if(e)e.innerHTML=h};
+  set('pub-srv',`<i class="dot2 ${srvOk===true?'ok':srvOk===false?'bad':'wait'}"></i>${srvOk===true?'Serwer gry działa':srvOk===false?'Serwer gry nie odpowiada. Spróbuj za chwilę.':'Sprawdzam serwer gry…'}`);
+  if(pubTab!=='home'){if(!inRender&&(pubTab==='news'||pubTab==='rank'))renderAuth();return}
+  const big=PUB&&PUB.players>=PUB_MIN;
+  set('pub-stats',big?[['users','Zawodnicy',PUB.players],['shield','Kluby',PUB.clubs],['ball','Rozegrane mecze',PUB.matches]].map(x=>`<div class="ptile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${PI[x[0]]}</svg><b class="num">${fmt(x[2])}</b><span>${x[1]}</span></div>`).join(''):'');
+  set('pub-news',NEWS?(NEWS.length?NEWS.slice(0,3).map(newsRow).join('')+'<button class="lnk" type="button" data-pub="news">Zobacz wszystkie aktualności</button>':'<p class="note">Brak wpisów.</p>'):'<p class="note">Wczytuję…</p>');
+  set('pub-top',big&&PUB.top.length?`<section class="panel"><h2>Najlepsi zawodnicy <span>TOP 5</span></h2><div class="in">${topTable(5)}<button class="lnk" type="button" data-pub="rank">Zobacz cały ranking</button></div></section>`:'');
+}
+function pwScore(p){let s=0;if(p.length>=6)s++;if(p.length>=10)s++;if(/[a-ząćęłńóśźż]/.test(p)&&/[A-ZĄĆĘŁŃÓŚŹŻ]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(p))s++;return p.length<6?0:s}
+function pwMeter(){const m=$('#pwm'),p=$('#f-pass');if(!m||!p)return;const s=pwScore(p.value),L=['za krótkie','słabe','średnie','dobre','mocne','bardzo mocne'];m.dataset.s=s;m.firstElementChild.style.width=(p.value?Math.max(8,s*20):0)+'%';const n=$('#pwn');if(n)n.textContent=p.value?'Siła hasła: '+L[s]+'. Wymagane co najmniej 6 znaków.':'Co najmniej 6 znaków. Dłuższe hasło z cyfrą i znakiem specjalnym jest mocniejsze.'}
+function galHtml(){if(galI<0)return '';const g=GAL[galI];return `<div class="gal" role="dialog" aria-modal="true" aria-label="Zrzuty z gry"><button class="galx" type="button" data-gal="x" aria-label="Zamknij">×</button><button class="galn" type="button" data-gal="-1" aria-label="Poprzedni">‹</button><figure><img src="img/gra/${g[0]}.webp" alt="${g[1]}" width="1280" height="800"><figcaption><b>${g[1]}</b><span>${galI+1} z ${GAL.length}</span></figcaption></figure><button class="galn" type="button" data-gal="1" aria-label="Następny">›</button></div>`}
+function galGo(k){if(k==='x')galI=-1;else if(k==='open')galI=0;else galI=(galI+ +k+GAL.length)%GAL.length;let g=$('#galbox');if(!g){g=document.createElement('div');g.id='galbox';document.body.appendChild(g)}g.innerHTML=galHtml()}
+function pubGo(id){const m=$('#f-mail');if(m)authMail=m.value.trim();pubTab=id;authMsg='';renderAuth();scrollTo(0,0)}
+function authPanel(){
+  const t=authTab,mail=`<label class="field fmail">E-mail<input id="f-mail" type="email" autocomplete="username" required maxlength="120" value="${esc(authMail)}"></label>`,pass=(l,ac)=>`<label class="field fpass">${l}<span class="pwrap"><input id="f-pass" type="password" autocomplete="${ac}" minlength="6" maxlength="72" required><button type="button" class="eye" data-eye aria-label="Pokaż hasło" aria-pressed="false">${PI.eye}</button></span></label>`,meter='<div class="pwm" id="pwm" data-s="0"><i></i></div><p class="note" id="pwn">Co najmniej 6 znaków. Dłuższe hasło z cyfrą i znakiem specjalnym jest mocniejsze.</p>';
+  const msg=authMsg?`<p class="amsg" role="alert">${esc(authMsg)}</p>`:'',tabs=`<div class="seg" role="group" aria-label="Konto"><button class="btn ghost" type="button" data-auth="in" aria-pressed="${t==='in'}">Logowanie</button><button class="btn ghost" type="button" data-auth="up" aria-pressed="${t==='up'}">Rejestracja</button></div>`,srv='<p class="srv" id="pub-srv"></p>';
   let body;
-  if(t==='newpass')body=`${msg}<form class="form" id="authform">${pass('Nowe hasło','new-password')}<button class="btn" type="submit">Zapisz hasło</button></form>`;
+  if(t==='newpass')body=`${msg}<form class="form" id="authform">${pass('Nowe hasło','new-password')}${meter}<button class="btn" type="submit">Zapisz hasło</button></form>`;
   else if(t==='reset')body=`${msg}<p class="note">Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.</p><form class="form" id="authform">${mail}<button class="btn" type="submit">Wyślij link</button></form><button class="lnk" type="button" data-auth="in">Wróć do logowania</button>`;
-  else if(t==='up')body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}<button class="btn" type="submit">Załóż konto</button></form><p class="note">Hasło musi mieć co najmniej 6 znaków. Każdy gracz zaczyna od zera, a postęp zapisuje się na koncie.</p>`;
-  else body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','current-password')}<button class="btn" type="submit">Zaloguj się</button></form><button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button>`;
-  $('#view').innerHTML=box(t==='newpass'?'Nowe hasło':t==='reset'?'Odzyskiwanie hasła':'Konto gracza',body);
+  else if(t==='up')body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}${meter}<button class="btn big" type="submit">Rozpocznij karierę</button></form><p class="note">Gra jest darmowa. Każdy gracz zaczyna od zera, a postęp zapisuje się na koncie.</p>${srv}`;
+  else body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','current-password')}<button class="btn big" type="submit">Zaloguj się</button></form><button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button><p class="note">Przeglądarka zapamięta Cię na tym urządzeniu, dopóki się nie wylogujesz.</p>${srv}`;
+  return box(t==='newpass'?'Nowe hasło':t==='reset'?'Odzyskiwanie hasła':t==='up'?'Załóż konto':'Zaloguj się',body);
+}
+function renderAuth(){
+  pubOn=true;const nav=$('#pubnav'),fl=$('#foot-links');if(nav){nav.hidden=recovering;nav.querySelectorAll('[data-pub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pub===pubTab))}if(fl)fl.hidden=false;
+  if(authTab==='newpass')pubTab='home';
+  const cta=`<div class="pcta"><button class="btn big" type="button" data-pub="home">Zaloguj się albo rozpocznij karierę</button></div>`;let html;
+  if(pubTab==='o')html=`<div class="pubpage"><section class="panel"><h2>O grze</h2><div class="in howto">
+    <p class="lead">Jedenastka to przeglądarkowa gra o karierze piłkarza. Tworzysz jednego zawodnika i prowadzisz go od podwórka do światowej czołówki.</p>
+    <h3 class="sec">Twój zawodnik</h3><p>Wybierasz pozycję i reprezentację, a potem trenujesz dziesięć umiejętności. Każda pozycja ma swoje kluczowe umiejętności i to od nich zależy potencjał, czyli siła na boisku. Milion um to cel na mniej więcej pół roku regularnej gry.</p>
+    <h3 class="sec">Trening i triki</h3><p>Zwykły trening idzie w kolejce, także gdy nie grasz. Są też trenerzy w ośrodku szkoleniowym, trening z legendą z karty i triki, których uczysz się, zgadując tajny szyfr poziom po poziomie.</p>
+    <h3 class="sec">Klub i liga</h3><p>Od 100 um możesz założyć klub. Startujesz w 8. lidze, ustawiasz skład i taktykę, a mecze oglądasz na żywo z boiskiem i komentarzem. Trzy pierwsze miejsca dają awans.</p>
+    <h3 class="sec">Miasto</h3><p>W mieście pracujesz, kupujesz dom, pojazd i samolot, szyjesz łatki do sprzętu w fabryce, zbierasz karty legend i wymieniasz je na sprzęt.</p>
+    <h3 class="sec">Inni gracze</h3><p>Każdy ma swoje konto, a wynik każdej akcji liczy serwer. Z innymi graczami mierzysz się w pojedynkach na triki i w rankingu tygodnia.</p>
+    <h3 class="sec">Ile to kosztuje</h3><p>Gra jest darmowa. Nie ma w niej płatnych dodatków.</p></div></section>${cta}</div>`;
+  else if(pubTab==='guide')html=`<div class="pubpage"><section class="panel"><h2>Poradnik <span>pierwsze kroki</span></h2><div class="in">
+    <ol class="steps"><li><b>Stwórz piłkarza.</b> Wybierz pozycję, na której chcesz grać. Od niej zależy, które umiejętności są kluczowe.</li><li><b>Trenuj to, co zielone.</b> W Treningu kluczowe umiejętności mają zielony pasek. Trener podpowiada, co teraz da najwięcej.</li><li><b>Wykorzystaj dzienny limit.</b> Zwykły trening ma limit 400 energii dziennie. Resztę energii przeznacz na pracę w Mieście.</li><li><b>Odbieraj nagrody.</b> Codziennie czeka nagroda za obecność w Kalendarzu, a w Zadaniach nagrody za postępy.</li><li><b>Załóż klub.</b> Od 100 um i 5.000 € możesz założyć klub i zacząć grać w lidze.</li><li><b>Zbieraj karty.</b> Losowania kart dostajesz za trening i zadania. Kartami płacisz za sprzęt w Szatni i za łatki w Fabryce.</li><li><b>Ucz się trików.</b> Triki dają um i są Twoją bronią w pojedynkach z innymi graczami.</li><li><b>Podpisz sponsora.</b> Od 250 um w Statystykach czeka pierwszy kontrakt sponsorski.</li></ol>
+    <p class="note">W grze przy dłuższych opisach jest odnośnik „Jak to działa”, który rozwija szczegóły danej zakładki.</p></div></section>${cta}</div>`;
+  else if(pubTab==='news')html=`<div class="pubpage"><section class="panel"><h2>Aktualności <span>historia zmian</span></h2><div class="in">${NEWS?NEWS.map(newsRow).join('')||'<p class="note">Brak wpisów.</p>':'<p class="note">Wczytuję…</p>'}</div></section>${cta}</div>`;
+  else if(pubTab==='rank')html=`<div class="pubpage"><section class="panel"><h2>Ranking zawodników <span>według um z treningu</span></h2><div class="in">${PUB&&PUB.top&&PUB.top.length?topTable(20):`<p class="empty">${PUB?'Ranking pojawi się, gdy w grze będzie więcej zawodników. Dołącz i bądź jednym z pierwszych.':srvOk===false?'Nie udało się wczytać rankingu.':'Wczytuję ranking…'}</p>`}<p class="note">W rankingu widać tylko nazwę piłkarza, klub i liczbę um.</p></div></section>${cta}</div>`;
+  else html=`<div class="land"><div class="hero"><p class="hk">Przeglądarkowa gra piłkarska</p><h2>Od amatora do legendy</h2><p class="hl">Stwórz własnego piłkarza, rozwijaj umiejętności, załóż klub i rywalizuj z innymi graczami. Twoja piłkarska kariera zaczyna się tutaj.</p>
+    <div class="hbtn"><button class="btn ghost big" type="button" data-gal="open">Zobacz, jak wygląda gra</button><button class="lnk" type="button" data-pub="o">Dowiedz się więcej o grze</button></div>
+    <div class="ptiles" id="pub-stats"></div></div>
+    <div class="lauth">${authPanel()}</div>
+    <div class="lrow"><section class="panel"><h2>Aktualności</h2><div class="in" id="pub-news"></div></section><div id="pub-top"></div></div></div>`;
+  $('#view').innerHTML=html;fillPublic(true);loadPublic();
 }
 async function authSubmit(){
-  if(authBusy||!sb)return;const m=$('#f-mail'),p=$('#f-pass'),mail=m?m.value.trim():authMail,pw=p?p.value:'';authMail=mail;authBusy=true;
+  if(authBusy||!sb)return;const m=$('#f-mail'),p=$('#f-pass'),mail=m?m.value.trim():authMail,pw=p?p.value:'';authMail=mail;authBusy=true;const sb0=$('#authform button[type=submit]');if(sb0){sb0.disabled=true;sb0.classList.add('loading');sb0.dataset.t=sb0.textContent;sb0.textContent=authTab==='in'?'Loguję…':authTab==='up'?'Zakładam konto…':'Chwileczkę…'}
   const fail=e=>{authMsg=authErr(e);renderAuth()};
   try{
     if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw});if(error)return fail(error);authMsg='';await enter()}
@@ -1211,12 +1261,12 @@ async function authSubmit(){
       if(data&&data.session){authMsg='';await enter()}else{authTab='in';authMsg='Wysłaliśmy wiadomość na adres '+mail+'. Kliknij w niej link, żeby potwierdzić konto, a potem zaloguj się tutaj.';renderAuth()}}
     else if(authTab==='reset'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME});if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
     else{const {error}=await sb.auth.updateUser({password:pw});if(error)return fail(error);recovering=false;authTab='in';authMsg='';await enter();showToast('Hasło zmienione')}
-  }catch(e){fail(e)}finally{authBusy=false}
+  }catch(e){fail(e)}finally{authBusy=false;const b1=$('#authform button[type=submit]');if(b1&&b1.classList.contains('loading')){b1.disabled=false;b1.classList.remove('loading');b1.textContent=b1.dataset.t||b1.textContent}}
 }
 function authClick(k){
   if(k==='retry')return enter();
   if(k==='logout')return logout();
-  if(k==='in'||k==='up'||k==='reset'){const m=$('#f-mail');if(m)authMail=m.value.trim();authTab=k;authMsg='';renderAuth()}
+  if(k==='in'||k==='up'||k==='reset'){const m=$('#f-mail');if(m)authMail=m.value.trim();authTab=k;authMsg='';pubTab='home';renderAuth()}
 }
 async function logout(){pending=null;S=null;try{await sb.auth.signOut()}catch(e){}authTab='in';showAuth('Wylogowano.')}
 function showCreate(){
@@ -1249,6 +1299,12 @@ const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],
   leaveYes:()=>{askLeave=false;return ['leave']}};
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-gal]');if(g)return galGo(g.dataset.gal);if(e.target.classList&&e.target.classList.contains('gal'))return galGo('x');
+  const p=e.target.closest('[data-pub]');if(p&&pubOn)return pubGo(p.dataset.pub);
+  const y=e.target.closest('[data-eye]');if(y){const i=$('#f-pass'),on=i.type==='password';i.type=on?'text':'password';y.setAttribute('aria-pressed',on);y.setAttribute('aria-label',on?'Ukryj hasło':'Pokaż hasło');i.focus();return}
+});
+document.addEventListener('keydown',e=>{if(galI<0)return;if(e.key==='Escape')galGo('x');else if(e.key==='ArrowRight')galGo('1');else if(e.key==='ArrowLeft')galGo('-1')});
 $('#view').addEventListener('click',e=>{
   const a=e.target.closest('[data-auth]');if(a)return authClick(a.dataset.auth);
   const b=e.target.closest('[data-act]');if(!b||!S)return;const id=b.dataset.id,k=b.dataset.act;
@@ -1275,7 +1331,7 @@ document.addEventListener('submit',e=>{
     if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast(n===1?'Zaznacz liczbę od 1 do 10.':'Zaznacz liczbę przy każdym z '+n+' współczynników.');
     srv('learn',trSel,seq).then(ok=>{if(ok&&S&&S.tr.cur){trPick=[];render()}})}
 });
-$('#view').addEventListener('input',e=>{if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
+$('#view').addEventListener('input',e=>{if(e.target.id==='f-pass')pwMeter();if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
 $('#view').addEventListener('change',e=>{const t=e.target.id;if(t==='f-shopsk'){shopSkBy[shopCat]=e.target.value;return render()}if(e.target.dataset&&e.target.dataset.pt){ptPick[e.target.dataset.pt]=e.target.value;return}if(t!=='f-give'&&t!=='f-want')return;if(t==='f-give')fGive=e.target.value;else fWant=e.target.value;render();const el=document.getElementById(t);if(el)el.focus()});
 // Skład: przeciąganie rezerwowego na zawodnika z tej samej pozycji
 function boardUp(e){
