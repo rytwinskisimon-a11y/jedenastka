@@ -1,0 +1,990 @@
+// Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n';
+function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
+function flag(code){
+  const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
+  if(t==='h'||t==='v'){const w=r||c.map(()=>1),sum=w.reduce((a,b)=>a+b,0);let o=0;
+    c.forEach((col,i)=>{const len=w[i]/sum*(t==='h'?20:30);s+=t==='h'?`<rect x="0" y="${o}" width="30" height="${len+.05}" fill="${col}"/>`:`<rect x="${o}" y="0" width="${len+.05}" height="20" fill="${col}"/>`;o+=len});
+    if(k)s+=`<rect width="${k[1]}" height="${k[2]}" fill="${k[0]}"/>`}
+  else if(t==='n')s=`<rect width="30" height="20" fill="${c[0]}"/><rect x="8" width="5" height="20" fill="${c[1]}"/><rect y="7.5" width="30" height="5" fill="${c[1]}"/>`+(c[2]?`<rect x="9.25" width="2.5" height="20" fill="${c[2]}"/><rect y="8.75" width="30" height="2.5" fill="${c[2]}"/>`:'');
+  else if(t==='x')s=`<rect width="30" height="20" fill="${c[0]}"/><rect x="13" width="4" height="20" fill="${c[1]}"/><rect y="8" width="30" height="4" fill="${c[1]}"/>`;
+  else if(t==='sw')s=`<rect width="30" height="20" fill="${c[0]}"/><rect x="13" y="4" width="4" height="12" fill="${c[1]}"/><rect x="9" y="8" width="12" height="4" fill="${c[1]}"/>`;
+  else if(t==='d')s=`<rect width="30" height="20" fill="${c[0]}"/><circle cx="15" cy="10" r="6" fill="${c[1]}"/>`;
+  else if(t==='sal')s=`<rect width="30" height="20" fill="${c[0]}"/><path d="M0 0 30 20M30 0 0 20" stroke="${c[1]}" stroke-width="3.4"/>`;
+  else if(t==='cz')s=`<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><path d="M0 0 15 10 0 20z" fill="#11457e"/>`;
+  else if(t==='br')s=`<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5 27 10 15 17.5 3 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.3" fill="#002776"/>`;
+  else if(t==='tr')s=`<rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#e30a17"/>`;
+  return `<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="${n[0]}">${s}<rect x=".4" y=".4" width="29.2" height="19.2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".8"/></svg>`;
+}
+function natOptions(){return Object.keys(NAT).sort((a,b)=>a==='PL'?-1:b==='PL'?1:NAT[a][0].localeCompare(NAT[b][0],'pl')).map(c=>`<option value="${c}">${NAT[c][0]}</option>`).join('')}
+const CITY=[['praca','Praca'],['dom','Dom'],['sklep','Sklep'],['bank','Bank'],['fabryka','Fabryka'],['pojedynek','Pojedynek na triki'],['gwiazdy','Pojedynki z gwiazdami'],['kasyno','Kasyno'],['stadion','Stadion',1],['karty','Karty'],['szpital','Szpital',1],['ranking','Ranking',2],['rynek','Rynek transferowy',2]];
+const ICON={
+  praca:'<rect x="3" y="8" width="18" height="11"/><path d="M9 8V5h6v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+  sklep:'<path d="M5 9h14l-1.5 11h-11z"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/>',
+  bank:'<path d="M12 3 3 8v2h18V8z"/><rect x="5" y="11" width="2.5" height="7"/><rect x="10.75" y="11" width="2.5" height="7"/><rect x="16.5" y="11" width="2.5" height="7"/><rect x="3" y="19" width="18" height="2"/>',
+  fabryka:'<path d="M3 21V10l6 4v-4l6 4V5h4v16z"/>',
+  pojedynek:'<circle cx="9" cy="14" r="6"/><path d="M18 3l1.2 2.800L22 7l-2.800 1.2L18 11l-1.2-2.800L14 7l2.800-1.2z"/>',
+  stadion:'<ellipse cx="12" cy="13" rx="9" ry="5.5" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="13" rx="4" ry="2"/>',
+  gwiazdy:'<path d="m12 2 3 6.500 7 .800-5.200 4.800 1.500 7L12 17.500 5.700 21.100l1.500-7L2 9.300l7-.800z"/>',
+  karty:'<rect x="4" y="5" width="10" height="14" rx="1.5"/><rect x="10" y="7" width="10" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  szpital:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  ranking:'<rect x="3" y="13" width="4" height="8"/><rect x="10" y="8" width="4" height="13"/><rect x="17" y="3" width="4" height="18"/>',
+  skaut:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14.5 14.5 21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  dom:'<path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/>',
+  kasyno:'<path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
+  rynek:'<path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2.4"/>'};
+const CREATE_HTML=document.querySelector('#view').innerHTML;
+const $=s=>document.querySelector(s);
+function manuView(){
+  const n=nici(),worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean);
+  return `<section class="panel span"><h2>Manufaktura <span class="num">${fmt(n)} nici</span></h2><div class="in">
+  <p class="note">W manufakturze przeszywasz sprzęt na miarę. Każde przeszycie podnosi bonus przedmiotu o ${MQ_STEP}%, najwyżej do +${MQ_STEP*MQ_MAX}%, więc Twój przedmiot jest lepszy niż ten sam ze sklepu. Przeszycie zostaje przy tym konkretnym przedmiocie, a nowo kupiony zaczyna od zera. Sprzętu legendy nie da się przeszyć.</p>
+  <div class="kvs"><div class="kv"><span>Nici w magazynie</span><b class="num">${fmt(n)} / ${fmt(niciCap())}</b></div><div class="kv"><span>Fabryka przędzie</span><b class="num">${niciRate()} nici / godz.</b></div></div>
+  <div class="row"><div class="grow"><b>Paczka ${NICI_PACK} nici</b><div class="note">dziś jeszcze ${NICI_BUY-(S.day.nici||0)} z ${NICI_BUY} · wyższy poziom fabryki przędzie szybciej</div></div><button class="btn ghost" data-act="buyNici" ${(S.day.nici||0)>=NICI_BUY?'disabled':''}>Kup za ${fmt(niciPrice())} €</button></div>
+  ${worn.length?`<div>${worn.map(it=>{const l=mqLv(it),c=sewCost(it),mx=l>=MQ_MAX;return `<div class="row">${itemIcon(it)}<div class="grow"><b>${it.n}</b> <span class="tag ${l?'on':''}">${l?'przeszyte +'+l*MQ_STEP+'%':'ze sklepu'}</span><div class="note">${it.x?'sprzęt legendy, nie wymaga szycia':'teraz +'+fmt(itemB(it))+' um'+(mx?'':' · po przeszyciu +'+fmt(Math.round(it.b*(1+(l+1)*MQ_STEP/100)))+' um · koszt: '+fmt(c.n)+' nici i '+fmt(c.eur)+' €')}</div></div>${it.x?'':mx?'<span class="tag on">maksimum</span>':`<button class="btn" data-act="sew" data-id="${it.id}" ${n>=c.n&&S.eur>=c.eur?'':'disabled'}>Przeszyj</button>`}</div>`}).join('')}</div>`:'<p class="note">Najpierw załóż sprzęt w Szatni. Przeszywa się przedmioty, które masz na sobie.</p>'}</div></section>`;
+}
+function crest(nm,sm){
+  nm=nm||S.club.name;let hsh=0;for(const ch of nm)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
+  const ini=nm.split(/\s+/).map(x=>x[0]||'').join('').slice(0,3).toUpperCase();
+  return `<svg class="crest${sm?' sm':''}" viewBox="0 0 100 120" ${sm?'aria-hidden="true"':'role="img" aria-label="Herb klubu"'}><path d="M50 4 92 16v40c0 28-18 48-42 60C26 104 8 84 8 56V16z" fill="hsl(${S&&S.club&&nm===S.club.name&&S.club.hue!=null?S.club.hue:hsh%360} 55% 26%)" stroke="#8fd019" stroke-width="3"/><path d="M50 14 83 23v33c0 22-14 38-33 48z" fill="#fff" fill-opacity=".1"/><text x="50" y="66" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="${ini.length>2?30:38}" fill="#fff">${esc(ini)}</text></svg>`;
+}
+let achTab='n';
+const AICO={lup:'<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',sk:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.5 3.3-1.7 5.2H9.2L7.5 10.3z"/>',um:'<path d="M4 20v-7h3v7zM10.5 20V9h3v11zM17 20V4h3v16z"/>',gol:'<path d="M3 19V6h18v13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 6v13M12 6v13M16.5 6v13M3 10.5h18M3 15h18" fill="none" stroke="currentColor" stroke-width="1"/>',mecz:'<path d="M8 3q4 3 8 0l5 2 1 5-4 1-1-2v12H7V9l-1 2-4-1 1-5z"/>',puchar:'<path d="M7 3h10v5a5 5 0 0 1-10 0zM10.5 14h3v4H17v3H7v-3h3.5z"/><path d="M7 5H3q0 5 5 6M17 5h4q0 5-5 6" fill="none" stroke="currentColor" stroke-width="2"/>'};
+function achRow(a){
+  const done=S.ach[a.id],v=a.v(),dt=done?new Date(done).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+  return `<div class="ach ${done?'done':''}"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${AICO[a.ic]}</svg></div><div class="tx"><b>[${a.l+1}] ${a.n}</b><span class="note">${a.d}${done?'':' · masz '+fmt(Math.floor(v))}</span>${done?'':`<div class="bar"><i style="width:${Math.min(100,v/a.t*100)}%"></i></div>`}<em>Nagroda: ${fmt(a.eur)} €</em></div><div class="pt"><b>+${ACH_PTS}</b>${done?dt:'punktów osiągnięć'}</div></div>`;
+}
+function questRow(q){
+  const {l,end,v,ok}=questState(q);
+  return `<div class="ach ${end?'done':ok?'rdy':''}"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${AICO.lup}</svg></div><div class="tx"><b>[${Math.min(l+1,q.t.length)}] ${q.n}</b><span class="note">${end?'Wszystkie poziomy wykonane':q.d()+': '+fmt(v)+' / '+fmt(q.t[l])}</span>${end?'':`<div class="bar"><i style="width:${Math.min(100,v/q.t[l]*100)}%"></i></div><em>Nagroda: ${qRew(q,l)} i 1 losowanie karty</em>`}</div><div class="pt">${end?'<b>'+q.t.length+'/'+q.t.length+'</b>ukończone':ok?`<button class="btn" data-act="quest" data-id="${q.id}">Odbierz</button>`:`<b>${l}/${q.t.length}</b>poziom`}</div></div>`;
+}
+function vOsiagniecia(){
+  const A=S.ach||{},done=ACH.filter(a=>A[a.id]).sort((a,b)=>A[b.id]-A[a.id]||b.t-a.t),next=[],seen={};
+  for(const a of ACH)if(!A[a.id]&&!seen[a.ch]){seen[a.ch]=1;next.push(a)}
+  next.sort((a,b)=>b.v()/b.t-a.v()/a.t);ensureTrain();const qs=QUESTS.map(q=>({q,s:questState(q)})).sort((a,b)=>(b.s.ok-a.s.ok)||(a.s.end-b.s.end)||((b.s.end?0:b.s.v/b.q.t[b.s.l])-(a.s.end?0:a.s.v/a.q.t[a.s.l]))),qn=qs.filter(x=>x.s.ok).length,qtot=QUESTS.reduce((s,q)=>s+q.t.length,0);const list=achTab==='z'?done:next,kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
+  return `<div class="cols"><section class="panel span"><h2>Osiągnięcia i zadania <span class="num">${fmt(achPts())} pkt</span></h2><div class="in"><div class="kvs">${kv('Zdobyte',done.length+' z '+ACH.length)}${kv('Punkty osiągnięć',fmt(achPts()))}${kv('Nagrody łącznie',fmt(done.reduce((s,a)=>s+a.eur,0))+' €')}${kv('Zadania łowcy talentów',questDone()+' z '+qtot)}</div>
+  <p class="note">${achTab==='q'?'Łowca talentów zleca zadania o rosnącym poziomie trudności. Po spełnieniu wymagania odbierz nagrodę, a zadanie przejdzie na kolejny poziom. Każde wykonane zadanie daje też 1 losowanie karty.':'Osiągnięcia zaliczają się same, gdy spełnisz warunek. Każde daje nagrodę w euro i '+ACH_PTS+' punktów osiągnięć. Po zdobyciu poziomu pojawia się kolejny, trudniejszy.'}</p>
+  <div class="seg" role="group" aria-label="Lista osiągnięć">${[['n','Do zdobycia ('+next.length+')'],['z','Zdobyte ('+done.length+')'],['q','Łowca talentów'+(qn?' (do odebrania: '+qn+')':'')]].map(t=>`<button class="btn ghost" data-act="achtab" data-id="${t[0]}" aria-pressed="${achTab===t[0]}">${t[1]}</button>`).join('')}</div>
+  <div>${achTab==='q'?qs.map(x=>questRow(x.q)).join(''):list.map(achRow).join('')||`<p class="note">${achTab==='z'?'Nie masz jeszcze żadnego osiągnięcia. Pierwsze wpadnie przy 1.000 um w jednej umiejętności.':'Wszystko zdobyte.'}</p>`}</div></div></section></div>`;
+}
+const MON=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'],MONG=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'],WD=['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'],WDN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+let calOff=0,calSel=null;
+function calData(){
+  const D={},g=k=>D[k]||(D[k]={w:0,d:0,l:0,ach:[],log:[]});
+  if(S.club)for(const e of S.club.log||[]){const o=g(dkey(new Date(e.t)));o.log.push(e);if(e.k==='win')o.w++;else if(e.k==='draw')o.d++;else if(e.k==='loss')o.l++}
+  for(const id in S.ach||{}){const a=ACH.find(x=>x.id===id);if(a)g(dkey(new Date(S.ach[id]))).ach.push(a)}
+  return D;
+}
+function vKalendarz(){
+  ensureTrain();const now=new Date(),first=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=first.getFullYear(),mo=first.getMonth(),n=new Date(y,mo+1,0).getDate(),lead=(first.getDay()+6)%7,tk=today(),D=calData(),L=loginState(),got=new Set(L.days),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),sk=calSel||tk;
+  let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<lead;i++)cells+='<span></span>';
+  for(let d=1;d<=n;d++){const dt=new Date(y,mo,d),k=dkey(dt),ev=WEEK[dt.getDay()],o=D[k];
+    cells+=`<button class="${k===tk?'today':dt.getTime()<t0?'past':''}" data-act="calday" data-id="${k}" aria-pressed="${sk===k}" aria-label="${d} ${MONG[mo]}${ev?', '+ev.n:''}"><b class="num">${d}</b>${ev?`<span>${ev.n}</span>`:''}<div class="mk">${got.has(k)?'<i title="Nagroda za obecność odebrana">✓</i>':''}${o&&o.w?`<i title="Wygrane">${o.w} W</i>`:''}${o&&o.d?`<i title="Remisy">${o.d} R</i>`:''}${o&&o.l?`<i title="Porażki">${o.l} P</i>`:''}${o&&o.ach.length?`<i title="Osiągnięcia">★ ${o.ach.length}</i>`:''}</div></button>`}
+  const [sy,sm,sd]=sk.split('-').map(Number),sdt=new Date(sy,sm-1,sd),sev=WEEK[sdt.getDay()],so=D[sk],hm=t=>new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  const claimed=L.last===tk,ci=claimed?(L.streak-1)%7:L.streak%7,wkd=evNow();
+  return `<div class="cols"><section class="panel span"><h2>${MON[mo]} ${y} <span class="sub">${calOff?'':'bieżący miesiąc'}</span></h2><div class="in">
+  <div class="seg"><button class="btn ghost" data-act="calnav" data-id="-1">Poprzedni</button><button class="btn ghost" data-act="calnav" data-id="0" ${calOff?'':'disabled'}>Dziś</button><button class="btn ghost" data-act="calnav" data-id="1">Następny</button></div>
+  <div class="cal">${cells}</div>
+  <p class="note">Żółte pole to dzisiejszy dzień, ciemnoczerwone to dni minione. Na dniach widać wydarzenie tygodnia oraz znaczniki: ✓ odebrana nagroda za obecność, W, R i P to wygrane, remisy i porażki klubu, ★ to zdobyte osiągnięcia. Kliknij dzień, żeby zobaczyć szczegóły.</p></div></section>
+  <section class="panel"><h2>${WDN[sdt.getDay()]}, ${sd} ${MONG[sm-1]} <span class="num">${sy}</span></h2><div class="in">
+  ${sev?`<div class="row"><div class="grow"><b>${sev.n}</b><div class="note">${sev.d} Gdzie: ${sev.w}.</div></div>${sk===tk?'<span class="tag on">trwa</span>':''}</div>`:'<p class="note">Zwykły dzień, bez wydarzenia tygodnia.</p>'}
+  ${got.has(sk)?'<div class="kv"><span>Nagroda za obecność</span><b>odebrana</b></div>':''}
+  ${so&&so.ach.length?`<div><p class="note">Osiągnięcia</p>${so.ach.map(a=>`<div class="kv"><span>[${a.l+1}] ${a.n}</span><b class="num">+${fmt(a.eur)} €</b></div>`).join('')}</div>`:''}
+  ${so&&so.log.length?`<div><p class="note">Z życia klubu</p>${so.log.map(e=>`<div class="row"><div class="grow"><span class="tag">${hm(e.t)}</span> ${esc(e.m)}</div></div>`).join('')}</div>`:(sdt.getTime()<=t0?'<p class="note">Brak zapisanych zdarzeń klubu z tego dnia. Dziennik pamięta 40 ostatnich wpisów.</p>':'')}</div></section>
+  <section class="panel"><h2>Nagroda za obecność <span class="num">seria ${L.streak}</span></h2><div class="in">
+  <p class="note">Raz dziennie odbierz nagrodę. Każdy kolejny dzień z rzędu to następny stopień, a po siódmym cykl zaczyna się od nowa. Opuszczony dzień zeruje serię.</p>
+  <div>${LOGIN.map((r,i)=>`<div class="kv ${i===ci?'key':''}"><span>Dzień ${i+1}${i===ci?(claimed?' · odebrane dziś':' · do odebrania'):''}</span><b class="num">${loginText(i)}</b></div>`).join('')}</div>
+  <button class="btn" data-act="login" ${claimed?'disabled':''}>${claimed?'Odebrane, wróć jutro':'Odbierz: '+loginText(ci)}</button></div></section>
+  <section class="panel span"><h2>Wydarzenia tygodnia</h2><div class="in"><div class="rows">${[1,3,5,6,0].map(d=>`<div class="row"><div class="grow"><b>${WEEK[d].n}</b> <span class="tag">${WDN[d]}</span>${d===wkd?' <span class="tag on">dziś</span>':''}<div class="note">${WEEK[d].d}</div></div></div>`).join('')}</div>
+  <p class="note">Wydarzenia wracają co tydzień w ten sam dzień. W sobotę i niedzielę w zakładce Trening czeka też trening weekendowy.</p></div></section></div>`;
+}
+function wkView(){
+  const on=isWeekend(),used=S.wk===wkId();
+  return `<section class="panel span"><h2>Trening weekendowy <span>${!on?'sobota i niedziela':used?'wykorzystany':'1 pakiet na weekend'}</span></h2><div class="in">
+  <p class="note">W każdy weekend możesz wybrać jeden z trzech pakietów. Wybierz rozważnie, bo po wyborze nie da się go zmienić. Większy pakiet daje więcej um, ale kosztuje więcej energii.${!on?' Dziś pakiety są zamknięte. Wróć w sobotę albo w niedzielę.':used?' W ten weekend pakiet jest już wybrany.':''}</p>
+  <label class="field">Wybierz um<select id="f-wk">${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}" ${k===topKey()?'selected':''}>${SK[k]}</option>`).join('')}</select></label>
+  <div class="wk">${WKND.map((p,i)=>`<div style="--cc:${p.c}"><b class="num">+${fmt(p.x*trainGain())} um</b><span>${p.n}: tyle, co ${p.x} ${p.x<5?'treningi':'treningów'}, talent +${p.x}</span><span class="note">Koszt: ${p.en} energii</span><button class="btn" data-act="wk" data-id="${i}" ${on&&!used?'':'disabled'}>Wybierz ten pakiet</button></div>`).join('')}</div></div></section>`;
+}
+function bonusPanel(){
+  const worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean),tot=worn.reduce((s,it)=>s+itemAmt(it),0);
+  return `<section class="panel"><h2>Bonus przedmiotów</h2><div class="in"><p class="bigb">Twój bonus wynosi <span class="num">${fmt(tot)}</span> um</p>
+  ${worn.length?`<div class="kvs">${worn.map(it=>`<div class="kv"><span>${it.sk==='key'?'Kluczowe um':it.sk==='top'?SK[topKey()]:SK[it.sk]} (${it.slot})</span><b class="num">+${fmt(itemAmt(it))}</b></div>`).join('')}</div>`:'<p class="note">Nie masz założonego żadnego przedmiotu. Kup sprzęt w Sklepie.</p>'}</div></section>`;
+}
+function kkView(){
+  const K=kc(),sel=KCARDS.find(c=>c.no===kSel)||KCARDS[0],n=K.kc[sel.no]||0,left=KBUY_MAX-(S.day.kbuy||0),live=S.match&&!S.match.done;
+  const tabs=`<div class="seg" role="group" aria-label="Karty klubowe">${[['n','Nasze karty'],['k','Kolekcje']].map(t=>`<button class="btn ghost" data-act="kktab" data-id="${t[0]}" aria-pressed="${kkTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  if(kkTab==='k')return `<section class="panel span"><h2>Klubowe karty kolekcjonerskie <span class="num">${kcCount()}</span></h2><div class="in">${tabs}<div class="tbl"><table class="t1 tt"><thead><tr><th>Zbierz</th><th>Nagroda dla klubu</th><th>Status</th><th></th></tr></thead><tbody>
+  ${KSETS.map(s=>{const all=ksCards(s),miss=ksMiss(s);return `<tr><td><b>${s.n}</b><div class="note">${pl(all.length,['karta','karty','kart'])}</div></td><td class="num" style="white-space:normal">${ksText(s)}</td><td class="num" style="white-space:normal">${miss.length?'macie '+(all.length-miss.length)+' z '+all.length+(miss.length<=12?' · brakuje: '+miss.map(c=>c.no).join(', '):''):'<span class="tag on">komplet</span>'}</td><td><button class="btn" data-act="ksx" data-id="${s.id}" ${miss.length?'disabled':''}>Wymień</button></td></tr>`}).join('')}</tbody></table></div>
+  <p class="note">Wymiana zabiera po jednej sztuce każdej karty z kolekcji, a nagroda trafia do klubu. Wymieniać może tylko zarząd, czyli na razie Ty. Wymienione kolekcje: ${K.kdone||0}.</p></div></section>`;
+  return `<section class="panel span"><h2>Klubowe karty kolekcjonerskie</h2><div class="in">${tabs}<p class="note">W grze jest ${KCARDS.length} klubowych kart, a szansa na każdą jest taka sama. Losowania klub dostaje za wygraną z drużyną gwiazd: im mocniejsza drużyna, tym więcej losowań. Jedno losowanie wpada też za każdą wygraną w lidze. Kluby na kartach są zmyślone.</p></div></section>
+  <section class="panel"><h2>Nasze karty <span class="num">${kcCount()}</span></h2><div class="in"><div class="cardbox"><div class="nums">${KCARDS.map(c=>`<button class="${K.kc[c.no]?'own':''}" data-act="kcard" data-id="${c.no}" aria-pressed="${c.no===sel.no}" aria-label="Karta ${c.no}${K.kc[c.no]?', macie':', brak'}">${c.no}</button>`).join('')}</div>
+  <div class="pcard ${n?'':'none'}" style="--cc:${n?'#3b8bd9':'var(--line)'}"><div class="ph"><b class="num">${sel.no}</b><span>${KLIG[sel.lg][0]}</span></div>${n?crest(sel.n):'<div class="pm">?</div>'}<div class="pn">${n?sel.n:'Nieznany klub'}</div><div class="pc">${n?pl(n,['sztuka','sztuki','sztuk']):'Nie macie tej karty'}</div></div></div></div></section>
+  <section class="panel"><h2>Losuj karty <span class="num">${pl(K.kd,LOS)}</span></h2><div class="in"><div class="seg">${[1,5,10,25].map(x=>`<button class="btn" data-act="kdraw" data-id="${x}" ${K.kd>=x?'':'disabled'}>Losuj ${x}</button>`).join('')}</div>
+  ${kLast.length?`<div><p class="note">Ostatnie losowanie</p>${kLast.slice(-10).map(x=>`<div class="row"><div class="grow"><b>${x.c.n}</b> <span class="tag">nr ${x.c.no}</span></div>${x.isNew?'<span class="tag on">nowa</span>':'<span class="note">duplikat</span>'}</div>`).join('')}</div>`:''}
+  <div><p class="note">Mecz z drużyną gwiazd, raz dziennie, 20 energii. Losowania są tylko za wygraną.</p>${GW.map((g,i)=>`<div class="row"><div class="grow"><b>${g.n}</b><div class="note">siła ${f1(lgAvg()*g.f)} przy Waszej ${f1(strength())} · nagroda: ${pl(g.d,LOS)}</div></div><button class="btn" data-act="stars" data-id="${i}" ${S.day.gw||live?'disabled':''}>Zagraj</button></div>`).join('')}</div>
+  <div class="row"><div class="grow"><b>Kup losowanie z budżetu klubu</b><div class="note">dziś jeszcze ${Math.max(0,left)} z ${KBUY_MAX} · budżet ${fmt(K.budget)} €</div></div><button class="btn ghost" data-act="kbuy" data-id="1" ${left>=1?'':'disabled'}>Kup za ${fmt(kcPrice())} €</button></div></div></section>`;
+}
+function tacPanel(){
+  const K=S.club,L=S.lg,M=S.match,live=M&&!M.done,nx=L.t[1+(L.round%(L.t.length-1))],opp=live?M.away:nx.n,of=live&&M.fm?M.fm[1]:botForm(opp);
+  const seg=(k,cur,o)=>`<div class="seg">${o.map(x=>`<button class="btn ghost" data-act="tx" data-id="${k}:${x[0]}" aria-pressed="${cur===x[0]}">${x[1]}</button>`).join('')}</div>`,row=(n,d,b)=>`<div class="row"><div class="grow"><b>${n}</b><div class="note">${d}</div></div>${b}</div>`;
+  return `<section class="panel span"><h2>Taktyka <span>${live?'zmiany w tym meczu: '+(M.chg||0)+' z 3':'przed meczem z: '+esc(opp)}</span></h2><div class="in">
+  <p class="note">${live?'Możesz zmienić taktykę trzy razy w meczu. Od tej minuty mecz toczy się według nowych ustawień, a to, co już się wydarzyło, zostaje.':'Rywal gra ustawieniem '+of+'. Dobierz taktykę pod jego linie.'}</p>
+  ${live?'':linesHtml(matchTeam(),botTeam(opp,nx.s),[fmOf(K.fm),fmOf(of)],1,myZ(S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null))}
+  ${row('Ustawienie','rywal gra '+of+' · obrońcy wzmacniają obronę, pomocnicy posiadanie piłki, napastnicy atak',seg('f',K.fm||'4-4-2',FORMS.map(f=>[f,f])))}
+  ${row('Nastawienie','ofensywne daje więcej goli z przodu i z tyłu, defensywne odwrotnie',seg('a',K.tac,Object.keys(TAC).map(k=>[k,TAC[k].l])))}
+  ${row('Pressing','wysoki: częściej masz piłkę, ale obrona jest o 10% słabsza · niski: rzadziej masz piłkę, za to obrona jest mocniejsza',seg('p',K.tp||'s',[['n','Niski'],['s','Średni'],['w','Wysoki']]))}
+  ${row('Tempo gry','szybkie: więcej akcji obu drużyn, dobre dla mocniejszego · wolne: mniej akcji, dobre dla słabszego',seg('t',K.tt||'n',[['w','Wolne'],['n','Normalne'],['s','Szybkie']]))}
+  ${row('Kierunek ataków','skrzydła są trudniejsze, gdy rywal ma wielu obrońców, a środek, gdy ma wielu pomocników',seg('w',K.tw||'m',[['s','Skrzydłami'],['m','Mieszane'],['c','Środkiem']]))}
+  ${row('Pułapka ofsajdowa','łapie część akcji rywala na spalonym, ale gdy zawiedzie, rywalowi łatwiej o gola',seg('o',K.to?'1':'0',[['0','Wyłączona'],['1','Włączona']]))}</div></section>`;
+}
+function tcView(){
+  ensureTrain();const left=TC_BUY-(S.day.tcb||0),on=TCARDS.find(c=>c.id===S.tcOn&&tcN(c.id)>0);
+  return `<section class="panel span"><h2>Karty taktyczne <span>${on?'aktywna: '+on.n:'żadna nie jest aktywna'}</span></h2><div class="in">
+  <p class="note">Karta taktyczna działa przez jeden mecz. Aktywuj jedną przed meczem, a zużyje się w najbliższym spotkaniu: ligowym, pucharowym, sparingu albo z drużyną gwiazd. Żółta kartka osłabia obronę ukaranej drużyny do końca meczu, więc Sędzia i Prowokator też mają znaczenie. Karty kupisz za euro, dziś jeszcze ${Math.max(0,left)} z ${TC_BUY}. Losowa karta wpada też za wygraną z drużyną gwiazd.</p>
+  <div class="tcs">${TCARDS.map(c=>{const n=tcN(c.id),act=S.tcOn===c.id&&n>0;return `<div class="tc ${act?'on':''}"><div class="cd"><b>${c.n}</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${c.i}</svg><span>${c.d}</span></div><span class="note">Ilość: <b class="num" style="color:var(--ink)">${pl(n,['sztuka','sztuki','sztuk'])}</b></span><div class="seg">${n?`<button class="btn ${act?'':'ghost'}" data-act="tcon" data-id="${c.id}" aria-pressed="${act}">${act?'Aktywna':'Aktywuj'}</button>`:''}<button class="btn ghost" data-act="tcbuy" data-id="${c.id}" ${left>0?'':'disabled'}>Kup za ${fmt(tcPrice(c))} €</button></div></div>`}).join('')}</div></div></section>`;
+}
+function mgrView(){
+  ensureTrain();const K=S.club,L=S.lg,row=(n,d,b)=>`<div class="row"><div class="grow"><b>${n}</b><div class="note">${d}</div></div>${b}</div>`,go=(t,l)=>`<button class="btn ghost" data-act="ctab" data-id="${t}">${l}</button>`,done=S.day.spc||[];
+  return `<section class="panel span"><h2>Panel managera klubu <span class="num">budżet ${fmt(K.budget)} €</span></h2><div class="in"><p class="note">Tu zarządzasz klubem. Wszystko w tym panelu opłacasz z budżetu klubu, nie z własnej kieszeni. Kontrakty, pensje, zastępcy i wiadomości do zawodników dojdą w wersji online, gdy w klubie będą grali inni gracze.</p></div></section>
+  <section class="panel"><h2>Zarząd klubu</h2><div class="in"><div class="kv"><span>Właściciel</span><b>${esc(S.name)}</b></div><div class="kv"><span>Asystent</span><b>wolne miejsce</b></div><p class="note">Asystent będzie mógł robić w klubie wszystko to, co właściciel: ustawiać taktykę, robić zmiany w meczu, rozbudowywać klub i wydawać budżet. Wskazanie drugiego gracza zadziała w wersji online, bo dziś jesteś w klubie jedynym prawdziwym graczem.</p></div></section>
+  <section class="panel"><h2>Zarządzanie klubem</h2><div class="in">
+  <form class="form" id="renform"><label class="field">Nowa nazwa klubu<input id="f-ren" maxlength="24" required placeholder="${esc(K.name)}"></label><button class="btn" type="submit">Zmień za ${fmt(mgrCost(5000))} €</button></form>
+  <div class="row"><div class="grow"><b>Kolor herbu</b><div class="note">zmiana jest darmowa</div></div>${crest(K.name,1)}<div class="seg">${HUES.map(x=>`<button class="btn ghost" data-act="hue" data-id="${x}" aria-pressed="${K.hue===x}" aria-label="Kolor ${x}" style="background:hsl(${x} 55% 30%);min-width:34px">&nbsp;</button>`).join('')}</div></div>
+  ${row('Sponsorzy',K.sponsor?'umowa: '+esc(K.sponsor.n)+', zostało meczów: '+K.sponsor.left:'klub szuka sponsora',go('s','Otwórz'))}
+  ${row('Kasacja klubu','rozwiązujesz klub i zaczynasz od nowa w 8. lidze','<button class="btn ghost" data-act="mgrLeave">Przejdź</button>')}</div></section>
+  <section class="panel"><h2>Ustawienia meczowe</h2><div class="in">
+  ${row('Zgranie klubu i taktyka','zgranie '+K.zg+'% · taktyka: '+TAC[K.tac].l,go('sk','Otwórz'))}
+  <div class="row"><div class="grow"><b>Ustawienie</b><div class="note">więcej obrońców wzmacnia obronę, pomocników posiadanie piłki, a napastników atak · najbliższy rywal gra ${botForm(L.t[1+(L.round%(L.t.length-1))].n)}</div></div><div class="seg">${FORMS.map(f=>`<button class="btn ghost" data-act="fm" data-id="${f}" aria-pressed="${(K.fm||'4-4-2')===f}">${f}</button>`).join('')}</div></div>
+  ${row('Tempo meczu',S.mlong?'pełny mecz trwa 30 minut':'szybki mecz trwa półtorej minuty',`<button class="btn ghost" data-act="mspd">${S.mlong?'Przełącz na szybki':'Przełącz na 30 minut'}</button>`)}
+  ${row('Karty taktyczne','jedna karta na mecz',go('kt','Otwórz'))}
+  ${row('Zredukuj zmęczenie','forma '+form()+'% · odnowa biologiczna daje +10% · dziś jeszcze '+Math.max(0,2-(S.day.fb||0))+' z 2',`<button class="btn" data-act="fboost" ${(S.day.fb||0)>=2||form()>=100?'disabled':''}>Odnowa za ${fmt(mgrCost(3000))} €</button>`)}</div></section>
+  <section class="panel"><h2>Rozbudowa</h2><div class="in">${Object.keys(BLD).map(k=>row(BLD[k].n+' <span class="tag on">poziom '+bld(k)+' z '+BLD_MAX+'</span>',BLD[k].d,bld(k)>=BLD_MAX?'<span class="tag on">maksimum</span>':`<button class="btn" data-act="bld" data-id="${k}" ${K.budget>=bldCost(k)?'':'disabled'}>Rozbuduj za ${fmt(bldCost(k))} €</button>`)).join('')}
+  ${row('Stadion','poziom '+K.st+' · '+fmt(stCap())+' miejsc',go('s','Otwórz'))}</div></section>
+  <section class="panel"><h2>Inne</h2><div class="in">
+  ${row('Sparingi i puchar','mecze towarzyskie i Puchar Krajowy',go('r','Otwórz'))}
+  ${row('Mecze z gwiazdami','losowania kart klubowych i karta taktyczna za wygraną',go('kk','Otwórz'))}
+  ${row('Obóz szkoleniowy','raz na sezon: kadra +3%, zgranie +10, Twoja forma 100%',`<button class="btn" data-act="ccamp" ${K.campS===L.season?'disabled':''}>${K.campS===L.season?'Wykorzystany':'Wyślij za '+fmt(mgrCost(25000))+' €'}</button>`)}
+  <div><p class="note">Zadania od sponsora${K.sponsor?', codziennie nowe':': najpierw podpisz umowę ze sponsorem'}</p>${SPT.map(q=>row(q.n,'postęp: '+Math.min(q.t,q.v())+' z '+q.t+' · nagroda: '+fmt(mgrCost(q.x))+' € do budżetu',done.includes(q.id)?'<span class="tag on">odebrane</span>':`<button class="btn" data-act="spt" data-id="${q.id}" ${K.sponsor&&q.v()>=q.t?'':'disabled'}>Odbierz</button>`)).join('')}</div>
+  ${row('Szpital','pojawi się razem z kontuzjami','<span class="tag">wkrótce</span>')}</div></section>`;
+}
+function giftStrip(){const d=S.day.gift||[],dn=S.day.done||0;return `<div class="gifts">${GIFTS.map(g=>{const got=g.t<400?d.includes(g.t):!!S.day.bonus,rdy=!got&&dn>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span class="note">${g.n}</span>${got?'<span class="tag on">odebrane</span>':g.t>=400?`<span class="tag">${rdy?'wybierz niżej':'próg'}</span>`:`<button class="btn" data-act="gift" data-id="${g.t}" ${rdy?'':'disabled'}>Odbierz</button>`}</div>`}).join('')}</div>`}
+let starPg=-1;
+function starsView(){
+  ensureTrain();const W=S.stars||{},per=10,pages=STARS_N/per,first=Array.from({length:STARS_N},(_,i)=>i).find(i=>!W[i]),pg=Math.max(0,Math.min(pages-1,starPg<0?Math.floor((first==null?0:first)/per):starPg)),left=Math.max(0,STARS_DAY-(S.day.sd||0)),P=potential();
+  return `<section class="panel span"><h2>Zagraj pojedynek <span class="num">pokonane ${starsWon()} z ${STARS_N}</span></h2><div class="in">
+  <p class="note">Lista stu zmyślonych gwiazd, od najsłabszej do najmocniejszej. O wyniku decyduje Twój potencjał przeciw potencjałowi gwiazdy, a szansę widzisz przed pojedynkiem. Każdą gwiazdę pokonujesz raz i dostajesz za to talent. Pojedynek kosztuje ${STARS_EN} energii, dziś jeszcze ${left} z ${STARS_DAY}. Twój potencjał: ${fmt(P)}.</p>
+  <div class="seg" role="group" aria-label="Strony listy">${Array.from({length:pages},(_,k)=>`<button class="btn ghost" data-act="starpg" data-id="${k}" aria-pressed="${k===pg}">${k*per+1}–${k*per+per}</button>`).join('')}</div>
+  <div class="tbl"><table class="t1 tt"><thead><tr><th>Gwiazda</th><th>Potencjał</th><th>Klub</th><th>Szansa</th><th>Nagroda</th><th></th></tr></thead><tbody>
+  ${Array.from({length:per},(_,k)=>starInfo(pg*per+k)).map(st=>{const won=W[st.i],ch=Math.max(.03,Math.min(.97,share(P,st.pot)));return `<tr class="${won?'me':''}"><td><b>${st.i+1}. ${st.n}</b></td><td class="num">${fmt(st.pot)} pkt</td><td>${crest(st.club,1)}${esc(st.club)}</td><td class="num">${won?'':Math.round(ch*100)+'%'}</td><td class="num">+${st.rew} talentu</td><td>${won?'<span class="tag on">pokonany</span>':`<button class="btn" data-act="stard" data-id="${st.i}" ${left>0?'':'disabled'}>Zagraj</button>`}</td></tr>`}).join('')}</tbody></table></div></div></section>`;
+}
+function drawSky(){
+  const c=$('#skyline');if(!c||!c.getContext)return;
+  const d=Math.min(2,self.devicePixelRatio||1),W=c.width=Math.max(300,c.clientWidth)*d,H=c.height=150*d,x=c.getContext('2d');let s=11;
+  const r=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#050a08');g.addColorStop(1,'#12301a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){x.fillStyle='rgba(255,255,255,'+(.15+r()*.4)+')';x.fillRect(r()*W,r()*H*.5,d,d)}
+  for(const [col,lo,hi,lit] of [['#0c1a12',.25,.6,0],['#07100b',.4,.8,1]]){
+    for(let px=-10*d;px<W;){const bw=(26+r()*44)*d,bh=H*(lo+r()*(hi-lo));x.fillStyle=col;x.fillRect(px,H-bh,bw,bh);
+      if(lit)for(let wy=H-bh+6*d;wy<H-5*d;wy+=7*d)for(let wx=px+4*d;wx<px+bw-5*d;wx+=6*d)if(r()<.3){x.fillStyle=r()<.8?'rgba(240,185,58,.75)':'rgba(143,208,25,.8)';x.fillRect(wx,wy,2.5*d,3*d)}
+      px+=bw+(1+r()*5)*d}
+  }
+  const sx=W*.8,sy=H-18*d;x.fillStyle='#0b160e';x.beginPath();x.ellipse(sx,sy+10*d,70*d,26*d,0,Math.PI,0);x.fill();
+  for(const dx of [-62,62]){x.fillStyle='#1b2a1e';x.fillRect(sx+dx*d-1.5*d,sy-52*d,3*d,60*d);const gl=x.createRadialGradient(sx+dx*d,sy-54*d,0,sx+dx*d,sy-54*d,34*d);gl.addColorStop(0,'rgba(230,255,200,.9)');gl.addColorStop(.15,'rgba(200,255,150,.35)');gl.addColorStop(1,'rgba(160,230,90,0)');x.fillStyle=gl;x.fillRect(sx+dx*d-34*d,sy-88*d,68*d,68*d)}
+}
+function plink(ci,i,n,me){return me?esc(n):`<button class="lnk" data-act="prof" data-id="${ci}:${i}">${esc(n)}</button>`}
+function zonesSvg(p){
+  const X=[0,140,380,620,860,1000];
+  return `<svg class="zones" viewBox="0 0 1000 220" role="img" aria-label="Posiadanie piłki w pięciu strefach boiska, od pola karnego gospodarzy: ${p.join('%, ')}%"><rect width="1000" height="220" fill="#2c7a1c"/>${[0,1,2,3,4].map(i=>`<rect x="${i*200+100}" width="100" height="220" fill="#000" fill-opacity=".1"/>`).join('')}
+  ${[0,1,2,3,4].map(i=>`<rect x="${X[i]}" width="${X[i+1]-X[i]}" height="220" fill="${i%4?'#f0b93a':'#c8521a'}" fill-opacity="${i===2?0:i%4?Math.min(.4,.05+p[i]/160):Math.min(.75,.3+p[i]/40)}"/>`).join('')}
+  <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"><rect x="4" y="4" width="992" height="212"/><path d="M500 4v212M4 40h136v140H4M996 40H860v140h136M4 82h46v56H4M996 82h-46v56h46"/><circle cx="500" cy="110" r="62"/></g><circle cx="500" cy="110" r="5" fill="#fff"/>
+  ${[0,1,2,3,4].map(i=>`<text x="${(X[i]+X[i+1])/2}" y="${i%4?128:124}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="${i%4?54:38}" fill="#fff" stroke="#0b1505" stroke-width="6" paint-order="stroke">${p[i]}%</text>`).join('')}</svg>`;
+}
+const PW=1000,PH=560,RM=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+let TL=null,PST=null,animOff=false;
+function hsh(a,b){let x=(a^Math.imul(b+1,2654435761))>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;x=Math.imul(x,3266489917)>>>0;return (x^x>>>16)>>>0}
+function rnd(seed){let x=seed>>>0||1;return ()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function sstep(u){return u<=0?0:u>=1?1:u*u*(3-2*u)}
+function spot(s,li,j,n,sg,ly){
+  const a=s?-sg:sg,x=[48,195,370,525][li]+(a>0?[22,200,250,300][li]:[10,75,185,200][li])*a;
+  const y=li?280+(PH*(j+1)/(n+1)-280)*(.92-.14*Math.abs(a))+ly*[0,46,56,40][li]:280+ly*18;
+  return [s?PW-x:x,y];
+}
+function timeline(M){
+  const fm=M.fm||['4-4-2','4-4-2'],key=[M.at,M.ev.length,M.chg||0,(M.subs||[]).length,fm.join()].join(':');
+  if(TL&&TL.key===key)return TL;
+  const T=[matchTeam(M),botTeam(M.away,1)],LI=[lineIdx(T[0],fmOf(fm[0])),lineIdx(T[1],fmOf(fm[1]))],at=[[],[]];
+  for(const s of [0,1]){at[s][LI[s][0]]=[0,0,1];for(let li=1;li<4;li++)LI[s][li].forEach((i,j)=>{at[s][i]=[li,j,LI[s][li].length]})}
+  const segs=[],sgK=[[0,0]],lyK=[[0,0]],pulls=[T[0].map(()=>[]),T[1].map(()=>[])],zn=(M.st&&M.st.zn)||'',pp=(M.st&&M.st.pp)||'',A={},long=S.mlong?1:0,dec=long?.25:.8;
+  for(const e of M.ev)if(e.a&&!A[e.m])A[e.m]=e.a;
+  const P=(s,i)=>({s,i}),midP=s=>P(s,LI[s][2][LI[s][2].length>>1]),h0=midP(0);let hold=h0;
+  const pass=(t0,t1,b,f)=>{segs.push({t0,t1,a:hold,b,f:f||0});hold=b},pull=(s,i,t0,t1,x,y)=>pulls[s][i].push([t0,t1,t1+dec,x,y]);
+  for(let m=1;m<=90;m++){
+    const r=rnd(hsh(M.at%2147483647,m)),t=m-1,a=A[m],z=zn[m-1]==null?2:+zn[m-1],x=a?a[0]:pp[m-1]!=null?+pp[m-1]:z<2?1:z>2?0:m&1;let o=0;
+    // Wznowienie po strzale: ze środka po golu, od bramkarza po pudle
+    if(hold.s==null){const w=hold.to;if(hold.k==='net'){pass(t,t+.07,{x:500,y:280});pass(t+.08,t+.15,midP(w));sgK.push([t+.08,0]);lyK.push([t+.08,0]);o=.16}else{pass(t,t+.13,P(w,LI[w][0]));o=.14}}
+    const next=ix=>{let i,k=0;do{i=ix[Math.floor(r()*ix.length)]}while(hold.s===x&&hold.i===i&&++k<8);return P(x,i)};
+    const b0=a?Math.max(o,long?.7:0):1,L=LI[x],zr=a?2:x?4-z:z,ix=zr<=1?L[1].concat(L[2],[L[0]]):zr===2?L[1].concat(L[2]):L[2].concat(L[3]);
+    // Spokojne rozegranie: piłka krąży między zawodnikami drużyny, która ją ma
+    if(b0>o){const K=a?4:long?7:2,w=(b0-o)/K;for(let k=0;k<K;k++)pass(t+o+w*k,t+o+w*(k+.7),next(ix))}
+    if(!a){sgK.push([t+.7,[-.8,-.42,x?-.1:.1,.42,.8][z]]);lyK.push([t+.7,(r()*2-1)*.7]);continue}
+    // Akcja z relacji: podający, strzelec i obrońca odgrywają to, co opisuje komentarz
+    const code=a[1],pi=a[2],si=a[3],di=a[4],wg=a[5],y=1-x,dir=x?-1:1,GX=x?0:PW,py=at[x][pi]||[0,0,1],sy=PH*(py[1]+1)/(py[2]+1)-280,side=Math.abs(sy)>40?(sy>0?1:-1):r()<.5?-1:1,gi=LI[y][0],v=q=>t+b0+(1-b0)*q,r1=r(),r2=r();
+    if(!T[x][pi]||!T[x][si]||!T[y][di])continue;
+    sgK.push([v(.45),dir*(code===1?.45:.85)]);lyK.push([v(.45),wg?side*.9:side*.3*r1]);
+    const back=code===1?170:0,Pp=wg?[GX-dir*(190+back+50*r1),280+side*215]:[GX-dir*(300+back+60*r1),280+side*(30+60*r2)];
+    if(hold.s!==x||hold.i!==pi)pass(v(0),v(.16),P(x,pi));
+    pull(x,pi,v(.05),v(.36),Pp[0],Pp[1]);
+    if(code===1){pull(x,si,v(.2),v(.6),GX-dir*230,280-side*60);pull(y,di,v(.25),v(.6),Pp[0]+dir*80,Pp[1]-side*(wg?70:25));pass(v(.42),v(.62),P(y,di));continue}
+    const dx=code===9?70:code===2||code===3?175+30*r2:wg?100+40*r2:150+40*r2,Sp=[GX-dir*dx,280-side*(wg?20+50*r1:40*r1)];
+    pull(x,si,v(.15),v(.62),Sp[0],Sp[1]);pass(v(.38),v(.56),P(x,si));
+    if(code!==9)pull(y,di,v(.3),v(.66),Sp[0]+dir*18,Sp[1]+side*8);
+    if(code===9)pass(v(.82),v(.98),P(y,di));
+    else if(code===2)pass(v(.74),v(.86),P(y,di));
+    else if(code===4||code===5){
+      pass(v(.6),v(.68),{x:GX-dir*110,y:280});pull(x,si,v(.56),v(.7),GX-dir*142,280);pull(y,gi,v(.74),v(.92),GX-dir*10,280+(code===5?side:-side)*30);
+      pass(v(.84),v(.93),code===4?{x:GX+dir*13,y:280+side*34,k:'net',to:y}:P(y,gi),1);
+    }else if(code===6){pull(y,gi,v(.64),v(.84),GX-dir*12,280+side*22);pass(v(.7),v(.84),{x:GX+dir*15,y:280+side*(66+50*r2),k:'out',to:y},1)}
+    else if(code===7){pull(y,gi,v(.64),v(.84),GX-dir*(14+10*r2),280+side*(8+22*r1));pass(v(.7),v(.84),P(y,gi),1)}
+    else if(code===8){pull(y,gi,v(.66),v(.86),GX-dir*12,280-side*(8+16*r1));pass(v(.7),v(.84),{x:GX+dir*13,y:280+side*(12+26*r2),k:'net',to:y},1)}
+  }
+  return TL={key,at,segs,sgK,lyK,pulls,h0};
+}
+function kf(K,t){let lo=0,hi=K.length-1;while(lo<hi){const md=(lo+hi+1)>>1;if(K[md][0]<=t)lo=md;else hi=md-1}const a=K[lo],b=K[lo+1];return b?a[1]+(b[1]-a[1])*sstep((t-a[0])/(b[0]-a[0])):a[1]}
+function plPos(tl,s,i,t,ms,sg,ly){
+  const q=tl.at[s][i],p=spot(s,q[0],q[1],q[2],sg,ly),ph=s*11+i;let x=p[0]+(q[0]?5:2)*Math.sin(ms/830+ph*1.9),y=p[1]+(q[0]?5:2)*Math.cos(ms/1170+ph*2.7);
+  for(const u of tl.pulls[s][i]){if(t<=u[0]||t>=u[2])continue;const w=t<u[1]?sstep((t-u[0])/(u[1]-u[0])):1-sstep((t-u[1])/(u[2]-u[1]));x+=(u[3]-x)*w;y+=(u[4]-y)*w}
+  return [x,y];
+}
+function ballAt(tl,t,D){
+  let lo=0,hi=tl.segs.length-1,sm=null;while(lo<=hi){const md=(lo+hi)>>1;if(tl.segs[md].t0<=t){sm=tl.segs[md];lo=md+1}else hi=md-1}
+  const ref=r=>r.s==null?[r.x,r.y]:[D[r.s][r.i][0]+(r.s?-15:15),D[r.s][r.i][1]+9],b=ref(sm?sm.b:tl.h0);
+  if(!sm||t>=sm.t1)return b;
+  const a=ref(sm.a),u=(t-sm.t0)/(sm.t1-sm.t0),e=sm.f?1-(1-u)*(1-u):sstep(u);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];
+}
+function drawPitch(){
+  const M=S&&S.match,svg=document.getElementById('m-pitch');if(!M||M.done||!S.club||!svg)return;
+  const tl=timeline(M),ms=now()-M.at;let t=Math.min(90,Math.max(0,ms/minMs()));if(RM)t=Math.floor(t);
+  if(svg._at!==tl.key){svg._at=tl.key;svg._g=[0,1].map(s=>tl.at[s].map((q,i)=>svg.querySelector('[data-pl="'+s+'-'+i+'"]')));svg._b=svg.querySelector('#m-ball');svg._gl=svg.querySelector('#m-goal')}
+  if(!PST||PST.at!==M.at)PST={at:M.at,l:[[],[]],o:[[],[]],b:null,bo:[0,0],f:0};
+  const now=now(),k=Math.exp(-Math.min(100,now-PST.f)/110),sg=kf(tl.sgK,t),ly=kf(tl.lyK,t),D=[[],[]];PST.f=now;
+  // Nagła zmiana celu (nowe ustawienie, powrót do karty) nie przeskakuje, tylko wygasza się w ułamku sekundy
+  const ease=(p,l,o,lim)=>{if(l&&Math.hypot(p[0]-l[0],p[1]-l[1])>lim){o[0]+=l[0]-p[0];o[1]+=l[1]-p[1]}o[0]*=k;o[1]*=k;return [p[0]+o[0],p[1]+o[1]]};
+  for(const s of [0,1])for(let i=0;i<tl.at[s].length;i++){
+    const p=plPos(tl,s,i,t,RM?0:ms,sg,ly),d=D[s][i]=ease(p,PST.l[s][i],PST.o[s][i]||(PST.o[s][i]=[0,0]),26),g=svg._g[s][i];PST.l[s][i]=p;
+    if(g)g.setAttribute('transform','translate('+d[0].toFixed(1)+' '+d[1].toFixed(1)+')');
+  }
+  const b=ballAt(tl,t,D),bd=ease(b,PST.b,PST.bo,150);PST.b=b;if(svg._b)svg._b.setAttribute('transform','translate('+bd[0].toFixed(1)+' '+bd[1].toFixed(1)+')');
+  if(svg._gl){let op=0;for(const e of M.ev)if(e.k==='goal'&&e.m<=t){const d=(t-e.m)*minMs();if(d<2600)op=Math.max(op,1-d/2600)}svg._gl.setAttribute('opacity',op.toFixed(2))}
+  const pg=document.getElementById('m-prog');if(pg)pg.style.width=(t/90*100).toFixed(2)+'%';
+}
+function frame(){requestAnimationFrame(frame);if(animOff||!S||tab!=='mecz'||!S.match||S.match.done)return;try{drawPitch()}catch(e){animOff=true}}
+function lineupSvg(M,cur){
+  const fm=M.fm||['4-4-2','4-4-2'],live=cur<=90,sn=n=>esc(String(n).split(' ').slice(-1)[0]),T=[matchTeam(M.ev?M:null),botTeam(M.away,1)];
+  const side=s=>{const L=lineIdx(T[s],fmOf(fm[s]));let k=0,o='';[[L[0]],L[1],L[2],L[3]].forEach((ix,li)=>ix.forEach((i,j)=>{const q=T[s][i],p=spot(s,li,j,ix.length,s?.4:-.4,0);k++;
+    o+=`<g data-pl="${s}-${i}" transform="translate(${Math.round(p[0])} ${Math.round(p[1])})"><circle r="17" fill="${s?'#2f6fb5':'#4f8f10'}" stroke="${q.me?'#f0b93a':'#fff'}" stroke-width="${q.me?4:2}"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${k}</text><text y="35" text-anchor="middle" font-size="13" font-weight="${q.me?700:500}" fill="${q.me?'#f0b93a':'#fff'}" stroke="#0b1505" stroke-width="3.5" paint-order="stroke">${sn(q.n)}</text></g>`}));return o};
+  return `<svg class="zones lineup" ${live?'id="m-pitch"':''} viewBox="-26 -6 1052 572" role="img" aria-label="Boisko z ustawieniem obu drużyn: ${fm[0]} kontra ${fm[1]}" font-family="Barlow,Arial,sans-serif"><rect x="-26" y="-6" width="1052" height="572" fill="#2c7a1c"/>${[0,1,2,3,4].map(i=>`<rect x="${i*200+100}" y="-6" width="100" height="572" fill="#000" fill-opacity=".1"/>`).join('')}
+  <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"><rect x="4" y="4" width="992" height="552"/><path d="M500 4v552M4 130h150v300H4M996 130H846v300h150M4 215h55v130H4M996 215h-55v130h55"/><circle cx="500" cy="280" r="80"/><path d="M4 238h-22v84H4M996 238h22v84h-22" stroke-opacity=".9"/></g>
+  ${side(0)}${side(1)}${live?`<circle id="m-ball" r="8" fill="#fff" stroke="#0b1505" stroke-width="3" transform="translate(500 280)"/><text id="m-goal" x="500" y="304" text-anchor="middle" font-size="76" font-weight="900" font-style="italic" fill="#f0b93a" stroke="#0b1505" stroke-width="8" paint-order="stroke" opacity="0">GOL!</text>`:''}</svg>`;
+}
+function linesHtml(H,A,fm,min,z){
+  const a=lineStr(H,fm[0],min,z),b=lineStr(A,fm[1],min,1),row=(l,r,x,y)=>`<div class="duel"><span>${l} <b class="num">${f1(x)}</b></span><div class="bar" role="img" aria-label="${l} ma ${Math.round(share(x,y)*100)}% szans w tym pojedynku"><i style="width:${Math.round(share(x,y)*100)}%"></i></div><span><b class="num">${f1(y)}</b> ${r}</span></div>`;
+  return `<p class="zh">Pojedynki linii</p><div class="duels">${row('Twój atak','ich obrona',a.att,b.def)}${row('Twoja pomoc','ich pomoc',a.ctl,b.ctl)}${row('Twoja obrona','ich atak',a.def,b.att)}</div>
+  <p class="note">Siłę linii daje potencjał zawodników, którzy w niej grają, i ich liczba w ustawieniu. U Ciebie liczy się też um odpowiedzialna za daną akcję. Zielona część paska to Twoja przewaga w pojedynku, niebieska rywala. Skrzydłami atakujesz na ich obronę (${f1(b.def)}), środkiem na ich pomoc (${f1(b.scr)}).</p>`;
+}
+function matchParts(){
+  const M=S.match,cur=matchMin(),evs=M.ev.filter(e=>e.m<=cur),sc=[0,0],who=[[],[]],zp=zonePct(M,cur);
+  for(const e of evs){if(e.k==='goal'){sc[e.s]++;who[e.s].push('<i class="gb" role="img" aria-label="gol"></i>'+e.m+"' "+esc(e.n))}else if(e.k==='card')who[e.s].push('<i class="yc" role="img" aria-label="żółta kartka"></i>'+e.m+"' "+esc(e.n))}
+  return {cur,head:`<div class="score"><div class="tm">${crest(M.home,1)}<div><b>${esc(M.home)}</b><div class="note">${who[0].join('<br>')}</div></div></div><div class="sc"><b class="num">${sc[0]}–${sc[1]}</b><span>${cur>90?'koniec':Math.max(1,cur)+' min'}</span></div><div class="tm r">${crest(M.away,1)}<div><b>${esc(M.away)}</b><div class="note">${who[1].join('<br>')}</div></div></div></div>`,
+    lines:M.done||!S.club||!S.lg?'':linesHtml(matchTeam(M),botTeam(M.away,M.os||lgAvg()),[fmOf((M.fm||[])[0]),fmOf((M.fm||[])[1])],Math.max(1,Math.min(90,cur)),myZ(M.tc)),
+    zones:zp?`<p class="zh">Posiadanie piłki w strefach boiska</p>${zonesSvg(zp)}<p class="note">Po lewej pole karne gospodarzy, po prawej pole karne gości. Im wyższy procent pod bramką rywala, tym częściej drużyna dochodziła do strzału.</p>`:'',
+    log:evs.slice().reverse().map(e=>`<div class="ev ${e.k==='goal'?'goal '+(e.s?'loss':'win'):e.k==='card'||e.k==='info'?'info':''}"><time>${e.m} min</time><span>${esc(e.t)}</span></div>`).join('')||'<p class="note">Pierwszy gwizdek.</p>'};
+}
+function matchInner(){
+  const M=S.match,p=matchParts();
+  return `<div id="m-head">${p.head}</div>
+  <div class="bar"><i id="m-prog" style="width:${Math.min(100,p.cur/90*100)}%"></i></div>
+  <p class="zh">Boisko · ustawienie ${(M.fm||['4-4-2'])[0]} kontra ${(M.fm||['','4-4-2'])[1]}</p>${lineupSvg(M,p.cur)}<p class="note">Zielone kółka to Twoja drużyna, niebieskie to rywal. Ty masz złotą obwódkę.${p.cur<=90?' Piłka wędruje od zawodnika do zawodnika, a obie drużyny przesuwają się za akcją tak, jak opisuje ją relacja.':''}</p>
+  <div id="m-lines">${p.lines}</div><div id="m-zones">${p.zones}</div>
+  <div class="mlog" id="m-log">${p.log}</div>`;
+}
+function matchTick(){const p=matchParts();for(const k of ['head','lines','zones','log']){const e=document.getElementById('m-'+k);if(e)e.innerHTML=p[k]}}
+function hint(k){
+  const w=POS[S.pos].w[k];
+  if(w)return 'waga '+Math.round(w*100)+'% na pozycji '+POS[S.pos].n;
+  if(k==='kondycja')return '+1 do maks. energii za każde 15';
+  return 'nie liczy się na Twojej pozycji';
+}
+function vStatystyki(){
+  const w=POS[S.pos].w,eq=Object.values(S.items).map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean);
+  return `<div class="cols"><section class="panel span"><h2>Informacje główne</h2><div class="in"><div class="kvs">
+  <div class="kv"><span>Imię</span><b>${esc(S.name)}</b></div><div class="kv"><span>Pozycja</span><b>${POS[S.pos].n}</b></div>
+  <div class="kv"><span>Reprezentacja</span><b>${NAT[S.nat]?flag(S.nat)+NAT[S.nat][0]:'Nie wybrano'}</b></div>
+  <div class="kv"><span>Klub</span><b>${S.club?esc(S.club.name)+' ('+S.lg.level+'. liga)':'Bez klubu'}</b></div><div class="kv"><span>Wiek zawodnika</span><b>${S.age} lat</b></div>
+  <div class="kv"><span>Wartość</span><b class="num">${fmt(value())} €</b></div><div class="kv"><span>Sprzęt</span><b>${eq.length?eq.map(i=>esc(i.n)).join(', '):'Brak'}</b></div></div>
+  <form class="form" id="posform"><label class="field">Zmień pozycję<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form>
+  ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
+  <section class="panel span"><h2>Umiejętności <span class="num">${fmt(um())}</span></h2><div class="in"><div class="kvs">
+  ${Object.keys(SK).map(k=>{const b=bonus(k);return `<div class="kv ${w[k]?'key':''}"><span>${SK[k]}</span><b class="num">${fmt(S.sk[k])}${b?' <span class="note">+'+fmt(b)+'</span>':''}</b></div>`}).join('')}</div>
+  <div class="trio"><div><span class="note">Potencjał</span><br><b class="num">${fmt(potential())}</b></div><div><span class="note">Idealny rozwój</span><br><b class="num">${Math.round(devPct()*100)}%</b></div><div><span class="note">Wartość</span><br><b class="num">${short(value())} €</b></div><div><span class="note">Talent</span><br><b class="num">${fmt(S.pot)} pkt</b></div><div><span class="note">Mnożnik treningu</span><br><b class="num">×${f2(potMult())}</b></div><div><span class="note">Maks. energia</span><br><b class="num">${enMax()}</b></div></div>
+  <p class="note">Na zielono umiejętności, które liczą się w meczu na Twojej pozycji. Każda decyduje o innym rodzaju akcji, więc zaniedbana będzie kosztować drużynę gole. Potencjał to Twoja siła na boisku, tak samo jak u każdego zawodnika w składzie: przy idealnym rozwoju wynosi dwukrotność um, a spada, gdy um są rozłożone źle pod pozycję. Idealny rozwój 100% oznacza um rozłożone dokładnie według wag zielonych umiejętności. Talent to osobna pula punktów, która przyspiesza trening.</p></div></section>
+  ${(()=>{const C=S.club&&S.career.length?S.career[S.career.length-1]:null,k=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`,cs=careerSum;return `<section class="panel span"><h2>Inne</h2><div class="in"><div class="kvs">
+  ${k('Minut w sezonie',fmt((C?C.sm:0)*90))}${k('Minut w karierze',fmt(cs('m')*90))}${k('Goli w sezonie',C?C.sg:0)}${k('Goli w karierze',cs('g'))}${k('Asyst w sezonie',C?C.sa:0)}${k('Asyst w karierze',cs('a'))}
+  ${k('Interwencji w sezonie',C?C.sok||0:0)}${k('Interwencji w karierze',cs('ok'))}${k('Puszczone gole w sezonie',C?C.sconc||0:0)}${k('Puszczone gole w karierze',cs('ga'))}${k('Mecze bez straty gola',cs('cs'))}${k('Nota za ostatni mecz',S.lastNote?f1(S.lastNote):'brak')}</div>
+  <p class="note">Liczą się mecze ligowe. Interwencje to Twoje udane akcje: odbiory, obrony i celne podania otwierające akcję. Puszczone gole dotyczą całej drużyny.</p></div></section>`})()}</div>`;
+}
+function vKariera(){
+  const H=S.career;
+  if(!H.length)return `<section class="panel" style="max-width:680px"><h2>Kariera</h2><div class="in"><p class="note">Nie grałeś jeszcze w żadnym klubie. Załóż klub w zakładce Klub i liga, a jego historia pojawi się tutaj.</p></div></section>`;
+  const sum=k=>H.reduce((s,e)=>s+(e[k]||0),0),day=t=>t?new Date(t).toLocaleDateString('pl-PL'):'—';
+  const done=H.reduce((s,e)=>s+e.seasons.filter(x=>x.place!==null).length,0),rows=[];
+  H.forEach(e=>{e.seasons.forEach(s=>rows.push({...s,club:e.club}));if(!e.to&&S.lg)rows.push({no:S.lg.season,level:S.lg.level,place:'trwa',m:e.sm,g:e.sg,a:e.sa,club:e.club})});
+  const tile=(n,v)=>`<div><span class="note">${n}</span><br><b class="num">${v}</b></div>`;
+  return `<div class="cols"><section class="panel span"><h2>Kariera razem</h2><div class="in"><div class="trio">
+  ${tile('Kluby',H.length)}${tile('Sezony',done)}${tile('Mecze',fmt(sum('m')))}${tile('Bilans W-R-P',sum('w')+'-'+sum('d')+'-'+sum('l'))}${tile('Gole',fmt(sum('g')))}${tile('Asysty',fmt(sum('a')))}${tile('Awanse',sum('promo'))}${tile('Mistrzostwa 1. ligi',sum('titles'))}${tile('Puchary Krajowe',sum('cups'))}</div></div></section>
+  <section class="panel span"><h2>Historia klubów</h2><div class="in"><div class="tbl"><table class="t1"><thead><tr><th>Klub</th><th>Okres</th><th>Sezony</th><th>M</th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th>Gole</th><th>Asysty</th><th>Bez straty</th><th>Najwyższa liga</th><th>Awanse</th></tr></thead><tbody>
+  ${H.slice().reverse().map(e=>`<tr class="${e.to?'':'me'}"><td>${esc(e.club)}${e.to?'':' <span class="tag on">obecny</span>'}</td><td class="num">${day(e.from)} – ${e.to?day(e.to):'obecnie'}</td><td class="num">${e.seasons.filter(x=>x.place!==null).length}</td><td class="num">${e.m}</td><td class="num">${e.w}</td><td class="num">${e.d}</td><td class="num">${e.l}</td><td class="num">${e.gf}:${e.ga}</td><td class="num">${e.g}</td><td class="num">${e.a}</td><td class="num">${e.cs}</td><td class="num">${e.best}. liga</td><td class="num">${e.promo}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Bramki to wynik całej drużyny, Gole i Asysty to Twoje.${H.some(e=>e.from===null)?' Statystyki klubu sprzed dodania Kariery nie były zapisywane, więc liczą się od bieżącego sezonu.':''}</p></div></section>
+  <section class="panel span"><h2>Sezon po sezonie</h2><div class="in"><div class="tbl"><table><thead><tr><th>Sezon</th><th>Klub</th><th>Liga</th><th>Miejsce</th><th>M</th><th>Gole</th><th>Asysty</th></tr></thead><tbody>
+  ${rows.reverse().map(s=>`<tr class="${s.place==='trwa'?'me':''}"><td class="num">${s.no}</td><td>${esc(s.club)}</td><td class="num">${s.level}. liga</td><td class="num">${s.place===null?'odejście w trakcie':s.place}</td><td class="num">${s.m}</td><td class="num">${s.g}</td><td class="num">${s.a}</td></tr>`).join('')}</tbody></table></div></div></section></div>`;
+}
+function dailyPanel(){
+  const D=S.day;let bonus;
+  if(D.bonus)bonus=`<p class="note">Dzisiejsza nagroda odebrana: ${REW[D.bonus][0]}. Kolejna jutro.</p>`;
+  else if(D.done>=DAY_CAP)bonus=`<p class="note">Pełny trening ukończony. Wybierz jedną nagrodę:</p><div>${Object.keys(REW).map(id=>`<div class="row"><div class="grow"><b>${REW[id][0]}</b><div class="note">${REW[id][1]()}</div></div><button class="btn" data-act="claim" data-id="${id}">Wybieram</button></div>`).join('')}</div>`;
+  else bonus=`<p class="note">Ukończ dziś pełny zwykły trening (${DAY_CAP} energii), a wybierzesz jedną z nagród:</p><div>${Object.keys(REW).map(id=>`<div class="kv"><span>${REW[id][0]}</span><b>${REW[id][1]()}</b></div>`).join('')}</div>`;
+  return `<section class="panel"><h2>Dzienny trening <span class="num">${D.used} / ${DAY_CAP}</span></h2><div class="in"><div><div class="note">Ukończono ${D.done} z ${DAY_CAP} energii zwykłego treningu. Limit odnawia się o północy.</div>${giftStrip()}<div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div></div>${bonus}</div></section>`;
+}
+function vTrening(){
+  ensureTrain();
+  const w=POS[S.pos].w,g=trainGain(),best=bestKey(),D=S.day;
+  const stripe=k=>w[k]>=.2?'var(--accent)':w[k]?'var(--gold)':k==='kondycja'?'#4aa3d8':'#5a2a26';
+  const cell=(k,extra)=>`<td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b>${extra||''}<div class="note">${hint(k)}</div></td>`;
+  const legend='Kolor z lewej: zielony to umiejętność kluczowa na Twojej pozycji, żółty pomocnicza, niebieski Kondycja, ciemnoczerwony bez wpływu na mecz na tej pozycji.';
+  const tabs=`<div class="seg span" role="group" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['e','Trening ekspresowy'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy']].map(t=>`<button class="btn ghost" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  let body;
+  if(trainTab==='e'){
+    const en=T_EN*X_N,blocked=D.used+en>DAY_CAP;
+    body=`<section class="panel span"><h2>Trening ekspresowy <span class="num">+${X_N*g} um</span></h2><div class="in">
+    <p class="note">Od ręki daje tyle um, co ${X_N} zwykłych treningów. Kosztuje ${en} energii i ${en} dziennego limitu, a cena w euro rośnie z poziomem umiejętności. Nie liczy się do bonusu za pełny trening i daje mniej talentu (+2 zamiast +${X_N}).</p>
+    <div class="tbl"><table class="t1 tt"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Koszt</th><th></th></tr></thead><tbody>
+    ${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<tr>${cell(k)}<td class="num">${fmt(S.sk[k])}</td><td class="num">${fmt(xCost(k))} €</td><td><button class="btn" data-act="express" data-id="${k}" ${blocked?'disabled':''}>Ekspres +${X_N*g}</button></td></tr>`).join('')}</tbody></table></div>
+    <p class="note">${legend}${blocked?' Na ekspres brakuje dziś dziennego limitu.':''}</p></div></section>${dailyPanel()}`;
+  }else if(trainTab==='o'){
+    const top=topKeys(),used=COACH.find(c=>c.id===D.center);
+    body=`<section class="panel span"><h2>Ośrodek szkoleniowy <span>${used?'wykorzystany':'1 trening dziennie'}</span></h2><div class="in"><p class="note">Raz dziennie możesz wziąć indywidualny trening u jednego z trenerów. Nie zużywa dziennego limitu. Każdy trener poprowadzi dowolną umiejętność, a cena rośnie z jej poziomem. Na liście najpierw są te kluczowe na Twojej pozycji.${used?' Dziś trenowałeś u: '+used.n+'. Wróć jutro.':''}</p></div></section>
+    ${COACH.map(c=>`<section class="panel"><h2>${c.n} <span class="sub">${c.cl}</span></h2><div class="in"><div class="kvs"><div class="kv"><span>Trening</span><b class="num">+${fmt(c.x*g)} um</b></div><div class="kv"><span>Energia</span><b class="num">−${c.en}</b></div><div class="kv"><span>Talent</span><b class="num">+${c.pot}</b></div></div>
+    <form class="form coachf" data-c="${c.id}"><label class="field">Wybierz um<select id="f-coach-${c.id}">${Object.keys(SK).filter(k=>k!=='produkcja').sort((a,b)=>(w[b]||0)-(w[a]||0)).map(k=>`<option value="${k}">${SK[k]} (${fmt(S.sk[k])}) · ${fmt(cCost(c,k))} €${w[k]?' · kluczowa':''}</option>`).join('')}</select></label><button class="btn" type="submit" ${used?'disabled':''}>Przejdź do treningu</button></form></div></section>`).join('')}`;
+  }else if(trainTab==='t'){
+    const cur=S.tr.cur,ct=cur&&TRICKS.find(x=>x[0]===cur.id);
+    const list=TRICKS.slice().sort((a,b)=>(w[b[2]]||0)-(w[a[2]]||0));
+    body=`<section class="panel span"><h2>Triki <span class="num">${Object.values(S.tr.lv).reduce((a,b)=>a+b,0)} poziomów</span></h2><div class="in">
+    <p class="note">Każdy trik ma swój tajny szyfr: po jednej liczbie od 1 do 10 na każdy poziom. Szyfr jest inny na każdym koncie. Żeby zdobyć poziom, podaj po kolei liczby wszystkich wcześniejszych poziomów i spróbuj trafić nową. Gra nie pokazuje ani nie przypomina trafionych liczb, więc zapisuj je na kartce. Po nieudanej próbie dowiesz się, przy którym poziomie była pomyłka. Próba kosztuje ${TR_EN} energii. Im wyższy poziom, tym dłużej czekasz na koniec próby, od ${trDur(0)} na pierwszym poziomie do ${trDur(TR_MAX-1)} na ostatnim. Dopiero po tym czasie dowiesz się, czy trafiłeś. Uczysz się jednego triku naraz.</p>
+    ${(()=>{const st=!cur&&TRICKS.find(x=>x[0]===trSel);if(!st||trLvl(st[0])>=TR_MAX)return '';const n=trLvl(st[0])+1;return `<form class="form" id="trform"><div class="grow"><b>${st[1]}: próba poziomu ${n}</b><div class="note">${n>1?'Podaj zapisane liczby poziomów 1–'+(n-1)+' i nową liczbę dla poziomu '+n+'.':'Wybierz liczbę dla poziomu 1.'}</div></div>${Array.from({length:n},(_,i)=>`<label class="field">Poziom ${i+1}${i===n-1?' (nowy)':''}<select id="f-tr-${i}" data-trk="${i}"><option value="">?</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}" ${trPick[i]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<button class="btn" type="submit">Ucz się</button></form>`})()}
+    ${ct?`<div class="row"><div class="grow"><b>${ct[1]}</b> <span class="note">nauka poziomu ${trLvl(ct[0])+1} · <span id="tr-left"></span></span><div class="bar"><i id="tr-bar"></i></div></div><button class="btn ghost" data-act="unlearn">Przerwij</button></div>`:''}
+    <div class="tbl"><table class="t1 tt"><thead><tr><th>Trik</th><th>Poziom</th><th>Czas próby</th><th>Liczb do podania</th><th>Nagroda</th><th></th></tr></thead><tbody>
+    ${list.map(t=>{const l=trLvl(t[0]),mx=l>=TR_MAX;return `<tr><td style="border-left:4px solid ${stripe(t[2])}"><b>${t[1]}</b><div class="note">rozwija: ${SK[t[2]]}</div></td><td class="num">${mx?'MAX':l}</td><td class="num">${mx?'':trDur(l)}</td><td class="num">${mx?'':l+1}</td><td class="num">${mx?'':'+'+fmt(trReward(l+1))+' um'}</td><td>${mx?'':`<button class="btn ghost" data-act="trsel" data-id="${t[0]}" aria-pressed="${trSel===t[0]}" ${cur?'disabled':''}>Wybierz</button>`}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="note">${legend}</p></div></section>`;
+  }else if(trainTab==='w'){body=wkView();
+  }else if(trainTab==='g'){
+    const own=CARDS.filter(c=>S.cards[c.id]>0),used=D.star;
+    body=`<section class="panel span"><h2>Trening z legendą <span>${used?'wykorzystany':'1 dziennie'}</span></h2><div class="in">
+    <p class="note">Raz dziennie możesz potrenować z legendą z karty kolekcjonerskiej. Karta przepada po treningu. Zwykła karta daje mniej więcej tyle um, co ${CARD.star} treningi, rzadka tyle, co ${CARD.star*3}, a do tego talent +${CARD.starPot}. Dokładny wynik losuje się z widełek przy karcie. Sam wybierasz umiejętność. Losowania kart zdobywasz w treningu, pojedynkach na triki i z dziennego bonusu, a losujesz i oglądasz karty w Mieście.${used?' Dziś już trenowałeś z legendą. Wróć jutro.':''}</p>
+    ${own.length?`<label class="field">Wybierz um<select id="f-stark"><option value="">Umiejętność z karty</option>${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}">${SK[k]}</option>`).join('')}</select></label><div class="rows">${own.map(c=>`<div class="row"><div class="grow"><b>${c.n}</b> <span class="tag">nr ${c.no}</span>${c.r?' <span class="tag on">rzadka</span>':''}<div class="note">${COLS[c.col].n} · ${fmt(starRange(c)[0])}–${fmt(starRange(c)[1])} um · z karty: ${SK[c.sk]} · masz ${S.cards[c.id]}</div></div><button class="btn" data-act="star" data-id="${c.id}" ${used?'disabled':''}>Trenuj</button></div>`).join('')}</div>`:'<p class="note">Nie masz jeszcze żadnej karty.</p>'}</div></section>`;
+  }else{
+    const blocked=D.used+T_EN>DAY_CAP||S.q.length>=Q_MAX,up=k=>(Math.pow(1+g/S.sk[k],w[k])-1)*100;
+    const pct=k=>w[k]?'waga '+Math.round(w[k]*100)+'%':k==='kondycja'?'maks. energia':'bez wpływu';
+    const q=S.q.length?S.q.map((k,i)=>`<div class="row"><div class="grow"><b>${SK[k]}</b> <span class="note">${i?'czeka w kolejce':'<span id="q-left"></span>'}</span>${i?'':'<div class="bar"><i id="q-bar"></i></div>'}</div><button class="btn ghost" data-act="cancel" data-id="${i}" aria-label="Anuluj trening: ${SK[k]}">Anuluj</button></div>`).join(''):'<p class="note">Kolejka jest pusta. Wybierz umiejętność z tabeli poniżej.</p>';
+    body=`<section class="panel"><h2>Kolejka treningów <span class="num">${S.q.length} / ${Q_MAX}</span></h2><div class="in"><div>${q}</div></div></section>${dailyPanel()}
+    <section class="panel span"><h2>Lista treningów <span class="num">+${g} um</span></h2><div class="in">
+    <p class="note">Kliknij kafelek, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i ${T_EUR} €, trwa ${Math.round(tMs()/1000)} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. Treningi z kolejki wykonują się po kolei, także gdy gra jest zamknięta.</p>
+    <div class="tgrid">${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<button class="ttile" style="--cc:${stripe(k)}" data-act="train" data-id="${k}" ${blocked?'disabled':''}><b>${SK[k]}</b>${k===best?'<span class="tag on">polecane</span>':''}<span>Poziom: <em class="num">${fmt(S.sk[k])}</em></span><span>${Math.round(tMs()/1000)} s · ${T_EN} energii · ${T_EUR} €</span><span>+${g} um · ${pct(k)}</span></button>`).join('')}</div>
+    <p class="note">${legend}${D.used+T_EN>DAY_CAP?' Dzienny limit jest wykorzystany.':S.q.length>=Q_MAX?' Kolejka jest pełna.':''}</p></div></section>
+    <section class="panel"><h2>Co trenować?</h2><div class="in"><p class="note">Teraz najwięcej da <b>${SK[best]}</b>: to umiejętność z Twojej pozycji, która najbardziej odstaje od pozostałych względem swojej wagi, więc jej trening najmocniej podniesie potencjał (teraz ${fmt(potential())}, idealny rozwój ${Math.round(devPct()*100)}%). W meczu najlepiej wypadasz, gdy umiejętności z zielonym i żółtym paskiem rozwijasz równo, w proporcji do ich wag.</p></div></section>
+    <section class="panel"><h2>Obóz talentów</h2><div class="in"><div class="row"><div class="grow">Jednorazowo +25 talentu. Każdy kolejny obóz jest droższy.</div><button class="btn ghost" data-act="camp">Jedź za ${fmt(campCost())} €</button></div></div></section>`;
+  }
+  return `<div class="cols">${tabs}${body}</div>`;
+}
+function shopPanel(){
+  const U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),from=shopAll?0:Math.max(0,top-1),to=Math.min(TIERS.length-1,top+1),rows=[];
+  for(let t=to;t>=from;t--){const lock=U<TIERS[t];rows.push(`<p class="note" style="margin-top:10px"><i class="dot" style="--cc:${TCOL[t]}"></i><b>Klasa ${t+1} z ${TIERS.length}</b> · od ${fmt(TIERS[t])} um${lock?' · zablokowana, brakuje '+fmt(TIERS[t]-U)+' um':t===top?' · najlepsza dostępna':''}</p><div class="rows">${ITEMS.filter(it=>it.t===t).map(it=>{const on=S.items[it.slot]===it.id,has=S.inv.includes(it.id);return `<div class="row">${itemIcon(it)}<div class="grow"><b>${it.n}</b> <span class="tag">${it.slot}</span><div class="note">${itemText(it)}</div></div>${on?'<span class="tag on">Założone</span>':has?'<span class="tag">Masz w Szatni</span>':lock?'<span class="tag">zablokowane</span>':`<button class="btn" data-act="buy" data-id="${it.id}">Kup za ${fmt(it.eur)} €</button>`}</div>`}).join('')}</div>`)}
+  return `<section class="panel span"><h2>Sklep ze sprzętem <span class="num">klasa ${top+1} z ${TIERS.length}</span></h2><div class="in"><p class="note">Sprzęt dodaje stałą liczbę um. Kolejne klasy odblokowują się wraz z Twoim łącznym um (teraz ${fmt(U)}) i są wyraźnie mocniejsze, więc warto wymieniać sprzęt co klasę. Kupione rzeczy zostają w Szatni.</p>
+  <div class="seg"><button class="btn ghost" data-act="shopall" aria-pressed="${shopAll}">${shopAll?'Pokaż tylko klasy w zasięgu':'Pokaż wszystkie klasy'}</button></div>${rows.join('')}</div></section>`;
+}
+function itemIcon(it){
+  const c=it.c,k=it.id.slice(0,2),d=it.x?'#f2d16b':'#000',o=it.x?.9:.28;let s;
+  if(it.slot==='Koszulka')s=`<path d="M12 4q6 4 12 0l8 3 3 9-6 2-2-4v18H9V14l-2 4-6-2 3-9z" fill="${c}"/><path d="M12 4q6 4 12 0" fill="none" stroke="${d}" stroke-opacity="${o}" stroke-width="2"/>`;
+  else if(it.slot==='Spodenki')s=`<path d="M6 6h24l2 22H20l-2-12-2 12H4z" fill="${c}"/><path d="M6 10h24" stroke="${d}" stroke-opacity="${o}" stroke-width="2"/>`;
+  else if(it.slot==='Getry')s=`<path d="M11 3h12v17l5 7q1 5-5 5h-9q-4-1-3-6z" fill="${c}"/><path d="M11 8h12" stroke="${d}" stroke-opacity="${o}" stroke-width="3"/>`;
+  else if(it.slot==='Korki')s=`<path d="M4 10h10l6 8 12 3q2 5-2 6H4z" fill="${c}"/><path d="M7 27v4M14 27v4M21 27v4M28 27v4" stroke="${c}" stroke-width="2.4"/><path d="M15 13l5 6" stroke="${d}" stroke-opacity="${o}" stroke-width="2"/>`;
+  else if(it.slot==='Piłka')s=`<circle cx="18" cy="18" r="14" fill="#f1f2f3"/><path d="M18 10l7 5-3 8h-8l-3-8z" fill="${c}"/><path d="M18 10V4M25 15l6-3M22 23l4 7M14 23l-4 7M11 15l-6-3" stroke="${c}" stroke-width="2"/>`;
+  else if(k==='rk')s=`<path d="M10 32V17l-3-6q0-3 3-2l3 5V5q2-3 4 0v8-10q2-3 4 0v10-8q2-3 4 0v10-6q2-3 4 0v14q0 6-4 12z" fill="${c}"/><path d="M10 27h18" stroke="${d}" stroke-opacity="${o}" stroke-width="2.5"/>`;
+  else s=`<rect x="4" y="11" width="28" height="14" rx="3" fill="${c}"/><path d="M13 14v8l5-4 5 4v-8" fill="none" stroke="${d}" stroke-opacity="${it.x?.9:.45}" stroke-width="2"/>`;
+  return `<svg class="iico" viewBox="0 0 36 36" aria-hidden="true">${s}</svg>`;
+}
+function kitSvg(){
+  const g=s=>ITEM[S.items[s]],ko=g('Koszulka'),sp=g('Spodenki'),ge=g('Getry'),kr=g('Korki'),re=g('Ręce'),pi=g('Piłka'),B='url(#mb)',glove=re&&re.id.slice(0,2)==='rk';
+  const shirt='M154 92Q180 108 206 92L238 104 258 152 233 162 226 140 223 228H137L134 140 127 162 102 152 122 104Z',shorts='M137 224H223L229 296H187L180 256 173 296H131Z';
+  let pat='';
+  if(ko){const t=ko.x?4:ko.t%4;
+    if(t===1)pat=[112,134,156,178,200,222,244].map(x=>`<rect x="${x}" y="88" width="11" height="146" fill="#000" fill-opacity=".2"/>`).join('');
+    else if(t===2)pat=[112,138,164,190,216].map(y=>`<rect x="98" y="${y}" width="164" height="13" fill="#000" fill-opacity=".2"/>`).join('');
+    else if(t===3)pat='<path d="M122 104 150 94 236 228H204Z" fill="#fff" fill-opacity=".26"/>';
+    else if(t===4)pat='<path d="M134 128 180 172 226 128" fill="none" stroke="#f2d16b" stroke-width="9"/>';
+  }
+  return `<svg class="kit" viewBox="0 0 360 470" role="img" aria-label="Manekin w Twoim sprzęcie"><defs>
+  <linearGradient id="mb" x1="0" x2="1"><stop offset="0" stop-color="#7d848b"/><stop offset=".5" stop-color="#cfd3d7"/><stop offset="1" stop-color="#7d848b"/></linearGradient>
+  <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-opacity=".42"/><stop offset=".32" stop-opacity="0"/><stop offset=".68" stop-opacity="0"/><stop offset="1" stop-opacity=".42"/></linearGradient>
+  <linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18201b"/><stop offset="1" stop-color="#0b0f0d"/></linearGradient>
+  <radialGradient id="sp"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bl" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9bec4"/></radialGradient>
+  <clipPath id="cs"><path d="${shirt}"/></clipPath></defs>
+  <rect width="360" height="470" fill="url(#wl)"/>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${6+i*59}" y="28" width="53" height="292" fill="#151c18" stroke="#222c25" stroke-width="2"/><path d="M${20+i*59} 52h25M${20+i*59} 60h25M${20+i*59} 68h25" stroke="#0a0e0c" stroke-width="3"/><rect x="${48+i*59}" y="168" width="5" height="18" fill="#2c382f"/>`).join('')}
+  <rect y="320" width="360" height="150" fill="#0d1210"/><rect x="0" y="330" width="360" height="12" fill="#3a2c1f"/><rect x="0" y="342" width="360" height="4" fill="#1d1610"/>
+  <ellipse cx="180" cy="436" rx="150" ry="26" fill="url(#sp)"/><ellipse cx="180" cy="440" rx="70" ry="9" fill="#000" fill-opacity=".55"/>
+  <path d="M162 238Q156 290 160 326M198 238Q204 290 200 326" stroke="${B}" stroke-width="34" stroke-linecap="round" fill="none"/>
+  <path d="M160 326Q156 370 160 410M200 326Q204 370 200 410" stroke="${B}" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M130 114Q110 150 112 186M230 114Q250 150 248 186" stroke="${B}" stroke-width="25" stroke-linecap="round" fill="none"/>
+  <path d="M112 186Q108 222 112 250M248 186Q252 222 248 250" stroke="${B}" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <path d="M152 94Q180 110 208 94L236 106 228 150 224 236H136L132 150 124 106Z" fill="${B}"/>
+  <rect x="170" y="78" width="20" height="24" rx="6" fill="#8a9097"/><ellipse cx="180" cy="56" rx="23" ry="29" fill="${B}"/>
+  <ellipse cx="111" cy="262" rx="11" ry="14" fill="${glove?re.c:B}"/><ellipse cx="249" cy="262" rx="11" ry="14" fill="${glove?re.c:B}"/>${glove?`<path d="M101 250h21M239 250h21" stroke="#000" stroke-opacity=".35" stroke-width="5"/>`:''}
+  ${ge?`<path d="M160 334Q156 372 160 408M200 334Q204 372 200 408" stroke="${ge.c}" stroke-width="28" stroke-linecap="round" fill="none"/><path d="M146 338h28M186 338h28" stroke="#fff" stroke-opacity=".4" stroke-width="7"/>`:''}
+  ${kr?`<path d="M142 404h34l5 22q-22 9-44 0zM184 404h34l5 22q-22 9-44 0z" fill="${kr.c}"/><path d="M141 428h38M181 428h38" stroke="#000" stroke-opacity=".55" stroke-width="4"/><path d="M150 410l18 8M192 410l18 8" stroke="#000" stroke-opacity=".3" stroke-width="3"/>`:`<ellipse cx="159" cy="418" rx="19" ry="10" fill="${B}"/><ellipse cx="201" cy="418" rx="19" ry="10" fill="${B}"/>`}
+  ${sp?`<path d="${shorts}" fill="${sp.c}"/><path d="${shorts}" fill="url(#sh)"/><path d="M137 232H223" stroke="#000" stroke-opacity=".3" stroke-width="5"/>${sp.t%2?`<path d="M139 240 134 294M221 240 226 294" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>`:''}`:''}
+  ${ko?`<path d="${shirt}" fill="${ko.c}"/><g clip-path="url(#cs)">${pat}</g><path d="${shirt}" fill="url(#sh)"/><path d="M154 92Q180 108 206 92" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5"/><path d="M103 150 126 160M257 150 234 160" stroke="#000" stroke-opacity=".3" stroke-width="4"/><circle cx="204" cy="126" r="7" fill="#000" fill-opacity=".28"/><text x="180" y="196" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="40" fill="#000" fill-opacity=".4">11</text>`:''}
+  ${re&&!glove?`<path d="M103 150 126 160" stroke="${re.c}" stroke-width="13"/><path d="M106 144 127 153" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`:''}
+  ${pi?`<circle cx="286" cy="414" r="27" fill="url(#bl)" stroke="#000" stroke-opacity=".5" stroke-width="2"/><path d="M286 400l13 9-5 15h-16l-5-15z" fill="${pi.c}" stroke="#000" stroke-opacity=".5"/><path d="M286 400v-12M299 409l12-5M294 424l8 12M278 424l-8 12M273 409l-12-5" stroke="#000" stroke-opacity=".45" stroke-width="2"/>`:''}
+  </svg>`;
+}
+function vSzatnia(){
+  ensureTrain();
+  const worn=SLOT.map(s=>ITEMS.find(i=>i.id===S.items[s])).filter(Boolean),spare=S.inv.map(id=>ITEMS.find(i=>i.id===id)).filter(it=>it&&S.items[it.slot]!==it.id);
+  const tabs=`<div class="seg span" role="group" aria-label="Szatnia"><button class="btn ghost" data-act="sztab" data-id="s" aria-pressed="${szTab==='s'}">Szatnia</button><button class="btn ghost" data-act="sztab" data-id="k" aria-pressed="${szTab==='k'}">Sklep</button></div>`;
+  if(szTab==='k')return `<div class="cols">${tabs}${shopPanel()}</div>`;
+  return `<div class="cols">${tabs}<section class="panel"><h2>Szatnia</h2><div class="in">${kitSvg()}</div></section>
+  ${bonusPanel()}
+  <section class="panel"><h2>Założony sprzęt <span class="num">${worn.length} / ${SLOT.length}</span></h2><div class="in"><div>${SLOT.map(s=>{const it=ITEMS.find(i=>i.id===S.items[s]);return `<div class="row">${it?itemIcon(it):''}<div class="grow"><span class="tag">${s}</span> <b>${it?it.n:'puste miejsce'}</b>${it?`<div class="note">${itemText(it)}</div>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div>
+  <p class="note">${worn.length?'Przedmioty dodają: '+worn.map(it=>itemText(it)).join('; ')+'.':'Nic nie masz na sobie. Sprzęt kupisz w Sklepie.'}</p></div></section>
+  <section class="panel span"><h2>Zapasowe przedmioty <span class="num">${spare.length}</span></h2><div class="in">${spare.length?`<div class="rows">${spare.map(it=>`<div class="row">${itemIcon(it)}<div class="grow"><b>${it.n}</b> <span class="tag">${it.slot}</span><div class="note">${itemText(it)}</div></div><button class="btn" data-act="wear" data-id="${it.id}">Załóż</button></div>`).join('')}</div>`:'<p class="note">Nie masz zapasowych przedmiotów. Kupione rzeczy, których nie nosisz, trafiają tutaj.</p>'}</div></section></div>`;
+}
+function cityStatus(id){
+  if(id==='praca')return fmt(jobRate(JOBS[bestJob()]))+' € za punkt energii';
+  if(id==='dom')return house().n;
+  if(id==='gwiazdy')return 'pokonane: '+starsWon()+' z '+STARS_N+' · dziś '+Math.max(0,STARS_DAY-(S.day.sd||0))+' z '+STARS_DAY;
+  if(id==='skaut'){const n=QUESTS.filter(q=>{const l=S.quests[q.id]||0;return l<q.t.length&&q.v()>=q.t[l]}).length;return n?'do odebrania: '+n:'wykonane: '+questDone()}
+  if(id==='sklep')return 'masz: '+S.inv.length+' z '+ITEMS.filter(i=>!i.x).length;
+  if(id==='bank')return fmt(bankBal())+' € na lokacie';
+  if(id==='fabryka')return fmt(fabStock())+' € do odbioru';
+  if(id==='pojedynek')return (DUELS-(S.day.duels||0))+' z '+DUELS+' na dziś';
+  if(id==='kasyno')return (CAS_MAX-(S.day.cas||0))+' gier na dziś';
+  if(id==='karty')return 'masz: '+cardCount()+(S.draws?' · '+pl(S.draws,LOS):'');
+  return '';
+}
+function vMiasto(){
+  ensureTrain();
+  const back='<div class="seg span"><button class="btn ghost" data-act="cityBack">← Miasto</button></div>';
+  if(cityTab==='praca'){
+    const U=um(),e=energy(),open=JOBS.filter(j=>U>=j.req),next=JOBS.find(j=>U<j.req);if(jobSel<0||U<JOBS[jobSel].req)jobSel=bestJob();const J=JOBS[jobSel];
+    return `<div class="cols">${back}<section class="panel"><h2>${J.n}</h2><div class="in">
+    <p class="note">Za każdy wydany punkt energii dostajesz ${fmt(jobRate(J))} €. Wypłata jest od ręki. Każdy punkt energii w pracy to także +1 Produkcji, która podnosi stawki (teraz ${fmt(S.sk.produkcja)}).</p>
+    <form class="form" id="workform"><label class="field">Chcę przeznaczyć (energia)<input id="f-work" type="number" min="1" max="${e}" step="1" inputmode="numeric" placeholder="masz ${e}"></label><button class="btn" type="submit" ${e?'':'disabled'}>Pracuj</button><button class="btn ghost" type="button" data-act="workAll" ${e?'':'disabled'}>Całą energię: ${fmt(jobRate(J)*e)} €</button></form></div></section>
+    <section class="panel span"><h2>Oferty pracy <span class="num">${open.length} z ${JOBS.length}</span></h2><div class="in">
+    <p class="note">Im więcej masz um łącznie (teraz ${fmt(U)}), tym lepsze oferty.${next?' Następna odblokuje się przy '+fmt(next.req)+' um.':''}</p>
+    <div class="tbl"><table class="t1"><thead><tr><th>Praca</th><th>Wymagane um</th><th>Za punkt energii</th><th></th></tr></thead><tbody>
+    ${JOBS.slice().reverse().map(j=>{const ok=U>=j.req;return `<tr class="${j.i===jobSel?'me':''}"><td>${j.n}</td><td class="num">${fmt(j.req)}</td><td class="num">${fmt(jobRate(j))} €</td><td>${j.i===jobSel?'<span class="tag on">wybrana</span>':ok?`<button class="btn ghost" data-act="job" data-id="${j.i}">Wybierz</button>`:'<span class="tag">zablokowana</span>'}</td></tr>`}).join('')}</tbody></table></div></div></section></div>`;
+  }
+  if(cityTab==='gwiazdy')return `<div class="cols">${back}${starsView()}</div>`;
+  if(cityTab==='skaut'){
+    const tot=QUESTS.reduce((s,q)=>s+q.t.length,0);
+    return `<div class="cols">${back}<section class="panel span"><h2>Łowca talentów <span class="num">${questDone()} z ${tot}</span></h2><div class="in">
+    <p class="note">Łowca talentów zleca zadania o rosnącym poziomie trudności. Po spełnieniu wymagania odbierz nagrodę, a zadanie przejdzie na kolejny poziom. Każde wykonane zadanie daje też 1 losowanie karty.</p>
+    <div class="tbl"><table class="t1 tt"><thead><tr><th>Zadanie</th><th>Wymaganie</th><th>Nagroda</th><th></th></tr></thead><tbody>
+    ${QUESTS.map(q=>{const l=S.quests[q.id]||0,end=l>=q.t.length,v=q.v(),ok=!end&&v>=q.t[l];return `<tr class="${ok?'me':''}"><td><b>${q.n}</b><div class="note">poziom ${Math.min(l+1,q.t.length)} z ${q.t.length}</div></td><td class="num" style="white-space:normal">${end?'wszystkie poziomy wykonane':q.d()+': '+fmt(v)+' / '+fmt(q.t[l])}</td><td class="num">${end?'':qRew(q,l)}</td><td>${end?'<span class="tag on">ukończone</span>':ok?`<button class="btn" data-act="quest" data-id="${q.id}">Odbierz</button>`:'<span class="tag">w toku</span>'}</td></tr>`}).join('')}</tbody></table></div></div></section></div>`;
+  }
+  if(cityTab==='dom'){
+    const hi=S.house||0,H=house(),U=um(),rl=REST_MAX-(S.day.rest||0);
+    return `<div class="cols">${back}<section class="panel"><h2>Mój dom <span>${H.n}</span></h2><div class="in"><div class="kvs"><div class="kv"><span>Czas treningu</span><b class="num">${Math.round(tMs()/1000)} s</b></div><div class="kv"><span>Skrócenie treningu</span><b class="num">${Math.round(H.cut*100)}%</b></div><div class="kv"><span>Odpoczynek</span><b class="num">+${H.rest} energii</b></div></div>
+    <div class="row"><div class="grow"><b>Odpocznij</b><div class="note">Koszt ${REST_EUR} €. Zostało dziś: ${rl} z ${REST_MAX}.</div></div><button class="btn" data-act="rest" ${rl>0?'':'disabled'}>Odpocznij +${H.rest}</button></div>
+    <p class="note">Lepszy dom skraca zwykły trening i naukę trików oraz daje więcej energii z odpoczynku.</p></div></section>
+    <section class="panel span"><h2>Kup dom</h2><div class="in"><div class="tbl"><table class="t1"><thead><tr><th>Dom</th><th>Wymagane um</th><th>Trening krótszy o</th><th>Odpoczynek</th><th>Cena</th><th></th></tr></thead><tbody>
+    ${HOUSES.slice(1).map((x,k)=>{const i=k+1;return `<tr class="${i===hi?'me':''}"><td>${x.n}</td><td class="num">${fmt(x.req)}</td><td class="num">${Math.round(x.cut*100)}%</td><td class="num">+${x.rest}</td><td class="num">${fmt(x.eur)} €</td><td>${i===hi?'<span class="tag on">mieszkasz tu</span>':i<hi?'<span class="tag">gorszy</span>':U<x.req?'<span class="tag">za mało um</span>':`<button class="btn" data-act="house" data-id="${i}">Kup</button>`}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="note">Nowy dom zastępuje poprzedni. Pieniądze za stary nie wracają.</p></div></section></div>`;
+  }
+  if(cityTab==='sklep')return `<div class="cols">${back}${shopPanel()}</div>`;
+  if(cityTab==='bank'){
+    const b=bankBal(),d=bankDaily();
+    return `<div class="cols">${back}<section class="panel"><h2>Bank <span class="num">${fmt(b)} €</span></h2><div class="in">
+    <p class="note">Złóż pieniądze na lokatę, a będą rosły o 1% dziennie. Możesz je wypłacić w dowolnej chwili, w całości albo w części, bez utraty zarobionych odsetek.</p>
+    <div class="kvs"><div class="kv"><span>Obecnie masz w banku</span><b class="num">${fmt(b)} €</b></div><div class="kv"><span>Obecnie zarabiasz</span><b class="num">${b&&!d?'odsetki wstrzymane':fmt(d)+' € dziennie'}</b></div><div class="kv"><span>Z tego odsetki</span><b class="num">${fmt(b-S.bank.amt)} €</b></div></div>
+    <form class="form" id="bankform"><label class="field">Chcę zdeponować (€)<input id="f-bank" type="number" min="1" step="1" inputmode="numeric" placeholder="np. 5000"></label><button class="btn" type="submit">Załóż lokatę</button><button class="btn ghost" type="button" data-act="bankAll">Wpłać wszystko</button></form>
+    <form class="form" id="boutform"><label class="field">Chcę wycofać (€)<input id="f-bout" type="number" min="1" step="1" inputmode="numeric" placeholder="${b?'do '+fmt(b):'lokata jest pusta'}"></label><button class="btn" type="submit" ${b?'':'disabled'}>Wyjmij pieniądze</button><button class="btn ghost" type="button" data-act="bankOut" ${b?'':'disabled'}>Wypłać wszystko</button></form>
+    <p class="note">Odsetki naliczają się najwyżej przez ${BANK_DAYS} dni od ostatniej wpłaty lub wypłaty. Każda operacja dolicza narosłe odsetki do lokaty i liczy ${BANK_DAYS} dni od nowa, więc wystarczy zajrzeć do banku raz w tygodniu.</p></div></section></div>`;
+  }
+  if(cityTab==='fabryka'){
+    const st=fabStock(),cap=fabRate()*8;
+    return `<div class="cols">${back}<section class="panel"><h2>Fabryka <span>poziom ${S.fab.lv}</span></h2><div class="in">
+    <div class="kvs"><div class="kv"><span>Zarobek</span><b class="num">${fmt(fabRate())} € / godz.</b></div><div class="kv"><span>Magazyn</span><b class="num">${fmt(st)} / ${fmt(cap)} €</b></div></div>
+    <div class="bar"><i style="width:${Math.min(100,st/cap*100)}%"></i></div>
+    <div><div class="row"><div class="grow"><span class="note">Magazyn mieści 8 godzin zarobku. Pełny przestaje rosnąć.</span></div><button class="btn" data-act="fabCollect" ${st?'':'disabled'}>Odbierz ${fmt(st)} €</button></div>
+    ${S.fab.lv<10?`<div class="row"><div class="grow"><b>Rozbudowa do poziomu ${S.fab.lv+1}</b><div class="note">Każdy poziom to +25% zarobku.</div></div><button class="btn ghost" data-act="fabUp">Rozbuduj za ${fmt(fabCost())} €</button></div>`:''}</div>
+    <p class="note">Fabryka sprzętu sportowego zarabia sama, także gdy nie grasz. Im wyższa Twoja Produkcja (${fmt(S.sk.produkcja)}), tym więcej na godzinę. Produkcję podnosi praca.</p></div></section>${manuView()}</div>`;
+  }
+  if(cityTab==='pojedynek'){
+    const left=DUELS-(S.day.duels||0),lv=Object.values(S.tr.lv),D=S.duel;
+    return `<div class="cols">${back}<section class="panel"><h2>Pojedynek na triki <span class="num">${left} z ${DUELS}</span></h2><div class="in">
+    <p class="note">Trzy rundy, wygrywa lepszy w dwóch. W każdej rundzie losuje się jeden z Twoich trików i jego poziom mierzy się z poziomem rywala, ze sporą dozą szczęścia. Pojedynek kosztuje ${DUEL_EN} energii. Znasz triki: ${lv.length}, najwyższy poziom: ${lv.length?Math.max(...lv):0}.</p>
+    <div>${RIVALS.map((r,i)=>`<div class="row"><div class="grow"><b>${r.n}</b><div class="note">triki na poziomie ${r.lv} · nagroda ${fmt(duelPrize(r))} € i +${r.lv} talentu</div></div><button class="btn" data-act="duel" data-id="${i}" ${left>0?'':'disabled'}>Wyzwij</button></div>`).join('')}</div></div></section>
+    ${D?`<section class="panel"><h2>Ostatni pojedynek <span>${D.win?'wygrana':'przegrana'}</span></h2><div class="in"><p class="note">Rywal: ${esc(D.n)}, triki na poziomie ${D.lv}.${D.win?' Nagroda: '+fmt(D.e)+' €.':''}</p><div>${D.rounds.map((x,i)=>`<div class="row"><div class="grow">Runda ${i+1}: ${esc(x.t)} <span class="note">poziom ${x.l}</span></div><span class="tag ${x.ok?'on':''}">${x.ok?'wygrana':'przegrana'}</span></div>`).join('')}</div></div></section>`:''}</div>`;
+  }
+  if(cityTab==='kasyno'){
+    const left=CAS_MAX-(S.day.cas||0),R=casRes,cell=(b,t,c,st)=>`<button class="rc ${c||''}" data-act="rbet" data-id="${b}" aria-pressed="${casBet===b}" style="${st||''}">${t}</button>`,num=n=>cell('n'+n,n,RED.includes(n)?'red':'blk');
+    const tabs=`<div class="seg" role="group" aria-label="Gra">${[['r','Ruletka'],['d','Kości'],['c','Rzut monetą']].map(t=>`<button class="btn ghost" data-act="castab" data-id="${t[0]}" aria-pressed="${casTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+    const stake=`<div class="form"><label class="field">Stawka (€)<input id="f-stake" type="number" min="100" max="1000000" step="100" inputmode="numeric" value="${Math.floor(casStake)||''}"></label></div>`;
+    let game,res='';
+    if(casTab==='d'){
+      game=`<p class="note">Ty i krupier rzucacie dwiema kośćmi. Wyższa suma wygrywa i podwaja stawkę, przy remisie stawka wraca.</p>${stake}<div class="seg"><button class="btn" data-act="dice" ${left>0?'':'disabled'}>Rzuć kośćmi</button></div>`;
+      if(R&&R.g==='d')res=`<div class="kvs"><div class="kv"><span>Ty</span><b>${R.a.map(v=>`<i class="die">${v}</i>`).join('')} = ${R.a[0]+R.a[1]}</b></div><div class="kv"><span>Krupier</span><b>${R.b.map(v=>`<i class="die">${v}</i>`).join('')} = ${R.b[0]+R.b[1]}</b></div></div>`;
+    }else if(casTab==='c'){
+      game=`<p class="note">Wybierz stronę monety. Trafienie podwaja stawkę.</p>${stake}<div class="seg"><button class="btn" data-act="coin" data-id="o" ${left>0?'':'disabled'}>Stawiam na orła</button><button class="btn" data-act="coin" data-id="r" ${left>0?'':'disabled'}>Stawiam na reszkę</button></div>`;
+      if(R&&R.g==='c')res=`<div class="kvs"><div class="kv"><span>Twój typ</span><b>${R.side==='o'?'orzeł':'reszka'}</b></div><div class="kv"><span>Wypadło</span><b>${R.res==='o'?'orzeł':'reszka'}</b></div></div>`;
+    }else{
+      game=`<p class="note">Ruletka z jednym zerem. Wybierz jedno pole na stole, ustaw stawkę i zakręć. Numer płaci 35 do 1, tuzin 2 do 1, pozostałe pola 1 do 1.</p>
+      <div class="tbl"><div class="rb">${cell('n0','0','','grid-row:1/4')}${[3,2,1].map(r=>Array.from({length:12},(_,i)=>num(i*3+r)).join('')).join('')}
+      <span></span>${cell('d1','1 do 12','','grid-column:span 4')}${cell('d2','13 do 24','','grid-column:span 4')}${cell('d3','25 do 36','','grid-column:span 4')}
+      <span></span>${cell('low','1 do 18','','grid-column:span 2')}${cell('even','Parzyste','','grid-column:span 2')}${cell('red','Czerwone','red','grid-column:span 2')}${cell('black','Czarne','blk','grid-column:span 2')}${cell('odd','Nieparzyste','','grid-column:span 2')}${cell('high','19 do 36','','grid-column:span 2')}</div></div>
+      ${stake}<div class="row"><div class="grow"><span class="note">${casBet?'Twoje pole: '+betName(casBet)+'.':'Nie wybrano pola.'}</span></div><button class="btn" data-act="spin" ${left>0?'':'disabled'}>Zakręć</button></div>`;
+      if(R&&R.g==='r')res=`<div class="kvs"><div class="kv"><span>Twoje pole</span><b>${betName(R.bet)}</b></div><div class="kv"><span>Wypadło</span><b>${R.n}${R.n?(RED.includes(R.n)?' czerwone':' czarne'):' zero'}</b></div></div>`;
+    }
+    return `<div class="cols">${back}<section class="panel span"><h2>Kasyno <span class="num">${left} z ${CAS_MAX} gier</span></h2><div class="in">${tabs}${game}
+    ${res?`<div><p class="note">Ostatnia gra: stawka ${fmt(R.x)} €, ${R.m>1?'wygrana '+fmt(R.x*R.m-R.x)+' €':R.m===1?'remis, stawka wróciła':'przegrana'}.</p>${res}</div>`:''}
+    <p class="note">Gra toczy się wyłącznie o euro z gry. Stawka od 100 do 1.000.000 €, najwyżej ${CAS_MAX} gier dziennie.</p></div></section></div>`;
+  }
+  if(cityTab==='karty'){
+    const sel=CARDS.find(c=>c.id===cardSel)||CARDS[0],n=S.cards[sel.id]||0,co=COLS[sel.col];
+    const szt=pl(n,['sztuka','sztuki','sztuk']),dr=S.draws||0;
+    const pL=`<section class="panel"><h2>Losuj kartę <span class="num">${pl(dr,LOS)}</span></h2><div class="in">
+    <p class="note">Każde losowanie daje jedną z ${CARDS.length} kart. Zwykłe karty wypadają równie często, rzadkie (jest ich ${CARDS.filter(c=>c.r).length}, mają oznaczenie na karcie) około trzy razy rzadziej.</p>
+    <div class="seg"><button class="btn" data-act="draw" data-id="1" ${dr?'':'disabled'}>Losuj 1</button><button class="btn" data-act="draw" data-id="5" ${dr>=5?'':'disabled'}>Losuj 5</button><button class="btn" data-act="draw" data-id="${dr}" ${dr>1?'':'disabled'}>Losuj wszystkie</button></div>
+    ${lastDraw.length?`<div><p class="note">Ostatnie losowanie</p>${lastDraw.map(x=>`<div class="row"><div class="grow"><b><i class="dot" style="--cc:${COLS[x.c.col].c}"></i>${x.c.n}</b> <span class="tag">nr ${x.c.no}</span>${x.c.r?' <span class="tag on">rzadka</span>':''}</div>${x.isNew?'<span class="tag on">nowa</span>':'<span class="note">duplikat</span>'}</div>`).join('')}</div>`:''}
+    <div><p class="note">Potrzebujesz więcej losowań? Dziś możesz kupić jeszcze ${buyLeft()} z ${buyMax()}. Cena rośnie razem z Twoimi zarobkami w pracy.</p><div class="row"><div class="grow"><b>1 losowanie</b></div><button class="btn ghost" data-act="buyDraw" data-id="1" ${buyLeft()>=1?'':'disabled'}>Kup za ${fmt(drawPrice(1))} €</button></div><div class="row"><div class="grow"><b>5 losowań</b><div class="note">10% taniej</div></div><button class="btn ghost" data-act="buyDraw" data-id="5" ${buyLeft()>=5?'':'disabled'}>Kup za ${fmt(drawPrice(5))} €</button></div></div></div></section>`;
+    const pM=`<section class="panel"><h2>Moje karty <span class="num">${cardCount()}</span></h2><div class="in">
+    <div class="cardbox"><div class="nums">${CARDS.map(c=>`<button class="${S.cards[c.id]?'own':''}" data-act="card" data-id="${c.id}" aria-pressed="${c.id===sel.id}" aria-label="Karta ${c.no}${S.cards[c.id]?', masz':', brak'}">${c.no}</button>`).join('')}</div>
+    <div class="pcard ${n?'':'none'}" style="--cc:${co.c}"><div class="ph"><b class="num">${sel.no}</b><span>${co.n}</span></div><div class="pm">${n?sel.n.split(' ').map(x=>x[0]).join(''):'?'}</div><div class="pn">${n?sel.n:'Nieznana legenda'}</div><div class="note">${co.p}${n?' · trenuje: '+SK[sel.sk]:''}</div>${n?`<div class="note">${flag(sel.nat)}${NAT[sel.nat][0]} · ${LCLUB[sel.club]}</div>`:''}${sel.r?'<span class="tag on">rzadka</span>':''}<div class="pc">${n?szt:'Nie masz tej karty'}</div></div></div>
+    <p class="note">Podświetlone numery to karty, które masz. Kliknij numer, żeby obejrzeć kartę. Legendy i ich kluby są zmyślone.</p></div></section>`;
+    const pK=`<section class="panel span"><h2>Wymiana kolekcji</h2><div class="in"><div class="tbl"><table class="t1 tt"><thead><tr><th>Zbierz</th><th>Nagroda</th><th>Status</th><th></th></tr></thead><tbody>
+    ${SETS.map((s,si)=>{const all=setCards(s),miss=setMissing(s);return `${si&&SETS[si-1].g===s.g?'':`<tr><th colspan="4" style="text-align:left;padding-top:16px;color:var(--accent)">${s.g}</th></tr>`}<tr><td><b>${s.n}</b><div class="note">${s.d||pl(all.length,['karta','karty','kart'])}</div></td><td class="num" style="white-space:normal">${rewText(s)}</td><td class="num" style="white-space:normal">${miss.length?'masz '+(all.length-miss.length)+' z '+all.length+' · brakuje: '+miss.map(c=>c.no).join(', '):'<span class="tag on">komplet</span>'}</td><td><button class="btn" data-act="exchange" data-id="${s.id}" ${miss.length?'disabled':''}>Wymień</button></td></tr>`}).join('')}</tbody></table></div>
+    <p class="note">Wymiana zabiera po jednej sztuce każdej karty z zestawu, więc duplikaty warto trzymać na kolejne wymiany. Im więcej kart i im więcej rzadkich w zestawie, tym większa nagroda. Nagrody rosną razem z Tobą: um liczą się od Twojego treningu, a euro od stawki w najlepszej dostępnej pracy. Nagrody w um trafiają do najważniejszej umiejętności Twojej pozycji. Zestawy pozycji i komplet wszystkich kart dają za pierwszym razem dodatkowo sprzęt legendy. Nie da się go kupić w sklepie i jest mocniejszy od każdego przedmiotu ze sklepu, bo jego bonus to procent Twoich um łącznie.</p></div></section>`;
+    const pW=`<section class="panel"><h2>Wymień kartę <span class="num">${CX_MAX-(S.day.cx||0)} z ${CX_MAX}</span></h2><div class="in">
+    <p class="note">Pojedynczą kartę, na przykład powtórkę, możesz wymienić na drobny dodatek. Karta rzadka daje trzy razy więcej. Zebranie całej kolekcji opłaca się dużo bardziej.</p>
+    ${cardCount()?`<form class="form" id="cxform"><label class="field">Karta do wymiany<select id="f-cxc">${CARDS.filter(c=>S.cards[c.id]>0).map(c=>`<option value="${c.id}">${cardLabel(c)} · ${c.n} · masz ${S.cards[c.id]}</option>`).join('')}</select></label><label class="field">Na co chcesz wymienić<select id="f-cxr">${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}">${cxText(null,k)}</option>`).join('')}<option value="eur">${cxText(null,'eur')}</option><option value="en">${cxText(null,'en')}</option></select></label><button class="btn" type="submit" ${(S.day.cx||0)>=CX_MAX?'disabled':''}>Wymień</button></form>`:'<p class="note">Nie masz jeszcze żadnej karty.</p>'}</div></section>`;
+    const pG=`<section class="panel span"><h2>Giełda kart <span class="sub">nowe oferty codziennie o północy</span></h2><div class="in">
+    <p class="note">Kolekcjonerzy wymieniają kartę za kartę, a za rzadką czasem chcą dopłaty. Każdą ofertę można wykorzystać raz. To kolekcjonerzy komputerowi: aukcje między graczami dojdą w wersji online.</p>
+    <div class="form"><label class="field">Szukam karty<select id="f-give"><option value="">Dowolna</option>${CARDS.map(c=>`<option value="${c.id}" ${fGive===c.id?'selected':''}>${cardLabel(c)}</option>`).join('')}</select></label><label class="field">Chcę oddać kartę<select id="f-want"><option value="">Dowolna</option>${CARDS.map(c=>`<option value="${c.id}" ${fWant===c.id?'selected':''}>${cardLabel(c)}</option>`).join('')}</select></label></div>
+    ${(()=>{const done=S.day.trades||[],list=offers().filter(o=>(!fGive||o.g.id===fGive)&&(!fWant||o.w.id===fWant));return list.length?`<div class="tbl"><table class="t1 tt"><thead><tr><th>Kolekcjoner</th><th>Daje</th><th>Chce</th><th>Dopłata</th><th></th></tr></thead><tbody>${list.map(o=>{const have=S.cards[o.w.id]>0,used=done.includes(o.i);return `<tr><td><b>${o.who}</b></td><td class="num">${cardLabel(o.g)}</td><td class="num">${cardLabel(o.w)}<div class="note">${have?'masz '+S.cards[o.w.id]:'nie masz'}</div></td><td class="num">${o.fee?fmt(tradeFee())+' €':'brak'}</td><td>${used?'<span class="tag on">wymieniono</span>':`<button class="btn" data-act="trade" data-id="${o.i}" ${have?'':'disabled'}>Wymień</button>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Dziś nikt nie ma takiej oferty. Zmień filtr albo zajrzyj jutro.</p>'})()}</div></section>`;
+    const pS=`<section class="panel"><h2>Skąd brać losowania?</h2><div class="in"><div><div class="kv"><span>Ukończony zwykły trening</span><b>szansa 2%</b></div><div class="kv"><span>Trening ekspresowy</span><b>szansa 4%</b></div><div class="kv"><span>Wygrany pojedynek na triki</span><b>szansa 20%</b></div><div class="kv"><span>Bonus za pełny trening</span><b>2 losowania</b></div><div class="kv"><span>Nowy piłkarz na start</span><b>3 losowania</b></div><div class="kv"><span>Każde zadanie u Łowcy talentów</span><b>1 losowanie</b></div><div class="kv"><span>Koniec sezonu ligowego</span><b>1, a za podium do 4</b></div><div class="kv"><span>Zdobycie Pucharu Krajowego</span><b>3 losowania</b></div><div class="kv"><span>Zakup za euro, do ${BUY_MAX} dziennie</span><b>od ${fmt(drawPrice(1))} €</b></div></div>
+    <p class="note">Kartę możesz też zużyć na Trening z legendą w zakładce Trening.</p></div></section>`;
+    const kol=`<section class="panel span"><h2>Moje kolekcje</h2><div class="in">${Object.keys(COLS).map(c=>`<div><p class="note"><i class="dot" style="--cc:${COLS[c].c}"></i>${COLS[c].n}</p><div class="minis">${CARDS.filter(x=>x.col===c).map(x=>{const hv=S.cards[x.id]||0;return `<button class="mini ${hv?'':'none'}" style="--cc:${COLS[c].c}" data-act="card" data-id="${x.id}" aria-label="Karta ${x.no}"><b class="num">${x.no}${x.r?' · rzadka':''}</b><span>${hv?esc(x.n):'nieznana legenda'}</span><em>${hv?'masz '+hv:'brak'}</em></button>`}).join('')}</div></div>`).join('')}<p class="note">Kliknij kartę, żeby zobaczyć ją w podglądzie powyżej.</p></div></section>`;
+    const rr=lastDraw.length?`<section class="panel"><h2>Losuj ponownie</h2><div class="in"><div class="row"><div class="grow"><b>${lastDraw[lastDraw.length-1].c.n}</b><div class="note">Oddajesz ostatnio wylosowaną kartę i losujesz w jej miejsce inną.</div></div><button class="btn ghost" data-act="reroll">Losuj ponownie za ${fmt(rerollCost())} €</button></div></div></section>`:'';
+    const ktabs=`<div class="seg span" role="group" aria-label="Karty">${[['m','Moje karty'],['l','Losuj kartę'],['k','Wymień kolekcję'],['w','Wymień pojedynczą kartę'],['g','Giełda kart']].map(t=>`<button class="btn ghost" data-act="kartab" data-id="${t[0]}" aria-pressed="${karTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+    return `<div class="cols">${back}${ktabs}${{m:pM+kol,l:pL+rr+pS,k:pK,w:pW,g:pG}[karTab]||pM+kol}<section class="panel span"><h2>Ranking kolekcjonerów i aukcje <span class="sub">w wersji online</span></h2><div class="in"><p class="note">Ranking kolekcjonerów, aukcje kart między graczami i umowy wymagają innych graczy, więc dojdą razem ze wspólnym światem.</p></div></section></div>`;
+  }
+  return `<div class="cols"><section class="panel span"><h2>Miasto</h2><div class="in"><canvas class="skyline" id="skyline" role="img" aria-label="Nocna panorama miasta ze stadionem"></canvas>
+  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[c[0]]}</svg><b>${c[1]}</b><span>${c[2]===1?'wkrótce':c[2]===2?'w wersji online':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
+}
+function vToplisty(){
+  if(!S.club||!S.lg)return `<section class="panel" style="max-width:680px"><h2>Toplisty</h2><div class="in"><p class="note">Toplisty obejmują ligę, w której grasz. Załóż klub w zakładce Klub i liga, a pojawią się tutaj rankingi zawodników i klubów.</p></div></section>`;
+  ensureClub();const L=S.lg;L.t[0].s=strength();
+  const cats=[['all','Najlepszy gracz'],['BR','Najlepszy bramkarz'],['OBR','Najlepszy obrońca'],['POM','Najlepszy pomocnik'],['NAP','Najlepszy napastnik'],['gole','Najwięcej goli'],['klub','Najsilniejszy klub']];
+  const tabs=`<div class="seg span" role="group" aria-label="Ranking">${cats.map(c=>`<button class="btn ghost" data-act="toptab" data-id="${c[0]}" aria-pressed="${topTab===c[0]}">${c[1]}</button>`).join('')}</div>`,title=(cats.find(c=>c[0]===topTab)||cats[0])[1];
+  let body;
+  if(topTab==='klub'){
+    const cl=L.t.map((t,i)=>({t,i})).sort((a,b)=>b.t.s-a.t.s);
+    body=`<div class="tbl"><table><thead><tr><th>#</th><th>Klub</th><th>Siła</th><th>Punkty w lidze</th></tr></thead><tbody>${cl.map((x,n)=>`<tr class="${x.i?'':'me'}"><td class="num">${n+1}</td><td>${x.i?`<button class="lnk" data-act="club" data-id="${x.i}">${esc(x.t.n)}</button>`:esc(x.t.n)}</td><td class="num">${f1(x.t.s)}</td><td class="num">${x.t.p}</td></tr>`).join('')}</tbody></table></div>`;
+  }else{
+    let all=[];for(let ci=0;ci<L.t.length;ci++)squad(ci).forEach((q,i)=>{const d=q.me?null:profData(ci,i);all.push({ci,i,q,g:(L.sc||{})[ci+':'+q.n]||0,um:q.me?um():d.um,pot:q.me?potential():d.pot})});
+    if(POS[topTab])all=all.filter(x=>x.q.pos===topTab);
+    if(topTab==='gole')all=all.filter(x=>x.g>0).sort((a,b)=>b.g-a.g);else all.sort((a,b)=>b.pot-a.pot);
+    const mine=all.findIndex(x=>x.q.me),top=all.slice(0,20),row=(x,n)=>`<tr class="${x.q.me?'me':''}"><td class="num">${n+1}</td><td>${plink(x.ci,x.i,x.q.n,x.q.me)}</td><td class="num">${x.ci?`<button class="lnk" data-act="club" data-id="${x.ci}">${esc(L.t[x.ci].n)}</button>`:esc(L.t[0].n)}</td><td class="num">${POS[x.q.pos].n}</td><td class="num">${topTab==='gole'?x.g:fmt(x.um)}</td><td class="num">${fmt(x.pot)}</td></tr>`;
+    body=all.length?`<div class="tbl"><table><thead><tr><th>#</th><th>Zawodnik</th><th>Klub</th><th>Pozycja</th><th>${topTab==='gole'?'Gole w sezonie':'Umiejętności'}</th><th>Potencjał</th></tr></thead><tbody>${top.map(row).join('')}${mine>=20?row(all[mine],mine):''}</tbody></table></div><p class="note">${mine<0?(topTab==='gole'?'Nie masz jeszcze gola w tym sezonie.':'Grasz na innej pozycji, więc nie ma Cię w tym rankingu.'):'Twoje miejsce: '+(mine+1)+' z '+all.length+'.'}</p>`:'<p class="note">W tym sezonie nie padł jeszcze żaden gol.</p>';
+  }
+  return `<div class="cols">${tabs}<section class="panel span"><h2>${title} <span class="sub">${L.level}. liga, sezon ${L.season}</span></h2><div class="in">${body}<p class="note">Ranking obejmuje ${L.t.length*11} zawodników i ${L.t.length} klubów Twojej ligi i odświeża się na bieżąco. Rankingi wszystkich graczy, najbogatszych klubów i największych pensji dojdą w wersji online.</p></div></section></div>`;
+}
+function vKlub(){
+  if(!S.club)return `<section class="panel" style="max-width:680px"><h2>Załóż klub</h2><div class="in"><p class="note">Koszt 5.000 €. Klub startuje w 8. lidze z piętnastoma drużynami komputerowymi. Trzy pierwsze miejsca dają awans.</p><form class="form" id="found"><label class="field">Nazwa klubu<input id="f-club" maxlength="24" required placeholder="np. Zielona Jedenastka"></label><button class="btn" type="submit">Załóż za 5.000 €</button></form></div></section>`;
+  ensureClub();
+  const L=S.lg,K=S.club;L.t[0].s=strength();
+  const G=CLUBNAV[tab]||CLUBNAV.klub;if(!G.t.some(x=>x[0]===clubTab)&&!(G.x||[]).includes(clubTab))clubTab=G.t[0][0];
+  const tabs=G.t.length>1?`<div class="seg span" role="group" aria-label="Sekcje">${G.t.map(t=>`<button class="btn ghost" data-act="ctab" data-id="${t[0]}" aria-pressed="${clubTab===t[0]}">${t[1]}</button>`).join('')}</div>`:'';
+  const NR=L.t.length-1,ZK=zoneK(),opp=L.t[1+(L.round%NR)],kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
+  let body;
+  if(clubTab==='sk'){body=skSplit();}else if(clubTab==='pir'){body=pirView();}else if(clubTab==='eu'){body=euView();}else if(clubTab==='pm'){body=mgrView();}else if(clubTab==='kt'){body=tcView();}else if(clubTab==='kk'){body=kkView();}else if(clubTab==='m'){
+    const M=S.match;
+    if(!M)body=`<section class="panel span"><h2>Mecz</h2><div class="in"><p class="note">Nie rozegrano jeszcze meczu. Zacznij go przyciskiem „Zagraj mecz” w zakładce Klub.</p></div></section>`;
+    else body=`<section class="panel span"><h2>${M.done?'Ostatni mecz':'Mecz na żywo'} <span class="sub">${M.type==='gw'?'mecz z drużyną gwiazd':M.type==='spar'?'sparing':M.type==='eu'?(ECUP[M.eid]||ECUP.e).n+', '+(CUP[M.cr]||CUP[0]).n:M.type==='cup'?'Puchar Krajowy, '+(CUP[M.cr]||CUP[0]).n:'liga, kolejka '+(M.r+1)}</span></h2><div class="in"><div id="mlive">${matchInner()}</div>
+    ${M.done?'':'<div class="seg"><button class="btn ghost" data-act="mskip">Przewiń do końca</button></div>'}</div></section>${M.done||!S.club?'':skSplit()}
+    ${M.done?`<section class="panel"><h2>Twój występ <span class="num">${f1(M.my.note)}</span></h2><div class="in"><div class="kvs">${kv('Gole',M.my.g)}${kv('Asysty',M.my.a)}${kv('Udane akcje',M.my.ok)}${kv('Nieudane akcje',M.my.bad)}</div><p class="note">Nota za występ w skali 3–10. Podnoszą ją gole, asysty, udane podania, odbiory i obrony, a obniżają straty, niecelne strzały i stracone bramki.</p></div></section>
+    <section class="panel"><h2>Statystyki meczu</h2><div class="in"><div class="kvs">${kv('Posiadanie piłki',M.st.pos+'% – '+(100-M.st.pos)+'%')}${kv('Strzały',M.st.sh[0]+' – '+M.st.sh[1])}${kv('Strzały celne',M.st.on[0]+' – '+M.st.on[1])}</div></div></section>`:''}`;
+  }else if(clubTab==='r'){
+    const C=ensureCup(),live=S.match&&!S.match.done,a=lgAvg(),sl=(S.day.spar||0),sp=sparList();
+    body=`<section class="panel"><h2>Puchar Krajowy <span>${C.won?'zdobyty':C.out?'odpadłeś':CUP[C.r].n}</span></h2><div class="in">
+    <p class="note">Cztery rundy bez rewanżów. Przy remisie decydują rzuty karne. Każdy kolejny rywal jest mocniejszy, a porażka kończy puchar do następnego sezonu ligowego.</p>
+    <div>${CUP.map((rd,i)=>`<div class="row"><div class="grow"><b>${rd.n}</b><div class="note">${rd.club} · siła ${f1(a*rd.f)} · premia ${fmt(Math.round(3000*prizeMult()*(i+1)/100)*100)} €</div></div><span class="tag ${i<C.r?'on':''}">${i<C.r?'awans':i===C.r&&!C.out&&!C.won?'następny mecz':C.out&&i===C.r?'porażka':'przed Tobą'}</span></div>`).join('')}</div>
+    <div class="row"><div class="grow"><span class="note">Mecz pucharowy kosztuje 20 energii. Zdobytych pucharów: ${S.trophies||0}.</span></div><button class="btn" data-act="cup" ${C.out||C.won||live?'disabled':''}>${live?'Mecz trwa':'Zagraj mecz pucharowy'}</button></div></div></section>
+    <section class="panel"><h2>Mecze sparingowe <span class="num">${SPAR_MAX-sl} z ${SPAR_MAX}</span></h2><div class="in">
+    <p class="note">Sparing kosztuje 10 energii i nie liczy się do tabeli ani Kariery. Daje małą premię, trochę talentu i +1% zgrania. Dobre miejsce, żeby sprawdzić taktykę.</p>
+    <div>${sp.map((o,i)=>`<div class="row"><div class="grow"><b>${esc(o.n)}</b><div class="note">siła ${f1(o.s)}</div></div><button class="btn ghost" data-act="spar" data-id="${i}" ${sl>=SPAR_MAX||live?'disabled':''}>Zagraj sparing</button></div>`).join('')}</div></div></section>
+    ${(()=>{const T=ensureTyp(),lock=live&&!S.match.type,ro=roundOthers();return `<section class="panel span"><h2>Typer ligowy <span class="num">${f2(T.pts)} pkt</span></h2><div class="in">
+    <p class="note">Wytypuj wyniki pozostałych meczów najbliższej kolejki: 1 to wygrana pierwszej drużyny, X remis, 2 wygrana drugiej. Typowanie nic nie kosztuje. Za trafiony typ dostajesz tyle punktów, ile wynosi kurs. Trafione w tym sezonie: ${T.hit} z ${T.n}. Na koniec sezonu za 40, 70 i 100 punktów czeka 1, 3 albo 6 losowań kart.</p>
+    <div class="bets">${ro.map(([x,y])=>{const o=odds(x,y),pk=T.picks[x+'-'+y],bt=(k,l,c)=>`<button class="btn bet ${c}" data-act="typ" data-id="${x}:${y}:${k}" aria-pressed="${pk===k}" ${lock?'disabled':''}>${l}: <span class="num">${f2(o[k])}</span></button>`;return `<div class="betrow"><div class="bt">${crest(L.t[x].n,1)}<b>${esc(L.t[x].n)}</b></div><div class="bm"><span class="note">liga, kolejka ${L.round+1}</span><div class="seg">${bt('1','Gosp.','h')}${bt('X','Remis','d')}${bt('2','Gość','a')}</div></div><div class="bt">${crest(L.t[y].n,1)}<b>${esc(L.t[y].n)}</b></div></div>`}).join('')}</div>
+    ${lock?'<p class="note">Kolejka trwa, typy są zamknięte do końca Twojego meczu.</p>':''}
+    ${T.last.length?`<div><p class="note">Twoje typy z ostatniej kolejki</p>${T.last.map(x=>`<div class="row"><div class="grow">${esc(x.a)} – ${esc(x.b)} <span class="note">wynik ${x.res}, Twój typ: ${x.pk}</span></div><span class="tag ${x.ok?'on':''}">${x.ok?'+'+f2(x.od)+' pkt':'pudło'}</span></div>`).join('')}</div>`:''}
+    <p class="note">Ranking typerów dojdzie w wersji online.</p></div></section>`})()}`;
+  }else if(clubTab==='k'){
+    const tb=sorted(),list=L.t.map((t,i)=>({t,i,place:tb.findIndex(x=>x.i===i)+1,stars:i?Math.max(1,Math.ceil(5*L.t.slice(1).filter(x=>x.s<=t.s).length/NR)):Math.max(1,Math.min(5,Math.ceil(5*L.t.slice(1).filter(x=>x.s<=t.s).length/NR)))})).sort((a,b)=>a.t.n.localeCompare(b.t.n,'pl'));
+    body=`<section class="panel span"><h2>Lista klubów <span class="sub">${L.level}. liga, ${L.t.length} klubów</span></h2><div class="in"><div class="tbl"><table class="t1"><thead><tr><th>Klub</th><th>Właściciel</th><th>Zawodników</th><th>Klasa</th><th>Siła</th><th>Miejsce</th><th>Punkty</th></tr></thead><tbody>
+    ${list.map(x=>`<tr class="${x.i?'':'me'}"><td>${crest(x.t.n,1)}${x.i?`<button class="lnk" data-act="club" data-id="${x.i}">${esc(x.t.n)}</button>`:esc(x.t.n)}</td><td class="num">${x.i?'komputer':esc(S.name)}</td><td class="num">11</td><td class="num" style="color:var(--gold)">${'★'.repeat(x.stars)}<span style="color:var(--line)">${'★'.repeat(5-x.stars)}</span></td><td class="num">${f1(x.t.s)}</td><td class="num">${x.place}</td><td class="num">${x.t.p}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Kliknij klub, żeby zobaczyć jego stronę, skład i zaproponować sparing. Lista obejmuje kluby Twojej ligi. Kluby innych lig i kluby graczy dojdą w wersji online.</p></div></section>`;
+  }else if(clubTab==='f'){
+    const q=findQ.trim().toLowerCase(),res=[];
+    if(q)for(let ci=0;ci<L.t.length&&res.length<60;ci++)squad(ci).forEach((pl,i)=>{if(res.length<60&&(pl.n.toLowerCase().includes(q)||L.t[ci].n.toLowerCase().includes(q)))res.push({ci,i,pl})});
+    body=`<section class="panel span"><h2>Szukaj zawodnika</h2><div class="in"><form class="form" id="findform"><label class="field">Podaj imię, nazwisko albo klub<input id="f-find" maxlength="30" value="${esc(findQ)}" placeholder="np. Kowal albo Huragan"></label><button class="btn" type="submit">Szukaj</button></form>
+    ${q?(res.length?`<div class="tbl"><table class="t1"><thead><tr><th>Zawodnik</th><th>Klub</th><th>Pozycja</th><th>Umiejętności</th><th>Potencjał</th></tr></thead><tbody>${res.map(x=>{const me=!!x.pl.me;return `<tr class="${me?'me':''}"><td>${plink(x.ci,x.i,x.pl.n,me)}</td><td class="num">${x.ci?`<button class="lnk" data-act="club" data-id="${x.ci}">${esc(L.t[x.ci].n)}</button>`:esc(L.t[0].n)}</td><td class="num">${POS[x.pl.pos].n}</td><td class="num">${fmt(me?um():profData(x.ci,x.i).um)}</td><td class="num">${fmt(me?potential():profData(x.ci,x.i).pot)}</td></tr>`}).join('')}</tbody></table></div>${res.length>=60?'<p class="note">Pokazuję pierwsze 60 wyników. Zawęź wyszukiwanie.</p>':''}`:'<p class="note">Nikogo takiego nie ma w Twojej lidze.</p>'):`<p class="note">Wyszukiwarka obejmuje ${L.t.length*11} zawodników z ${L.t.length} klubów Twojej ligi. W wersji online obejmie wszystkich graczy.</p>`}</div></section>`;
+  }else if(clubTab==='p'&&profSel&&squad(profSel.c)[profSel.i]){
+    const d=profData(profSel.c,profSel.i),w=POS[d.p.pos].w;
+    body=`<div class="seg span"><button class="btn ghost" data-act="ctab" data-id="${profBack}">← Wróć</button></div>
+    <section class="panel span"><h2>${esc(d.p.n)} <span class="sub">zawodnik komputerowy</span></h2><div class="in"><div class="kvs">
+    ${kv('Imię',esc(d.p.n))}${kv('Pozycja',POS[d.p.pos].n)}${kv('Reprezentacja',flag(d.nat)+NAT[d.nat][0])}${kv('Klub',d.ci?`<button class="lnk" data-act="club" data-id="${d.ci}">${esc(d.club)}</button>`:esc(d.club))}${kv('Wiek zawodnika',d.age+' lat')}${kv('Wartość',fmt(d.val)+' €')}${kv('Gole w sezonie',d.goals)}${kv('Umiejętności',fmt(d.um))}${kv('Potencjał',fmt(d.pot))}</div></div></section>
+    <section class="panel span"><h2>Umiejętności <span class="num">${fmt(d.um)}</span></h2><div class="in"><div class="kvs">${Object.keys(d.sk).map(k=>`<div class="kv ${w[k]?'key':''}"><span>${SK[k]}</span><b class="num">${fmt(d.sk[k])}</b></div>`).join('')}</div>
+    <p class="note">Na zielono umiejętności kluczowe na pozycji tego zawodnika. To zawodnik komputerowy. Profile prawdziwych graczy dojdą w wersji online.</p></div></section>`;
+  }else if(clubTab==='c'&&clubSel>0&&L.t[clubSel]){
+    const c=L.t[clubSel],place=sorted().findIndex(t=>t.i===clubSel)+1,rank=L.t.slice(1).filter(t=>t.s<=c.s).length,stars=Math.max(1,Math.ceil(5*rank/NR)),live=S.match&&!S.match.done,sl=S.day.spar||0;
+    body=`<div class="seg span"><button class="btn ghost" data-act="ctab" data-id="l">← Tabela</button></div>
+    <section class="panel span"><h2>${esc(c.n)} <span aria-label="Klasa klubu: ${stars} na 5">${'★'.repeat(stars)}<span style="color:var(--line)">${'★'.repeat(5-stars)}</span></span></h2><div class="in"><div class="clubhead">${crest(c.n)}<div class="kvs">${kv('Właściciel','klub komputerowy')}${kv('Zawodników','11 / 11')}${kv('Liga',L.level+'. liga')}${kv('Miejsce w tabeli',place)}${kv('Punkty',c.p)}${kv('Bilans W-R-P',c.w+'-'+c.d+'-'+c.l)}${kv('Bramki',c.gf+':'+c.ga)}${kv('Siła drużyny',f1(c.s))}</div></div>
+    <div class="row"><div class="grow"><span class="note">Sparing kosztuje 10 energii. Dziś zostało: ${SPAR_MAX-sl} z ${SPAR_MAX}. Dołączanie do cudzych klubów dojdzie w wersji online.</span></div><button class="btn" data-act="spar" data-id="${clubSel-1}" ${sl>=SPAR_MAX||live?'disabled':''}>Zaproponuj sparing</button></div></div></section>
+    <section class="panel span"><h2>Zawodnicy <span class="num">11 / 11</span></h2><div class="in"><div class="tbl"><table class="t1"><thead><tr><th>Zawodnik</th><th>Pozycja</th><th>Umiejętności</th><th>Potencjał</th><th>Gole w sezonie</th></tr></thead><tbody>
+    ${squad(clubSel).map((t,i)=>`<tr><td>${plink(clubSel,i,t.n)}</td><td>${POS[t.pos].n}</td><td class="num">${fmt(profData(clubSel,i).um)}</td><td class="num">${fmt(profData(clubSel,i).pot)}</td><td class="num">${(L.sc||{})[clubSel+':'+t.n]||0}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+  }else if(clubTab==='z'){
+    const pn={BR:'Bramkarz',OBR:'Obrońca',POM:'Pomocnik',NAP:'Napastnik'};
+    body=`<section class="panel span"><h2>Zawodnicy <span class="num">11 / 11</span></h2><div class="in"><div class="tbl"><table class="t1"><thead><tr><th>Zawodnik</th><th>Pozycja</th><th>Umiejętności</th><th>Potencjał</th></tr></thead><tbody>
+    ${teammates().map((t,i)=>`<tr class="${t.me?'me':''}"><td>${plink(0,i,t.n,t.me)}${t.me?' <span class="tag on">Ty</span>':''}</td><td>${pn[t.pos]}</td><td class="num">${fmt(t.me?um():profData(0,i).um)}</td><td class="num">${fmt(t.me?potential():profData(0,i).pot)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Kliknij nazwisko, żeby zobaczyć profil zawodnika. Poza Tobą zawodnicy są komputerowi, a ich potencjał wyznacza poziom kadry klubu i decyduje o sile składu w meczu. Prawdziwi gracze w klubie pojawią się w wersji online.</p></div></section>`;
+  }else if(clubTab==='s'){
+    const att=Math.min(stCap(),K.fans),sp=K.sponsor;
+    body=`<section class="panel"><h2>Stadion <span>poziom ${K.st}</span></h2><div class="in"><div class="kvs">${kv('Pojemność',fmt(stCap())+' miejsc')}${kv('Kibice',fmt(K.fans))}${kv('Cena biletu',fmt(ticketPrice())+' €')}${kv('Wpływ z meczu',fmt(att*ticketPrice())+' €')}</div>
+    <div class="bar"><i style="width:${Math.min(100,K.fans/stCap()*100)}%"></i></div>
+    <p class="note">Na mecz przychodzi tylu kibiców, ilu zmieści stadion. Kibiców przybywa po wygranych i awansach, ubywa po porażkach. Cena biletu rośnie z poziomem ligi.</p>
+    ${K.st<15?`<div class="row"><div class="grow"><b>Rozbudowa do poziomu ${K.st+1}</b><div class="note">${fmt(stCap(K.st+1))} miejsc</div></div><button class="btn" data-act="stUp">Rozbuduj za ${fmt(stCost())} €</button></div>`:''}</div></section>
+    <section class="panel"><h2>Sponsor <span>${sp?pl(sp.left,['mecz','mecze','meczów']):'szukam'}</span></h2><div class="in">${sp?`<div class="kvs">${kv('Sponsor',sp.n)}${kv('Za każdy mecz',fmt(sp.pay)+' €')}${kv('Premia za wygraną',fmt(sp.win)+' €')}</div><p class="note">Nowego sponsora wybierzesz po zakończeniu tej umowy.</p>`
+    :`<p class="note">Wybierz jedną z ofert. Krótka umowa płaci najwięcej za mecz, długa daje wysoką premię za wygrane. Stawki zależą od ligi i liczby kibiców w chwili podpisania.</p><div>${sponsorOffers().map((o,i)=>`<div class="row"><div class="grow"><b>${o.n}</b><div class="note">${o.left} meczów · ${fmt(o.pay)} € za mecz${o.win?' · '+fmt(o.win)+' € za wygraną':''}</div></div><button class="btn" data-act="signSp" data-id="${i}">Podpisz</button></div>`).join('')}</div>`}</div></section>`;
+  }else if(clubTab==='t'){
+    body=`<section class="panel span"><h2>Terminarz <span>sezon ${L.season}</span></h2><div class="in"><div class="tbl"><table><thead><tr><th>Kolejka</th><th>Rywal</th><th>Siła rywala</th><th>Wynik</th></tr></thead><tbody>
+    ${Array.from({length:NR},(_,r)=>r).map(r=>{const o=L.t[1+(r%NR)],x=L.res.find(y=>y.r===r);return `<tr class="${r===L.round?'me':''}"><td class="num">${r+1}</td><td>${esc(o.n)}</td><td class="num">${f1(o.s)}</td><td class="num">${x?x.ga+':'+x.gb:r===L.round?'następny mecz':''}</td></tr>`}).join('')}</tbody></table></div></div></section>`;
+  }else if(clubTab==='l'){
+    body=`<section class="panel span"><h2>Tabela ${L.level}. ligi <span class="sub">miejsca 1–${ZK} awans, ${NR+2-ZK}–${NR+1} spadek</span></h2><div class="in"><div class="tbl"><table><thead><tr><th>#</th><th>Klub</th><th>Siła</th><th>M</th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th>Pkt</th></tr></thead><tbody>${sorted().map((t,n)=>`<tr class="${t.i===0?'me':''} ${n<ZK&&L.level>1?'zup':n>NR-ZK&&L.level<8?'zdn':''}"><td class="num">${n+1}</td><td><button class="lnk" data-act="club" data-id="${t.i}">${esc(t.n)}</button></td><td class="num">${f1(t.s)}</td><td class="num">${t.w+t.d+t.l}</td><td class="num">${t.w}</td><td class="num">${t.d}</td><td class="num">${t.l}</td><td class="num">${t.gf}:${t.ga}</td><td class="num"><b>${t.p}</b></td></tr>`).join('')}</tbody></table></div><p class="note">Zielone tło to strefa awansu, czerwone strefa spadku. Kliknij klub, żeby zobaczyć jego skład i profile zawodników.</p></div></section>
+    ${(()=>{const top=Object.entries(L.sc||{}).map(([k,g])=>{const j=k.indexOf(':');return {ci:+k.slice(0,j),n:k.slice(j+1),g}}).sort((a,b)=>b.g-a.g).slice(0,10);return top.length?`<section class="panel span"><h2>Najlepsi strzelcy <span class="sub">sezon ${L.season}</span></h2><div class="in"><div class="tbl"><table><thead><tr><th>#</th><th>Zawodnik</th><th>Klub</th><th>Gole</th></tr></thead><tbody>${top.map((x,n)=>{const sq=squad(x.ci),i=sq.findIndex(q=>q.n===x.n),me=x.ci===0&&x.n===S.name;return `<tr class="${me?'me':''}"><td class="num">${n+1}</td><td>${i<0?esc(x.n):plink(x.ci,i,x.n,me)}</td><td class="num">${esc(L.t[x.ci].n)}</td><td class="num"><b>${x.g}</b></td></tr>`}).join('')}</tbody></table></div></div></section>`:''})()}
+    ${(L.done||[]).length?`<section class="panel span"><h2>Zakończone mecze <span class="sub">sezon ${L.season}</span></h2><div class="in"><div class="mlog">${L.done.map(d=>`<p class="note" style="margin-top:8px">Kolejka ${d.r+1}</p><div class="rows">${d.m.map(m=>`<div class="row"><div class="grow">${esc(m.a)} – ${esc(m.b)}</div><div class="v num">${m.ga}:${m.gb}</div></div>`).join('')}</div>`).join('')}</div></div></section>`:L.last.length?`<section class="panel span"><h2>Ostatnia kolejka</h2><div class="in"><div class="rows">${L.last.map(m=>`<div class="row"><div class="grow">${esc(m.a)} – ${esc(m.b)}</div><div class="v num">${m.ga}:${m.gb}</div></div>`).join('')}</div></div></section>`:''}
+    ${(S.lgHist||[]).length?`<section class="panel span"><h2>Historia ligi</h2><div class="in"><div class="tbl"><table><thead><tr><th>Sezon</th><th>Twój klub</th><th>Liga</th><th>Mistrz ligi</th><th>Twoje miejsce</th></tr></thead><tbody>${S.lgHist.map(x=>`<tr class="${x.place===1?'me':''}"><td class="num">${x.no}</td><td>${esc(x.club)}</td><td class="num">${x.level}. liga</td><td class="num">${esc(x.champ)}</td><td class="num">${x.place} z ${x.n}</td></tr>`).join('')}</tbody></table></div></div></section>`:''}`;
+  }else{
+    const day=t=>new Date(t).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    body=`${clubHero()}
+    <section class="panel span"><h2>Zarządzanie <span class="num">${fmt(K.budget)} €</span></h2><div class="in"><div>
+    <div class="row"><div class="grow"><b>Kadra ${f1(K.q)}</b><div class="note">+10% do potencjału komputerowych zawodników</div></div><button class="btn ghost" data-act="squad">Wzmocnij za ${fmt(squadCost())} €</button></div>
+    <div class="row"><div class="grow"><b>Zgranie ${K.zg}%</b><div class="note">+5%, każdy mecz dodaje 2%. Pełne zgranie to +25% siły</div></div><button class="btn ghost" data-act="zgTrain">Trenuj za ${fmt(zgCost())} €</button></div></div>
+    <form class="form" id="donform"><label class="field">Wpłata z Twoich euro do budżetu<input id="f-don" type="number" min="1" step="1" inputmode="numeric" placeholder="np. 10000"></label><button class="btn" type="submit">Wpłać</button></form>
+    <p class="note">Kadra, zgranie i stadion są opłacane z budżetu klubu. Budżet zasilają bilety, sponsor, premie za sezon i Twoje wpłaty.</p>
+    ${askLeave?`<div class="row"><div class="grow"><b>Na pewno odejść?</b><div class="note">Klub zostanie rozwiązany razem z budżetem. Jego historia zostanie w Karierze.</div></div><span class="seg"><button class="btn ghost" data-act="leaveNo">Zostaję</button><button class="btn" data-act="leaveYes">Odchodzę</button></span></div>`:`<div class="row"><div class="grow"><span class="note">Po odejściu możesz założyć nowy klub.</span></div><button class="btn ghost" data-act="leaveAsk">Odejdź z klubu</button></div>`}</div></section>
+    <section class="panel span"><h2>Wydarzenia klubowe</h2><div class="in"><div>${K.log.length?K.log.map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${esc(e.m)}</span></div>`).join(''):'<p class="note">Nic się jeszcze nie wydarzyło. Zagraj pierwszy mecz.</p>'}</div></div></section>`;
+  }
+  return `<div class="cols">${tabs}${body}</div>`;
+}
+const CLUBNAV={klub:{t:[['g','Przegląd'],['sk','Skład i taktyka'],['z','Zawodnicy'],['s','Stadion i sponsor'],['pm','Zarząd'],['kt','Karty taktyczne'],['kk','Karty klubowe']]},
+  mecz:{t:[['m','Mecz']]},
+  liga:{t:[['l','Tabela'],['t','Terminarz'],['pir','Ligi polskie'],['k','Kluby'],['f','Szukaj zawodnika']],x:['c','p']},
+  rozgrywki:{t:[['r','Puchar Krajowy i sparingi'],['eu','Puchary europejskie']]}};
+function goClub(id){for(const g in CLUBNAV)if(CLUBNAV[g].t.some(x=>x[0]===id)||(CLUBNAV[g].x||[]).includes(id)){clubTab=id;goTab(g);return}}
+function tidyNotes(){
+  if(!document.querySelectorAll)return;
+  document.querySelectorAll('#view .in>p.note').forEach(p=>{if(p.textContent.length<150)return;const d=document.createElement('details'),s=document.createElement('summary');d.className='hint';s.textContent='Jak to działa';p.parentNode.insertBefore(d,p);d.appendChild(s);d.appendChild(p)});
+}
+function clubHero(){
+  const K=S.club,L=S.lg,NR=L.t.length-1,opp=L.t[1+(L.round%NR)],live=S.match&&!S.match.done,place=sorted().findIndex(t=>t.i===0)+1,me=strength(),last=L.res.slice(-5);
+  const tile=(i,v,n)=>`<div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${i}</svg><b class="num">${v}</b><span>${n}</span></div>`;
+  return `<section class="panel span"><div class="hero-in"><div class="hero-club">${crest()}<div><h2 class="hero-n">${esc(K.name)}</h2><div class="chips"><span class="tag on">${L.level}. liga</span><span class="tag">${place}. miejsce</span><span class="tag">sezon ${L.season}</span></div>
+  <div class="formrow" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):'<span class="note">Sezon jeszcze bez meczu</span>'}</div></div></div>
+  <div class="vs"><div class="vs-t">${crest(K.name,1)}${esc(K.name)}<span class="num">${fmt(me)}</span></div><div class="vs-m"><span class="note">kolejka ${L.round+1} z ${NR}</span><button class="btn big" data-act="match" ${live?'disabled':''}>${live?'Mecz trwa':'Zagraj mecz'}</button><span class="note">20 energii · pod herbami siła drużyn</span></div><div class="vs-t">${crest(opp.n,1)}${esc(opp.n)}<span class="num">${fmt(opp.s)}</span></div></div></div>
+  <div class="tiles">${tile(ICON.bank,short(K.budget)+' €','budżet klubu')}${tile(ICON.stadion,fmt(Math.min(stCap(),K.fans))+' / '+fmt(stCap()),'kibice na stadionie')}${tile(ICON.ranking,K.zg+'%','zgranie')}${tile(ICON.gwiazdy,fmt(K.q),'potencjał kadry')}${tile(ICON.praca,K.sponsor?esc(K.sponsor.n):'brak','sponsor')}${tile(ICON.fabryka,fmt(K.lastInc||0)+' €','ostatni mecz')}</div></section>`;
+}
+const PCOL={BR:'#e0a11b',OBR:'#3b8bd9',POM:'#2fa565',NAP:'#d9523f'};
+let xiSel=null,dragB=null;
+function skSplit(){return `<div class="split span"><div>${boardPanel()}</div><div>${tacPanel()}</div></div>`}
+function clubHue(){if(!S||!S.club)return null;if(S.club.hue!=null)return S.club.hue;let x=0;for(const ch of S.club.name)x=(x*31+ch.charCodeAt(0))>>>0;return x%360}
+
+function boardPanel(){
+  const K=S.club,M=S.match,live=M&&!M.done,T=matchTeam(live?M:null),B=bench(),on=benchOn(live?M:null),zg=1+(K.zg||0)/400,L=lineIdx(T,fmOf(K.fm)),sn=n=>esc(String(n).split(' ').slice(-1)[0]),X=[7,28,53,79],PN={BR:'bramkarz',OBR:'obrońca',POM:'pomocnik',NAP:'napastnik'};
+  if(xiSel!=null&&(!B[xiSel]||on.has(xiSel)))xiSel=null;
+  let balls='';[[L[0]],L[1],L[2],L[3]].forEach((ix,li)=>ix.forEach((i,j)=>{const q=T[i],ok=xiSel!=null&&!q.me&&B[xiSel].pos===q.pos;
+    balls+=`<button type="button" class="ball${q.me?' me':''}${ok?' ok':''}" style="left:${X[li]}%;top:${Math.round(1000*(j+1)/(ix.length+1))/10}%;--pc:${PCOL[q.pos]}" data-act="bput" data-id="${i}" data-s="${i}" data-pos="${q.me?'':q.pos}" aria-label="${esc(q.n)}, ${PN[q.pos]}, potencjał ${fmt(q.r/zg)}${q.me?', to Ty':''}"><i class="num">${fmt(q.r/zg)}</i><span>${sn(q.n)}</span></button>`}));
+  const bn=B.map((b,bi)=>{const used=on.has(bi),slot=Object.keys(K.xi||{}).find(k=>K.xi[k]===bi);
+    return `<button type="button" class="ball${used?' used':''}" style="--pc:${PCOL[b.pos]}" ${used?(live||slot==null?'disabled':`data-act="xi" data-id="${slot}:-1"`):`data-act="bsel" data-id="${bi}" data-b="${bi}" data-pos="${b.pos}" aria-pressed="${xiSel===bi}"`} aria-label="${esc(b.n)}, ${PN[b.pos]}, potencjał ${fmt(b.r/zg)}${used?', gra w pierwszym składzie':''}"><i class="num">${fmt(b.r/zg)}</i><span>${sn(b.n)}</span></button>`}).join('');
+  return `<section class="panel span"><h2>${live?'Zmiany zawodników':'Pierwsza jedenastka'} <span>${live?'zmiany: '+(M.subs||[]).length+' z 3':'ustawienie '+(K.fm||'4-4-2')}</span></h2><div class="in">
+  <div class="board" id="board"><svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"><rect x="6" y="6" width="988" height="508"/><path d="M500 6v508M6 120h140v280H6M994 120H854v280h140M6 200h50v120H6M994 200h-50v120h50"/><circle cx="500" cy="260" r="76"/></g></svg>${balls}</div>
+  <div class="legend">${Object.keys(PN).map(k=>`<span><i style="--pc:${PCOL[k]}"></i>${PN[k]}</span>`).join('')}<span>liczba w kulce to potencjał</span></div>
+  <p class="zh">Ławka rezerwowych</p><div class="benchrow">${bn}</div>
+  <p class="note">${live?'Przeciągnij rezerwowego na zawodnika z tej samej pozycji, żeby zrobić zmianę.':'Przeciągnij rezerwowego na zawodnika z tej samej pozycji. Wyblakła kulka na ławce cofa zamianę.'}</p></div></section>`;
+}
+function boardDown(e){const el=e.target.closest&&e.target.closest('.ball[data-b]');if(el&&S&&!(e.button>0))dragB={el,bi:+el.dataset.b,pos:el.dataset.pos,x:e.clientX,y:e.clientY,on:false}}
+function boardMove(e){
+  const d=dragB;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.hypot(dx,dy)<7)return;d.on=true;d.el.classList.add('drag');document.querySelectorAll('#board .ball').forEach(b=>b.classList.toggle('ok',b.dataset.pos===d.pos))}
+  d.el.style.transform='translate('+dx+'px,'+dy+'px)';
+}
+
+const PLA=['Orkan','Sparta','Wicher','Jedność','Gwardia','Błękit','Naprzód','Zorza','Legion','Hetman','Bałtyk','Tatry','Mazur','Sokół','Promień','Huragan'],PLB=['Brzezina','Lipowo','Kamienna','Zarzecze','Sosnowa','Jaworze','Olszyna','Borowa','Wierzbica','Kalinów','Rudna','Stawki','Modrzew','Żurawie','Topolno','Dębina'];
+let pirLv=0,pirC=null;
+function genLeague(lv){
+  const L=S.lg,key=L.season+':'+lv+':'+L.round;if(pirC&&pirC.key===key)return pirC.t;
+  const N=PLA.length,t=PLA.map((a,i)=>({n:a+' '+PLB[(i*5+lv*3)%N],s:(18+i*1.6)*PU*Math.pow(3.2,8-lv),p:0,w:0,d:0,l:0,gf:0,ga:0})),cl=x=>Math.max(.15,Math.min(6,x));
+  for(let r=0;r<L.round;r++){
+    const rn=rnd(hsh(L.season*100+lv,r)),po=l=>{const e=Math.exp(-l);let k=0,p=1;do{k++;p*=rn()}while(p>e);return k-1},o=[0].concat(Array.from({length:N-1},(_,i)=>1+((i+r)%(N-1))));
+    for(let i=0;i<N/2;i++){const A=t[o[i]],B=t[o[N-1-i]],q=Math.pow(A.s/B.s,.9),ga=po(cl(1.35*q)),gb=po(cl(1.35/q));A.gf+=ga;A.ga+=gb;B.gf+=gb;B.ga+=ga;if(ga>gb){A.w++;A.p+=3;B.l++}else if(ga<gb){B.w++;B.p+=3;A.l++}else{A.d++;B.d++;A.p++;B.p++}}
+  }
+  t.sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);pirC={key,t};return t;
+}
+function pirView(){
+  const L=S.lg,lv=pirLv||L.level,own=lv===L.level,rows=own?sorted().map(t=>({...t,me:t.i===0})):genLeague(lv),ZK=zoneK(),N=rows.length;
+  return `<section class="panel"><h2>Ligi polskie <span>${flag('PL')}Polska</span></h2><div class="in">
+  <div class="pyr" role="group" aria-label="Szczebel ligi">${[1,2,3,4,5,6,7,8].map(l=>`<button type="button" data-act="pir" data-id="${l}" aria-pressed="${l===lv}" style="width:${30+l*8.75}%"><b>${l}. liga</b><em>${l===L.level?'Twoja liga':'16 klubów'}</em></button>`).join('')}</div>
+  <p class="note">Wybierz szczebel, żeby zobaczyć jego tabelę. Z każdej ligi awansują ${ZK} kluby, ${ZK} spadają.</p>
+  <div class="seg">${['Anglia','Hiszpania','Niemcy','Włochy'].map(c=>`<button class="btn ghost" disabled>${c} · wkrótce</button>`).join('')}</div></div></section>
+  <section class="panel"><h2>Tabela ${lv}. ligi <span class="sub">sezon ${L.season} · po ${L.round} kolejkach</span></h2><div class="in"><div class="tbl"><table><thead><tr><th>#</th><th>Klub</th><th>M</th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th>Pkt</th></tr></thead><tbody>
+  ${rows.map((t,n)=>`<tr class="${t.me?'me':''} ${n<ZK&&lv>1?'zup':n>=N-ZK&&lv<8?'zdn':''}"><td class="num">${n+1}</td><td>${crest(t.n,1)}${esc(t.n)}</td><td class="num">${t.w+t.d+t.l}</td><td class="num">${t.w}</td><td class="num">${t.d}</td><td class="num">${t.l}</td><td class="num">${t.gf}:${t.ga}</td><td class="num"><b>${t.p}</b></td></tr>`).join('')}</tbody></table></div></div></section>`;
+}
+function trophy(c){return `<svg viewBox="0 0 84 104" aria-hidden="true"><path d="M22 8h40v26a20 20 0 0 1-40 0z" fill="${c}"/><path d="M22 14H8q0 22 18 26M62 14h14q0 22-18 26" fill="none" stroke="${c}" stroke-width="6"/><path d="M37 52h10v18H37zM24 70h36v10H24z" fill="${c}"/><rect x="16" y="80" width="52" height="14" rx="3" style="fill:var(--dim)"/><path d="M30 14v20a12 12 0 0 0 6 10" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4"/></svg>`}
+function euView(){
+  const E=S.eu,live=S.match&&!S.match.done,a=lgAvg();
+  return Object.keys(ECUP).map(id=>{const D=ECUP[id],me=!!E&&E.id===id,open=me&&!E.out&&!E.won;
+    return `<section class="panel"><h2>${D.n} <span>${me?(E.won?'zdobyty':E.out?'odpadłeś':CUP[E.r].n):'bez kwalifikacji'}</span></h2><div class="in"><div class="cupc">${trophy(D.c)}<div class="grow"><div class="rounds">${CUP.map((rd,i)=>`<span class="${me?(i<E.r?'ok':i>E.r?'':E.out?'out':'now'):''}">${rd.n}</span>`).join('')}</div>
+    <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
+    <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
+}
+const VIEWS={osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vKlub,liga:vKlub,rozgrywki:vKlub},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+function sideInfo(){
+  const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
+  b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
+  const s=$('#av-set'),d=$('#av-del');if(s)s.textContent=ok?'Zmień avatar':'Dodaj avatar';if(d)d.hidden=!ok;
+  const nm=$('#nextm');if(nm){if(S.club&&S.lg){const L=S.lg,NR=L.t.length-1,opp=L.t[1+(L.round%NR)],live=S.match&&!S.match.done;nm.hidden=false;nm.innerHTML=`<a href="${live?'#mecz':'#klub'}"><p>${live?'Mecz trwa':'Najbliższy mecz'}</p><div class="nm"><div>${crest(live?S.match.home:S.club.name,1)}${esc(live?S.match.home:S.club.name)}</div><i>vs</i><div>${crest(live?S.match.away:opp.n,1)}${esc(live?S.match.away:opp.n)}</div></div><span class="note">${live?'kliknij, żeby oglądać':L.level+'. liga · kolejka '+(L.round+1)+' z '+NR}</span></a>`}else nm.hidden=true}
+  const pf=$('#p-form'),pb=$('#p-formbar');if(pf){pf.textContent=form()+'%';if(pb&&pb.style)pb.style.width=form()+'%'}
+  ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||''}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length);set('kalendarz',loginState().last===today()?0:1);
+}
+function render(){
+  if(!S)return;
+  document.body.classList.add('playing');$('#status').hidden=false;$('#side').hidden=false;
+  sideInfo();
+  $('#p-flag').innerHTML=flag(S.nat);$('#p-name').textContent=S.name;$('#p-meta').textContent=POS[S.pos].n+' · '+S.age+' lat'+(S.club?' · '+S.club.name:'');
+  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
+  $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
+}
+function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
+function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
+// ===== Konto gracza i połączenie z serwerem =====
+// Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
+const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
+let sb=null,busy=false,pending=null,syncAt=0,syncWait=2500,forceSync=false,authTab='in',authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
+function shell(on){document.body.classList.toggle('playing',on);$('#status').hidden=!on;$('#side').hidden=!on}
+function box(title,inner){return `<section class="panel auth"><h2>${title}</h2><div class="in">${inner}</div></section>`}
+// Jedno żądanie do serwera gry. Wysyła nazwę akcji i jej dane, dostaje nowy stan gry
+async function api(act,args){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return {ok:false,auth:true,err:'Zaloguj się ponownie.'};
+  const t0=Date.now(),res=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({a:act,p:args})});
+  let r=null;try{r=await res.json()}catch(e){}
+  if(!r||typeof r!=='object'||typeof r.ok!=='boolean')r={ok:false,err:'Serwer gry nie odpowiada. Spróbuj ponownie za chwilę.'};
+  if(res.status===401)r.auth=true;
+  if(typeof r.now==='number')clockFix=Math.round(r.now-(t0+Date.now())/2);
+  return r;
+}
+// Wykonuje akcję na serwerze. Gdy poprzednie żądanie jeszcze trwa, zapamiętuje ostatnie kliknięcie i wykona je zaraz po nim
+async function srv(act,...args){
+  if(!sb)return false;
+  if(busy){if(act!=='sync')pending=[act,...args];return false}
+  busy=true;document.body.classList.add('busy');let r;
+  try{r=await api(act,args)}catch(e){r={ok:false,err:'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.'}}
+  busy=false;document.body.classList.remove('busy');
+  if(r.auth){pending=null;S=null;try{await sb.auth.signOut({scope:'local'})}catch(e){}showAuth('Sesja wygasła. Zaloguj się ponownie.');return false}
+  if(!r.ok){if(act!=='sync')showToast(r.err||'Nie udało się wykonać akcji.')}
+  else if(!recovering)applyState(r,act==='sync');
+  if(pending){const p=pending;pending=null;srv(...p)}
+  return !!r.ok;
+}
+function typing(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#view')&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))}
+function applyState(r,quiet){
+  const had=!!S,wasLive=had&&S.match&&!S.match.done;S=r.state||null;
+  if(!S)return showCreate();
+  const fx=r.fx||{};
+  if(fx.ld)lastDraw=fx.ld.map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
+  if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;
+  if(fx.kLast){kLast=fx.kLast.map(x=>({c:KCARDS.find(c=>c.no===x.c),isNew:!!x.n})).filter(x=>x.c);kSel=fx.kSel}
+  if(!S.ach)S.ach={};ensureTrain();ensureClub();
+  if(quiet)syncWait=due()?Math.min(30000,syncWait*2):2500;else syncWait=2500;
+  if(r.nav)goClub(r.nav);
+  // Odświeżenie w tle nie przerysowuje ekranu, gdy gracz coś wpisuje albo ogląda mecz na żywo
+  if(!had)route();else if(quiet&&(typing()||(tab==='mecz'&&wasLive&&S.match&&!S.match.done)))tick();else render();
+  if(r.toasts&&r.toasts.length)showToast(r.toasts[r.toasts.length-1]);
+}
+// Kiedy trzeba zapytać serwer bez kliknięcia gracza: skończył się trening, nauka triku albo mecz, czeka osiągnięcie, mecz na żywo potrzebuje kolejnych minut
+function due(){
+  if(!S)return false;const t=now(),M=S.match;
+  if(M&&!M.done){if(matchMin()>90)return true;if(tab==='mecz'&&M.cut!=null&&M.cut<90&&matchMin()+1>=M.cut)return true}
+  if(S.q.length&&t>=S.qAt+tMs())return true;
+  if(S.tr.cur&&t>=S.tr.cur.end)return true;
+  return achDue();
+}
+function tick(){
+  if(!S)return;ensureTrain();
+  if(!busy&&(forceSync||(due()&&Date.now()-syncAt>syncWait))){forceSync=false;syncAt=Date.now();srv('sync')}
+  const tl=$('#tr-left');
+  if(tl&&S.tr.cur){const left=Math.max(0,S.tr.cur.end-now()),tot=trTime(trLvl(S.tr.cur.id));tl.textContent='zostało '+Math.floor(left/60000)+' min '+Math.floor(left%60000/1000)+' s';const tb=$('#tr-bar');if(tb)tb.style.width=Math.min(100,(1-left/tot)*100)+'%'}
+  const e=energy(),mx=enMax(),ql=$('#q-left');
+  if(ql&&S.q.length){const left=Math.max(0,S.qAt+tMs()-now());ql.textContent='zostało '+Math.ceil(left/1000)+' s';const qb=$('#q-bar');if(qb)qb.style.width=Math.min(100,(1-left/tMs())*100)+'%'}
+  $('#s-um').textContent=fmt(um());$('#s-pot').textContent=fmt(potential());$('#s-mult').textContent='Potencjał · '+Math.round(devPct()*100)+'%';
+  $('#s-en').textContent=e+' / '+mx;$('#s-enbar').style.width=Math.min(100,e/mx*100)+'%';
+  $('#s-next').textContent=e>=mx?'Energia · pełna':'Energia · +1 za '+Math.max(1,Math.ceil((EN_MS-(now()-S.enAt))/1000))+' s';
+  $('#s-eur').textContent=fmt(S.eur)+' €';$('#s-ovr').textContent=fmt(S.pot);$('#s-tal').textContent='Talent · trening ×'+f2(potMult());
+}
+// ===== Ekrany konta =====
+function authErr(e){
+  const c=(e&&(e.code||''))+' '+(e&&(e.message||''));
+  if(/invalid_credentials|Invalid login/i.test(c))return 'Nieprawidłowy e-mail lub hasło.';
+  if(/email_not_confirmed|not confirmed/i.test(c))return 'Najpierw potwierdź adres e-mail. Kliknij link z wiadomości wysłanej przy rejestracji.';
+  if(/user_already_exists|already registered/i.test(c))return 'Konto z tym adresem już istnieje. Zaloguj się.';
+  if(/weak_password|at least/i.test(c))return 'Hasło jest za słabe. Użyj co najmniej 6 znaków.';
+  if(/same_password/i.test(c))return 'Nowe hasło musi być inne niż poprzednie.';
+  if(/rate_limit|rate limit/i.test(c)||(e&&e.status===429))return 'Za dużo prób w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.';
+  if(/email_address_invalid|validation_failed|invalid format/i.test(c))return 'Podaj poprawny adres e-mail.';
+  if(/signup_disabled/i.test(c))return 'Rejestracja nowych kont jest teraz wyłączona.';
+  if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
+  return 'Nie udało się. Spróbuj ponownie.';
+}
+function showAuth(msg){S=null;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
+function renderAuth(){
+  const t=authTab,mail=`<label class="field">E-mail<input id="f-mail" type="email" autocomplete="username" required maxlength="120" value="${esc(authMail)}"></label>`,pass=(l,ac)=>`<label class="field">${l}<input id="f-pass" type="password" autocomplete="${ac}" minlength="6" maxlength="72" required></label>`;
+  const msg=authMsg?`<p class="amsg" role="status">${esc(authMsg)}</p>`:'',tabs=`<div class="seg" role="group" aria-label="Konto"><button class="btn ghost" type="button" data-auth="in" aria-pressed="${t==='in'}">Logowanie</button><button class="btn ghost" type="button" data-auth="up" aria-pressed="${t==='up'}">Rejestracja</button></div>`;
+  let body;
+  if(t==='newpass')body=`${msg}<form class="form" id="authform">${pass('Nowe hasło','new-password')}<button class="btn" type="submit">Zapisz hasło</button></form>`;
+  else if(t==='reset')body=`${msg}<p class="note">Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.</p><form class="form" id="authform">${mail}<button class="btn" type="submit">Wyślij link</button></form><button class="lnk" type="button" data-auth="in">Wróć do logowania</button>`;
+  else if(t==='up')body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}<button class="btn" type="submit">Załóż konto</button></form><p class="note">Hasło musi mieć co najmniej 6 znaków. Każdy gracz zaczyna od zera, a postęp zapisuje się na koncie.</p>`;
+  else body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','current-password')}<button class="btn" type="submit">Zaloguj się</button></form><button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button>`;
+  $('#view').innerHTML=box(t==='newpass'?'Nowe hasło':t==='reset'?'Odzyskiwanie hasła':'Konto gracza',body);
+}
+async function authSubmit(){
+  if(authBusy||!sb)return;const m=$('#f-mail'),p=$('#f-pass'),mail=m?m.value.trim():authMail,pw=p?p.value:'';authMail=mail;authBusy=true;
+  const fail=e=>{authMsg=authErr(e);renderAuth()};
+  try{
+    if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw});if(error)return fail(error);authMsg='';await enter()}
+    else if(authTab==='up'){const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME}});if(error)return fail(error);
+      if(data&&data.session){authMsg='';await enter()}else{authTab='in';authMsg='Wysłaliśmy wiadomość na adres '+mail+'. Kliknij w niej link, żeby potwierdzić konto, a potem zaloguj się tutaj.';renderAuth()}}
+    else if(authTab==='reset'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME});if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
+    else{const {error}=await sb.auth.updateUser({password:pw});if(error)return fail(error);recovering=false;authTab='in';authMsg='';await enter();showToast('Hasło zmienione')}
+  }catch(e){fail(e)}finally{authBusy=false}
+}
+function authClick(k){
+  if(k==='retry')return enter();
+  if(k==='logout')return logout();
+  if(k==='in'||k==='up'||k==='reset'){const m=$('#f-mail');if(m)authMail=m.value.trim();authTab=k;authMsg='';renderAuth()}
+}
+async function logout(){pending=null;S=null;try{await sb.auth.signOut()}catch(e){}authTab='in';showAuth('Wylogowano.')}
+function showCreate(){
+  shell(false);$('#view').innerHTML=$('#tpl-create').innerHTML;$('#f-nat').innerHTML=natOptions();
+}
+// Po zalogowaniu: pobiera stan gry z serwera. Konto bez piłkarza trafia na ekran tworzenia
+async function enter(){
+  const {data:{session}}=await sb.auth.getSession();if(!session)return showAuth();
+  userMail=(session.user&&session.user.email)||'';S=null;shell(false);
+  $('#view').innerHTML=box('Jedenastka','<p class="note">Wczytuję grę…</p>');
+  const ok=await srv('sync');
+  if(!ok&&!S&&sb&&$('#view').querySelector('.auth')&&!$('#authform'))$('#view').innerHTML=box('Jedenastka','<p class="amsg" role="status">Nie udało się połączyć z serwerem gry.</p><div class="seg"><button class="btn" type="button" data-auth="retry">Spróbuj ponownie</button><button class="btn ghost" type="button" data-auth="logout">Wyloguj</button></div>');
+}
+// ===== Kliknięcia i formularze =====
+// Akcje, które tylko przełączają coś na ekranie
+const LOCAL={ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},shopall:()=>{shopAll=!shopAll},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
+  leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
+// Akcje gry: każda zwraca nazwę akcji serwera i jej dane
+const jobNow=()=>jobSel<0?bestJob():jobSel,stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
+function swapAct(si,bi){xiSel=null;return [S.match&&!S.match.done?'sub':'xi',si,bi]}
+const REMOTE={train:id=>['train',id],cancel:id=>['cancel',+id],claim:id=>['claim',id],express:id=>['express',id],unlearn:()=>['unlearn'],bankAll:()=>['bankAll'],bankOut:()=>['bankOut',null],fabCollect:()=>['fabCollect'],fabUp:()=>['fabUp'],
+  duel:id=>['duel',+id],reroll:()=>['reroll'],draw:id=>['draw',+id],trade:id=>['trade',+id],buyDraw:id=>['buyDraw',+id],exchange:id=>['exchange',id],
+  spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
+  bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
+  match:()=>['match'],mskip:()=>['mskip'],cup:()=>['cup'],eu:()=>['eu'],spar:id=>['spar',+id],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id],sew:id=>['sew',id],buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
+  tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
+  gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],
+  leaveYes:()=>{askLeave=false;return ['leave']}};
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+$('#view').addEventListener('click',e=>{
+  const a=e.target.closest('[data-auth]');if(a)return authClick(a.dataset.auth);
+  const b=e.target.closest('[data-act]');if(!b||!S)return;const id=b.dataset.id,k=b.dataset.act;
+  if(has(LOCAL,k)){LOCAL[k](id);return render()}
+  if(has(REMOTE,k)){const q=REMOTE[k](id);if(q)srv(...q);else render()}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,val=id=>(($('#'+id)||{}).value||'');
+  if(f.id==='authform')return authSubmit();
+  if(f.id==='create'){const n=val('f-name').trim();if(n)srv('create',n,val('f-pos'),val('f-nat'));return}
+  if(!S)return;
+  if(f.id==='natform')srv('nat',val('f-nat2'));
+  else if(f.id==='donform')srv('donate',+val('f-don')||0);
+  else if(f.classList&&f.classList.contains('coachf'))srv('coach',f.dataset.c,val('f-coach-'+f.dataset.c));
+  else if(f.id==='posform')srv('pos',val('f-newpos'));
+  else if(f.id==='cxform')srv('cx',val('f-cxc'),val('f-cxr'));
+  else if(f.id==='findform'){findQ=val('f-find');render();const el=$('#f-find');if(el)el.focus()}
+  else if(f.id==='workform')srv('work',jobNow(),+val('f-work')||0);
+  else if(f.id==='boutform')srv('bankOut',+val('f-bout')||0);
+  else if(f.id==='bankform')srv('bankIn',+val('f-bank')||0);
+  else if(f.id==='renform')srv('ren',val('f-ren'));
+  else if(f.id==='found'){const n=val('f-club').trim();if(n)srv('found',n)}
+  else if(f.id==='trform'){const n=trLvl(trSel)+1,seq=[];for(let i=0;i<n;i++)seq.push(+val('f-tr-'+i));
+    if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast(n===1?'Wybierz liczbę od 1 do 10.':'Podaj liczbę od 1 do 10 dla każdego z '+n+' poziomów.');
+    srv('learn',trSel,seq).then(ok=>{if(ok&&S&&S.tr.cur){trPick=[];render()}})}
+});
+$('#view').addEventListener('input',e=>{if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
+$('#view').addEventListener('change',e=>{const t=e.target.id;if(t!=='f-give'&&t!=='f-want')return;if(t==='f-give')fGive=e.target.value;else fWant=e.target.value;render();const el=document.getElementById(t);if(el)el.focus()});
+// Skład: przeciąganie rezerwowego na zawodnika z tej samej pozycji
+function boardUp(e){
+  const d=dragB;dragB=null;if(!d||!d.on)return;
+  const t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest&&t.closest('#board .ball');
+  if(b&&b.dataset.pos===d.pos)return srv(...swapAct(+b.dataset.s,d.bi));
+  if(b)showToast('Zamiana jest możliwa tylko na tej samej pozycji.');render();
+}
+$('#view').addEventListener('pointerdown',boardDown);document.addEventListener('pointermove',boardMove);document.addEventListener('pointerup',boardUp);document.addEventListener('pointercancel',()=>{const d=dragB;dragB=null;if(d&&d.on)render()});
+// Avatar: zdjęcie jest zmniejszane w przeglądarce do 160 pikseli i dopiero wtedy wysyłane
+function setAvatar(file){
+  if(!S||!file)return;if(!/^image\//.test(file.type))return showToast('Wybierz plik graficzny, na przykład JPG albo PNG.');
+  const r=new FileReader();r.onerror=()=>showToast('Nie udało się wczytać tego pliku.');
+  r.onload=()=>{const im=new Image();im.onerror=()=>showToast('Nie udało się wczytać tego obrazu.');im.onload=()=>{try{const c=document.createElement('canvas'),z=160,s=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);srv('avatar',c.toDataURL('image/jpeg',.85))}catch(e){showToast('Nie udało się wczytać tego obrazu.')}};im.src=r.result};
+  r.readAsDataURL(file);
+}
+{const fa=$('#f-avatar'),pick=()=>fa.click();$('#p-ini').addEventListener('click',pick);$('#av-set').addEventListener('click',pick);fa.addEventListener('change',()=>{setAvatar(fa.files&&fa.files[0]);fa.value=''});$('#av-del').addEventListener('click',()=>{if(S)srv('avatarDel')});$('#logout').addEventListener('click',logout)}
+addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)forceSync=true});
+async function start(){
+  if(!self.supabase||!self.supabase.createClient){$('#view').innerHTML=box('Jedenastka','<p class="amsg" role="status">Nie udało się wczytać gry. Odśwież stronę.</p>');return}
+  const h=location.hash;
+  if(/error_code=|error=/.test(h)){authMsg=/otp_expired|access_denied/.test(h)?'Link z wiadomości wygasł albo został już użyty. Zaloguj się albo poproś o nowy.':'Nie udało się potwierdzić linku z wiadomości.';try{history.replaceState(null,'',HOME)}catch(e){}}
+  sb=self.supabase.createClient(SB_URL,SB_KEY);
+  sb.auth.onAuthStateChange(ev=>{
+    if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{authTab='newpass';showAuth('Ustaw nowe hasło do swojego konta.')},0)}
+    else if(ev==='SIGNED_OUT'&&S)setTimeout(()=>{if(S)showAuth('Sesja wygasła. Zaloguj się ponownie.')},0);
+  });
+  setInterval(tick,1000);
+  let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
+  let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  if(recovering)return;
+  if(session)enter();else showAuth();
+}
+start();
