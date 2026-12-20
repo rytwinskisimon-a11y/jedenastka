@@ -219,13 +219,23 @@ Deno.serve(async (req: Request) => {
           if (!saved || !saved.length) continue;
         }
       }
+      // Przy odczycie ligi serwer dopisuje graczowi nagrody, które baza naliczyła za rozegrane mecze
+      let out = r;
+      if (wantLg && row && r.state) {
+        const { data: inbox, error: e4 } = await admin.rpc("player_inbox", { p_uid: uid, p_after: Number(r.state.rwId) || 0 });
+        if (e4) console.error("inbox", e4);
+        if (Array.isArray(inbox) && inbox.length) {
+          const q = G.pvp("inbox", r.state, inbox, now);
+          if (q.ok && (await saveRow(uid, { rev: row.rev + (r.changed ? 1 : 0) }, q.state, now, q.card))) out = { ...q, nav: null, fx: r.fx };
+        }
+      }
       // Starsze konto bez wizytówki dostaje ją przy pierwszym wejściu do ligi, żeby jego klub mógł zająć miejsce w tabeli
       let lgFresh = clubMove;
       if (wantLg && row && r.card) {
         const { data: up } = await admin.from("players").update({ pub: r.card }).eq("user_id", uid).is("pub", null).select("user_id");
         if (up && up.length) lgFresh = true;
       }
-      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, wantLg ? args[0] : undefined, lgFresh) } : {}) });
+      return json({ ok: true, state: out.view, toasts: out.toasts, nav: out.nav, fx: out.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, wantLg ? args[0] : undefined, lgFresh) } : {}) });
     }
     return json({ ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() }, 409);
   } catch (e) {

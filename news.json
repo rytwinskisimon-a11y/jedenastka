@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Nagrody za mecze i profile klubów",
+  "x": "Właściciel klubu dostaje premię i talent za każdy mecz ligi i pucharu oraz nagrodę za miejsce na koniec sezonu. Każdy klub w tabeli, terminarzu i drabince można kliknąć i zobaczyć jego profil."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Sześć lig i puchary krajowe",
   "x": "Doszły ligi angielska, hiszpańska, włoska, niemiecka i francuska, każda z 16 klubami do przejęcia. W każdym kraju jest rozlosowana drabinka pucharu. Liga Mistrzów i Liga Europy ruszą po pierwszym sezonie."
  },

@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=17;
+const CORE_V=18;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -749,7 +749,7 @@ function pvpServe(op,state,data,t){
   if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();advance();
-  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):'Nieznana akcja.';
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true,rec:r};
@@ -771,6 +771,22 @@ function buy(id,sk){
   if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast('Kupiono i założono: '+it.n)}else toast('Kupiono: '+it.n+'. Leży w Szatni jako zapasowy.');
 }
 const CLUB_UM=100;
+// Nagrody z bazy (mecze ligi i pucharu, koniec sezonu). Każda ma numer; gracz pamięta ostatni odebrany, więc żadna nie wpadnie dwa razy.
+// Kwota to mnożnik stawki z najlepszej dostępnej pracy, więc rośnie razem z graczem. Mecz dopisuje się też do statystyk kariery.
+function inboxApply(rows){
+  ensureTrain();let n=0,eur=0,pot=0,los=0,last='';const num=(x,mx)=>Math.max(0,Math.min(mx,Math.floor(+x||0)));
+  for(const r of Array.isArray(rows)?rows.slice(0,60):[]){
+    const id=r&&+r.id,d=r&&r.d&&typeof r.d==='object'?r.d:{};if(!Number.isInteger(id)||id<=(S.rwId||0))continue;S.rwId=id;
+    const e=Math.round(num(d.w,5000)*wage()/100)*100,p=num(d.pot,50),l=num(d.los,10);S.eur+=e;S.pot+=p;if(l)addDraw(l);eur+=e;pot+=p;los+=l;
+    if(d.st&&typeof d.st==='object'&&S.club&&S.career&&S.career.length){const C=cur(),gf=num(d.st.gf,20),ga=num(d.st.ga,20),sc=SCORE[S.pos]||[0,0];let g=0,a=0;
+      for(let i=0;i<gf;i++){const x=Math.random();if(x<sc[0])g++;else if(x<sc[0]+sc[1])a++}
+      C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a}
+    if(typeof d.t==='string'){last=d.t.slice(0,140);if(S.club){ensureClub();clubLog(['win','loss','draw','info'].includes(d.k)?d.k:'info',last+(e?' Premia '+fmt(e)+' €.':''))}}
+    n++;
+  }
+  if(n)toast((n===1?last+' Premia '+fmt(eur)+' €':'Nowe wyniki i nagrody: '+n+'. Premie razem '+fmt(eur)+' €')+(pot?', talent +'+pot:'')+(los?', losowania kart +'+los:'')+'.');
+  return n;
+}
 // Przejęcie klubu bez właściciela we wspólnej lidze. Wywołuje je tylko serwer, po sprawdzeniu, że klub jest wolny.
 function takeClub(name){
   name=cleanName(name,3);if(name===null)return 'Nie ma takiego klubu.';
