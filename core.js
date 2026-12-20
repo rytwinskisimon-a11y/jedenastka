@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=12;
+const CORE_V=13;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -445,11 +445,16 @@ function star(id,k){
 }
 const CAS_MAX=30,RED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],BETN={red:'czerwone',black:'czarne',even:'parzyste',odd:'nieparzyste',low:'1 do 18',high:'19 do 36',d1:'1 do 12',d2:'13 do 24',d3:'25 do 36'};
 function betName(b){return b[0]==='n'?'numer '+b.slice(1):BETN[b]}
+// Stawki w kasynie zależą od zarobków gracza: najmniejsza to mniej więcej jedna jednostka energii pracy, największa dwieście.
+// Każda gra ma niewielką przewagę kasyna (ok. 2–3%), więc kasyno nie jest sposobem na zarabianie.
+const CAS_PAY=1.95;
+function casMin(){return Math.max(100,Math.round(wage()/100)*100)}
+function casMax(){return Math.max(casMin()*10,Math.round(200*wage()/1000)*1000)}
 function casStakeOk(){
   ensureTrain();const x=Math.floor(casStake);
   if((S.day.cas||0)>=CAS_MAX){toast('Dzienny limit gier w kasynie wyczerpany. Wróć jutro.');return 0}
-  if(!(x>=100)){toast('Minimalna stawka to 100 €.');return 0}
-  if(x>1e6){toast('Maksymalna stawka to 1.000.000 €.');return 0}
+  if(!(x>=casMin())){toast('Minimalna stawka to '+fmt(casMin())+' €.');return 0}
+  if(x>casMax()){toast('Maksymalna stawka to '+fmt(casMax())+' €.');return 0}
   if(x>S.eur){toast('Nie masz tyle euro.');return 0}
   return x;
 }
@@ -458,10 +463,12 @@ function rWin(bet,n){
   if(n===0)return 0;const red=RED.includes(n);
   return ({red,black:!red,even:n%2===0,odd:n%2===1,low:n<=18,high:n>=19,d1:n<=12,d2:n>12&&n<=24,d3:n>24})[bet]?(bet[0]==='d'?3:2):0;
 }
-function casEnd(g,x,m,o){S.eur+=x*m-x;S.day.cas=(S.day.cas||0)+1;casRes={g,x,m,...o};toast(m>1?'Wygrana! +'+fmt(x*m-x)+' €':m===1?'Remis. Stawka wraca do Ciebie.':'Przegrana. −'+fmt(x)+' €')}
+function casEnd(g,x,m,o){const d=Math.round(x*m)-x,C=S.cas||(S.cas={n:0,net:0,best:0});S.eur+=d;S.day.cas=(S.day.cas||0)+1;S.day.casNet=(S.day.casNet||0)+d;C.n++;C.net+=d;if(d>C.best)C.best=d;
+  casRes={g,x,m,d,...o};(S.casLog=S.casLog||[]).unshift({g,x,d,t:now()});if(S.casLog.length>12)S.casLog.length=12;
+  toast(d>0?'Wygrana! +'+fmt(d)+' €':d===0?'Remis. Stawka wraca do Ciebie.':'Przegrana. −'+fmt(-d)+' €')}
 function spin(){if(!casBet||(casBet[0]!=='n'&&!BETN[casBet]))return toast('Najpierw wybierz pole na stole.');const x=casStakeOk();if(!x)return;const n=Math.floor(Math.random()*37);casEnd('r',x,rWin(casBet,n),{n,bet:casBet})}
-function dice(){const x=casStakeOk();if(!x)return;const r=()=>1+Math.floor(Math.random()*6),a=[r(),r()],b=[r(),r()],sa=a[0]+a[1],sb=b[0]+b[1];casEnd('d',x,sa>sb?2:sa===sb?1:0,{a,b})}
-function coin(side){const x=casStakeOk();if(!x)return;const res=Math.random()<.5?'o':'r';casEnd('c',x,res===side?2:0,{res,side})}
+function dice(){const x=casStakeOk();if(!x)return;const r=()=>1+Math.floor(Math.random()*6),a=[r(),r()],b=[r(),r()],sa=a[0]+a[1],sb=b[0]+b[1];casEnd('d',x,sa>sb?CAS_PAY:sa===sb?1:0,{a,b})}
+function coin(side){const x=casStakeOk();if(!x)return;const res=Math.random()<.5?'o':'r';casEnd('c',x,res===side?CAS_PAY:0,{res,side})}
 function posCost(){return Math.round((2000+um()*2)/100)*100}
 function changePos(pos){
   ensureTrain();if(!POS[pos]||pos===S.pos)return toast('Wybierz inną pozycję.');if(S.match&&!S.match.done)return toast('Nie możesz zmienić pozycji w trakcie meczu.');

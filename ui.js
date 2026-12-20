@@ -150,6 +150,43 @@ function propView(back){
   }
   return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
 }
+// Kasyno: menu gier z boku, stół po środku, pod spodem ostatnie gry i zasady
+function dieSvg(v){const P={1:[[20,20]],2:[[11,11],[29,29]],3:[[11,11],[20,20],[29,29]],4:[[11,11],[29,11],[11,29],[29,29]],5:[[11,11],[29,11],[20,20],[11,29],[29,29]],6:[[11,10],[29,10],[11,20],[29,20],[11,30],[29,30]]}[v]||[];return `<svg class="dsv" viewBox="0 0 40 40" role="img" aria-label="${v}"><rect x="1.500" y="1.500" width="37" height="37" rx="7" fill="#f1efe6" stroke="rgba(0,0,0,.4)"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.600" fill="#17231c"/>`).join('')}</svg>`}
+function coinSvg(side,big){return `<svg class="csv${big?' big':''}" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#c9a227" stroke="#8a6d12" stroke-width="3"/><circle cx="30" cy="30" r="21" fill="none" stroke="#f2d16b" stroke-width="1.500" stroke-dasharray="2 3"/>${side==='o'?'<path d="M30 16l4 6 7-3-3 8 6 5-8 1 1 9-7-5-7 5 1-9-8-1 6-5-3-8 7 3z" fill="#fff3c4" stroke="#8a6d12"/>':'<text x="30" y="40" text-anchor="middle" style="font:900 28px var(--display)" fill="#fff3c4" stroke="#8a6d12">1</text>'}</svg>`}
+function casView(back){
+  ensureTrain();const D=S.day,left=CAS_MAX-(D.cas||0),R=casRes,mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),net=D.casNet||0,C=S.cas||{n:0,net:0,best:0};
+  if(!(casStake>=mn))casStake=mn;if(casStake>casMax())casStake=casMax();
+  const cell=(b,t,c,st)=>`<button class="rc ${c||''}" data-act="rbet" data-id="${b}" aria-pressed="${casBet===b}" style="${st||''}">${t}</button>`,num=n=>cell('n'+n,n,RED.includes(n)?'red':'blk'),GN={r:'Ruletka',d:'Kości',c:'Rzut monetą'};
+  const menu=`<section class="panel"><h2>Kasyno</h2><nav class="vmenu" aria-label="Gra">${[['r','Ruletka','numer płaci 36×'],['d','Kości','wyższa suma wygrywa'],['c','Rzut monetą','orzeł albo reszka']].map(t=>`<button type="button" data-act="castab" data-id="${t[0]}" aria-pressed="${casTab===t[0]}"><span>${t[1]}</span><small>${t[2]}</small></button>`).join('')}</nav></section>
+  <section class="panel"><h2>Dziś <span class="num">${Math.max(0,left)} z ${CAS_MAX} gier</span></h2><div class="in pside"><div class="kvl"><div class="kv"><span>Bilans dnia</span><b class="num ${net>0?'up':net<0?'dn':''}">${net>0?'+':''}${fmt(net)} €</b></div><div class="kv"><span>Stawka od</span><b class="num">${fmt(mn)} €</b></div><div class="kv"><span>Stawka do</span><b class="num">${fmt(casMax())} €</b></div><div class="kv"><span>Wszystkie gry</span><b class="num">${fmt(C.n)}</b></div><div class="kv"><span>Bilans łączny</span><b class="num ${C.net>0?'up':C.net<0?'dn':''}">${C.net>0?'+':''}${fmt(C.net)} €</b></div><div class="kv"><span>Najwyższa wygrana</span><b class="num">${fmt(C.best)} €</b></div></div></div></section>`;
+  const stake=`<div class="stk"><label class="field">Stawka (€)<input id="f-stake" type="number" min="${mn}" max="${casMax()}" step="100" inputmode="numeric" value="${Math.floor(casStake)}"></label><div class="seg">${[['min','Min'],['half','½'],['dbl','×2'],['max','Max']].map(b=>`<button class="btn ghost" type="button" data-act="stk" data-id="${b[0]}">${b[1]}</button>`).join('')}</div><span class="note">możliwa wygrana: <b class="num">${fmt(Math.round(Math.floor(casStake)*(casTab==='r'?(casBet&&casBet[0]==='n'?36:casBet&&casBet[0]==='d'?3:2):CAS_PAY))-Math.floor(casStake))} €</b></span></div>`;
+  const out=R&&R.g===casTab?`<div class="casres ${R.d>0?'win':R.d<0?'loss':''}"><b>${R.d>0?'Wygrana +'+fmt(R.d)+' €':R.d<0?'Przegrana −'+fmt(-R.d)+' €':'Remis, stawka wróciła'}</b><span class="note">stawka ${fmt(R.x)} €</span></div>`:'';
+  let game;
+  if(casTab==='d'){
+    const hand=(t,a)=>`<div class="hand"><span class="note">${t}</span><div>${a?a.map(dieSvg).join(''):dieSvg(0)+dieSvg(0)}</div><b class="num">${a?a[0]+a[1]:'?'}</b></div>`;
+    game=`<p class="lead">Ty i krupier rzucacie dwiema kośćmi. Wyższa suma wygrywa, przy remisie stawka wraca.</p>
+    <div class="felt dicef">${hand('Ty',R&&R.g==='d'?R.a:null)}<span class="vsx">kontra</span>${hand('Krupier',R&&R.g==='d'?R.b:null)}</div>${out}${stake}
+    <div class="trgo"><button class="btn big" data-act="dice" ${left>0?'':'disabled'}>Rzuć kośćmi</button></div>`;
+  }else if(casTab==='c'){
+    game=`<p class="lead">Wybierz stronę monety. Trafienie wypłaca ${String(CAS_PAY).replace('.',',')}× stawki.</p>
+    <div class="felt coinf">${R&&R.g==='c'?`<div class="hand"><span class="note">Wypadło</span>${coinSvg(R.res,1)}<b>${R.res==='o'?'orzeł':'reszka'}</b><span class="note">Twój typ: ${R.side==='o'?'orzeł':'reszka'}</span></div>`:`<div class="hand"><span class="note">Moneta czeka</span>${coinSvg('o',1)}</div>`}</div>${out}${stake}
+    <div class="trgo"><button class="btn big" data-act="coin" data-id="o" ${left>0?'':'disabled'}>${coinSvg('o')}Stawiam na orła</button><button class="btn big" data-act="coin" data-id="r" ${left>0?'':'disabled'}>${coinSvg('r')}Stawiam na reszkę</button></div>`;
+  }else{
+    game=`<p class="lead">Ruletka z jednym zerem. Wybierz jedno pole na stole, ustaw stawkę i zakręć.</p>
+    <div class="felt"><div class="tbl"><div class="rb">${cell('n0','0','zero','grid-row:1/4')}${[3,2,1].map(r=>Array.from({length:12},(_,i)=>num(i*3+r)).join('')).join('')}
+    <span></span>${cell('d1','1 do 12','','grid-column:span 4')}${cell('d2','13 do 24','','grid-column:span 4')}${cell('d3','25 do 36','','grid-column:span 4')}
+    <span></span>${cell('low','1 do 18','','grid-column:span 2')}${cell('even','Parzyste','','grid-column:span 2')}${cell('red','Czerwone','red','grid-column:span 2')}${cell('black','Czarne','blk','grid-column:span 2')}${cell('odd','Nieparzyste','','grid-column:span 2')}${cell('high','19 do 36','','grid-column:span 2')}</div></div>
+    <div class="rres">${R&&R.g==='r'?`<span class="note">Wypadło</span><i class="rnum ${R.n?(RED.includes(R.n)?'red':'blk'):'zero'}">${R.n}</i><span class="note">Twoje pole: ${betName(R.bet)}</span>`:`<span class="note">Twoje pole</span><b>${casBet?betName(casBet):'nie wybrano'}</b>`}</div></div>${out}${stake}
+    <div class="trgo"><button class="btn big" data-act="spin" ${left>0&&casBet?'':'disabled'}>Zakręć</button><span class="note">${casBet?'Stawiasz na: '+betName(casBet)+'.':'Najpierw kliknij pole na stole.'}</span></div>`;
+  }
+  const day=t=>new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),log=S.casLog||[];
+  const body=`<section class="panel span"><h2>${GN[casTab]||GN.r} <span class="num">${Math.max(0,left)} z ${CAS_MAX} gier na dziś</span></h2><div class="in">${game}
+  <h3 class="sec">Ostatnie gry</h3>${log.length?`<div class="evt">${log.map(e=>`<div class="ev ${e.d>0?'win':e.d<0?'loss':'draw'}"><time>${day(e.t)}</time><span>${GN[e.g]}: stawka ${fmt(e.x)} €, ${e.d>0?'wygrana +'+fmt(e.d)+' €':e.d<0?'przegrana −'+fmt(-e.d)+' €':'remis'}</span></div>`).join('')}</div>`:'<p class="empty">Jeszcze nie grałeś.</p>'}
+  <h3 class="sec">Zasady i wypłaty</h3>
+  <div class="rewg"><div class="kv"><span>Ruletka: numer</span><b>36× stawki</b></div><div class="kv"><span>Ruletka: tuzin</span><b>3× stawki</b></div><div class="kv"><span>Ruletka: kolor, parzyste, połowa</span><b>2× stawki</b></div><div class="kv"><span>Kości: wyższa suma</span><b>${String(CAS_PAY).replace('.',',')}× stawki</b></div><div class="kv"><span>Kości: remis</span><b>stawka wraca</b></div><div class="kv"><span>Moneta: trafienie</span><b>${String(CAS_PAY).replace('.',',')}× stawki</b></div></div>
+  <p class="note">Gra toczy się wyłącznie o euro z gry. Stawka zależy od Twoich zarobków w pracy: teraz od ${fmt(mn)} do ${fmt(casMax())} €, najwyżej ${CAS_MAX} gier dziennie. W każdej grze kasyno ma niewielką przewagę, około 2–3%, więc na dłuższą metę kasyno wygrywa. To rozrywka, a nie sposób na zarabianie.</p></div></section>`;
+  return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
+}
 // Fabryka łatek: menu z boku, a w środku szycie, gotowe łatki albo magazyn i rozbudowa
 let fabTab='a',fabAll=false,ptPick={};
 function patchIcon(t,big){const a=TCOL[t]||'#8a8f96',b=KIT2[t]||'#20262b';return `<svg class="iico${big?' big':''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v12c0 9-6 14-14 17C12 34 6 29 6 20V8z" fill="${a}" stroke="rgba(0,0,0,.45)"/><path d="M20 7.500 30 11v9c0 6.500-4 10.500-10 12.800C14 30.500 10 26.500 10 20v-9z" fill="none" stroke="${b}" stroke-width="1.600" stroke-dasharray="2.600 2"/><text x="20" y="24.500" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="2.400" paint-order="stroke">${t+1}</text></svg>`}
@@ -824,29 +861,7 @@ function vMiasto(){
   }
   if(cityTab==='fabryka')return fabView(back);
   if(cityTab==='pojedynek')return pvpView(back);
-  if(cityTab==='kasyno'){
-    const left=CAS_MAX-(S.day.cas||0),R=casRes,cell=(b,t,c,st)=>`<button class="rc ${c||''}" data-act="rbet" data-id="${b}" aria-pressed="${casBet===b}" style="${st||''}">${t}</button>`,num=n=>cell('n'+n,n,RED.includes(n)?'red':'blk');
-    const tabs=`<div class="seg" role="group" aria-label="Gra">${[['r','Ruletka'],['d','Kości'],['c','Rzut monetą']].map(t=>`<button class="btn ghost" data-act="castab" data-id="${t[0]}" aria-pressed="${casTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
-    const stake=`<div class="form"><label class="field">Stawka (€)<input id="f-stake" type="number" min="100" max="1000000" step="100" inputmode="numeric" value="${Math.floor(casStake)||''}"></label></div>`;
-    let game,res='';
-    if(casTab==='d'){
-      game=`<p class="note">Ty i krupier rzucacie dwiema kośćmi. Wyższa suma wygrywa i podwaja stawkę, przy remisie stawka wraca.</p>${stake}<div class="seg"><button class="btn" data-act="dice" ${left>0?'':'disabled'}>Rzuć kośćmi</button></div>`;
-      if(R&&R.g==='d')res=`<div class="kvs"><div class="kv"><span>Ty</span><b>${R.a.map(v=>`<i class="die">${v}</i>`).join('')} = ${R.a[0]+R.a[1]}</b></div><div class="kv"><span>Krupier</span><b>${R.b.map(v=>`<i class="die">${v}</i>`).join('')} = ${R.b[0]+R.b[1]}</b></div></div>`;
-    }else if(casTab==='c'){
-      game=`<p class="note">Wybierz stronę monety. Trafienie podwaja stawkę.</p>${stake}<div class="seg"><button class="btn" data-act="coin" data-id="o" ${left>0?'':'disabled'}>Stawiam na orła</button><button class="btn" data-act="coin" data-id="r" ${left>0?'':'disabled'}>Stawiam na reszkę</button></div>`;
-      if(R&&R.g==='c')res=`<div class="kvs"><div class="kv"><span>Twój typ</span><b>${R.side==='o'?'orzeł':'reszka'}</b></div><div class="kv"><span>Wypadło</span><b>${R.res==='o'?'orzeł':'reszka'}</b></div></div>`;
-    }else{
-      game=`<p class="note">Ruletka z jednym zerem. Wybierz jedno pole na stole, ustaw stawkę i zakręć. Numer płaci 35 do 1, tuzin 2 do 1, pozostałe pola 1 do 1.</p>
-      <div class="tbl"><div class="rb">${cell('n0','0','','grid-row:1/4')}${[3,2,1].map(r=>Array.from({length:12},(_,i)=>num(i*3+r)).join('')).join('')}
-      <span></span>${cell('d1','1 do 12','','grid-column:span 4')}${cell('d2','13 do 24','','grid-column:span 4')}${cell('d3','25 do 36','','grid-column:span 4')}
-      <span></span>${cell('low','1 do 18','','grid-column:span 2')}${cell('even','Parzyste','','grid-column:span 2')}${cell('red','Czerwone','red','grid-column:span 2')}${cell('black','Czarne','blk','grid-column:span 2')}${cell('odd','Nieparzyste','','grid-column:span 2')}${cell('high','19 do 36','','grid-column:span 2')}</div></div>
-      ${stake}<div class="row"><div class="grow"><span class="note">${casBet?'Twoje pole: '+betName(casBet)+'.':'Nie wybrano pola.'}</span></div><button class="btn" data-act="spin" ${left>0?'':'disabled'}>Zakręć</button></div>`;
-      if(R&&R.g==='r')res=`<div class="kvs"><div class="kv"><span>Twoje pole</span><b>${betName(R.bet)}</b></div><div class="kv"><span>Wypadło</span><b>${R.n}${R.n?(RED.includes(R.n)?' czerwone':' czarne'):' zero'}</b></div></div>`;
-    }
-    return `<div class="cols">${back}<section class="panel span"><h2>Kasyno <span class="num">${left} z ${CAS_MAX} gier</span></h2><div class="in">${tabs}${game}
-    ${res?`<div><p class="note">Ostatnia gra: stawka ${fmt(R.x)} €, ${R.m>1?'wygrana '+fmt(R.x*R.m-R.x)+' €':R.m===1?'remis, stawka wróciła':'przegrana'}.</p>${res}</div>`:''}
-    <p class="note">Gra toczy się wyłącznie o euro z gry. Stawka od 100 do 1.000.000 €, najwyżej ${CAS_MAX} gier dziennie.</p></div></section></div>`;
-  }
+  if(cityTab==='kasyno')return casView(back);
   if(cityTab==='karty'){
     const sel=CARDS.find(c=>c.id===cardSel)||CARDS[0],n=S.cards[sel.id]||0,co=COLS[sel.col];
     const szt=pl(n,['sztuka','sztuki','sztuk']),dr=S.draws||0;
@@ -1282,7 +1297,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane

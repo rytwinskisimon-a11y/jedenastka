@@ -891,9 +891,27 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 @media(max-width:900px){.land{grid-template-columns:minmax(0,1fr);margin-top:2vh}.pubnav button{padding:8px 9px;font-size:14px}.gal{grid-template-columns:44px minmax(0,1fr) 44px;padding:60px 4px 12px}.galn{width:40px;height:40px;font-size:26px}.ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.land .hero,.land .lauth,.pubpage,.dot2.ok,.btn.loading::before{animation:none}}
 .ptop td:nth-child(2),.ptop th:nth-child(2),.ptop td:nth-child(3),.ptop th:nth-child(3){text-align:left}.ptop td:first-child{width:90px;color:var(--gold);font-weight:700}
+.felt{padding:14px;background:radial-gradient(120% 140% at 50% 0,#1f6a3a 0,#124326 60%,#0c2f1b 100%);border:2px solid #0a2415;box-shadow:inset 0 0 0 2px rgba(201,162,39,.35)}
+.felt .rb{gap:3px}.felt .rc{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.28);color:#fff;border-radius:0}
+.felt .rc:hover{filter:brightness(1.25)}
+.felt .rc.red{background:#a3271f;border-color:#d1574d}.felt .rc.blk{background:#14181a;border-color:#3a4246}.felt .rc.zero{background:#1d7a3f;border-color:#57b87a}
+.felt .rc[aria-pressed="true"]{outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 0 12px rgba(224,161,27,.7)}
+.rres{display:flex;align-items:center;gap:12px;margin-top:12px;color:#fff}.rres .note{color:rgba(255,255,255,.75)}.rres b{font:800 20px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.rnum{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font:900 26px var(--display);font-style:normal;color:#fff;border:3px solid #f2d16b}
+.rnum.red{background:#a3271f}.rnum.blk{background:#14181a}.rnum.zero{background:#1d7a3f}
+.dicef,.coinf{display:flex;align-items:center;justify-content:center;gap:34px;min-height:150px;color:#fff}
+.hand{display:flex;flex-direction:column;align-items:center;gap:8px}.hand .note{color:rgba(255,255,255,.75)}.hand>div{display:flex;gap:8px}.hand>b{font:900 30px var(--display)}
+.felt .vsx{color:rgba(255,255,255,.7);font:700 15px var(--display);letter-spacing:.1em;text-transform:uppercase}
+.dsv{width:56px;height:56px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.csv{width:26px;height:26px;margin-right:8px;vertical-align:-7px}.csv.big{width:92px;height:92px;margin:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.casres{display:flex;align-items:baseline;gap:12px;padding:10px 14px;background:rgba(233,239,228,.05);border-left:3px solid var(--gold)}
+.casres b{font:800 22px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.casres.win{border-left-color:var(--accent);background:rgba(147,217,125,.1)}.casres.win b{color:var(--accent)}.casres.loss{border-left-color:var(--bad)}.casres.loss b{color:var(--bad)}
+.stk{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}.stk .field input{width:190px}.stk .note b{color:var(--gold)}
+.kvl .kv b.up{color:var(--accent)}.kvl .kv b.dn{color:var(--bad)}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=21"></script>
-<script src="ui.js?v=28"></script>
+<script src="core.js?v=22"></script>
+<script src="ui.js?v=29"></script>
 </body>
 </html>
