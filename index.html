@@ -598,15 +598,47 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .bigb span{color:var(--gold)}
 .fd{font:800 14px var(--display)}
 .ball i{font:800 16px var(--display)}
-.auth{margin-top:5vh}
-.app{min-height:100vh}
-.body{flex:1 0 auto}
 .board{background:repeating-linear-gradient(90deg,#1e5a1b 0 10%,#1a5117 10% 20%)}
 .auth>h2{font-size:24px}
+/* Okno gry: cała gra mieści się w jednej kolumnie na środku ekranu, a stadion widać dookoła niej */
+.app{max-width:1120px;min-height:0;margin:20px auto 32px;background:rgba(3,10,6,.5);border:1px solid rgba(233,239,228,.24);box-shadow:0 26px 90px rgba(0,0,0,.6)}
+body:not(.playing) .app{max-width:560px;margin-top:9vh}
+body:not(.playing) .auth{margin:0;max-width:none}
+.body{flex:none}
+#view{padding:12px}
+.playing .body{grid-template-columns:204px minmax(0,1fr)}
+.head{padding:10px 14px}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stat{padding:3px 10px;min-width:0}
+.stat b{font-size:22px}
+.stat small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel{background:rgba(5,15,9,.9)}
+.panel>h2{padding:8px 12px 6px;font-size:18px;letter-spacing:.07em;text-transform:uppercase;background:rgba(233,239,228,.07)}
+.panel>h2 span,.panel>h2 .sub{text-transform:none}
+.cols{gap:10px}
+@media (max-width:1160px){.app{margin:0 auto;border-width:0 1px}}
+@media (max-width:860px){.playing .body{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tiles div{padding:8px 10px;min-width:0}
+.tiles b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Statystyki: wizytówka zawodnika z lewej, dane w zwartych rzędach */
+.idc{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;align-items:center}
+.idc-av{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.idc-av>b{font:700 19px var(--display);letter-spacing:.05em;text-transform:uppercase}
+.idc-av .formb{width:100%;margin:0}
+.bigav{width:128px;height:128px;padding:0;display:grid;place-items:center;overflow:hidden;font:900 50px var(--display);color:var(--ink);background:var(--s3);border:3px solid var(--club);border-radius:50%;box-shadow:0 0 0 5px rgba(0,0,0,.35);cursor:pointer}
+.bigav img{display:block;width:100%;height:100%;object-fit:cover}
+.kvl,.skg{display:grid;gap:3px 12px}
+.skg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kvl .kv,.skg .kv{padding:5px 9px;border:0;background:rgba(233,239,228,.055)}
+.kvl .kv b,.skg .kv b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){.idc{grid-template-columns:minmax(0,1fr)}.skg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.skg{grid-template-columns:minmax(0,1fr)}}
 #toast{color:var(--ink);background:#0d2a17;border:1px solid rgba(233,239,228,.4);border-left:4px solid var(--club);border-radius:2px}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=4"></script>
-<script src="ui.js?v=4"></script>
+<script src="core.js?v=5"></script>
+<script src="ui.js?v=5"></script>
 </body>
 </html>

@@ -315,22 +315,24 @@ function hint(k){
   return 'nie liczy się na Twojej pozycji';
 }
 function vStatystyki(){
-  const w=POS[S.pos].w,eq=Object.values(S.items).map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean);
-  return `<div class="cols"><section class="panel span"><h2>Informacje główne</h2><div class="in"><div class="kvs">
-  <div class="kv"><span>Imię</span><b>${esc(S.name)}</b></div><div class="kv"><span>Pozycja</span><b>${POS[S.pos].n}</b></div>
-  <div class="kv"><span>Reprezentacja</span><b>${NAT[S.nat]?flag(S.nat)+NAT[S.nat][0]:'Nie wybrano'}</b></div>
-  <div class="kv"><span>Klub</span><b>${S.club?esc(S.club.name)+' ('+S.lg.level+'. liga)':'Bez klubu'}</b></div><div class="kv"><span>Wiek zawodnika</span><b>${S.age} lat</b></div>
-  <div class="kv"><span>Wartość</span><b class="num">${fmt(value())} €</b></div><div class="kv"><span>Sprzęt</span><b>${eq.length?eq.map(i=>esc(i.n)).join(', '):'Brak'}</b></div></div>
-  <form class="form" id="posform"><label class="field">Zmień pozycję<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form>
-  ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
-  <section class="panel span"><h2>Umiejętności <span class="num">${fmt(um())}</span></h2><div class="in"><div class="kvs">
-  ${Object.keys(SK).map(k=>{const b=bonus(k);return `<div class="kv ${w[k]?'key':''}"><span>${SK[k]}</span><b class="num">${fmt(S.sk[k])}${b?' <span class="note">+'+fmt(b)+'</span>':''}</b></div>`}).join('')}</div>
-  <div class="trio"><div><span class="note">Potencjał</span><br><b class="num">${fmt(potential())}</b></div><div><span class="note">Idealny rozwój</span><br><b class="num">${Math.round(devPct()*100)}%</b></div><div><span class="note">Wartość</span><br><b class="num">${short(value())} €</b></div><div><span class="note">Talent</span><br><b class="num">${fmt(S.pot)} pkt</b></div><div><span class="note">Mnożnik treningu</span><br><b class="num">×${f2(potMult())}</b></div><div><span class="note">Maks. energia</span><br><b class="num">${enMax()}</b></div></div>
-  <p class="note">Na zielono umiejętności, które liczą się w meczu na Twojej pozycji. Każda decyduje o innym rodzaju akcji, więc zaniedbana będzie kosztować drużynę gole. Potencjał to Twoja siła na boisku, tak samo jak u każdego zawodnika w składzie: przy idealnym rozwoju wynosi dwukrotność um, a spada, gdy um są rozłożone źle pod pozycję. Idealny rozwój 100% oznacza um rozłożone dokładnie według wag zielonych umiejętności. Talent to osobna pula punktów, która przyspiesza trening.</p></div></section>
-  ${(()=>{const C=S.club&&S.career.length?S.career[S.career.length-1]:null,k=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`,cs=careerSum;return `<section class="panel span"><h2>Inne</h2><div class="in"><div class="kvs">
-  ${k('Minut w sezonie',fmt((C?C.sm:0)*90))}${k('Minut w karierze',fmt(cs('m')*90))}${k('Goli w sezonie',C?C.sg:0)}${k('Goli w karierze',cs('g'))}${k('Asyst w sezonie',C?C.sa:0)}${k('Asyst w karierze',cs('a'))}
-  ${k('Interwencji w sezonie',C?C.sok||0:0)}${k('Interwencji w karierze',cs('ok'))}${k('Puszczone gole w sezonie',C?C.sconc||0:0)}${k('Puszczone gole w karierze',cs('ga'))}${k('Mecze bez straty gola',cs('cs'))}${k('Nota za ostatni mecz',S.lastNote?f1(S.lastNote):'brak')}</div>
-  <p class="note">Liczą się mecze ligowe. Interwencje to Twoje udane akcje: odbiory, obrony i celne podania otwierające akcję. Puszczone gole dotyczą całej drużyny.</p></div></section>`})()}</div>`;
+  const w=POS[S.pos].w,eq=Object.values(S.items).map(id=>ITEM[id]).filter(Boolean),kv=(a,b,c)=>`<div class="kv ${c||''}"><span>${a}</span><b class="num">${b}</b></div>`;
+  const av=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar),ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
+  const C=S.club&&S.career.length?S.career[S.career.length-1]:null,cs=careerSum,f=form();
+  return `<div class="cols">
+  <section class="panel span"><h2>Informacje główne</h2><div class="in"><div class="idc">
+    <div class="idc-av"><button type="button" class="bigav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar">${av?`<img src="${S.avatar}" alt="">`:ini}</button><b>${POS[S.pos].n}</b><div class="formb">Forma <b class="num">${f}%</b><div class="bar"><i style="width:${f}%"></i></div></div></div>
+    <div class="kvl">${kv('Imię',esc(S.name))}${kv('Pozycja',POS[S.pos].n)}${kv('Reprezentacja',NAT[S.nat]?flag(S.nat)+NAT[S.nat][0]:'Nie wybrano')}${kv('Klub',S.club?esc(S.club.name)+' ('+S.lg.level+'. liga)':'Bez klubu')}${kv('Wiek zawodnika',S.age+' lat')}${kv('Wartość',fmt(value())+' €')}${kv('Sprzęt',eq.length?eq.length+' z '+SLOT.length+' przedmiotów':'Brak')}</div></div>
+    <details class="hint"><summary>Zmień pozycję</summary><form class="form" id="posform"><label class="field">Nowa pozycja<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form></details>
+    ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
+  <section class="panel span"><h2>Umiejętności <span class="num">${fmt(um())}</span></h2><div class="in">
+    <div class="skg">${Object.keys(SK).map(k=>{const b=bonus(k);return kv(SK[k],fmt(S.sk[k])+(b?' <span class="note">+'+fmt(b)+'</span>':''),w[k]?'key':'')}).join('')}</div>
+    <div class="trio"><div><span class="note">Potencjał</span><br><b class="num">${fmt(potential())}</b></div><div><span class="note">Talent</span><br><b class="num">${fmt(S.pot)} pkt</b></div><div><span class="note">Idealny rozwój</span><br><b class="num">${Math.round(devPct()*100)}%</b></div></div>
+    <div class="skg">${kv('Mnożnik treningu','×'+f2(potMult()))}${kv('Maks. energia',enMax())}${kv('Bonus ze sprzętu','+'+fmt(itemSum())+' um')}</div>
+    <p class="note">Na zielono umiejętności, które liczą się w meczu na Twojej pozycji. Każda decyduje o innym rodzaju akcji, więc zaniedbana będzie kosztować drużynę gole. Potencjał to Twoja siła na boisku, tak samo jak u każdego zawodnika w składzie: przy idealnym rozwoju wynosi dwukrotność um, a spada, gdy um są rozłożone źle pod pozycję. Idealny rozwój 100% oznacza um rozłożone dokładnie według wag zielonych umiejętności. Talent to osobna pula punktów, która przyspiesza trening.</p></div></section>
+  <section class="panel span"><h2>Sezon i kariera</h2><div class="in"><div class="skg">
+    ${kv('Minut w sezonie',fmt((C?C.sm:0)*90))}${kv('Goli w sezonie',C?C.sg:0)}${kv('Asyst w sezonie',C?C.sa:0)}${kv('Minut w karierze',fmt(cs('m')*90))}${kv('Goli w karierze',cs('g'))}${kv('Asyst w karierze',cs('a'))}
+    ${kv('Interwencji w sezonie',C?C.sok||0:0)}${kv('Puszczone gole w sezonie',C?C.sconc||0:0)}${kv('Mecze bez straty gola',cs('cs'))}${kv('Interwencji w karierze',cs('ok'))}${kv('Puszczone gole w karierze',cs('ga'))}${kv('Nota za ostatni mecz',S.lastNote?f1(S.lastNote):'brak')}</div>
+    <p class="note">Liczą się mecze ligowe. Interwencje to Twoje udane akcje: odbiory, obrony i celne podania otwierające akcję. Puszczone gole dotyczą całej drużyny.</p></div></section></div>`;
 }
 function vKariera(){
   const H=S.career;
@@ -908,7 +910,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},shopall:()=>{shopAll=!shopAll},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},shopall:()=>{shopAll=!shopAll},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
