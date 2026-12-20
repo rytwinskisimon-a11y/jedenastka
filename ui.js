@@ -1181,11 +1181,24 @@ function vRegulamin(){
 }
 function chatHtml(){
   const adm=REPORTS!==null;
-  return (CHAT||[]).map(m=>`<div class="ev info"><time>${LGT.format(new Date(m.at))}</time><span><button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>: ${esc(m.body)} <button class="lnk cm" type="button" data-act="lgapi" data-id="chatrep|${m.id}|">zgłoś</button>${adm?` <button class="lnk cm" type="button" data-act="lgapi" data-id="chatdel|${m.id}|">usuń</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|60|${m.pid}">wycisz 1 h</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|1440|${m.pid}">wycisz 24 h</button>`:''}</span></div>`).join('')||'<p class="empty">Nikt jeszcze nic nie napisał. Zacznij rozmowę.</p>';
+  return (CHAT||[]).map(m=>`<div class="ev info"><time>${LGT.format(new Date(m.at))}</time>${chatAv(m)}<span><button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>: ${esc(m.body)} <button class="lnk cm" type="button" data-act="lgapi" data-id="chatrep|${m.id}|">zgłoś</button>${adm?` <button class="lnk cm" type="button" data-act="lgapi" data-id="chatdel|${m.id}|">usuń</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|60|${m.pid}">wycisz 1 h</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|1440|${m.pid}">wycisz 24 h</button>`:''}</span></div>`).join('')||'<p class="empty">Nikt jeszcze nic nie napisał. Zacznij rozmowę.</p>';
+}
+// Avatary na czacie: pobierane raz na gracza (paczkami po 12), własny bierzemy od razu ze stanu gry
+const CHAV={};let chavBusy=false;
+function chatAv(m){
+  const own=PID&&+m.pid===+PID,u=own?(S&&S.avatar)||'':(CHAV[m.pid]&&CHAV[m.pid].u)||'',ok=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
+  return `<i class="cav" aria-hidden="true">${ok?`<img src="${u}" alt="">`:esc(String(m.name||'?').split(/\s+/).map(w=>w.charAt(0)).join('').slice(0,2).toUpperCase())}</i>`;
+}
+function chatAvLoad(){
+  if(chavBusy||!CHAT||typeof sb==='undefined'||!sb||!sb.rpc)return;
+  const now=Date.now(),need=[...new Set(CHAT.map(m=>+m.pid))].filter(p=>p&&p!==+PID&&(!CHAV[p]||now-CHAV[p].at>600000)).slice(0,12);if(!need.length)return;
+  chavBusy=true;for(const p of need)CHAV[p]={u:CHAV[p]?CHAV[p].u:'',at:now};
+  sb.rpc('chat_avatars',{p_pids:need}).then(r=>{chavBusy=false;if(!r||r.error||!Array.isArray(r.data))return;for(const p of need)CHAV[p]={u:'',at:Date.now()};for(const x of r.data)if(x&&typeof x.av==='string')CHAV[+x.pid]={u:x.av,at:Date.now()};
+    const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60,top=el.scrollTop;el.innerHTML=chatHtml();el.scrollTop=low?el.scrollHeight:top}},()=>{chavBusy=false});
 }
 function chatLoad(){
   if(typeof sb==='undefined'||!sb||!sb.from)return;chatAt=Date.now();
-  sb.from('chat').select('id,pid,name,body,at').order('id',{ascending:false}).limit(60).then(r=>{if(!r||r.error||!r.data)return;CHAT=r.data.reverse();const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=chatHtml();if(low)el.scrollTop=el.scrollHeight}const cn=document.getElementById('chatcnt');if(cn)cn.textContent='wpisów: '+CHAT.length;},()=>{});
+  sb.from('chat').select('id,pid,name,body,at').order('id',{ascending:false}).limit(60).then(r=>{if(!r||r.error||!r.data)return;CHAT=r.data.reverse();const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=chatHtml();if(low)el.scrollTop=el.scrollHeight}const cn=document.getElementById('chatcnt');if(cn)cn.textContent='wpisów: '+CHAT.length;chatAvLoad();},()=>{});
 }
 setInterval(()=>{if(S&&tab==='czat'&&Date.now()-chatAt>7000)chatLoad()},2000);
 function vCzat(){
