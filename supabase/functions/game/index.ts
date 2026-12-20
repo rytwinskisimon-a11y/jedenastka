@@ -74,22 +74,32 @@ async function topInfo(uid: string, now: number): Promise<any> {
 }
 // Wspólna liga. Tabelę, terminarz i kluby trzyma baza; mecze rozgrywa funkcja league_tick (co kilka minut i przy każdym odczycie).
 // Odczyt jest wspólny dla wszystkich, więc trzymamy go w pamięci przez 20 sekund.
-let lgCache: { at: number; data: any } | null = null;
-async function lgInfo(uid: string, fresh = false): Promise<any> {
-  if (fresh || !lgCache || Date.now() - lgCache.at > 20_000) {
-    const { data, error } = await admin.rpc("league_info");
-    if (error) throw error;
-    lgCache = { at: Date.now(), data: data ?? {} };
-  }
-  const d = lgCache.data, clubs: any[] = Array.isArray(d.clubs) ? d.clubs : [];
-  const mine = clubs.find((c) => c.oid === uid);
-  return { season: d.season, start: d.start, now: d.now, my: mine ? mine.id : null, clubs: clubs.map((c) => ({ id: c.id, n: c.n, o: c.o, s: c.s })), m: d.m ?? [] };
+const lgCache = new Map<string, { at: number; data: any }>();
+async function lgRead(lg: string): Promise<any> {
+  const hit = lgCache.get(lg);
+  if (hit && Date.now() - hit.at < 20_000) return hit.data;
+  const { data, error } = await admin.rpc("league_info", { p_lg: lg });
+  if (error) throw error;
+  lgCache.set(lg, { at: Date.now(), data: data ?? {} });
+  return data ?? {};
+}
+// Bez podanej ligi gracz dostaje tę, w której ma klub, a gdy klubu nie ma, polską. Wszystko, co zwraca baza, idzie do strony;
+// identyfikatory kont właścicieli zostają na serwerze.
+async function lgInfo(uid: string, want?: unknown, fresh = false): Promise<any> {
+  if (fresh) lgCache.clear();
+  const lg = typeof want === "string" && /^[A-Z]{2}$/.test(want) ? want : "";
+  let d = await lgRead(lg || "PL");
+  const mine = (Array.isArray(d.own) ? d.own : []).find((o: any) => o.oid === uid) ?? null;
+  if (!lg && mine && mine.lg !== d.lg) d = await lgRead(mine.lg);
+  const { own: _own, clubs, ...rest } = d;
+  return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg } : null,
+    clubs: (Array.isArray(clubs) ? clubs : []).map((c: any) => ({ id: c.id, n: c.n, o: c.o, s: c.s })) };
 }
 // Gracz przejmuje klub bez właściciela i zostaje jego właścicielem.
 async function lgJoin(uid: string, args: unknown[]): Promise<any> {
   const id = args[0];
   const now = Date.now();
-  if (typeof id !== "number" || !Number.isInteger(id) || id < 1 || id > 16) return { ok: false, err: "Nie ma takiego klubu.", now };
+  if (typeof id !== "number" || !Number.isInteger(id) || id < 1 || id > 9999) return { ok: false, err: "Nie ma takiego klubu.", now };
   const { data: row, error } = await admin.from("players").select("state, rev").eq("user_id", uid).maybeSingle();
   if (error) throw error;
   if (!row) return { ok: false, err: "Najpierw stwórz piłkarza.", now };
@@ -105,7 +115,7 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
     await admin.rpc("league_leave", { p_uid: uid });
     return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
   }
-  return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, lg: await lgInfo(uid, true) };
+  return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, lg: await lgInfo(uid, undefined, true) };
 }
 // Zapis stanu gracza z kontrolą wersji. Zwraca false, gdy w międzyczasie zapis zmienił się gdzie indziej.
 async function saveRow(uid: string, row: { rev: number }, state: unknown, now: number, card?: unknown) {
@@ -189,7 +199,7 @@ Deno.serve(async (req: Request) => {
       const { data: row, error } = await admin.from("players").select("state, rev").eq("user_id", uid).maybeSingle();
       if (error) throw error;
       const now = Date.now();
-      const r = G.serve(row ? row.state : null, act, args, now);
+      const r = G.serve(row ? row.state : null, wantLg ? "sync" : act, wantLg ? [] : args, now);
       if (!r.ok) return json({ ok: false, err: r.err, now });
       if (r.changed && r.state) {
         if (!row) {
@@ -215,7 +225,7 @@ Deno.serve(async (req: Request) => {
         const { data: up } = await admin.from("players").update({ pub: r.card }).eq("user_id", uid).is("pub", null).select("user_id");
         if (up && up.length) lgFresh = true;
       }
-      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, lgFresh) } : {}) });
+      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, wantLg ? args[0] : undefined, lgFresh) } : {}) });
     }
     return json({ ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() }, 409);
   } catch (e) {

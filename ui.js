@@ -578,7 +578,7 @@ function vStatystyki(){
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols st2">
   <section class="panel"><h2>Informacje główne</h2><div class="in"><div class="idc">
     <div class="idc-av"><button type="button" class="bigav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar">${av?`<img src="${S.avatar}" alt="">`:ini}</button><b>${POS[S.pos].n}</b><div class="formb">Forma <b class="num">${f}%</b><div class="bar"><i style="width:${f}%"></i></div></div>${sp&&PSP[sp.i]?`<div class="psp"><span class="note">Sponsor</span>${spLogo(PSP[sp.i])}</div>`:''}</div>
-    <div class="kvl">${kv('Imię',esc(S.name))}${kv('Pozycja',POS[S.pos].n)}${kv('Reprezentacja',NAT[S.nat]?flag(S.nat)+NAT[S.nat][0]:'Nie wybrano')}${kv('Klub',S.club?esc(S.club.name)+' ('+S.lg.level+'. liga)':'Bez klubu')}${kv('Wiek zawodnika',S.age+' lat')}${kv('Wartość',fmt(value())+' €')}${kv('Sprzęt',eq.length?eq.length+' z '+SLOT.length+' przedmiotów':'Brak')}${kv('Sponsor',sp?esc(sp.n):'Brak')}</div></div>
+    <div class="kvl">${kv('Imię',esc(S.name))}${kv('Pozycja',POS[S.pos].n)}${kv('Reprezentacja',NAT[S.nat]?flag(S.nat)+NAT[S.nat][0]:'Nie wybrano')}${kv('Klub',S.club?esc(S.club.name):'Bez klubu')}${kv('Wiek zawodnika',S.age+' lat')}${kv('Wartość',fmt(value())+' €')}${kv('Sprzęt',eq.length?eq.length+' z '+SLOT.length+' przedmiotów':'Brak')}${kv('Sponsor',sp?esc(sp.n):'Brak')}</div></div>
     <details class="hint"><summary>Zmień pozycję</summary><form class="form" id="posform"><label class="field">Nowa pozycja<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form></details>
     ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
   <section class="panel"><h2>Umiejętności <span class="num">${fmt(um())}</span></h2><div class="in">
@@ -939,8 +939,19 @@ function vMiasto(){
   <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[c[0]]}</svg><b>${c[1]}</b><span>${c[2]===1?'wkrótce':c[2]===2?'w wersji online':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
-let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false;
-function lgFetch(){if(Date.now()-lgTry<15000)return;lgTry=Date.now();setTimeout(()=>srv('lgInfo'),0)}
+let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,cupTab='k';
+const LGN={PL:'Liga polska',EN:'Liga angielska',ES:'Liga hiszpańska',IT:'Liga włoska',DE:'Liga niemiecka',FR:'Liga francuska'},LGC={PL:'Puchar Polski',EN:'Puchar Anglii',ES:'Puchar Hiszpanii',IT:'Puchar Włoch',DE:'Puchar Niemiec',FR:'Puchar Francji'};
+function lgFetch(){if(Date.now()-lgTry<15000)return;lgTry=Date.now();setTimeout(()=>srv('lgInfo',lgSel),0)}
+function lgStale(){return !LG||Date.now()-lgAt>60000||(lgSel&&LG.lg!==lgSel)}
+function lgPick(){return LG&&LG.leagues?`<div class="lgpick" role="group" aria-label="Kraj">${LG.leagues.map(l=>`<button type="button" class="btn ghost" data-act="lgsel" data-id="${l.lg}" aria-pressed="${LG.lg===l.lg}" title="${LGN[l.lg]||''}">${flag(l.lg)}<span>${esc(l.n)}</span></button>`).join('')}</div>`:''}
+// Przychodzą dane ligi: zapamiętuję najbliższy mecz własnego klubu (liga albo puchar) do bocznego paska i strony klubu
+function lgTake(d){
+  LG=d;lgAt=Date.now();lgSel=d.lg;
+  if(!d.mine)MYN=null;
+  else if(d.my){const C={};d.clubs.forEach(c=>C[c.id]=c);const all=d.m.filter(x=>x[5]==null).map(x=>({ko:x[2],h:x[3],a:x[4],cup:0})).concat((d.cup||[]).filter(x=>x[5]==null&&x[3]&&x[4]).map(x=>({ko:x[2],h:x[3],a:x[4],cup:1}))).filter(x=>x.h===d.my||x.a===d.my).sort((a,b)=>a.ko-b.ko)[0];
+    const T=lgTable();MYN={lg:d.lg,season:d.season,place:T.findIndex(r=>r.c.id===d.my)+1,next:all&&C[all.h]&&C[all.a]?{h:C[all.h].n,a:C[all.a].n,ko:all.ko*1000,cup:all.cup}:null}}
+}
+function lgNextHtml(){const n=MYN&&MYN.next;return n?`<div class="vs"><div class="vs-t">${crest(n.h,1)}${esc(n.h)}</div><div class="vs-m"><b class="num">${LGD.format(n.ko)}, ${LGT.format(n.ko)}</b><span class="note">${n.cup?LGC[MYN.lg]:LGN[MYN.lg]} · mecz rozegra się sam</span></div><div class="vs-t">${crest(n.a,1)}${esc(n.a)}</div></div>`:`<p class="note">${MYN?'Twój klub nie ma już meczów w tym sezonie.':'Terminarz Twojego klubu jest w zakładce Liga. Jeśli klub dopiero powstał, wejdzie do ligi w ciągu kilku minut.'}</p>`}
 const LGZ={timeZone:'Europe/Warsaw'},LGF=new Intl.DateTimeFormat('pl-PL',{...LGZ,weekday:'long',day:'numeric',month:'long'}),LGT=new Intl.DateTimeFormat('pl-PL',{...LGZ,hour:'2-digit',minute:'2-digit'}),LGD=new Intl.DateTimeFormat('pl-PL',{...LGZ,day:'numeric',month:'numeric'});
 function lgTable(){
   const T={};for(const c of LG.clubs)T[c.id]={c,m:0,w:0,d:0,l:0,gf:0,ga:0,p:0};
@@ -952,17 +963,18 @@ function lgRow(x,C,t,withDay){
   return `<div class="lgm${me?' me':''}"><span class="num">${withDay?LGD.format(ko)+', ':''}${LGT.format(ko)}</span><span class="h">${esc(C[x[3]].n)}</span>${st}<span class="a">${esc(C[x[4]].n)}</span></div>`;
 }
 function vLiga(){
-  if(!LG||Date.now()-lgAt>60000)lgFetch();
-  if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>Liga</h2><div class="in"><p class="note">Wczytuję ligę.</p></div></section></div><div class="cols"><section class="panel span"><h2>1. liga polska</h2><div class="in"><p class="empty">Wczytuję tabelę i terminarz z serwera.</p></div></section></div></div>`;
+  if(lgStale())lgFetch();
+  if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>Liga</h2><div class="in"><p class="note">Wczytuję ligę.</p></div></section></div><div class="cols"><section class="panel span"><h2>Liga</h2><div class="in"><p class="empty">Wczytuję tabelę i terminarz z serwera.</p></div></section></div></div>`;
   const t=now(),C={};LG.clubs.forEach(c=>C[c.id]=c);
   const M=LG.m.filter(x=>C[x[3]]&&C[x[4]]).sort((a,b)=>a[2]-b[2]),first=M.length?M[0][2]*1000:0,open=M.filter(x=>x[5]==null),played=M.length-open.length,nextR=open.length?Math.min(...open.map(x=>x[0])):30,my=LG.my?C[LG.my]:null,free=LG.clubs.filter(c=>!c.o).length;
   const days=Math.max(1,Math.ceil(Math.max(0,...M.map(x=>x[0]))/2));if(lgDay<0||lgDay>=days)lgDay=open.length?Math.floor((open[0][0]-1)/2):days-1;
   const myNext=my?open.find(x=>x[3]===my.id||x[4]===my.id):null,before=t<first;
-  const menu=`<section class="panel"><h2>Liga</h2><nav class="vmenu" aria-label="Liga">${[['t','Tabela','1. liga polska'],['m','Terminarz','kolejka '+nextR+' z 30'],['k','Kluby',free?free+' bez właściciela':'16']].map(b=>`<button type="button" data-act="lgtab" data-id="${b[0]}" aria-pressed="${lgTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav></section>
-  <section class="panel"><h2>Sezon ${LG.season}</h2><div class="in pside"><div class="kvl"><div class="kv"><span>${before?'Start sezonu':'Początek'}</span><b class="num">${first?LGD.format(first)+', '+LGT.format(first):''}</b></div><div class="kv"><span>Rozegrane mecze</span><b class="num">${played} z ${M.length}</b></div><div class="kv"><span>Twój klub</span><b>${my?esc(my.n):S.club?esc(S.club.name):'brak'}</b></div>${myNext?`<div class="kv"><span>Twój następny mecz</span><b class="num">${LGD.format(myNext[2]*1000)}, ${LGT.format(myNext[2]*1000)}</b></div>`:''}</div>
+  const LN=LGN[LG.lg]||'Liga',mineElse=LG.mine&&LG.mine.lg!==LG.lg;
+  const menu=`<section class="panel"><h2>Liga</h2>${lgPick()}<nav class="vmenu" aria-label="Liga">${[['t','Tabela',LN],['m','Terminarz','kolejka '+nextR+' z 30'],['k','Kluby',free?free+' bez właściciela':'16']].map(b=>`<button type="button" data-act="lgtab" data-id="${b[0]}" aria-pressed="${lgTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav></section>
+  <section class="panel"><h2>Sezon ${LG.season}</h2><div class="in pside"><div class="kvl"><div class="kv"><span>${before?'Start sezonu':'Początek'}</span><b class="num">${first?LGD.format(first)+', '+LGT.format(first):''}</b></div><div class="kv"><span>Rozegrane mecze</span><b class="num">${played} z ${M.length}</b></div><div class="kv"><span>Twój klub</span><b>${my?esc(my.n):mineElse?LGN[LG.mine.lg]:S.club?esc(S.club.name):'brak'}</b></div>${myNext?`<div class="kv"><span>Twój następny mecz</span><b class="num">${LGD.format(myNext[2]*1000)}, ${LGT.format(myNext[2]*1000)}</b></div>`:''}</div>
   <p class="note">Dwie kolejki dziennie, o 12:00 i 18:00. W każdej 8 meczów, kolejny co 30 minut. Serwer rozgrywa je sam, a wynik pojawia się 20 minut po rozpoczęciu.</p></div></section>`;
   const banner=before?`<div class="casres win"><b>Sezon ${LG.season} rusza: ${LGF.format(first)}, ${LGT.format(first)}</b><span class="note">terminarz jest już gotowy</span></div>`:'';
-  const noClub=!my?(S.club?`<p class="lead">${free?'Twój klub '+esc(S.club.name)+' zajmie w lidze miejsce najsłabszego klubu bez właściciela. Trwa to do kilku minut.':'Liga jest pełna: wszystkie 16 klubów ma właścicieli. Kolejny poziom ligi dojdzie później.'}</p>`:`<p class="lead">Nie masz jeszcze klubu. Klub bez właściciela przejmiesz od razu w zakładce Kluby i zostaniesz jego właścicielem. Potrzebujesz co najmniej ${CLUB_UM} um.</p>`):'';
+  const noClub=mineElse?`<p class="lead">Oglądasz: ${LN}. Twój klub gra w: ${LGN[LG.mine.lg]}.</p>`:!my?(S.club?`<p class="lead">${free?'Twój klub '+esc(S.club.name)+' zajmie w lidze miejsce najsłabszego klubu bez właściciela. Trwa to do kilku minut.':'Wszystkie kluby we wszystkich ligach mają właścicieli. Kolejny poziom lig dojdzie później.'}</p>`:`<p class="lead">Nie masz jeszcze klubu. Klub bez właściciela przejmiesz od razu w zakładce Kluby i zostaniesz jego właścicielem. Potrzebujesz co najmniej ${CLUB_UM} um.</p>`):'';
   let body;
   if(lgTab==='k'){
     const can=!S.club&&um()>=CLUB_UM;
@@ -979,9 +991,35 @@ function vLiga(){
     <div class="lgl">${list||'<p class="empty">Brak meczów.</p>'}</div></div></section>`;
   }else{
     const T=lgTable();
-    body=`<section class="panel span"><h2>1. liga polska <span class="num">sezon ${LG.season}, kolejka ${Math.min(30,nextR)} z 30</span></h2><div class="in">${banner}${noClub}
-    <div class="tbl"><table class="t1 tt trt lgt"><thead><tr><th>Miejsce</th><th>Klub</th><th>Mecze</th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th>Punkty</th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${my&&r.c.id===my.id?'rec':''}"><td class="num">${i+1}.</td><td><b>${esc(r.c.n)}</b>${r.c.o?` <span class="note">${esc(r.c.o)}</span>`:''}</td><td class="num">${r.m}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="note">Jedna liga dla wszystkich graczy. Każdy klub gra z każdym dwa razy, sezon trwa 15 dni, a po nim od razu zaczyna się następny. Przy nazwie klubu widać właściciela, kluby bez podpisu prowadzi komputer.</p></div></section>`;
+    body=`<section class="panel span"><h2>${LN} <span class="num">sezon ${LG.season}, kolejka ${Math.min(30,nextR)} z 30</span></h2><div class="in">${banner}${noClub}
+    <div class="tbl"><table class="t1 tt trt lgt"><thead><tr><th>Miejsce</th><th>Klub</th><th>Mecze</th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th>Punkty</th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${i<2?'q1':i<3?'q2':i<5?'q3':''}${my&&r.c.id===my.id?' rec':''}"><td class="num">${i+1}.</td><td><b>${esc(r.c.n)}</b>${r.c.o?` <span class="note">${esc(r.c.o)}</span>`:''}</td><td class="num">${r.m}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Każdy klub gra z każdym dwa razy, sezon trwa 15 dni, a po nim od razu zaczyna się następny. Przy nazwie klubu widać właściciela, kluby bez podpisu prowadzi komputer. Po sezonie miejsca 1 i 2 (złoty pasek) grają w Lidze Mistrzów, miejsca 4 i 5 (niebieski) w Lidze Europy, a trzecie miejsce (zielony) trafia do jednego z tych pucharów zależnie od punktów.</p></div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
+}
+function vPuchar(){
+  if(lgStale())lgFetch();
+  if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>Puchary</h2><div class="in"><p class="note">Wczytuję puchary.</p></div></section></div><div class="cols"><section class="panel span"><h2>Puchar kraju</h2><div class="in"><p class="empty">Wczytuję drabinkę z serwera.</p></div></section></div></div>`;
+  const t=now(),C={};LG.clubs.forEach(c=>C[c.id]=c);const K=LG.cup||[],RN=['1/8 finału','Ćwierćfinały','Półfinały','Finał'];
+  const menu=`<section class="panel"><h2>Puchary</h2>${lgPick()}<nav class="vmenu" aria-label="Puchary">${[['k','Puchar kraju',LGC[LG.lg]||''],['lm','Liga Mistrzów','od sezonu 2'],['le','Liga Europy','od sezonu 2']].map(b=>`<button type="button" data-act="cuptab" data-id="${b[0]}" aria-pressed="${cupTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav></section>`;
+  let body;
+  if(cupTab==='k'){
+    const line=(x,id,g)=>`<div class="bk-t${x[7]&&x[7]===id?' w':''}${LG.my&&id===LG.my?' me':''}"><span>${id&&C[id]?esc(C[id].n):'zwycięzca wcześniejszej rundy'}</span><b class="num">${g==null?'':g}</b></div>`;
+    const tie=x=>`<div class="bk-m">${line(x,x[3],x[5])}${line(x,x[4],x[6])}${x[5]!=null&&x[5]===x[6]?'<small>rozstrzygnęły rzuty karne</small>':x[5]==null&&x[3]&&x[4]&&t>=x[2]*1000?'<small>trwa</small>':''}</div>`;
+    const col=r=>{const a=K.filter(x=>x[0]===r);return `<div class="bk-c"><h3 class="sec">${RN[r-1]} <span class="num">${a.length?LGD.format(a[0][2]*1000)+', '+LGT.format(a[0][2]*1000):''}</span></h3><div class="bk-l">${a.map(tie).join('')}</div></div>`};
+    const champ=K.find(x=>x[0]===4&&x[7]);
+    body=`<section class="panel span"><h2>${LGC[LG.lg]||'Puchar kraju'} <span class="num">sezon ${LG.season}</span></h2><div class="in">
+    ${champ&&C[champ[7]]?`<div class="casres win"><b>Zdobywca pucharu: ${esc(C[champ[7]].n)}</b></div>`:''}<p class="lead">Gra wszystkie 16 klubów ligi. Jeden mecz, przegrany odpada, przy remisie rozstrzygają rzuty karne. Drabinka jest już rozlosowana.</p>
+    ${K.length?`<div class="bk">${[1,2,3,4].map(col).join('')}</div>`:'<p class="empty">Drabinka pojawi się po losowaniu.</p>'}
+    <p class="note">Mecze pucharu gra serwer o 10:00, kolejny co 15 minut, w dni podane nad rundami. Wynik pojawia się 20 minut po rozpoczęciu. Twój klub jest zaznaczony na złoto.</p></div></section>`;
+  }else{
+    const lm=cupTab==='lm',T=lgTable(),pick=lm?[T[0],T[1]]:[T[3],T[4]];
+    body=`<section class="panel span"><h2>${lm?'Liga Mistrzów':'Liga Europy'} <span class="num">pierwsza edycja po sezonie 1</span></h2><div class="in">
+    <p class="lead">${lm?'16 klubów: po dwa najlepsze z każdej z sześciu lig oraz cztery najlepsze drużyny z trzecich miejsc.':'16 klubów: miejsca 4 i 5 z każdej z sześciu lig, dwie drużyny z trzecich miejsc, które nie zmieściły się w Lidze Mistrzów, oraz dwie najlepsze z szóstych miejsc.'}</p>
+    <div class="rewg"><div class="kv"><span>System</span><b>pucharowy od 1/8 finału</b></div><div class="kv"><span>Kiedy</span><b>w trakcie następnego sezonu</b></div><div class="kv"><span>Awans z ligi</span><b>${lm?'miejsca 1–2 i najlepsze 3.':'miejsca 4–5, słabsze 3. i najlepsze 6.'}</b></div></div>
+    <h3 class="sec">${LGN[LG.lg]}: kto awansowałby dziś</h3>
+    <div class="evt">${pick.filter(Boolean).map((r,i)=>`<div class="ev info"><time>${(lm?1:4)+i}. miejsce</time><span><b>${esc(r.c.n)}</b>${r.c.o?' · '+esc(r.c.o):''} · ${r.p} pkt</span></div>`).join('')}${T[2]?`<div class="ev draw"><time>3. miejsce</time><span><b>${esc(T[2].c.n)}</b> · ${T[2].p} pkt · ${lm?'awansuje, jeśli będzie wśród czterech najlepszych trzecich drużyn':'trafi tu, jeśli nie zmieści się w Lidze Mistrzów'}</span></div>`:''}</div>
+    <p class="note">Przed startem sezonu kolejność w tabeli jest alfabetyczna, więc ta lista nabierze sensu po pierwszych kolejkach. O miejscu w tabeli decydują punkty, potem różnica bramek.</p></div></section>`;
   }
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
@@ -1029,7 +1067,7 @@ function vKlub(){
   const L=S.lg,K=S.club;L.t[0].s=strength();
   const G=CLUBNAV[tab]||CLUBNAV.klub;if(!G.t.some(x=>x[0]===clubTab)&&!(G.x||[]).includes(clubTab))clubTab=G.t[0][0];
   const vm=(list,lab)=>`<nav class="vmenu" aria-label="${lab}">${list.map(t=>`<button type="button" data-act="ctab" data-id="${t[0]}" aria-pressed="${clubTab===t[0]}"><span>${t[1]}</span>${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('')}</nav>`;
-  const tabs=G.t.length>1?`<section class="panel"><h2>${{klub:'Menu',liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>${tab==='klub'?`<section class="panel"><h2>Inne</h2>${vm([['m','Mecz',S.match&&!S.match.done?'trwa':''],['l','Tabela ligi',L.level+'. liga'],['t','Terminarz'],['r','Puchar Krajowy'],['eu','Puchary europejskie']],'Inne')}</section>`:''}`:'';
+  const tabs=G.t.length>1?`<section class="panel"><h2>${{klub:'Menu',liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>${tab==='klub'?`<section class="panel"><h2>Inne</h2>${vm([['l','Tabela ligi',MYN?LGN[MYN.lg]:''],['t','Terminarz'],['r','Puchar kraju'],['eu','Puchary europejskie']],'Inne')}</section>`:''}`:'';
   const NR=L.t.length-1,ZK=zoneK(),opp=L.t[1+(L.round%NR)],kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
   let body;
   if(clubTab==='sk'){body=skSplit();}else if(clubTab==='pir'){body=pirView();}else if(clubTab==='eu'){body=euView();}else if(clubTab==='pm'){body=mgrView();}else if(clubTab==='kt'){body=tcView();}else if(clubTab==='kk'){body=kkView();}else if(clubTab==='m'){
@@ -1113,12 +1151,12 @@ function vKlub(){
     const evs=K.log.filter(e=>!evF||(evF==='m')===(e.k!=='info')),pages=Math.max(1,Math.ceil(evs.length/EV_PER)),pg=Math.max(0,Math.min(pages-1,evPg)),stars=Math.max(1,Math.ceil((9-L.level)*5/8));
     const live=S.match&&!S.match.done,place=sorted().findIndex(t=>t.i===0)+1,last=L.res.slice(-5),c2=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
     body=`<section class="panel span"><h2>${esc(K.name)} <span class="stars" aria-label="${stars} z 5 gwiazdek" title="Im wyższa liga, tym więcej gwiazdek">${'★'.repeat(stars)}<i>${'★'.repeat(5-stars)}</i></span></h2><div class="in">
-    <div class="clubcard"><div class="kvl ck">${c2('Zawodników',squad(0).length)}${c2('Kibice',fmt(Math.min(stCap(),K.fans))+' / '+fmt(stCap()))}${c2('Właściciel',esc(S.name))}${c2('Ustawienie',FORMS.includes(K.fm)?K.fm:'4-4-2')}${c2('Budżet',fmt(K.budget)+' €')}${c2('Zgranie',K.zg+'%')}${c2('Dochód z ostatniego meczu',fmt(K.lastInc||0)+' €')}${c2('Taktyka',(TAC[K.tac]||TAC.n).l)}${c2('Potencjał kadry',fmt(K.q))}${c2('Liga',L.level+'. liga, '+place+'. miejsce')}${c2('Siła drużyny',fmt(strength()))}${c2('Sponsor',K.sponsor?esc(K.sponsor.n):'brak')}</div>
+    <div class="clubcard"><div class="kvl ck">${c2('Zawodników',squad(0).length)}${c2('Kibice',fmt(Math.min(stCap(),K.fans))+' / '+fmt(stCap()))}${c2('Właściciel',esc(S.name))}${c2('Ustawienie',FORMS.includes(K.fm)?K.fm:'4-4-2')}${c2('Budżet',fmt(K.budget)+' €')}${c2('Zgranie',K.zg+'%')}${c2('Dochód z ostatniego meczu',fmt(K.lastInc||0)+' €')}${c2('Taktyka',(TAC[K.tac]||TAC.n).l)}${c2('Potencjał kadry',fmt(K.q))}${c2('Liga',MYN?LGN[MYN.lg]+', '+MYN.place+'. miejsce':'poza ligą')}${c2('Siła drużyny',fmt(strength()))}${c2('Sponsor',K.sponsor?esc(K.sponsor.n):'brak')}</div>
     <div class="ccrest">${crest()}<div class="formrow" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):'<span class="note">bez meczu</span>'}</div></div></div>
     <h3 class="sec evh">Wydarzenia klubowe <span class="evnav"><span class="seg">${[['','Wszystkie'],['m','Mecze'],['i','Klub']].map(f=>`<button class="btn ghost" data-act="evf" data-id="${f[0]}" aria-pressed="${evF===f[0]}">${f[1]}</button>`).join('')}</span><button class="btn ghost" data-act="evpg" data-id="-1" ${pg>0?'':'disabled'} aria-label="Nowsze wydarzenia">«</button><em class="num">${pg+1} / ${pages}</em><button class="btn ghost" data-act="evpg" data-id="1" ${pg<pages-1?'':'disabled'} aria-label="Starsze wydarzenia">»</button></span></h3>
-    <div class="evt">${evs.length?evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${esc(e.m)}</span></div>`).join(''):`<p class="empty">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło. Zagraj pierwszy mecz.'}</p>`}</div>
-    <h3 class="sec">Najbliższy mecz <span>kolejka ${L.round+1} z ${NR}</span></h3>
-    <div class="vs"><div class="vs-t">${crest(K.name,1)}${esc(K.name)}<span class="num">${fmt(strength())}</span></div><div class="vs-m"><button class="btn big" data-act="match" ${live?'disabled':''}>${live?'Mecz trwa':'Zagraj mecz'}</button><span class="note">20 energii · pod herbami siła drużyn</span></div><div class="vs-t">${crest(opp.n,1)}${esc(opp.n)}<span class="num">${fmt(opp.s)}</span></div></div>
+    <div class="evt">${evs.length?evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${esc(e.m)}</span></div>`).join(''):`<p class="empty">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}</div>
+    <h3 class="sec">Najbliższy mecz <span>${MYN?LGN[MYN.lg]:'liga'}</span></h3>
+    ${lgNextHtml()}
     <h3 class="sec">Zarządzanie <span>budżet ${fmt(K.budget)} €</span></h3><div>
     <div class="row"><div class="grow"><b>Kadra ${f1(K.q)}</b><div class="note">+10% do potencjału komputerowych zawodników</div></div><button class="btn ghost" data-act="squad">Wzmocnij za ${fmt(squadCost())} €</button></div>
     <div class="row"><div class="grow"><b>Zgranie ${K.zg}%</b><div class="note">+5%, każdy mecz dodaje 2%. Pełne zgranie to +25% siły</div></div><button class="btn ghost" data-act="zgTrain">Trenuj za ${fmt(zgCost())} €</button></div></div>
@@ -1133,7 +1171,7 @@ const CLUBNAV={klub:{t:[['g','Przegląd'],['sk','Skład i taktyka'],['z','Zawodn
   mecz:{t:[['m','Mecz']]},
   liga:{t:[['l','Tabela'],['t','Terminarz'],['pir','Ligi polskie'],['k','Kluby'],['f','Szukaj zawodnika']],x:['c','p']},
   rozgrywki:{t:[['r','Puchar Krajowy i sparingi'],['eu','Puchary europejskie']]}};
-function goClub(id){for(const g in CLUBNAV)if(CLUBNAV[g].t.some(x=>x[0]===id)||(CLUBNAV[g].x||[]).includes(id)){if(g==='liga'){lgOld=['c','p','f'].includes(id);if(tab!=='liga')viaClub=true}clubTab=id;goTab(g);return}}
+function goClub(id){for(const g in CLUBNAV)if(CLUBNAV[g].t.some(x=>x[0]===id)||(CLUBNAV[g].x||[]).includes(id)){if(g==='liga'){lgOld=['c','p','f'].includes(id);if(tab!=='liga')viaClub=true;if(id==='l')lgTab='t';if(id==='t')lgTab='m'}if(id==='r')cupTab='k';if(id==='eu')cupTab='lm';clubTab=id;goTab(g);return}}
 function tidyNotes(){
   if(!document.querySelectorAll)return;
   document.querySelectorAll('#view .in>p.note').forEach(p=>{if(p.textContent.length<150)return;const d=document.createElement('details'),s=document.createElement('summary');d.className='hint';s.textContent='Jak to działa';p.parentNode.insertBefore(d,p);d.appendChild(s);d.appendChild(p)});
@@ -1141,7 +1179,7 @@ function tidyNotes(){
 function clubHero(){
   const K=S.club,L=S.lg,NR=L.t.length-1,opp=L.t[1+(L.round%NR)],live=S.match&&!S.match.done,place=sorted().findIndex(t=>t.i===0)+1,me=strength(),last=L.res.slice(-5);
   const tile=(i,v,n)=>`<div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${i}</svg><b class="num">${v}</b><span>${n}</span></div>`;
-  return `<section class="panel span"><div class="hero-in"><div class="hero-club">${crest()}<div><h2 class="hero-n">${esc(K.name)}</h2><div class="chips"><span class="tag on">${L.level}. liga</span><span class="tag">${place}. miejsce</span><span class="tag">sezon ${L.season}</span></div>
+  return `<section class="panel span"><div class="hero-in"><div class="hero-club">${crest()}<div><h2 class="hero-n">${esc(K.name)}</h2><div class="chips"><span class="tag on">${MYN?LGN[MYN.lg]:'poza ligą'}</span>${MYN?`<span class="tag">${MYN.place}. miejsce</span><span class="tag">sezon ${MYN.season}</span>`:''}</div>
   <div class="formrow" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):'<span class="note">Sezon jeszcze bez meczu</span>'}</div></div></div>
   <div class="vs"><div class="vs-t">${crest(K.name,1)}${esc(K.name)}<span class="num">${fmt(me)}</span></div><div class="vs-m"><span class="note">kolejka ${L.round+1} z ${NR}</span><button class="btn big" data-act="match" ${live?'disabled':''}>${live?'Mecz trwa':'Zagraj mecz'}</button><span class="note">20 energii · pod herbami siła drużyn</span></div><div class="vs-t">${crest(opp.n,1)}${esc(opp.n)}<span class="num">${fmt(opp.s)}</span></div></div></div>
   <div class="tiles">${tile(ICON.bank,short(K.budget)+' €','budżet klubu')}${tile(ICON.stadion,fmt(Math.min(stCap(),K.fans))+' / '+fmt(stCap()),'kibice na stadionie')}${tile(ICON.ranking,K.zg+'%','zgranie')}${tile(ICON.gwiazdy,fmt(K.q),'potencjał kadry')}${tile(ICON.praca,K.sponsor?esc(K.sponsor.n):'brak','sponsor')}${tile(ICON.fabryka,fmt(K.lastInc||0)+' €','ostatni mecz')}</div></section>`;
@@ -1199,12 +1237,12 @@ function euView(){
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
-const VIEWS={osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vKlub,liga:vLigaRoute,rozgrywki:vKlub},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+const VIEWS={osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vLigaRoute,liga:vLigaRoute,rozgrywki:vPuchar},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
   const s=$('#av-set'),d=$('#av-del');if(s)s.textContent=ok?'Zmień avatar':'Dodaj avatar';if(d)d.hidden=!ok;
-  const nm=$('#nextm');if(nm){if(S.club&&S.lg){const L=S.lg,NR=L.t.length-1,opp=L.t[1+(L.round%NR)],live=S.match&&!S.match.done;nm.hidden=false;nm.innerHTML=`<a href="${live?'#mecz':'#klub'}"><p>${live?'Mecz trwa':'Najbliższy mecz'}</p><div class="nm"><div>${crest(live?S.match.home:S.club.name,1)}${esc(live?S.match.home:S.club.name)}</div><i>vs</i><div>${crest(live?S.match.away:opp.n,1)}${esc(live?S.match.away:opp.n)}</div></div><span class="note">${live?'kliknij, żeby oglądać':L.level+'. liga · kolejka '+(L.round+1)+' z '+NR}</span></a>`}else nm.hidden=true}
+  const nm=$('#nextm');if(nm){if(S.club&&(!LG||(!MYN&&Date.now()-lgAt>120000)))lgFetch();const n=S.club&&MYN&&MYN.next;if(n){nm.hidden=false;nm.innerHTML=`<a href="#liga"><p>Najbliższy mecz</p><div class="nm"><div>${crest(n.h,1)}${esc(n.h)}</div><i>vs</i><div>${crest(n.a,1)}${esc(n.a)}</div></div><span class="note">${LGD.format(n.ko)}, ${LGT.format(n.ko)} · ${n.cup?'puchar':LGN[MYN.lg].toLowerCase()}</span></a>`}else nm.hidden=true}
   const pf=$('#p-form'),pb=$('#p-formbar');if(pf){pf.textContent=form()+'%';if(pb&&pb.style)pb.style.width=form()+'%'}
   ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||''}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length);set('kalendarz',loginState().last===today()?0:1);
 }
@@ -1253,7 +1291,7 @@ function typing(){const a=document.activeElement;return !!(a&&a.closest&&a.close
 function applyState(r,quiet){
   const had=!!S,wasLive=had&&S.match&&!S.match.done;S=r.state||null;
   if(!S)return showCreate();
-  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}if(r.lg){LG=r.lg;lgAt=Date.now()}
+  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}if(r.lg)lgTake(r.lg);
   if(fx.ld)lastDraw=fx.ld.map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
   if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;
   if(fx.kLast){kLast=fx.kLast.map(x=>({c:KCARDS.find(c=>c.no===x.c),isNew:!!x.n})).filter(x=>x.c);kSel=fx.kSel}
@@ -1301,7 +1339,7 @@ function authErr(e){
   if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
   return 'Nie udało się. Spróbuj ponownie.';
 }
-function showAuth(msg){S=null;TOP=null;topTry=0;LG=null;lgTry=0;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
+function showAuth(msg){S=null;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.70';
@@ -1393,7 +1431,7 @@ async function enter(){
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
 const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
-  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},lgtab:id=>{lgTab=id;lgOld=false},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false},cuptab:id=>{cupTab=id},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobManual&&jobSel>=0&&um()>=JOBS[jobSel].req?jobSel:bestJob(),stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);

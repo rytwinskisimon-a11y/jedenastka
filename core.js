@@ -781,7 +781,7 @@ function takeClub(name){
 function found(name){
   if(um()<CLUB_UM)return toast('Żeby założyć klub, potrzebujesz co najmniej '+CLUB_UM+' um łącznie. Masz '+fmt(um())+'.');
   if(S.eur<5000)return toast('Założenie klubu kosztuje 5.000 €.');
-  S.eur-=5000;S.cup=null;S.club={name,q:22*PU};S.lg=newLeague(name,8);S.career.push(newEntry(name));ensureClub();clubLog('info','Klub założony przez: '+S.name+'. Start w 8. lidze.');toast('Klub założony. Zaczynasz w 8. lidze.');
+  S.eur-=5000;S.cup=null;S.club={name,q:22*PU};S.lg=newLeague(name,8);S.career.push(newEntry(name));ensureClub();clubLog('info','Klub założony przez: '+S.name+'.');toast('Klub założony. Wejdzie do ligi na miejsce klubu bez właściciela.');
 }
 function upSquad(){ensureClub();const K=S.club,c=squadCost();if(K.budget<c)return toast('Wzmocnienie kadry kosztuje '+fmt(c)+' € z budżetu klubu.');K.budget-=c;K.q=Math.round(K.q*11)/10;clubLog('info','Kadra wzmocniona. Poziom kadry: '+f1(K.q)+'.');toast('Kadra wzmocniona o 10%')}
 const MIN_MS=1000;
