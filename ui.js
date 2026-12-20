@@ -1,5 +1,5 @@
 // Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
-let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={};
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={},coachAll=false;
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function flag(code){
   const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
@@ -380,9 +380,15 @@ function vTrening(){
     <p class="note">${legend}${blocked?' Na ekspres brakuje dziś dziennego limitu.':''}</p></div></section>${dailyPanel()}`;
   }else if(trainTab==='o'){
     const top=topKeys(),used=COACH.find(c=>c.id===D.center);
-    body=`<section class="panel span"><h2>Ośrodek szkoleniowy <span>${used?'wykorzystany':'1 trening dziennie'}</span></h2><div class="in"><p class="note">Raz dziennie możesz wziąć indywidualny trening u jednego z trenerów. Nie zużywa dziennego limitu. Każdy trener poprowadzi dowolną umiejętność, a cena rośnie z jej poziomem. Na liście najpierw są te kluczowe na Twojej pozycji.${used?' Dziś trenowałeś u: '+used.n+'. Wróć jutro.':''}</p></div></section>
-    ${COACH.map(c=>`<section class="panel"><h2>${c.n} <span class="sub">${c.cl}</span></h2><div class="in"><div class="kvs"><div class="kv"><span>Trening</span><b class="num">+${fmt(c.x*g)} um</b></div><div class="kv"><span>Energia</span><b class="num">−${c.en}</b></div><div class="kv"><span>Talent</span><b class="num">+${c.pot}</b></div></div>
-    <form class="form coachf" data-c="${c.id}"><label class="field">Wybierz um<select id="f-coach-${c.id}">${Object.keys(SK).filter(k=>k!=='produkcja').sort((a,b)=>(w[b]||0)-(w[a]||0)).map(k=>`<option value="${k}">${SK[k]} (${fmt(S.sk[k])}) · ${fmt(cCost(c,k))} €${w[k]?' · kluczowa':''}</option>`).join('')}</select></label><button class="btn" type="submit" ${used?'disabled':''}>Przejdź do treningu</button></form></div></section>`).join('')}`;
+    const keys=Object.keys(SK).filter(k=>k!=='produkcja').sort((a,b)=>(w[b]||0)-(w[a]||0)||(b==='kondycja')-(a==='kondycja')),shown=coachAll?keys:keys.filter(k=>w[k]);
+    body=`<section class="panel span"><h2>Ośrodek szkoleniowy <span>${used?'wykorzystany':'1 trening dziennie'}</span></h2><div class="in">
+    <p class="lead">Witaj w ośrodku szkoleniowym. Raz dziennie możesz wziąć indywidualny trening u jednego z trenerów. Nie zużywa dziennego limitu treningu.${used?' Dziś trenowałeś u: '+used.n+'. Wróć jutro.':''}</p>
+    <div class="seg"><button class="btn ghost" data-act="coachall" aria-pressed="${!coachAll}">Umiejętności mojej pozycji</button><button class="btn ghost" data-act="coachall" aria-pressed="${coachAll}">Wszystkie umiejętności</button></div></div></section>
+    ${COACH.slice().reverse().map(c=>{const st=COACH.indexOf(c)+3;return `<section class="panel span coach"><h2>${c.n} <span class="stars" aria-label="${st} z 5 gwiazdek">${'★'.repeat(st)}<i>${'★'.repeat(5-st)}</i></span></h2><div class="in coachin">
+    <div class="cport">${coachSvg(c.id)}</div>
+    <div class="cbody"><div class="cstat"><div><span>Klasa</span><b>${c.cl.replace('Klasa ','')}</b></div><div><span>Trening</span><b class="num">+${fmt(c.x*g)} um</b></div><div><span>Energia</span><b class="num">−${c.en}</b></div><div><span>Talent</span><b class="num">+${c.pot}</b></div></div>
+    <div class="tbl"><table class="t1 tt trt"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Koszt</th><th>Akcja</th></tr></thead><tbody>
+    ${shown.map(k=>`<tr><td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b></td><td class="num">${fmt(S.sk[k])}</td><td class="num">${fmt(cCost(c,k))} €</td><td><button class="btn" data-act="coach" data-id="${c.id}:${k}" ${used?'disabled':''}>Trenuj</button></td></tr>`).join('')}</tbody></table></div></div></div></section>`}).join('')}`;
   }else if(trainTab==='t'){
     const cur=S.tr.cur,ct=cur&&TRICKS.find(x=>x[0]===cur.id);
     const list=TRICKS.slice().sort((a,b)=>(w[b[2]]||0)-(w[a[2]]||0));
@@ -538,6 +544,8 @@ function bodyTop(SK1){return `  <path d="M100 106Q84 112 80 150L76 196 96 198 10
 const NKIT={PL:['#f2f2f2','#d4213d',7],BR:['#f4d35e','#1f7a3a',11],IT:['#1f55b5','#f2f2f2',11],ES:['#b8202a','#f2c230',11],DE:['#f2f2f2','#1c1c1c',9],AR:['#f2f2f2','#74acdf',1],FR:['#1f3a8a','#d4213d',9]};
 function legendSvg(c){const k=NKIT[c.nat]||NKIT.PL,look=c.col==='br'?{a:'#20262b',b:k[0]==='#f2f2f2'?k[1]:k[0],p:5,v:0}:{a:k[0],b:k[1],p:k[2],v:k[2]===11?1:0};
   return `<svg class="lgsvg" viewBox="46 6 208 214" aria-hidden="true">${bodyTop('url(#k-skin)')}${drawShirt(null,look)}</svg>`}
+const CLOOK={c1:{l:{a:'#2f3a46',b:'#93d97d',p:7,v:0}},c2:{l:{a:'#7a1f1f',b:'#f2f2f2',p:5,v:0},pre:'<path d="M121 44Q114 104 126 118L174 118Q186 104 179 44Q176 10 150 10Q124 10 121 44Z" fill="#3a2516"/>'},c3:{l:{a:'#101a3a',b:'#f2d16b',p:9,v:1},post:'<path d="M124 48Q121 15 150 14Q179 15 176 48Q172 31 150 28Q128 31 124 48Z" fill="#c2c2b8"/>'}};
+function coachSvg(id){const c=CLOOK[id]||CLOOK.c1;return `<svg class="lgsvg" viewBox="46 6 208 214" aria-hidden="true">${c.pre||''}${bodyTop('url(#k-skin)')}${c.post||''}${drawShirt(null,c.l)}</svg>`}
 function playerSvg(){
   const g=s=>ITEM[S.items[s]],ko=g('Koszulka'),sp=g('Spodenki'),ge=g('Getry'),kr=g('Korki'),re=g('Opaska'),pi=g('Piłka'),SK1='url(#k-skin)';
   return `<g>
@@ -1036,13 +1044,13 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobSel<0?bestJob():jobSel,stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
 function swapAct(si,bi){xiSel=null;return [S.match&&!S.match.done?'sub':'xi',si,bi]}
-const REMOTE={train:id=>['train',id],cancel:id=>['cancel',+id],claim:id=>['claim',id],express:id=>['express',id],unlearn:()=>['unlearn'],bankAll:()=>['bankAll'],bankOut:()=>['bankOut',null],fabCollect:()=>['fabCollect'],fabUp:()=>['fabUp'],
+const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel:id=>['cancel',+id],claim:id=>['claim',id],express:id=>['express',id],unlearn:()=>['unlearn'],bankAll:()=>['bankAll'],bankOut:()=>['bankOut',null],fabCollect:()=>['fabCollect'],fabUp:()=>['fabUp'],
   duel:id=>['duel',+id],reroll:()=>['reroll'],draw:id=>['draw',+id],trade:id=>['trade',+id],buyDraw:id=>['buyDraw',+id],exchange:id=>['exchange',id],
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
@@ -1066,7 +1074,6 @@ document.addEventListener('submit',e=>{
   if(!S)return;
   if(f.id==='natform')srv('nat',val('f-nat2'));
   else if(f.id==='donform')srv('donate',+val('f-don')||0);
-  else if(f.classList&&f.classList.contains('coachf'))srv('coach',f.dataset.c,val('f-coach-'+f.dataset.c));
   else if(f.id==='posform')srv('pos',val('f-newpos'));
   else if(f.id==='cxform')srv('cx',val('f-cxc'),val('f-cxr'));
   else if(f.id==='findform'){findQ=val('f-find');render();const el=$('#f-find');if(el)el.focus()}
