@@ -92,7 +92,7 @@ async function lgInfo(uid: string, want?: unknown, fresh = false): Promise<any> 
   const mine = (Array.isArray(d.own) ? d.own : []).find((o: any) => o.oid === uid) ?? null;
   if (!lg && mine && mine.lg !== d.lg) d = await lgRead(mine.lg);
   const { own: _own, clubs, ...rest } = d;
-  return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg } : null,
+  return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg, r: mine.r } : null,
     clubs: (Array.isArray(clubs) ? clubs : []).map(({ oid: _oid, ...c }: any) => c) };
 }
 // Gracz przejmuje klub bez właściciela i zostaje jego właścicielem.

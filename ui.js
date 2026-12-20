@@ -940,6 +940,26 @@ function vMiasto(){
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
 let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,cupTab='k',lgClubSel=0;
+// Kadra klubu: 11 miejsc na boisku. Gracze (właściciel i przyjęci) zajmują miejsca na swoich pozycjach, resztę obsadza komputer.
+const LGNM={EN:[['James','Oliver','Harry','Jack','George','Noah','Leo','Oscar','Charlie','Henry'],['Ashby','Thorne','Whitlock','Marsh','Fenwick','Holloway','Radley','Stroud','Pemberton','Garrick','Wexford','Hale']],
+ES:[['Mateo','Hugo','Pablo','Álvaro','Diego','Javier','Sergio','Marcos','Iván','Rubén'],['Almagro','Robledo','Cifuentes','Tejada','Oropesa','Villalba','Arjona','Zurita','Peralta','Montoro','Baeza','Lorca']],
+IT:[['Luca','Marco','Matteo','Andrea','Davide','Simone','Paolo','Enrico','Fabio','Nicola']
+,['Bellandi','Roveri','Santoro','Galdini','Marchetto','Tibaldi','Corsini','Varese','Lanzetta','Pedrini','Morandi','Fossati']],
+DE:[['Lukas','Jonas','Felix','Maximilian','Niklas','Tobias','Florian','Moritz','Jan','Erik']
+,['Brandner','Hollweg','Kesten','Wiegand','Röttger','Steinhoff','Albers','Lindqvist','Dornbusch','Fehring','Mertens','Vogler']],
+FR:[['Louis','Hugo','Lucas','Théo','Mathis','Antoine','Julien','Clément','Maxime','Bastien'],['Delcourt','Marchais','Rousselot','Vannier','Beaumarchand','Laforge','Charpin','Desnoyer','Aubrac','Tissier','Malherbe','Cordier']]};
+const LGPOS=['BR','OBR','OBR','OBR','OBR','POM','POM','POM','NAP','NAP','NAP'];
+function lgBot(lg,id,i){const N=LGNM[lg]||[FN,LN];let h=(Math.imul(id,73856093)^Math.imul(i+1,19349663))>>>0;h=(h^(h>>>13))>>>0;return N[0][h%N[0].length]+' '+N[1][(h>>>8)%N[1].length]}
+function lgSquad(c){
+  const sq=LGPOS.map((pos,i)=>({pos,i,n:lgBot(LG.lg,c.id,i),bot:1})),bench=[];
+  for(const p of c.pl||[]){let k=sq.findIndex(x=>x.bot&&x.pos===p.pos);if(k<0)k=sq.findIndex((x,i)=>x.bot&&i>0);const e={pos:p.pos,n:p.n,pot:+p.pot||0,own:p.own};if(k<0)bench.push(e);else sq[k]={...e,i:k}}
+  return {sq,bench};
+}
+function lgEvents(x,C){
+  const ev=Array.isArray(x[8])?x[8]:Array.isArray(x[7])?x[7]:null;if(!ev||!ev.length||!C[x[3]]||!C[x[4]])return '';
+  const S2=[lgSquad(C[x[3]]).sq,lgSquad(C[x[4]]).sq],side=k=>ev.filter(e=>e[1]===k).map(e=>e[0]+"' "+esc((S2[k][e[2]]||{}).n||'')).join(', ');
+  return `<div class="lge"><span></span><span class="h">${side(0)}</span><span></span><span class="a">${side(1)}</span></div>`;
+}
 function lgLink(c){return c?`<button class="lnk" type="button" data-act="lgclub" data-id="${c.id}">${esc(c.n)}</button>`:'do ustalenia'}
 const LGN={PL:'Liga polska',EN:'Liga angielska',ES:'Liga hiszpańska',IT:'Liga włoska',DE:'Liga niemiecka',FR:'Liga francuska'},LGC={PL:'Puchar Polski',EN:'Puchar Anglii',ES:'Puchar Hiszpanii',IT:'Puchar Włoch',DE:'Puchar Niemiec',FR:'Puchar Francji'};
 function lgFetch(){if(Date.now()-lgTry<15000)return;lgTry=Date.now();setTimeout(()=>srv('lgInfo',lgSel),0)}
@@ -961,7 +981,7 @@ function lgTable(){
 }
 function lgRow(x,C,t,withDay){
   const ko=x[2]*1000,st=x[5]!=null?`<b class="num">${x[5]}:${x[6]}</b>`:t>=ko?'<span class="tag on">trwa</span>':'<span class="tag">zaplanowany</span>',me=LG.my&&(x[3]===LG.my||x[4]===LG.my);
-  return `<div class="lgm${me?' me':''}"><span class="num">${withDay?LGD.format(ko)+', ':''}${LGT.format(ko)}</span><span class="h">${lgLink(C[x[3]])}</span>${st}<span class="a">${lgLink(C[x[4]])}</span></div>`;
+  return `<div class="lgm${me?' me':''}"><span class="num">${withDay?LGD.format(ko)+', ':''}${LGT.format(ko)}</span><span class="h">${lgLink(C[x[3]])}</span>${st}<span class="a">${lgLink(C[x[4]])}</span></div>${lgEvents(x,C)}`;
 }
 function vLiga(){
   if(lgStale())lgFetch();
@@ -980,16 +1000,24 @@ function vLiga(){
   if(lgTab==='c'&&C[lgClubSel]){
     const c=C[lgClubSel],T=lgTable(),pi=T.findIndex(r=>r.c.id===c.id),r=T[pi],mm=M.filter(x=>x[3]===c.id||x[4]===c.id),done=mm.filter(x=>x[5]!=null),RN=['1/8 finału','ćwierćfinał','półfinał','finał'];
     const form=done.slice(-5).map(x=>{const gf=x[3]===c.id?x[5]:x[6],ga=x[3]===c.id?x[6]:x[5];return gf>ga?'W':gf<ga?'P':'R'}),cupM=(LG.cup||[]).filter(x=>x[3]===c.id||x[4]===c.id),lc=cupM[cupM.length-1];
-    const cupTxt=!lc?'nie gra':lc[7]==null?'gra: '+RN[lc[0]-1]:lc[7]===c.id?(lc[0]===4?'zdobywca pucharu':'awans, czeka na rywala'):'odpadł: '+RN[lc[0]-1],can=!c.o&&!S.club&&um()>=CLUB_UM,kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
-    body=`<section class="panel span"><h2>Profil klubu <span class="num">${LN}</span></h2><div class="in"><div class="lgch">${crest(c.n,1)}<div class="grow"><b class="lgcn">${esc(c.n)}</b><div class="chips"><span class="tag on">${pi+1}. miejsce</span><span class="tag">${c.o?'właściciel: '+esc(c.o):'bez właściciela'}</span></div></div><div class="lgca">${my&&c.id===my.id?'<span class="tag on">Twój klub</span>':can?`<button class="btn" data-act="lgJoin" data-id="${c.id}">Dołącz i zostań właścicielem</button>`:c.o?'<span class="tag">podania wkrótce</span>':S.club?'':`<span class="tag">dołączysz od ${CLUB_UM} um</span>`}<button class="btn ghost" type="button" data-act="lgtab" data-id="t">Wróć do tabeli</button></div></div>
-    <div class="rewg">${kv('Siła drużyny',f1(+c.s||0))}${kv('Punkty',r.p)}${kv('Mecze',r.m)}${kv('Bilans',r.w+' W · '+r.d+' R · '+r.l+' P')}${kv('Bramki',r.gf+':'+r.ga)}${kv('Forma',form.join(' ')||'brak meczów')}${kv('Puchar kraju',cupTxt)}${kv('Kadra',c.o?'właściciel i 10 zawodników komputera':'11 zawodników komputera')}</div>
+    const cupTxt=!lc?'nie gra':lc[7]==null?'gra: '+RN[lc[0]-1]:lc[7]===c.id?(lc[0]===4?'zdobywca pucharu':'awans, czeka na rywala'):'odpadł: '+RN[lc[0]-1],can=!c.o&&!S.club&&!S.team&&um()>=CLUB_UM,kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
+    const Q=lgSquad(c),goals={};for(const x of mm.concat(cupM)){const ev=Array.isArray(x[8])?x[8]:Array.isArray(x[7])?x[7]:[];const k=x[3]===c.id?0:1;for(const e of ev)if(e[1]===k)goals[e[2]]=(goals[e[2]]||0)+1}
+    const isOwner=LG.mine&&LG.mine.r==='o'&&LG.mine.id===c.id,isMember=LG.mine&&LG.mine.r==='m'&&LG.mine.id===c.id,applied=(c.ap||[]).some(a=>a.n===S.name),free=!S.club&&!S.team&&!LG.mine,full=(c.pl||[]).length>=(c.cap||11),api=(op,name,txt,cls)=>`<button class="btn ${cls||'ghost'}" type="button" data-act="lgapi" data-id="${op}|${c.id}|${esc(name||'')}">${txt}</button>`;
+    const prow=(p,i,bench)=>`<tr class="${p.bot?'done':p.n===S.name?'rec':''}"><td class="num">${bench?'rez.':i+1}</td><td>${POS[p.pos]?POS[p.pos].n:''}</td><td><b>${esc(p.n)}</b></td><td>${p.bot?'komputer':p.own?'<span class="tag on">właściciel</span>':'<span class="tag">gracz</span>'}</td><td class="num">${p.bot?'':fmt(p.pot)}</td><td class="num">${bench?'':goals[i]||0}</td><td>${isOwner&&!p.bot&&!p.own?api('kick',p.n,'Usuń z kadry'):''}</td></tr>`;
+    const act=my&&c.id===my.id&&isOwner?'<span class="tag on">Twój klub</span>':isMember?'<span class="tag on">Grasz tutaj</span>'+api('quit','','Odejdź z klubu'):can?`<button class="btn" data-act="lgJoin" data-id="${c.id}">Dołącz i zostań właścicielem</button>`:c.o&&applied?'<span class="tag on">podanie wysłane</span>'+api('unapply','','Wycofaj podanie'):c.o&&free?(full?'<span class="tag">kadra pełna</span>':api('apply','','Złóż podanie','')):!c.o&&!S.club&&!S.team?`<span class="tag">dołączysz od ${CLUB_UM} um</span>`:'';
+    body=`<section class="panel span"><h2>Profil klubu <span class="num">${LN}</span></h2><div class="in"><div class="lgch">${crest(c.n,1)}<div class="grow"><b class="lgcn">${esc(c.n)}</b><div class="chips"><span class="tag on">${pi+1}. miejsce</span><span class="tag">${c.o?'właściciel: '+esc(c.o):'bez właściciela'}</span></div></div><div class="lgca">${act}<button class="btn ghost" type="button" data-act="lgtab" data-id="t">Wróć do tabeli</button></div></div>
+    <div class="rewg">${kv('Siła drużyny',f1(+c.s||0))}${kv('Punkty',r.p)}${kv('Mecze',r.m)}${kv('Bilans',r.w+' W · '+r.d+' R · '+r.l+' P')}${kv('Bramki',r.gf+':'+r.ga)}${kv('Forma',form.join(' ')||'brak meczów')}${kv('Puchar kraju',cupTxt)}${kv('Kadra',c.o?(c.pl||[]).length+' graczy · '+(c.cap||11)+' miejsc':'11 zawodników komputera')}</div>
+    <h3 class="sec">Kadra <span class="num">${c.o?(c.pl||[]).length+' z '+(c.cap||11)+' miejsc dla graczy':'bez właściciela'}</span></h3>
+    <div class="tbl"><table class="t1 tt trt lgsq"><thead><tr><th>Nr</th><th>Pozycja</th><th>Zawodnik</th><th>Kto</th><th>Potencjał</th><th>Gole</th><th></th></tr></thead><tbody>${Q.sq.map((p,i)=>prow(p,i)).join('')}${Q.bench.map((p,i)=>prow(p,i,1)).join('')}</tbody></table></div>
+    ${isOwner?`<h3 class="sec">Podania <span class="num">${(c.ap||[]).length}</span></h3>${(c.ap||[]).length?c.ap.map(a=>`<div class="row"><div class="grow"><b>${esc(a.n)}</b><div class="note">${POS[a.pos]?POS[a.pos].n:''} · potencjał ${fmt(+a.pot||0)}</div></div>${api('accept',a.n,'Przyjmij','')}${api('reject',a.n,'Odrzuć')}</div>`).join(''):'<p class="note">Nikt nie czeka na decyzję. Gracze bez klubu mogą złożyć podanie z profilu Twojego klubu.</p>'}
+    <div class="row"><div class="grow"><b>Miejsca w kadrze: ${c.cap||11}</b><div class="note">Przyjęty gracz zastępuje zawodnika komputera. Do siły drużyny liczy się dziesięciu najlepszych. Najwięcej 18 miejsc.</div></div>${(c.cap||11)<18?api('expand','','Powiększ za '+fmt(Math.round(300*((c.cap||11)-10)*wage()/100)*100)+' €'):'<span class="tag">maksimum</span>'}</div>`:''}
     <h3 class="sec">Mecze ligowe <span class="num">${done.length} z ${mm.length}</span></h3><div class="lgl">${mm.map(x=>lgRow(x,C,t,1)).join('')}</div>
     ${cupM.length?`<h3 class="sec">Puchar kraju</h3><div class="lgl">${cupM.map(x=>lgRow(x,C,t,1)).join('')}</div>`:''}</div></section>`;
   }else if(lgTab==='k'){
-    const can=!S.club&&um()>=CLUB_UM;
+    const can=!S.club&&!S.team&&um()>=CLUB_UM;
     body=`<section class="panel span"><h2>Kluby <span class="num">${LG.clubs.length}</span></h2><div class="in">${noClub}
-    <div class="tbl"><table class="t1 tt trt lgt lgk"><thead><tr><th>Nr</th><th>Klub</th><th>Właściciel</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${LG.clubs.slice().sort((a,b)=>b.s-a.s).map((c,i)=>`<tr class="${my&&c.id===my.id?'rec':''}"><td class="num">${i+1}.</td><td><b>${lgLink(c)}</b></td><td>${c.o?esc(c.o):'bez właściciela'}</td><td class="num">${f1(+c.s||0)}</td><td>${my&&c.id===my.id?'<span class="tag on">Twój klub</span>':c.o?'<span class="tag">podania wkrótce</span>':can?`<button class="btn" data-act="lgJoin" data-id="${c.id}">Dołącz</button>`:S.club?'<span class="tag">wolny</span>':`<span class="tag">od ${CLUB_UM} um</span>`}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note">Klub bez właściciela prowadzi komputer. Po kliknięciu „Dołącz” klub jest Twój razem z jego miejscem w tabeli, punktami i terminarzem. Siła klubów bez właściciela rośnie razem z klubami graczy. Podania do klubów innych graczy i kadra do 18 zawodników dojdą w następnym etapie.</p></div></section>`;
+    <div class="tbl"><table class="t1 tt trt lgt lgk"><thead><tr><th>Nr</th><th>Klub</th><th>Właściciel</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${LG.clubs.slice().sort((a,b)=>b.s-a.s).map((c,i)=>`<tr class="${my&&c.id===my.id?'rec':''}"><td class="num">${i+1}.</td><td><b>${lgLink(c)}</b></td><td>${c.o?esc(c.o):'bez właściciela'}</td><td class="num">${f1(+c.s||0)}</td><td>${my&&c.id===my.id?'<span class="tag on">Twój klub</span>':c.o?`<button class="btn ghost" type="button" data-act="lgclub" data-id="${c.id}">${(c.pl||[]).length} z ${c.cap||11} · profil</button>`:can?`<button class="btn" data-act="lgJoin" data-id="${c.id}">Dołącz</button>`:S.club?'<span class="tag">wolny</span>':`<span class="tag">od ${CLUB_UM} um</span>`}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Klub bez właściciela prowadzi komputer. Po kliknięciu „Dołącz” klub jest Twój razem z jego miejscem w tabeli, punktami i terminarzem. Siła klubów bez właściciela rośnie razem z klubami graczy. Do klubu, który ma właściciela, składasz podanie z jego profilu, a właściciel je przyjmuje albo odrzuca.</p></div></section>`;
   }else if(lgTab==='m'){
     let list;
     if(lgMine&&my)list=M.filter(x=>x[3]===my.id||x[4]===my.id).map(x=>lgRow(x,C,t,1)).join('');
@@ -1450,7 +1478,7 @@ const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
   match:()=>['match'],mskip:()=>['mskip'],cup:()=>['cup'],eu:()=>['eu'],spar:id=>['spar',+id],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
-  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],lgJoin:id=>['lgJoin',+id],pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],car:id=>['car',+id],plane:id=>['plane',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],lgJoin:id=>['lgJoin',+id],lgapi:id=>{const q=id.split('|');return ['api',q[0],{club:+q[1]||0,name:q[2]||'',lg:lgSel}]},pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],car:id=>['car',+id],plane:id=>['plane',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
   signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
   tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],

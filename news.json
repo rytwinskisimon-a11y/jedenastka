@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Kadry klubów, strzelcy i podania",
+  "x": "W profilu klubu jest lista zawodników z golami, a pod wynikiem meczu minuty i strzelcy. Do klubu innego gracza można złożyć podanie; właściciel przyjmuje graczy i może powiększyć kadrę do 18 miejsc."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Nagrody za mecze i profile klubów",
   "x": "Właściciel klubu dostaje premię i talent za każdy mecz ligi i pucharu oraz nagrodę za miejsce na koniec sezonu. Każdy klub w tabeli, terminarzu i drabince można kliknąć i zobaczyć jego profil."
  },
