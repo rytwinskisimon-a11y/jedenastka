@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=20;
+const CORE_V=21;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -923,7 +923,7 @@ function profData(ci,i){
   const um=Object.values(sk).reduce((a,b)=>a+b,0);
   return {p,club:c.n,ci,sk,um,pot,age:18+Math.floor(r()*16),nat:r()<.7?'PL':keys[Math.floor(r()*keys.length)],val:Math.round((um*150+pot*400)/100)*100,goals:(S.lg.sc||{})[ci+':'+p.n]||0,sp:(o=>o&&r()<.75?o.i:-1)(PSP.filter(o=>um>=o.req).pop())};
 }
-const CUP=[{n:'1/8 finału',club:'Wicher Zarzecze',f:.7},{n:'Ćwierćfinał',club:'Metalik Brzeźno',f:1},{n:'Półfinał',club:'Korona Dąbrówka',f:1.5},{n:'Finał',club:'Olimp Stołeczny',f:2.2}],SPAR_MAX=3;
+const CUP=[{n:'1/8 finału',club:'Wicher Zarzecze',f:.7},{n:'Ćwierćfinał',club:'Metalik Brzeźno',f:1},{n:'Półfinał',club:'Korona Dąbrówka',f:1.5},{n:'Finał',club:'Olimp Stołeczny',f:2.2}],SPAR_MAX=1;
 function lgAvg(){const t=S.lg.t;let s=0;for(let i=1;i<t.length;i++)s+=t[i].s;return s/(t.length-1)}
 function ensureCup(){if(!S.cup)S.cup={r:0,out:false,won:false};return S.cup}
 function sparList(){const a=lgAvg();return [...S.lg.t.slice(1).map(t=>({n:t.n,s:t.s})),{n:'Rezerwy niższej ligi',s:a*.45},{n:'Gwiazdy wyższej ligi',s:a*2.2}]}
