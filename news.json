@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Wspólna liga rusza 23 grudnia",
+  "x": "Jedna liga dla wszystkich graczy: 16 klubów, dwie kolejki dziennie o 12:00 i 18:00. Terminarz jest już w zakładce Liga, a klub bez właściciela można przejąć jednym kliknięciem."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Toplisty tylko z prawdziwymi graczami",
   "x": "Ranking pokazuje wyłącznie konta graczy: wszystkie um, potencjał, wartość, gole, mecze i kluby. Nie trzeba mieć klubu, żeby go zobaczyć."
  },
