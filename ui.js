@@ -938,6 +938,54 @@ function vMiasto(){
   return `<div class="cols"><section class="panel span"><h2>Miasto</h2><div class="in"><canvas class="skyline" id="skyline" role="img" aria-label="Nocna panorama miasta ze stadionem"></canvas>
   <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[c[0]]}</svg><b>${c[1]}</b><span>${c[2]===1?'wkrótce':c[2]===2?'w wersji online':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
 }
+// Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
+let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false;
+function lgFetch(){if(Date.now()-lgTry<15000)return;lgTry=Date.now();setTimeout(()=>srv('lgInfo'),0)}
+const LGZ={timeZone:'Europe/Warsaw'},LGF=new Intl.DateTimeFormat('pl-PL',{...LGZ,weekday:'long',day:'numeric',month:'long'}),LGT=new Intl.DateTimeFormat('pl-PL',{...LGZ,hour:'2-digit',minute:'2-digit'}),LGD=new Intl.DateTimeFormat('pl-PL',{...LGZ,day:'numeric',month:'numeric'});
+function lgTable(){
+  const T={};for(const c of LG.clubs)T[c.id]={c,m:0,w:0,d:0,l:0,gf:0,ga:0,p:0};
+  for(const x of LG.m){if(x[5]==null)continue;const h=T[x[3]],a=T[x[4]];if(!h||!a)continue;h.m++;a.m++;h.gf+=x[5];h.ga+=x[6];a.gf+=x[6];a.ga+=x[5];if(x[5]>x[6]){h.w++;a.l++;h.p+=3}else if(x[5]<x[6]){a.w++;h.l++;a.p+=3}else{h.d++;a.d++;h.p++;a.p++}}
+  return Object.values(T).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.c.n.localeCompare(b.c.n,'pl'));
+}
+function lgRow(x,C,t,withDay){
+  const ko=x[2]*1000,st=x[5]!=null?`<b class="num">${x[5]}:${x[6]}</b>`:t>=ko?'<span class="tag on">trwa</span>':'<span class="tag">zaplanowany</span>',me=LG.my&&(x[3]===LG.my||x[4]===LG.my);
+  return `<div class="lgm${me?' me':''}"><span class="num">${withDay?LGD.format(ko)+', ':''}${LGT.format(ko)}</span><span class="h">${esc(C[x[3]].n)}</span>${st}<span class="a">${esc(C[x[4]].n)}</span></div>`;
+}
+function vLiga(){
+  if(!LG||Date.now()-lgAt>60000)lgFetch();
+  if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>Liga</h2><div class="in"><p class="note">Wczytuję ligę.</p></div></section></div><div class="cols"><section class="panel span"><h2>1. liga polska</h2><div class="in"><p class="empty">Wczytuję tabelę i terminarz z serwera.</p></div></section></div></div>`;
+  const t=now(),C={};LG.clubs.forEach(c=>C[c.id]=c);
+  const M=LG.m.filter(x=>C[x[3]]&&C[x[4]]).sort((a,b)=>a[2]-b[2]),first=M.length?M[0][2]*1000:0,open=M.filter(x=>x[5]==null),played=M.length-open.length,nextR=open.length?Math.min(...open.map(x=>x[0])):30,my=LG.my?C[LG.my]:null,free=LG.clubs.filter(c=>!c.o).length;
+  const days=Math.max(1,Math.ceil(Math.max(0,...M.map(x=>x[0]))/2));if(lgDay<0||lgDay>=days)lgDay=open.length?Math.floor((open[0][0]-1)/2):days-1;
+  const myNext=my?open.find(x=>x[3]===my.id||x[4]===my.id):null,before=t<first;
+  const menu=`<section class="panel"><h2>Liga</h2><nav class="vmenu" aria-label="Liga">${[['t','Tabela','1. liga polska'],['m','Terminarz','kolejka '+nextR+' z 30'],['k','Kluby',free?free+' bez właściciela':'16']].map(b=>`<button type="button" data-act="lgtab" data-id="${b[0]}" aria-pressed="${lgTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav></section>
+  <section class="panel"><h2>Sezon ${LG.season}</h2><div class="in pside"><div class="kvl"><div class="kv"><span>${before?'Start sezonu':'Początek'}</span><b class="num">${first?LGD.format(first)+', '+LGT.format(first):''}</b></div><div class="kv"><span>Rozegrane mecze</span><b class="num">${played} z ${M.length}</b></div><div class="kv"><span>Twój klub</span><b>${my?esc(my.n):S.club?esc(S.club.name):'brak'}</b></div>${myNext?`<div class="kv"><span>Twój następny mecz</span><b class="num">${LGD.format(myNext[2]*1000)}, ${LGT.format(myNext[2]*1000)}</b></div>`:''}</div>
+  <p class="note">Dwie kolejki dziennie, o 12:00 i 18:00. W każdej 8 meczów, kolejny co 30 minut. Serwer rozgrywa je sam, a wynik pojawia się 20 minut po rozpoczęciu.</p></div></section>`;
+  const banner=before?`<div class="casres win"><b>Sezon ${LG.season} rusza: ${LGF.format(first)}, ${LGT.format(first)}</b><span class="note">terminarz jest już gotowy</span></div>`:'';
+  const noClub=!my?(S.club?`<p class="lead">${free?'Twój klub '+esc(S.club.name)+' zajmie w lidze miejsce najsłabszego klubu bez właściciela. Trwa to do kilku minut.':'Liga jest pełna: wszystkie 16 klubów ma właścicieli. Kolejny poziom ligi dojdzie później.'}</p>`:`<p class="lead">Nie masz jeszcze klubu. Klub bez właściciela przejmiesz od razu w zakładce Kluby i zostaniesz jego właścicielem. Potrzebujesz co najmniej ${CLUB_UM} um.</p>`):'';
+  let body;
+  if(lgTab==='k'){
+    const can=!S.club&&um()>=CLUB_UM;
+    body=`<section class="panel span"><h2>Kluby <span class="num">${LG.clubs.length}</span></h2><div class="in">${noClub}
+    <div class="tbl"><table class="t1 tt trt lgt lgk"><thead><tr><th>Nr</th><th>Klub</th><th>Właściciel</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${LG.clubs.slice().sort((a,b)=>b.s-a.s).map((c,i)=>`<tr class="${my&&c.id===my.id?'rec':''}"><td class="num">${i+1}.</td><td><b>${esc(c.n)}</b></td><td>${c.o?esc(c.o):'bez właściciela'}</td><td class="num">${f1(+c.s||0)}</td><td>${my&&c.id===my.id?'<span class="tag on">Twój klub</span>':c.o?'<span class="tag">podania wkrótce</span>':can?`<button class="btn" data-act="lgJoin" data-id="${c.id}">Dołącz</button>`:S.club?'<span class="tag">wolny</span>':`<span class="tag">od ${CLUB_UM} um</span>`}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Klub bez właściciela prowadzi komputer. Po kliknięciu „Dołącz” klub jest Twój razem z jego miejscem w tabeli, punktami i terminarzem. Siła klubów bez właściciela rośnie razem z klubami graczy. Podania do klubów innych graczy i kadra do 18 zawodników dojdą w następnym etapie.</p></div></section>`;
+  }else if(lgTab==='m'){
+    let list;
+    if(lgMine&&my)list=M.filter(x=>x[3]===my.id||x[4]===my.id).map(x=>lgRow(x,C,t,1)).join('');
+    else list=[2*lgDay+1,2*lgDay+2].map(r=>{const a=M.filter(x=>x[0]===r);return a.length?`<h3 class="sec">Kolejka ${r} <span class="num">${LGT.format(a[0][2]*1000)}</span></h3>${a.map(x=>lgRow(x,C,t)).join('')}`:''}).join('');
+    const d0=M.find(x=>x[0]===2*lgDay+1);
+    body=`<section class="panel span"><h2>Terminarz <span class="num">${lgMine&&my?esc(my.n):'dzień '+(lgDay+1)+' z '+days}</span></h2><div class="in">${banner}
+    <div class="lgnav">${lgMine&&my?'':`<button class="btn ghost" type="button" data-act="lgday" data-id="-1" ${lgDay?'':'disabled'} aria-label="Poprzedni dzień">‹</button><b>${d0?LGF.format(d0[2]*1000):''}</b><button class="btn ghost" type="button" data-act="lgday" data-id="1" ${lgDay<days-1?'':'disabled'} aria-label="Następny dzień">›</button>`}${my?`<button class="btn ghost" type="button" data-act="lgmine" aria-pressed="${lgMine}">Tylko mój klub</button>`:''}</div>
+    <div class="lgl">${list||'<p class="empty">Brak meczów.</p>'}</div></div></section>`;
+  }else{
+    const T=lgTable();
+    body=`<section class="panel span"><h2>1. liga polska <span class="num">sezon ${LG.season}, kolejka ${Math.min(30,nextR)} z 30</span></h2><div class="in">${banner}${noClub}
+    <div class="tbl"><table class="t1 tt trt lgt"><thead><tr><th>Miejsce</th><th>Klub</th><th>Mecze</th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th>Punkty</th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${my&&r.c.id===my.id?'rec':''}"><td class="num">${i+1}.</td><td><b>${esc(r.c.n)}</b>${r.c.o?` <span class="note">${esc(r.c.o)}</span>`:''}</td><td class="num">${r.m}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Jedna liga dla wszystkich graczy. Każdy klub gra z każdym dwa razy, sezon trwa 15 dni, a po nim od razu zaczyna się następny. Przy nazwie klubu widać właściciela, kluby bez podpisu prowadzi komputer.</p></div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
+}
+function vLigaRoute(){return lgOld&&['c','p','f'].includes(clubTab)&&S.club&&S.lg?vKlub():vLiga()}
 // Toplisty: ranking prawdziwych graczy z serwera. Menu kategorii z boku, w środku tabela.
 let TOP=null,topAt=0,topTry=0,topPos='';
 function topFetch(){if(Date.now()-topTry<15000)return;topTry=Date.now();setTimeout(()=>srv('topInfo'),0)}
@@ -1085,7 +1133,7 @@ const CLUBNAV={klub:{t:[['g','Przegląd'],['sk','Skład i taktyka'],['z','Zawodn
   mecz:{t:[['m','Mecz']]},
   liga:{t:[['l','Tabela'],['t','Terminarz'],['pir','Ligi polskie'],['k','Kluby'],['f','Szukaj zawodnika']],x:['c','p']},
   rozgrywki:{t:[['r','Puchar Krajowy i sparingi'],['eu','Puchary europejskie']]}};
-function goClub(id){for(const g in CLUBNAV)if(CLUBNAV[g].t.some(x=>x[0]===id)||(CLUBNAV[g].x||[]).includes(id)){clubTab=id;goTab(g);return}}
+function goClub(id){for(const g in CLUBNAV)if(CLUBNAV[g].t.some(x=>x[0]===id)||(CLUBNAV[g].x||[]).includes(id)){if(g==='liga'){lgOld=['c','p','f'].includes(id);if(tab!=='liga')viaClub=true}clubTab=id;goTab(g);return}}
 function tidyNotes(){
   if(!document.querySelectorAll)return;
   document.querySelectorAll('#view .in>p.note').forEach(p=>{if(p.textContent.length<150)return;const d=document.createElement('details'),s=document.createElement('summary');d.className='hint';s.textContent='Jak to działa';p.parentNode.insertBefore(d,p);d.appendChild(s);d.appendChild(p)});
@@ -1151,7 +1199,7 @@ function euView(){
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
-const VIEWS={osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vKlub,liga:vKlub,rozgrywki:vKlub},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+const VIEWS={osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vKlub,liga:vLigaRoute,rozgrywki:vKlub},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
@@ -1170,7 +1218,7 @@ function render(){
   $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
 }
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
-function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
+function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
 // ===== Konto gracza i połączenie z serwerem =====
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
@@ -1205,7 +1253,7 @@ function typing(){const a=document.activeElement;return !!(a&&a.closest&&a.close
 function applyState(r,quiet){
   const had=!!S,wasLive=had&&S.match&&!S.match.done;S=r.state||null;
   if(!S)return showCreate();
-  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}
+  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}if(r.lg){LG=r.lg;lgAt=Date.now()}
   if(fx.ld)lastDraw=fx.ld.map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
   if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;
   if(fx.kLast){kLast=fx.kLast.map(x=>({c:KCARDS.find(c=>c.no===x.c),isNew:!!x.n})).filter(x=>x.c);kSel=fx.kSel}
@@ -1253,7 +1301,7 @@ function authErr(e){
   if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
   return 'Nie udało się. Spróbuj ponownie.';
 }
-function showAuth(msg){S=null;TOP=null;topTry=0;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
+function showAuth(msg){S=null;TOP=null;topTry=0;LG=null;lgTry=0;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.70';
@@ -1345,7 +1393,7 @@ async function enter(){
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
 const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
-  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},lgtab:id=>{lgTab=id;lgOld=false},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobManual&&jobSel>=0&&um()>=JOBS[jobSel].req?jobSel:bestJob(),stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
@@ -1355,7 +1403,7 @@ const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
   match:()=>['match'],mskip:()=>['mskip'],cup:()=>['cup'],eu:()=>['eu'],spar:id=>['spar',+id],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
-  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],car:id=>['car',+id],plane:id=>['plane',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],lgJoin:id=>['lgJoin',+id],pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],car:id=>['car',+id],plane:id=>['plane',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
   signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
   tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],

@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=16;
+const CORE_V=17;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -749,7 +749,7 @@ function pvpServe(op,state,data,t){
   if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();advance();
-  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):'Nieznana akcja.';
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true,rec:r};
@@ -771,6 +771,13 @@ function buy(id,sk){
   if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast('Kupiono i założono: '+it.n)}else toast('Kupiono: '+it.n+'. Leży w Szatni jako zapasowy.');
 }
 const CLUB_UM=100;
+// Przejęcie klubu bez właściciela we wspólnej lidze. Wywołuje je tylko serwer, po sprawdzeniu, że klub jest wolny.
+function takeClub(name){
+  name=cleanName(name,3);if(name===null)return 'Nie ma takiego klubu.';
+  if(S.club)return 'Masz już klub. Żeby przejąć inny, najpierw z niego odejdź.';
+  if(um()<CLUB_UM)return 'Żeby przejąć klub, potrzebujesz co najmniej '+CLUB_UM+' um łącznie. Masz '+fmt(um())+'.';
+  S.cup=null;S.club={name,q:22*PU};S.lg=newLeague(name,8);S.career.push(newEntry(name));ensureClub();clubLog('info','Klub przejęty przez: '+S.name+'.');toast('Jesteś właścicielem klubu '+name+'.');return {};
+}
 function found(name){
   if(um()<CLUB_UM)return toast('Żeby założyć klub, potrzebujesz co najmniej '+CLUB_UM+' um łącznie. Masz '+fmt(um())+'.');
   if(S.eur<5000)return toast('Założenie klubu kosztuje 5.000 €.');

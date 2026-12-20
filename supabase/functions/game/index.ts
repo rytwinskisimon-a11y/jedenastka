@@ -72,6 +72,41 @@ async function topInfo(uid: string, now: number): Promise<any> {
   }
   return { rows: topCache.rows.map((r: any) => (r.id === uid ? { ...r, me: 1 } : r)), at: topCache.at };
 }
+// Wspólna liga. Tabelę, terminarz i kluby trzyma baza; mecze rozgrywa funkcja league_tick (co kilka minut i przy każdym odczycie).
+// Odczyt jest wspólny dla wszystkich, więc trzymamy go w pamięci przez 20 sekund.
+let lgCache: { at: number; data: any } | null = null;
+async function lgInfo(uid: string, fresh = false): Promise<any> {
+  if (fresh || !lgCache || Date.now() - lgCache.at > 20_000) {
+    const { data, error } = await admin.rpc("league_info");
+    if (error) throw error;
+    lgCache = { at: Date.now(), data: data ?? {} };
+  }
+  const d = lgCache.data, clubs: any[] = Array.isArray(d.clubs) ? d.clubs : [];
+  const mine = clubs.find((c) => c.oid === uid);
+  return { season: d.season, start: d.start, now: d.now, my: mine ? mine.id : null, clubs: clubs.map((c) => ({ id: c.id, n: c.n, o: c.o, s: c.s })), m: d.m ?? [] };
+}
+// Gracz przejmuje klub bez właściciela i zostaje jego właścicielem.
+async function lgJoin(uid: string, args: unknown[]): Promise<any> {
+  const id = args[0];
+  const now = Date.now();
+  if (typeof id !== "number" || !Number.isInteger(id) || id < 1 || id > 16) return { ok: false, err: "Nie ma takiego klubu.", now };
+  const { data: row, error } = await admin.from("players").select("state, rev").eq("user_id", uid).maybeSingle();
+  if (error) throw error;
+  if (!row) return { ok: false, err: "Najpierw stwórz piłkarza.", now };
+  const { data: club, error: e1 } = await admin.from("clubs").select("name, owner").eq("id", id).maybeSingle();
+  if (e1) throw e1;
+  if (!club || club.owner) return { ok: false, err: "Ten klub ma już właściciela.", now };
+  const r = G.pvp("take", row.state, { name: club.name }, now);
+  if (!r.ok) return { ok: false, err: r.err, now };
+  const { data: got, error: e2 } = await admin.rpc("league_join", { p_uid: uid, p_id: id });
+  if (e2) throw e2;
+  if (!got) return { ok: false, err: "Ten klub ma już właściciela albo masz już klub w lidze.", now };
+  if (!(await saveRow(uid, row, r.state, now, r.card))) {
+    await admin.rpc("league_leave", { p_uid: uid });
+    return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
+  }
+  return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, lg: await lgInfo(uid, true) };
+}
 // Zapis stanu gracza z kontrolą wersji. Zwraca false, gdy w międzyczasie zapis zmienił się gdzie indziej.
 async function saveRow(uid: string, row: { rev: number }, state: unknown, now: number, card?: unknown) {
   const { data, error } = await admin.from("players")
@@ -136,9 +171,17 @@ Deno.serve(async (req: Request) => {
       const out = await pvpAction(uid, act, args);
       return json(out, out.ok || out.now ? 200 : 409);
     }
+    if (act === "lgJoin") return json(await lgJoin(uid, args));
+    // Nazwa nowego klubu nie może powtarzać nazwy klubu z ligi
+    if (act === "found" && typeof args[0] === "string") {
+      const { data: taken, error: e } = await admin.rpc("league_name_taken", { p_name: args[0] });
+      if (e) throw e;
+      if (taken) return json({ ok: false, err: "Ta nazwa klubu jest już zajęta. Wybierz inną.", now: Date.now() });
+    }
     // Lista graczy, ranking i historia pojedynków: zwykłe odświeżenie stanu plus dane o pojedynkach
-    const wantPvp = act === "pvpInfo", wantTop = act === "topInfo";
-    if (wantPvp || wantTop) act = "sync";
+    const wantPvp = act === "pvpInfo", wantTop = act === "topInfo", wantLg = act === "lgInfo";
+    if (wantPvp || wantTop || wantLg) act = "sync";
+    const clubMove = act === "found" || act === "leave";
 
     // Zapis ma numer wersji (rev). Jeśli w trakcie akcji ktoś inny zmienił zapis (druga karta, drugie urządzenie),
     // zapis się nie uda i akcja liczy się od nowa na świeżym stanie. Dzięki temu dwie akcje naraz nie wydadzą tych samych euro.
@@ -166,7 +209,7 @@ Deno.serve(async (req: Request) => {
           if (!saved || !saved.length) continue;
         }
       }
-      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}) });
+      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, clubMove) } : {}) });
     }
     return json({ ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() }, 409);
   } catch (e) {

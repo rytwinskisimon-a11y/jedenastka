@@ -922,9 +922,16 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .wkout div{display:flex;flex-direction:column;gap:2px}.wkout b{font:800 26px/1.1 var(--display);letter-spacing:.02em}.wkout #wk-pay{color:var(--gold)}
 .wkout .btn{min-width:170px}
 @media(max-width:820px){.wkout{grid-template-columns:repeat(3,minmax(0,1fr))}.wkout .btn{grid-column:1/-1}}
+.lgm{display:grid;grid-template-columns:118px minmax(0,1fr) 104px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid rgba(233,239,228,.08)}
+.lgm .h{text-align:right;font-weight:600}.lgm .a{font-weight:600}.lgm>b,.lgm>.tag{justify-self:center}.lgm>b{font-size:17px}.lgm>.num:first-child{color:var(--muted)}
+.lgm.me{background:rgba(147,217,125,.08)}
+.lgnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.lgnav b{min-width:230px;text-align:center;font-weight:700}.lgnav b::first-letter{text-transform:uppercase}.lgnav [data-act=lgmine]{margin-left:auto}
+.lgt td:nth-child(2),.lgt th:nth-child(2){text-align:left}.lgt td:nth-child(3),.lgt th:nth-child(3){text-align:right;color:inherit}.lgt td:first-child{width:86px;color:var(--gold);font-weight:700}.lgt td .note{margin-left:8px}
+.lgk td:nth-child(3),.lgk th:nth-child(3){text-align:left}
+@media(max-width:700px){.lgm{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr)}.lgm>.num:first-child{grid-column:1/-1}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=25"></script>
-<script src="ui.js?v=32"></script>
+<script src="core.js?v=26"></script>
+<script src="ui.js?v=33"></script>
 </body>
 </html>
