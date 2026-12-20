@@ -1149,6 +1149,23 @@ function vPoczta(){
   <p class="note">${PID?'Twoje ID gracza: '+PID+'. ':''}Możesz napisać do każdego gracza, najwyżej 20 wiadomości na dobę. Nie podawaj haseł ani danych osobowych. Natrętnego nadawcę zablokujesz przyciskiem przy jego wiadomości.</p></div></section></div>
   <div class="cols"><section class="panel span"><h2>Poczta <span class="num">${MAIL?MAIL.length:''}</span></h2><div class="in">${contractBox()}${ME?'<h3 class="sec">Wiadomości</h3>':''}${!MAIL?'<p class="empty">Wczytuję pocztę.</p>':list?`<div class="evt">${list}</div>`:'<p class="empty">Skrzynka jest pusta. Trafią tu wyniki meczów, kontrakty, pensje i wiadomości od graczy.</p>'}${REPORTS?`<h3 class="sec">Zgłoszone wiadomości <span class="num">${REPORTS.length}</span></h3>${REPORTS.length?`<div class="evt">${REPORTS.map(x=>`<div class="ev loss"><time>${LGD.format(x.at)}, ${LGT.format(x.at)}</time><span><b>${esc(x.from||'')}</b> do <b>${esc(x.to||'')}</b>: ${esc(x.t||'')}</span></div>`).join('')}</div>`:'<p class="note">Nikt nie zgłosił żadnej wiadomości. Tę listę widzi tylko administrator.</p>'}`:''}</div></section></div></div>`;
 }
+// Czat ogólny. Wpisy czytamy prosto z bazy (co kilka sekund, gdy zakładka jest otwarta), wysyłamy przez serwer gry, który pilnuje minuty przerwy.
+let CHAT=null,chatAt=0;
+function chatHtml(){
+  const adm=REPORTS!==null;
+  return (CHAT||[]).map(m=>`<div class="ev info"><time>${LGT.format(new Date(m.at))}</time><span><button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>: ${esc(m.body)} <button class="lnk cm" type="button" data-act="lgapi" data-id="chatrep|${m.id}|">zgłoś</button>${adm?` <button class="lnk cm" type="button" data-act="lgapi" data-id="chatdel|${m.id}|">usuń</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|60|${m.pid}">wycisz 1 h</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|1440|${m.pid}">wycisz 24 h</button>`:''}</span></div>`).join('')||'<p class="empty">Nikt jeszcze nic nie napisał. Zacznij rozmowę.</p>';
+}
+function chatLoad(){
+  if(typeof sb==='undefined'||!sb||!sb.from)return;chatAt=Date.now();
+  sb.from('chat').select('id,pid,name,body,at').order('id',{ascending:false}).limit(60).then(r=>{if(!r||r.error||!r.data)return;CHAT=r.data.reverse();const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=chatHtml();if(low)el.scrollTop=el.scrollHeight}},()=>{});
+}
+setInterval(()=>{if(S&&tab==='czat'&&Date.now()-chatAt>7000)chatLoad()},2000);
+function vCzat(){
+  if(!CHAT||Date.now()-chatAt>7000)chatLoad();setTimeout(()=>{const el=document.getElementById('chatlist');if(el)el.scrollTop=el.scrollHeight},0);
+  return `<div class="trn"><div class="trside"><section class="panel"><h2>Czat ogólny</h2><div class="in pside"><p class="note">Rozmowa wszystkich graczy. Po wysłaniu wiadomości jest minuta przerwy. Do 200 znaków, bez linków. Nie podawaj haseł ani danych osobowych. Wpis łamiący zasady zgłosisz przyciskiem „zgłoś”, a administrator może go usunąć i wyciszyć autora.</p></div></section></div>
+  <div class="cols"><section class="panel span"><h2>Czat <span class="num">${CHAT?CHAT.length+' ostatnich wpisów':''}</span></h2><div class="in"><div class="evt chatl" id="chatlist">${CHAT?chatHtml():'<p class="empty">Wczytuję czat.</p>'}</div>
+  <form class="form" id="chatform"><input id="f-chat" type="text" maxlength="200" autocomplete="off" placeholder="Napisz wiadomość" aria-label="Wiadomość na czat"><button class="btn" type="submit">Wyślij</button></form></div></section></div></div>`;
+}
 function vMecz(){
   const M=S.match;if(S.club&&S.lg&&M&&!M.done)sparShow=true;
   if(S.club&&S.lg&&M&&sparShow){clubTab='m';return vKlub()}
@@ -1401,7 +1418,7 @@ function euView(){
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
-const VIEWS={poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,liga:vLigaRoute,rozgrywki:vPuchar},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+const VIEWS={czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,liga:vLigaRoute,rozgrywki:vPuchar},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
@@ -1635,6 +1652,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='donform')srv('donate',+val('f-don')||0);
   else if(f.id==='pidform')srv('api','find',{name:val('f-pid'),lg:lgSel});
   else if(f.id==='descform')srv('api','descr',{text:val('f-desc'),lg:lgSel});
+  else if(f.id==='chatform'){const t=val('f-chat');if(t.trim()){chatAt=0;srv('api','chat',{text:t,lg:lgSel})}}
   else if(f.id==='mailform'){mailTo=val('f-mto');mailTry=0;mailAt=0;srv('api','msg',{name:val('f-mto'),text:val('f-mtx'),lg:lgSel})}
   else if(f.id==='posform')srv('pos',val('f-newpos'));
   else if(f.id==='cxform')srv('cx',val('f-cxc'),val('f-cxr'));
