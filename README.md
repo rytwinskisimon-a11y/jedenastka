@@ -1,0 +1,7 @@
+# Jedenastka
+
+Przeglądarkowa gra piłkarska: kariera jednego piłkarza, od 8. ligi w górę.
+
+- `index.html`, `ui.js`: strona gry i jej widoki.
+- `core.js`: zasady gry. Ten sam plik pokazuje stan gry w przeglądarce i wykonuje akcje graczy na serwerze.
+- `supabase/functions/game/`: kod serwera, który przyjmuje akcje zalogowanych graczy i zapisuje wynik.
