@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=1;
+const CORE_V=2;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -211,8 +211,8 @@ function leave(){
   C.sm=C.sg=C.sa=0;C.to=now();S.club=null;S.lg=null;toast('Odszedłeś z klubu '+C.club+'. Historia została w Karierze.');
 }
 function newPlayer(name,pos,nat){
-  const sk={};for(const k in SK)sk[k]=20;sk.produkcja=1;
-  const top=Object.entries(POS[pos].w).sort((a,b)=>b[1]-a[1]);sk[top[0][0]]+=15;sk[top[1][0]]+=10;
+  // Nowy piłkarz zaczyna od 10 um: po 1 w każdej umiejętności piłkarskiej, Produkcja od zera
+  const sk={};for(const k in SK)sk[k]=1;sk.produkcja=0;
   const pot=Math.round(80+(Math.random()+Math.random())*40);
   S={v:2,pv:1,name,pos,nat:NAT[nat]?nat:'PL',pot,sk,en:100,enAt:now(),eur:3000,job:null,items:{},club:null,lg:null,age:17,camps:0,ti:'n',career:[],draws:3};
   ensureTrain();
@@ -604,7 +604,9 @@ function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosz
 function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));S.en-=n;S.eur+=p;S.sk.produkcja+=n;toast(j.n+': wypłata '+fmt(p)+' €, Produkcja +'+n)}
 function collect(){fixJob()}
 function buy(id){ensureKit();const it=ITEM[id];if(!it||it.x||S.inv.includes(id))return;if(um()<it.req)return toast('Ten przedmiot wymaga '+fmt(it.req)+' um łącznie.');if(S.eur<it.eur)return toast('Za mało euro. Potrzebujesz '+fmt(it.eur)+' €.');S.eur-=it.eur;S.inv.push(id);const cu=ITEM[S.items[it.slot]];if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast('Kupiono i założono: '+it.n)}else toast('Kupiono: '+it.n+'. Leży w Szatni jako zapasowy.')}
+const CLUB_UM=100;
 function found(name){
+  if(um()<CLUB_UM)return toast('Żeby założyć klub, potrzebujesz co najmniej '+CLUB_UM+' um łącznie. Masz '+fmt(um())+'.');
   if(S.eur<5000)return toast('Założenie klubu kosztuje 5.000 €.');
   S.eur-=5000;S.cup=null;S.club={name,q:22*PU};S.lg=newLeague(name,8);S.career.push(newEntry(name));ensureClub();clubLog('info','Klub założony przez: '+S.name+'. Start w 8. lidze.');toast('Klub założony. Zaczynasz w 8. lidze.');
 }

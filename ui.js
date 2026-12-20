@@ -611,7 +611,7 @@ function vToplisty(){
   return `<div class="cols">${tabs}<section class="panel span"><h2>${title} <span class="sub">${L.level}. liga, sezon ${L.season}</span></h2><div class="in">${body}<p class="note">Ranking obejmuje ${L.t.length*11} zawodników i ${L.t.length} klubów Twojej ligi i odświeża się na bieżąco. Rankingi wszystkich graczy, najbogatszych klubów i największych pensji dojdą w wersji online.</p></div></section></div>`;
 }
 function vKlub(){
-  if(!S.club)return `<section class="panel" style="max-width:680px"><h2>Załóż klub</h2><div class="in"><p class="note">Koszt 5.000 €. Klub startuje w 8. lidze z piętnastoma drużynami komputerowymi. Trzy pierwsze miejsca dają awans.</p><form class="form" id="found"><label class="field">Nazwa klubu<input id="f-club" maxlength="24" required placeholder="np. Zielona Jedenastka"></label><button class="btn" type="submit">Załóż za 5.000 €</button></form></div></section>`;
+  if(!S.club)return `<section class="panel" style="max-width:680px"><h2>Załóż klub</h2><div class="in"><p class="note">Żeby założyć klub, potrzebujesz co najmniej ${CLUB_UM} um łącznie (masz ${fmt(um())}) i 5.000 €. Klub startuje w 8. lidze z piętnastoma drużynami komputerowymi. Trzy pierwsze miejsca dają awans.</p><form class="form" id="found"><label class="field">Nazwa klubu<input id="f-club" maxlength="24" required placeholder="np. Zielona Jedenastka"></label><button class="btn" type="submit" ${um()<CLUB_UM?'disabled':''}>${um()<CLUB_UM?'Brakuje '+fmt(CLUB_UM-um())+' um':'Załóż za 5.000 €'}</button></form></div></section>`;
   ensureClub();
   const L=S.lg,K=S.club;L.t[0].s=strength();
   const G=CLUBNAV[tab]||CLUBNAV.klub;if(!G.t.some(x=>x[0]===clubTab)&&!(G.x||[]).includes(clubTab))clubTab=G.t[0][0];
