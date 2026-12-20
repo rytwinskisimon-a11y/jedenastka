@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=4;
+const CORE_V=5;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -35,12 +35,12 @@ const COACH=[{id:'c1',n:'Marek Zadra',cl:'Klasa okręgowa',x:8,en:40,f:1,pot:3},
 const TRICKS=[['nozyce','Nożyce','atak'],['kiwka','Kiwka','atak'],['przewrotka','Przewrotka','strzaly'],['wolej','Wolej','strzaly'],['podcinka','Podcinka','celnosc'],['szczupak','Główka szczupakiem','skutecznosc'],['pietka','Piętka','podania'],['przerzut','Przerzut na skrzydło','podania'],['rabona','Rabona','dosrodkowania'],['wslizg','Wślizg','obrona'],['bark','Odbiór barkiem','obrona'],['robinsonada','Robinsonada','bronienie'],['piastkowanie','Piąstkowanie','bronienie'],['start','Start z miejsca','szybkosc']];
 const JOBS=[['Roznoszenie ulotek klubu',0,60],['Koszenie murawy',300,80],['Pomoc w sklepie kibica',600,105],['Trening z juniorami',1000,135],['Sędziowanie meczów młodzieży',1500,170],['Występ w lokalnym radiu',2500,220],['Sesja reklamowa sponsora',4000,290],['Szkółka piłkarska dla dzieci',6000,380],['Komentowanie meczów w telewizji',9000,500],['Własny sklep sportowy',14000,680],['Kampania znanej marki',20000,900],['Akademia piłkarska',30000,1250],['Linia odzieży sportowej',45000,1750],['Udziały w sieci klubów fitness',70000,2500],['Własna stacja sportowa',100000,3600],['Sieć szkółek piłkarskich',150000,5200],['Własna marka sportowa',250000,7500],['Agencja menedżerska',400000,10500],['Fundusz sportowy',600000,14500],['Imperium medialne',800000,19000],['Legenda światowego futbolu',1000000,25000],['Globalna akademia',1500000,33000],['Własna liga zawodowa',2500000,45000],['Sieć stadionów',4000000,62000],['Ikona futbolu',6000000,85000]].map((j,i)=>({i,n:j[0],req:j[1],ppm:j[2]}));
 const HOUSES=[{n:'Schronisko młodzieżowe',req:0,eur:0,cut:0,rest:15},{n:'Pokój w akademiku',req:500,eur:5000,cut:.1,rest:25},{n:'Kawalerka',req:2000,eur:25000,cut:.2,rest:35},{n:'Mieszkanie',req:6000,eur:90000,cut:.3,rest:45},{n:'Dom z ogrodem',req:15000,eur:300000,cut:.4,rest:60},{n:'Willa',req:40000,eur:1200000,cut:.5,rest:80},{n:'Rezydencja',req:100000,eur:5000000,cut:.6,rest:100},{n:'Posiadłość nad jeziorem',req:250000,eur:20000000,cut:.65,rest:120},{n:'Prywatna wyspa',req:600000,eur:80000000,cut:.7,rest:150},{n:'Zamek na wzgórzu',req:1500000,eur:400000000,cut:.74,rest:180},{n:'Pałac legend',req:4000000,eur:2000000000,cut:.78,rest:220}],REST_MAX=3,REST_EUR=300;
-const SLOT=['Koszulka','Spodenki','Getry','Korki','Ręce','Piłka'],C4='#b06be0';
+const SLOT=['Koszulka','Spodenki','Getry','Korki','Opaska','Piłka'],C4='#b06be0';
 const TIERS=[0,500,1000,2000,4000,8000,15000,30000,50000,80000,120000,180000,260000,360000,500000,700000,1000000,1400000,2000000,3000000,4500000,6500000],TNAME=['podwórkowej','szkolnej','amatorskiej','osiedlowej','okręgowej','regionalnej','ligowej','półzawodowej','zawodowej','drugoligowej','pierwszoligowej','ekstraklasowej','mistrzowskiej','pucharowej','reprezentacyjnej','kontynentalnej','elitarnej','światowej','galaktycznej','kosmicznej','mitycznej','nieśmiertelnej'],TCOL=['#8d96a0','#aab2bb','#cfd4da','#9ccf8f','#7fc97f','#4fb3a0','#3b8bd9','#5a7de0','#2bb3a3','#b7c94a','#d9b23c','#e0a030','#e08a2e','#e06a3a','#d9523f','#d04a7a','#c64fb0','#a45fd6','#8a6be0','#6f8df0','#e8e8f8','#ffffff'];
-const SLOTDEF=[['ko','Koszulka','Koszulka','key'],['sp','Spodenki','Spodenki','szybkosc'],['ge','Getry','Getry','kondycja'],['kr','Korki','Korki','top'],['op','Ręce','Opaska','podania'],['rk','Ręce','Rękawice','bronienie'],['pi','Piłka','Piłka','celnosc']];
+const SLOTDEF=[['ko','Koszulka','Koszulka','key'],['sp','Spodenki','Spodenki','szybkosc'],['ge','Getry','Getry','kondycja'],['kr','Korki','Korki','top'],['op','Opaska','Opaska','podania'],['pi','Piłka','Piłka','celnosc']];
 const ITEMS=[];
 TIERS.forEach((req,t)=>{const b=Math.max(10,Math.round(req*.04));SLOTDEF.forEach(d=>ITEMS.push({id:d[0]+'_'+t,slot:d[1],n:d[2]+' klasy '+TNAME[t],sk:d[3],b,req,t,eur:Math.max(1000,b*400),c:TCOL[t]}))});
-ITEMS.push({id:'lg_ge',slot:'Getry',n:'Getry legendy',sk:'kondycja',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_sp',slot:'Spodenki',n:'Spodenki legendy',sk:'szybkosc',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_ko',slot:'Koszulka',n:'Koszulka legendy',sk:'key',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_kr',slot:'Korki',n:'Korki legendy',sk:'top',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_op',slot:'Ręce',n:'Opaska legendy',sk:'key',pu:10,b:0,req:0,t:99,eur:0,c:C4,x:1});
+ITEMS.push({id:'lg_ge',slot:'Getry',n:'Getry legendy',sk:'kondycja',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_sp',slot:'Spodenki',n:'Spodenki legendy',sk:'szybkosc',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_ko',slot:'Koszulka',n:'Koszulka legendy',sk:'key',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_kr',slot:'Korki',n:'Korki legendy',sk:'top',pu:8,b:0,req:0,t:99,eur:0,c:C4,x:1},{id:'lg_op',slot:'Opaska',n:'Opaska legendy',sk:'key',pu:10,b:0,req:0,t:99,eur:0,c:C4,x:1});
 const ITEM={};
 ITEMS.forEach(i=>ITEM[i.id]=i);
 const OLDITEM={ko1:'ko_0',ko2:'ko_2',ko3:'ko_4',sp1:'sp_0',sp2:'sp_2',sp3:'sp_4',ge1:'ge_0',ge2:'ge_2',ge3:'ge_4',korki1:'kr_0',korki2:'kr_2',korki3:'kr_4',opaska:'op_2',rekawice:'rk_2',op3:'op_4',re3:'rk_4',pi1:'pi_0',pi2:'pi_2',pi3:'pi_4',ochr1:'ge_0',ochr2:'ge_2',pas:'ge_0'},OLDTIER=[0,2,4,5,7,8,10,12,13,15,16];
@@ -67,16 +67,18 @@ const SCORE={NAP:[.4,.15],POM:[.18,.3],OBR:[.05,.1],BR:[0,.01]};
 const BANK_RATE=.01,BANK_DAYS=7,DUELS=5,DUEL_EN=10;
 const RIVALS=[{n:'Kuba z podwórka',lv:1},{n:'Oskar Technik',lv:2},{n:'Bruno Freestyle',lv:4},{n:'Mistrz osiedla',lv:6},{n:'Legenda ulicy',lv:9}];
 const COLS={sn:{n:'Snajperzy',c:'#d9523f',p:'Napastnik'},rz:{n:'Rozgrywający',c:'#4a9be0',p:'Pomocnik'},df:{n:'Żelazna defensywa',c:'#a3a9b3',p:'Obrońca'},br:{n:'Ludzie z bramki',c:'#e0a11b',p:'Bramkarz'}};
-const CARDS=[['sn','Stefan Wicher','atak'],['sn','Bolesław Grom','strzaly'],['sn','Leon Strzała','skutecznosc'],['sn','Ignacy Bystry','szybkosc'],['sn','Wit Kometa','celnosc',1],
-  ['rz','Roman Kompas','podania'],['rz','Cezary Łuk','dosrodkowania'],['rz','Emil Zegar','celnosc'],['rz','Tadeusz Motor','kondycja'],['rz','Oktawian Dyrygent','podania',1],
-  ['df','Bronisław Mur','obrona'],['df','Henryk Skała','obrona'],['df','Feliks Cień','szybkosc'],['df','Marian Dąb','kondycja'],['df','Kazimierz Tarcza','obrona',1],
-  ['br','Zenon Pająk','bronienie'],['br','Alfred Kot','bronienie'],['br','Ryszard Zasuwa','bronienie'],['br','Lucjan Wykop','podania'],['br','Edmund Twierdza','bronienie',1],
-  ['sn','Zé Ventura','atak'],['rz','Caio Estrela','podania'],['df','Tito Rochedo','obrona'],['br','Duda Marés','bronienie'],['sn','Ronildo Paz','skutecznosc',1],
-  ['df','Rocco Fioravento','obrona'],['rz','Enzo Bellacqua','podania'],['sn','Dino Castelvento','strzaly'],['br','Pippo Serravalle','bronienie'],['df','Luca Montebravo','szybkosc',1],
-  ['rz','Paco Navarrés','podania'],['rz','Chema Robledo','dosrodkowania'],['sn','Iker Montoro','celnosc'],['df','Nando Valdeoro','obrona'],['rz','Quique Arandilla','podania',1],
-  ['br','Uwe Steinbach','bronienie'],['df','Horst Weidinger','obrona'],['rz','Dieter Brandhuber','kondycja'],['sn','Jürgen Falkenrath','strzaly'],['br','Karl Löwenstein','bronienie',1],
-  ['sn','Lalo Quiroga','atak'],['rz','Pipo Arregui','dosrodkowania'],['df','Chino Bermejo','obrona'],['br','Tato Villafañe','bronienie'],['sn','Nacho Oroño','skutecznosc',1],
-  ['rz','Lucien Marchais','podania'],['sn','Gaston Belmont','szybkosc'],['df','Yves Carpentier','obrona'],['br','Rémy Dufresne','bronienie'],['rz','Bastien Leroux','celnosc',1]].map((c,i)=>({id:'k'+(i+1),no:i+1,col:c[0],n:c[1],sk:c[2],r:c[3]||0,nat:i<20?'PL':['BR','IT','ES','DE','AR','FR'][Math.floor((i-20)/5)],club:i%5}));
+// Karty legend: prawdziwe legendy piłki z celowo zmienionymi imionami i nazwiskami. Liczby to występy i gole w reprezentacji.
+const CARDS=[['sn','Włodzimir Lubawski','atak',0,75,48],['sn','Gerhard Cieślok','strzaly',0,45,27],['sn','Ernst Wilimoski','skutecznosc',0,22,21],['sn','Gregor Latko','szybkosc',0,100,45],['sn','Zbyszko Boniak','celnosc',1,80,24],
+  ['rz','Hendryk Kasperczuk','podania',0,61,5],['rz','Rupert Gadoch','dosrodkowania',0,62,16],['rz','Jędrzej Bunkol','celnosc',0,51,6],['rz','Waldomir Matysek','kondycja',0,55,0],['rz','Kazimir Dejna','podania',1,97,41],
+  ['df','Jurand Gorgan','obrona',0,55,6],['df','Stanimir Oślizgło','obrona',0,57,1],['df','Antonin Szymanoski','szybkosc',0,82,1],['df','Adan Musioł','kondycja',0,34,0],['df','Włodysław Żmudka','obrona',1,91,2],
+  ['br','Józefat Młynarek','bronienie',0,42,0],['br','Humbert Kostek','bronienie',0,32,0],['br','Edmund Szymkowski','bronienie',0,53,0],['br','Jeremi Dudak','podania',0,60,0],['br','Janko Tomaszeski','bronienie',1,63,0],
+  ['sn','Romério','atak',0,70,55],['rz','Sokrátes','podania',0,60,22],['df','Kafú','obrona',0,142,5],['br','Cláudino Tafarel','bronienie',0,101,0],['sn','Pelló','skutecznosc',1,92,77],
+  ['df','Franko Barezi','obrona',0,81,1],['rz','Andreo Pirlone','podania',0,116,13],['sn','Luigino Rivva','strzaly',0,42,35],['br','Dimo Zoffi','bronienie',0,112,0],['df','Paulo Maldani','szybkosc',1,126,7],
+  ['rz','Chavi Hernando','podania',0,133,13],['rz','Pako Jento','dosrodkowania',0,43,5],['sn','Emilo Butragón','celnosc',0,69,26],['df','Fernan Fierro','obrona',0,89,29],['rz','Andrez Iniesto','podania',1,131,13],
+  ['br','Zepp Majer','bronienie',0,95,0],['df','Frantz Bekenbauer','obrona',0,103,14],['rz','Lotar Matteus','kondycja',0,150,23],['sn','Gert Miller','strzaly',0,62,68],['br','Olivier Kahne','bronienie',1,86,0],
+  ['sn','Gabrielo Batistuda','atak',0,78,56],['rz','Osvaldino Ardilez','dosrodkowania',0,53,8],['df','Danilo Pasarela','obrona',0,70,22],['br','Ubaldino Filiol','bronienie',0,58,0],['sn','Diogo Maradoni','skutecznosc',1,91,34],
+  ['rz','Mishel Platiny','podania',0,72,41],['sn','Tierry Anri','szybkosc',0,123,51],['df','Marcelin Desaly','obrona',0,116,3],['br','Fabian Bartez','bronienie',0,87,0],['rz','Zinedin Zidan','celnosc',1,108,31]].map((c,i)=>({id:'k'+(i+1),no:i+1,col:c[0],n:c[1],sk:c[2],r:c[3],m:c[4],g:c[5],nat:i<20?'PL':['BR','IT','ES','DE','AR','FR'][Math.floor((i-20)/5)],club:i%5}));
+const NATG={PL:'Polski',BR:'Brazylii',IT:'Włoch',ES:'Hiszpanii',DE:'Niemiec',AR:'Argentyny',FR:'Francji'};
 const LCLUB=['Gwiazda Północy','Błękitna Fala','Czerwone Lwy','Złote Orły','Stalowe Miasto'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>Math.round(x).toLocaleString('de-DE');
@@ -91,6 +93,10 @@ function topKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]-w[
 function itemText(it){const v=it.pu?'+'+fmt(Math.round(um()*it.pu/100))+' um, czyli '+it.pu+'% Twoich um łącznie':'+'+fmt(itemB(it))+' um'+(mqLv(it)?' (przeszyte +'+mqLv(it)*MQ_STEP+'%)':'');const sk=itemSk(it);return sk==='key'?'kluczowe um '+v+(it.pu?', rozdzielone według wag':' łącznie, według wag'):sk==='top'?SK[topKey()]+' '+v+' (Twoja najważniejsza um)':SK[sk]+' '+v}
 function ensureKit(){
   if(!S.inv){S.inv=Object.values(S.items||{});S.kitV=0}
+  // Porządki po zmianach w sprzęcie: rękawice zniknęły z gry, a miejsce „Ręce” nazywa się teraz „Opaska”
+  if(S.items['Ręce']!==undefined){const id=S.items['Ręce'];delete S.items['Ręce'];if(ITEM[id]&&!S.items.Opaska)S.items.Opaska=id}
+  if(S.inv.some(id=>!ITEM[id]))S.inv=S.inv.filter(id=>ITEM[id]);
+  for(const k in S.items)if(!ITEM[S.items[k]]||ITEM[S.items[k]].slot!==k)delete S.items[k];
   if(S.kitV===3)return;
   const v2=S.kitV===2,mp=id=>{if(v2){const m=/^([a-z]{2})_(\d+)$/.exec(id);return m&&OLDTIER[+m[2]]!=null?m[1]+'_'+OLDTIER[+m[2]]:id}return OLDITEM[id]||id};
   S.inv=[...new Set(S.inv.map(mp).filter(id=>ITEM[id]))];
@@ -321,13 +327,13 @@ const SETS=[
   {id:'p_sn',g:'Pozycje',n:'Wszyscy napastnicy',f:c=>c.col==='sn',r:['um'],it:'lg_kr'},
   ...[0,1,2,3,4].map(i=>({id:'r'+i,g:'Numery',n:'Karty od '+(i*10+1)+' do '+(i*10+10),f:c=>c.no>i*10&&c.no<=i*10+10,r:['en']})),
   {id:'rare',g:'Numery',n:'Unikatowa kolekcja',d:'wszystkie karty rzadkie',f:c=>c.r,r:['en']},
-  ...[0,1,2,3,4].map(i=>({id:'c'+i,g:'Kluby legend',n:LCLUB[i],f:c=>c.club===i,r:['eur']})),
-  {id:'n_PL',g:'Reprezentanci',n:'Reprezentanci Polski',f:c=>c.nat==='PL',r:['pot']},
-  ...[['BR','Brazylii'],['IT','Włoch'],['ES','Hiszpanii'],['DE','Niemiec'],['AR','Argentyny'],['FR','Francji']].map(x=>({id:'n_'+x[0],g:'Reprezentanci',n:'Reprezentanci '+x[1],f:c=>c.nat===x[0],r:['pot']})),
-  {id:'sn',g:'Legendy Polski',n:'Polscy snajperzy',d:'karty 1–5',f:c=>c.col==='sn'&&c.nat==='PL',r:['los']},
-  {id:'rz',g:'Legendy Polski',n:'Polscy rozgrywający',d:'karty 6–10',f:c=>c.col==='rz'&&c.nat==='PL',r:['los']},
-  {id:'df',g:'Legendy Polski',n:'Polska żelazna defensywa',d:'karty 11–15',f:c=>c.col==='df'&&c.nat==='PL',r:['los']},
-  {id:'br',g:'Legendy Polski',n:'Polscy ludzie z bramki',d:'karty 16–20',f:c=>c.col==='br'&&c.nat==='PL',r:['los']}];
+  ...[0,1,2,3,4].map(i=>({id:'c'+i,g:'Serie kart',n:'Seria „'+LCLUB[i]+'”',d:'karty z numerami '+(i+1)+', '+(i+6)+', '+(i+11)+' i dalej co pięć',f:c=>c.club===i,r:['eur']})),
+  {id:'n_PL',g:'Legendy krajów',n:'Legendy Polski',f:c=>c.nat==='PL',r:['pot']},
+  ...[['BR','Brazylii'],['IT','Włoch'],['ES','Hiszpanii'],['DE','Niemiec'],['AR','Argentyny'],['FR','Francji']].map(x=>({id:'n_'+x[0],g:'Legendy krajów',n:'Legendy '+x[1],f:c=>c.nat===x[0],r:['pot']})),
+  {id:'sn',g:'Polska według pozycji',n:'Polscy snajperzy',d:'karty 1–5',f:c=>c.col==='sn'&&c.nat==='PL',r:['los']},
+  {id:'rz',g:'Polska według pozycji',n:'Polscy rozgrywający',d:'karty 6–10',f:c=>c.col==='rz'&&c.nat==='PL',r:['los']},
+  {id:'df',g:'Polska według pozycji',n:'Polska żelazna defensywa',d:'karty 11–15',f:c=>c.col==='df'&&c.nat==='PL',r:['los']},
+  {id:'br',g:'Polska według pozycji',n:'Polscy ludzie z bramki',d:'karty 16–20',f:c=>c.col==='br'&&c.nat==='PL',r:['los']}];
 function setCards(s){return CARDS.filter(s.f)}
 function setMissing(s){return setCards(s).filter(c=>!(S.cards[c.id]>0))}
 function setW(s){const a=setCards(s),n=a.length;return a.reduce((x,c)=>x+cardW(c),0)*(n>=50?2:n>=20?1.5:n>=10?1.25:1)}
