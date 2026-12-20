@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Nowy profil klubu",
+  "x": "Profil klubu ma teraz ten sam układ co profil zawodnika: herb, liga i miejsce w tabeli do kliknięcia, trzy najbliższe mecze oraz zakładki Kadra, Mecze i Tytuły."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Czat ogólny i regulamin",
   "x": "W sekcji Zawodnik jest czat wszystkich graczy z minutą przerwy między wiadomościami i odliczaniem. Zasady czatu i roboczy regulamin gry są dostępne z zakładki Czat."
  },
