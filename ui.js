@@ -35,6 +35,58 @@ const ICON={
   rynek:'<path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2.4"/>'};
 const CREATE_HTML=document.querySelector('#view').innerHTML;
 const $=s=>document.querySelector(s);
+// Pojedynki na triki: gracze online, mój zestaw, sparing z komputerem, ranking tygodnia i historia
+let PVP=null,pvpAt=0,pvpTry=0,pvpTab='g';
+function pvpFetch(){if(Date.now()-pvpTry<15000)return;pvpTry=Date.now();setTimeout(()=>srv('pvpInfo'),0)}
+function trName(id){const t=TRICKS.find(x=>x[0]===id);return t?t[1]:'brak triku'}
+function roundsHtml(rs,me){return `<div class="rnds">${(rs||[]).map((x,i)=>{const ok=me?x.ok:!x.ok,my=me?[x.a,x.al]:[x.b,x.bl],his=me?[x.b,x.bl]:[x.a,x.al],adv=me?x.adv:-x.adv;return `<div class="rnd ${ok?'ok':'no'}"><span class="note">Runda ${i+1}</span><b>${trName(my[0])} <em class="num">${my[1]}</em></b><span class="vsx">${adv>0?'przewaga rodzaju':adv<0?'rywal ma przewagę rodzaju':'kontra'}</span><b>${his[0]?trName(his[0]):'bez triku'} <em class="num">${his[1]||0}</em></b><span class="tag ${ok?'on':''}">${ok?'wygrana':'przegrana'}</span></div>`}).join('')}</div>`}
+function pvpView(back){
+  ensureTrain();if(!PVP||Date.now()-pvpAt>60000)pvpFetch();
+  const P=PVP||{players:[],rank:[],hist:[],me:null,prev:null},D=S.day,left=PVP_DAY-(D.pvp||0),sleft=DUELS-(D.duels||0),set=mySet(),pow=setPow(set),e=energy(),known=TRICKS.filter(t=>trLvl(t[0])>0).sort((a,b)=>trLvl(b[0])-trLvl(a[0]));
+  const claim=P.prev&&S.pvpClaimed!==P.prevWk;
+  const menu=`<section class="panel"><h2>Pojedynki na triki</h2><nav class="vmenu" aria-label="Pojedynki">${[['g','Gracze',PVP?P.players.length:'…'],['z','Mój zestaw','siła '+pow],['s','Sparing z komputerem',sleft+' z '+DUELS],['r','Ranking tygodnia',claim?'nagroda czeka':P.me?P.me.r+'. miejsce':'bez punktów'],['h','Ostatnie pojedynki',P.hist.length||'']].map(t=>`<button type="button" data-act="pvptab" data-id="${t[0]}" aria-pressed="${pvpTab===t[0]}"><span>${t[1]}</span><small>${t[2]}</small></button>`).join('')}</nav></section>
+  <section class="panel"><h2>Dziś</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Z graczami</span><b class="num">${Math.max(0,left)} z ${PVP_DAY}</b></div><div class="kv"><span>Sparingi</span><b class="num">${Math.max(0,sleft)} z ${DUELS}</b></div><div class="kv"><span>Koszt pojedynku</span><b class="num">${PVP_EN} energii</b></div><div class="kv"><span>Punkty w tym tygodniu</span><b class="num">${P.me?P.me.pts:0}</b></div></div></div></section>`;
+  const L=S.pvpLast,last=L?`<h3 class="sec">Ostatni pojedynek: ${esc(L.n)} <span>${L.win?'wygrana · +'+L.pa+' pkt · '+fmt(L.e)+' €':'przegrana'}</span></h3>${roundsHtml(L.rounds,true)}`:'';
+  let body;
+  if(pvpTab==='z'){
+    const sel=i=>`<label class="field">Runda ${i+1}<select id="f-ds-${i}"><option value="">${i?'bez triku':'wybierz trik'}</option>${known.map(t=>`<option value="${t[0]}" ${set[i]&&set[i].id===t[0]?'selected':''}>${t[1]} · poziom ${trLvl(t[0])} · ${TGN[trGrp(t[0])]}</option>`).join('')}</select></label>`;
+    body=`<section class="panel span"><h2>Mój zestaw <span class="num">siła ${pow}</span></h2><div class="in">
+    <p class="lead">Do pojedynku wystawiasz trzy triki, po jednym na rundę. Tym samym zestawem bronisz się, gdy ktoś wyzwie Ciebie, także gdy nie grasz.</p>
+    ${known.length?`<form class="form dsf" id="dsetform">${sel(0)}${sel(1)}${sel(2)}<button class="btn" type="submit">Zapisz zestaw</button></form>`:`<p class="empty">Nie umiesz jeszcze żadnego triku. Naucz się pierwszego w Treningu, w zakładce Triki.</p><div><button class="btn" data-act="gotrik">Przejdź do nauki trików</button></div>`}
+    <h3 class="sec">Jak wygrywa się rundę</h3>
+    <ul class="howl"><li>Liczy się poziom triku: każdy poziom to 10 punktów siły, a do tego dochodzi do 20 punktów szczęścia.</li><li>Triki mają trzy rodzaje. Ofensywny ma przewagę nad rozegraniem, rozegranie nad defensywnym, a defensywny nad ofensywnym. Przewaga rodzaju to 12 punktów.</li><li>Pojedynek wygrywa ten, kto wygra dwie z trzech rund. Kolejność trików w zestawie ma znaczenie, bo rywal nie widzi Twojej.</li><li>Im wyższy poziom trików, tym łatwiej o wygraną, więc nauka trików w Treningu przekłada się wprost na pojedynki.</li></ul>
+    <h3 class="sec">Twoje triki <span>${known.length} z ${TRICKS.length}</span></h3>
+    <div class="rewg">${known.map(t=>`<div class="kv"><span>${t[1]} <em class="note">${TGN[trGrp(t[0])]}</em></span><b class="num">poziom ${trLvl(t[0])}</b></div>`).join('')||'<span class="note">brak</span>'}</div></div></section>`;
+  }else if(pvpTab==='s'){
+    const Dl=S.duel;
+    body=`<section class="panel span"><h2>Sparing z komputerem <span class="num">${Math.max(0,sleft)} z ${DUELS}</span></h2><div class="in">
+    <p class="lead">Trening przed pojedynkami z graczami. Trzy rundy, w każdej losuje się jeden z Twoich trików. Nagrody są mniejsze niż z graczami i nie ma punktów rankingowych.</p>
+    <div class="tbl"><table class="t1 tt trt"><thead><tr><th>Rywal</th><th>Poziom trików</th><th>Nagroda za wygraną</th><th></th></tr></thead><tbody>${RIVALS.map((r,i)=>`<tr><td><b>${r.n}</b></td><td class="num">${r.lv}</td><td>${fmt(duelPrize(r))} € i +${duelPot(r)} talentu</td><td><button class="btn" data-act="duel" data-id="${i}" ${sleft>0&&known.length?'':'disabled'}>Wyzwij</button></td></tr>`).join('')}</tbody></table></div>
+    ${Dl?`<h3 class="sec">Ostatni sparing: ${esc(Dl.n)} <span>${Dl.win?'wygrana · '+fmt(Dl.e)+' €':'przegrana'}</span></h3><div class="rnds">${Dl.rounds.map((x,i)=>`<div class="rnd ${x.ok?'ok':'no'}"><span class="note">Runda ${i+1}</span><b>${esc(x.t)} <em class="num">${x.l}</em></b><span class="vsx">kontra</span><b>trik rywala <em class="num">${Dl.lv}</em></b><span class="tag ${x.ok?'on':''}">${x.ok?'wygrana':'przegrana'}</span></div>`).join('')}</div>`:''}</div></section>`;
+  }else if(pvpTab==='r'){
+    const rw=[[1,'1. miejsce i co najmniej '+PVP_MIN[0]+' pkt',99],[2,'miejsca 2–3 i co najmniej '+PVP_MIN[1]+' pkt',99],[4,'miejsca 4–10 i co najmniej '+PVP_MIN[2]+' pkt',99],[11,'każdy z punktami',1]].map(x=>{const r=pvpRank(x[0],x[2]);return `<div class="kv"><span>${x[1]}</span><b>${pl(r.los,LOS)} kart i +${r.pot} talentu</b></div>`}).join('');
+    body=`<section class="panel span"><h2>Ranking tygodnia <span>od poniedziałku do niedzieli</span></h2><div class="in">
+    ${P.prev?`<div class="spnow ${claim?'on':''}"><div><span class="note">Zeszły tydzień</span><b>${P.prev.rank}. miejsce</b><span class="note">${P.prev.pts} pkt${claim?'':' · nagroda odebrana'}</span></div>${claim?`<button class="btn" data-act="pvpClaim">Odbierz nagrodę</button>`:''}</div>`:''}
+    ${P.rank.length?`<div class="tbl"><table class="t1 tt trt"><thead><tr><th>#</th><th>Gracz</th><th>Punkty</th><th>Wygrane ataki</th><th>Pojedynki</th></tr></thead><tbody>${P.rank.map(r=>`<tr class="${P.me&&r.id===P.me.id?'rec':''}"><td class="num">${r.r}</td><td><b>${esc(r.n)}</b></td><td class="num"><b>${r.pts}</b></td><td class="num">${r.w}</td><td class="num">${r.f}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${PVP?'W tym tygodniu nikt jeszcze nie zdobył punktów. Możesz być pierwszy.':'Wczytuję ranking…'}</p>`}
+    <h3 class="sec">Nagrody za tydzień</h3><div class="rewg">${rw}</div>
+    <p class="note">Punkty dostajesz za wygrany atak (od 1 do 6, więcej za mocniejszego rywala) i 1 punkt za każdą udaną obronę. Ranking zeruje się w poniedziałek, a nagrodę za zakończony tydzień odbierasz tutaj w następnym.</p></div></section>`;
+  }else if(pvpTab==='h'){
+    const day=t=>new Date(t).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    body=`<section class="panel span"><h2>Ostatnie pojedynki <span>${P.hist.length?'ostatnie '+P.hist.length:''}</span></h2><div class="in">
+    ${P.hist.length?P.hist.map(h=>{const won=h.mine?h.win:!h.win,pts=h.mine?h.pa:h.pd;return `<h3 class="sec">${h.mine?'Wyzwałeś: ':'Wyzwał Cię: '}${esc(h.n)} <span>${day(h.at)} · ${won?(h.mine?'wygrana':'obrona udana')+' · +'+pts+' pkt':(h.mine?'przegrana':'obrona nieudana')}</span></h3>${roundsHtml(h.rounds,h.mine)}`}).join(''):`<p class="empty">${PVP?'Nie masz jeszcze żadnego pojedynku z graczem.':'Wczytuję historię…'}</p>`}</div></section>`;
+  }else{
+    const pts={};for(const r of P.rank)pts[r.id]=r.pts;const T=D.pvpT||{};
+    const rows=P.players.filter(p=>p.cnt>0).sort((a,b)=>Math.abs(a.pow-pow)-Math.abs(b.pow-pow)||a.n.localeCompare(b.n)),none=P.players.length-rows.length;
+    body=`<section class="panel span"><h2>Gracze <span class="num">${Math.max(0,left)} z ${PVP_DAY} pojedynków na dziś</span></h2><div class="in">
+    <p class="lead">Wyzwij innego gracza na pojedynek na triki. Rywal nie musi być zalogowany: broni się swoim zestawem, a wynik zobaczy w historii.</p>
+    ${last}
+    <h3 class="sec">Lista graczy <span>Twoja siła zestawu: ${pow}</span></h3>
+    ${rows.length?`<div class="tbl"><table class="t1 tt trt"><thead><tr><th>Gracz</th><th>Pozycja</th><th>Siła zestawu</th><th>Punkty w tygodniu</th><th>Za wygraną</th><th></th></tr></thead><tbody>${rows.map(p=>{const used=T[String(p.id).slice(0,12)]||0,why=!set.length?'Naucz się triku':left<1?'Limit na dziś':used>=PVP_SAME?'Dziś już 2 razy':e<PVP_EN?'Brak energii':'';return `<tr><td><b>${esc(p.n)}</b></td><td>${POS[p.pos]?POS[p.pos].n:''}</td><td class="num">${p.pow} <span class="note">(${pl(p.cnt,['trik','triki','trików'])})</span></td><td class="num">${pts[p.id]||0}</td><td class="num">+${Math.max(1,Math.min(6,Math.round(3*Math.max(1,p.pow)/Math.max(1,pow))))} pkt</td><td>${why?`<span class="tag">${why}</span>`:`<button class="btn" data-act="pvp" data-id="${esc(p.id)}">Wyzwij</button>`}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="empty">${PVP?'Na razie nie ma innych graczy, którzy umieją choć jeden trik. Do tego czasu trenuj w sparingu z komputerem.':'Wczytuję listę graczy…'}</p>`}
+    ${none?`<p class="note">${pl(none,['gracz','graczy','graczy'])} bez żadnego triku nie ma na liście.</p>`:''}
+    <p class="note">Najbliżej Twojej siły są na górze. Siła zestawu to suma poziomów trzech trików wystawionych do pojedynku. Za wygraną dostajesz punkty rankingowe, ${fmt(pvpPrize())} € i +2 talentu, czasem też losowanie karty. Z tym samym graczem możesz walczyć najwyżej ${PVP_SAME} razy dziennie.</p></div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
+}
 // Fabryka łatek: menu z boku, a w środku szycie, gotowe łatki albo magazyn i rozbudowa
 let fabTab='a',fabAll=false,ptPick={};
 function patchIcon(t,big){const a=TCOL[t]||'#8a8f96',b=KIT2[t]||'#20262b';return `<svg class="iico${big?' big':''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v12c0 9-6 14-14 17C12 34 6 29 6 20V8z" fill="${a}" stroke="rgba(0,0,0,.45)"/><path d="M20 7.500 30 11v9c0 6.500-4 10.500-10 12.800C14 30.500 10 26.500 10 20v-9z" fill="none" stroke="${b}" stroke-width="1.600" stroke-dasharray="2.600 2"/><text x="20" y="24.500" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="2.400" paint-order="stroke">${t+1}</text></svg>`}
@@ -665,7 +717,7 @@ function cityStatus(id){
   if(id==='sklep')return 'masz: '+S.inv.length+' z '+ITEMS.filter(i=>!i.x).length;
   if(id==='bank')return fmt(bankBal())+' € na lokacie';
   if(id==='fabryka'){const P=S.pt,f=P?P.list.filter(p=>!p.on).length:0;return (P&&P.cur?'szyje się łatka':f?'wolne łatki: '+f:'łatki do sprzętu')+' · '+fmt(fabStock())+' € do odbioru'}
-  if(id==='pojedynek')return (DUELS-(S.day.duels||0))+' z '+DUELS+' na dziś';
+  if(id==='pojedynek')return 'z graczami: '+Math.max(0,PVP_DAY-(S.day.pvp||0))+' z '+PVP_DAY+' · sparing: '+Math.max(0,DUELS-(S.day.duels||0))+' z '+DUELS;
   if(id==='kasyno')return (CAS_MAX-(S.day.cas||0))+' gier na dziś';
   if(id==='karty')return 'masz: '+cardCount()+(S.draws?' · '+pl(S.draws,LOS):'');
   return '';
@@ -705,13 +757,7 @@ function vMiasto(){
     <p class="note">Odsetki naliczają się najwyżej przez ${BANK_DAYS} dni od ostatniej wpłaty lub wypłaty. Każda operacja dolicza narosłe odsetki do lokaty i liczy ${BANK_DAYS} dni od nowa, więc wystarczy zajrzeć do banku raz w tygodniu.</p></div></section></div>`;
   }
   if(cityTab==='fabryka')return fabView(back);
-  if(cityTab==='pojedynek'){
-    const left=DUELS-(S.day.duels||0),lv=Object.values(S.tr.lv),D=S.duel;
-    return `<div class="cols">${back}<section class="panel"><h2>Pojedynek na triki <span class="num">${left} z ${DUELS}</span></h2><div class="in">
-    <p class="note">Trzy rundy, wygrywa lepszy w dwóch. W każdej rundzie losuje się jeden z Twoich trików i jego poziom mierzy się z poziomem rywala, ze sporą dozą szczęścia. Pojedynek kosztuje ${DUEL_EN} energii. Znasz triki: ${lv.length}, najwyższy poziom: ${lv.length?Math.max(...lv):0}.</p>
-    <div>${RIVALS.map((r,i)=>`<div class="row"><div class="grow"><b>${r.n}</b><div class="note">triki na poziomie ${r.lv} · nagroda ${fmt(duelPrize(r))} € i +${r.lv} talentu</div></div><button class="btn" data-act="duel" data-id="${i}" ${left>0?'':'disabled'}>Wyzwij</button></div>`).join('')}</div></div></section>
-    ${D?`<section class="panel"><h2>Ostatni pojedynek <span>${D.win?'wygrana':'przegrana'}</span></h2><div class="in"><p class="note">Rywal: ${esc(D.n)}, triki na poziomie ${D.lv}.${D.win?' Nagroda: '+fmt(D.e)+' €.':''}</p><div>${D.rounds.map((x,i)=>`<div class="row"><div class="grow">Runda ${i+1}: ${esc(x.t)} <span class="note">poziom ${x.l}</span></div><span class="tag ${x.ok?'on':''}">${x.ok?'wygrana':'przegrana'}</span></div>`).join('')}</div></div></section>`:''}</div>`;
-  }
+  if(cityTab==='pojedynek')return pvpView(back);
   if(cityTab==='kasyno'){
     const left=CAS_MAX-(S.day.cas||0),R=casRes,cell=(b,t,c,st)=>`<button class="rc ${c||''}" data-act="rbet" data-id="${b}" aria-pressed="${casBet===b}" style="${st||''}">${t}</button>`,num=n=>cell('n'+n,n,RED.includes(n)?'red':'blk');
     const tabs=`<div class="seg" role="group" aria-label="Gra">${[['r','Ruletka'],['d','Kości'],['c','Rzut monetą']].map(t=>`<button class="btn ghost" data-act="castab" data-id="${t[0]}" aria-pressed="${casTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
@@ -1031,7 +1077,7 @@ function typing(){const a=document.activeElement;return !!(a&&a.closest&&a.close
 function applyState(r,quiet){
   const had=!!S,wasLive=had&&S.match&&!S.match.done;S=r.state||null;
   if(!S)return showCreate();
-  const fx=r.fx||{};
+  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}
   if(fx.ld)lastDraw=fx.ld.map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
   if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;
   if(fx.kLast){kLast=fx.kLast.map(x=>({c:KCARDS.find(c=>c.no===x.c),isNew:!!x.n})).filter(x=>x.c);kSel=fx.kSel}
@@ -1120,7 +1166,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
@@ -1131,7 +1177,7 @@ const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
   match:()=>['match'],mskip:()=>['mskip'],cup:()=>['cup'],eu:()=>['eu'],spar:id=>['spar',+id],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
-  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
   signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
   tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],
@@ -1157,6 +1203,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='boutform')srv('bankOut',+val('f-bout')||0);
   else if(f.id==='bankform')srv('bankIn',+val('f-bank')||0);
   else if(f.id==='renform')srv('ren',val('f-ren'));
+  else if(f.id==='dsetform'){const ids=[...new Set([0,1,2].map(i=>val('f-ds-'+i)).filter(Boolean))];if(!ids.length)return showToast('Wybierz przynajmniej jeden trik.');srv('dset',ids)}
   else if(f.id==='found'){const n=val('f-club').trim();if(n)srv('found',n)}
   else if(f.id==='trform'){const n=trLvl(trSel)+1,seq=[];for(let i=0;i<n;i++)seq.push(+trPick[i]);
     if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast(n===1?'Zaznacz liczbę od 1 do 10.':'Zaznacz liczbę przy każdym z '+n+' współczynników.');

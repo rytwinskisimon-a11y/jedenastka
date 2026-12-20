@@ -799,9 +799,18 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .evt .ev.draw{border-left-color:var(--gold)}.evt .ev.draw span{color:var(--gold);font-weight:600}
 .evt .ev.info span{color:var(--ink)}
 @media(max-width:700px){.evt .ev{grid-template-columns:minmax(0,1fr);gap:2px}.evnav .seg{display:none}}
+.rnds{display:grid;gap:2px}
+.rnd{display:grid;grid-template-columns:76px minmax(0,1fr) 190px minmax(0,1fr) 96px;gap:10px;align-items:center;padding:7px 10px;background:rgba(233,239,228,.045);border-left:3px solid var(--line)}
+.rnd.ok{border-left-color:var(--accent)}.rnd.no{border-left-color:var(--bad)}
+.rnd b em{font-style:normal;color:var(--gold);margin-left:4px}
+.rnd .vsx{font-size:12.5px;color:var(--muted);text-align:center}
+.rnd .tag{justify-self:end}
+.dsf{align-items:flex-end}.dsf .field{flex:1 1 220px}
+.spnow>.btn{margin-left:auto}
+@media(max-width:760px){.rnd{grid-template-columns:minmax(0,1fr) auto}.rnd .vsx{grid-column:1/-1;text-align:left}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=19"></script>
-<script src="ui.js?v=24"></script>
+<script src="core.js?v=20"></script>
+<script src="ui.js?v=25"></script>
 </body>
 </html>

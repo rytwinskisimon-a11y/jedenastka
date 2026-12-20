@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=10;
+const CORE_V=11;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -647,7 +647,8 @@ function starDuel(i){
   S.en-=STARS_EN;S.day.sd=(S.day.sd||0)+1;const ch=Math.max(.03,Math.min(.97,share(potential(),st.pot)));
   if(Math.random()<ch){(S.stars=S.stars||{})[i]=now();S.pot+=st.rew;toast('Wygrana! '+st.n+' pokonany. Talent +'+st.rew)}else toast(st.n+' był dziś lepszy. Szansa wynosiła '+Math.round(ch*100)+'%. Spróbuj jeszcze raz.');
 }
-function duelPrize(r){return Math.round(400*r.lv*r.lv*(1+S.pot/2000)/10)*10}
+function duelPrize(r){return Math.round((4+r.lv)*wage()/10)*10}
+function duelPot(r){return Math.ceil(r.lv/3)}
 function duel(i){
   ensureTrain();const r=RIVALS[i];if(!r)return;
   if((S.day.duels||0)>=DUELS)return toast('Na dziś koniec pojedynków. Wróć jutro.');
@@ -655,8 +656,71 @@ function duel(i){
   if(energy()<DUEL_EN)return toast('Za mało energii. Pojedynek kosztuje '+DUEL_EN+'.');
   S.en-=DUEL_EN;S.day.duels=(S.day.duels||0)+1;let w=0;const rounds=[];
   for(let k=0;k<3;k++){const t=mine[Math.floor(Math.random()*mine.length)],l=trLvl(t[0]),ok=l*(.5+Math.random())>=r.lv*(.5+Math.random());if(ok)w++;rounds.push({t:t[1],l,ok})}
-  const win=w>=2,e=win?duelPrize(r):0;let card=null;if(win){S.duelWins=(S.duelWins||0)+1;S.eur+=e;S.pot+=r.lv;if(Math.random()<.2){addDraw(1);card=1}}
-  S.duel={n:r.n,lv:r.lv,rounds,win,e};toast(win?'Wygrana z: '+r.n+'. Nagroda '+fmt(e)+' €, talent +'+r.lv+(card?'. Zdobyto losowanie karty':''):'Przegrana z: '+r.n+'.');
+  const win=w>=2,e=win?duelPrize(r):0;let card=null;if(win){S.duelWins=(S.duelWins||0)+1;S.eur+=e;S.pot+=duelPot(r);if(Math.random()<.1){addDraw(1);card=1}}
+  S.duel={n:r.n,lv:r.lv,rounds,win,e};toast(win?'Wygrana z: '+r.n+'. Nagroda '+fmt(e)+' €, talent +'+duelPot(r)+(card?'. Zdobyto losowanie karty':''):'Przegrana z: '+r.n+'.');
+}
+// Pojedynki na triki między graczami. Każdy gracz ma zestaw trzech trików; pojedynek to trzy rundy, trik na trik.
+// O wyniku rundy decyduje poziom triku, przewaga rodzaju triku i trochę szczęścia. Rywal nie musi być zalogowany.
+// Punkty liczą się do rankingu tygodnia (od poniedziałku do niedzieli), nagrody za tydzień odbiera się w kolejnym.
+const PVP_DAY=10,PVP_EN=10,PVP_SAME=2;
+const TGRP={atak:'o',strzaly:'o',celnosc:'o',skutecznosc:'o',podania:'r',dosrodkowania:'r',szybkosc:'r',kondycja:'r',obrona:'d',bronienie:'d'},TGN={o:'ofensywny',r:'rozegranie',d:'defensywny'},TBEAT={o:'r',r:'d',d:'o'};
+function trGrp(id){const t=TRICKS.find(x=>x[0]===id);return t?TGRP[t[2]]||'r':'r'}
+// Zestaw pojedynkowy z poziomów trików: wybrane przez gracza, a gdy ich brak albo są nieaktualne, trzy najwyżej rozwinięte
+function duelSet(lv,dset){
+  lv=lv&&typeof lv==='object'?lv:{};const ok=id=>TRICKS.some(t=>t[0]===id)&&lv[id]>0,out=[];
+  for(const id of Array.isArray(dset)?dset:[])if(typeof id==='string'&&ok(id)&&!out.includes(id)&&out.length<3)out.push(id);
+  if(!out.length)for(const t of TRICKS.filter(t=>ok(t[0])).sort((a,b)=>lv[b[0]]-lv[a[0]]).slice(0,3))out.push(t[0]);
+  return out.map(id=>({id,l:Math.min(TR_MAX,Math.floor(lv[id]))}));
+}
+function setPow(set){return set.reduce((s,x)=>s+x.l,0)}
+function mySet(){return duelSet(S.tr.lv,S.dset)}
+function setDset(ids){
+  ensureTrain();if(!Array.isArray(ids)||ids.length<1||ids.length>3||new Set(ids).size!==ids.length)return toast('Wybierz od jednego do trzech różnych trików.');
+  for(const id of ids)if(!TRICKS.some(t=>t[0]===id)||trLvl(id)<1)return toast('W zestawie mogą być tylko triki, które umiesz.');
+  S.dset=ids.slice();toast('Zestaw pojedynkowy zapisany: '+ids.map(id=>TRICKS.find(t=>t[0]===id)[1]).join(', ')+'.');
+}
+function pvpWeek(shift){const p=wday(now());return dayKey(p,-((p.wd+6)%7)+7*(shift||0))}
+function pvpPrize(){return Math.round(20*wage()/10)*10}
+// Wysokie miejsce to za mało: trzeba też uzbierać minimum punktów, żeby przy małej liczbie graczy nagrody nie były za darmo
+const PVP_MIN=[30,20,10];
+function pvpRank(rank,pts){return rank===1&&pts>=PVP_MIN[0]?{los:10,pot:150}:rank<=3&&pts>=PVP_MIN[1]?{los:6,pot:80}:rank<=10&&pts>=PVP_MIN[2]?{los:3,pot:40}:{los:1,pot:10}}
+function pvpFight(opp){
+  ensureTrain();const D=S.day,mine=mySet(),his=duelSet(opp&&opp.lv,opp&&opp.dset),key=String(opp&&opp.id||'').slice(0,12);
+  if(!mine.length)return 'Najpierw naucz się choć jednego triku w Treningu.';
+  if(!his.length)return 'Ten gracz nie umie jeszcze żadnego triku, więc nie ma z nim pojedynku.';
+  if((D.pvp||0)>=PVP_DAY)return 'Na dziś koniec pojedynków z graczami. Wróć jutro.';
+  if(((D.pvpT||{})[key]||0)>=PVP_SAME)return 'Z tym graczem walczyłeś dziś już '+PVP_SAME+' razy. Wybierz innego.';
+  if(energy()<PVP_EN)return 'Za mało energii. Pojedynek kosztuje '+PVP_EN+'.';
+  S.en-=PVP_EN;D.pvp=(D.pvp||0)+1;(D.pvpT=D.pvpT||{})[key]=(D.pvpT[key]||0)+1;
+  let w=0;const rounds=[];
+  for(let k=0;k<3;k++){const a=mine[k%mine.length],b=his[k]||null,ga=trGrp(a.id),gb=b?trGrp(b.id):null,adv=b?(TBEAT[ga]===gb?1:TBEAT[gb]===ga?-1:0):0;
+    const sa=a.l*10+Math.random()*20+(adv>0?12:0),sb=b?b.l*10+Math.random()*20+(adv<0?12:0):Math.random()*10,ok=sa>=sb;if(ok)w++;
+    rounds.push({a:a.id,al:a.l,b:b?b.id:null,bl:b?b.l:0,adv,ok})}
+  const win=w>=2,pm=Math.max(1,setPow(mine)),ph=Math.max(1,setPow(his)),pa=win?Math.max(1,Math.min(6,Math.round(3*ph/pm))):0,pd=win?0:1;
+  let e=0,card=0;const P=S.pvp||(S.pvp={w:0,l:0});
+  if(win){P.w++;S.duelWins=(S.duelWins||0)+1;e=pvpPrize();S.eur+=e;S.pot+=2;if(Math.random()<.15){addDraw(1);card=1}}else P.l++;
+  S.pvpLast={n:String(opp.name||'').slice(0,24),win,rounds,pa,e,card,t:now()};
+  toast(win?'Wygrana z: '+S.pvpLast.n+'. Punkty rankingowe +'+pa+', nagroda '+fmt(e)+' €, talent +2'+(card?' i losowanie karty':'')+'.':'Przegrana z: '+S.pvpLast.n+'. Rywal dostaje punkt za obronę.');
+  return {wk:pvpWeek(0),win,pa,pd,rounds};
+}
+function pvpClaim(d){
+  ensureTrain();if(!d||typeof d.wk!=='string')return 'Brak danych o rankingu.';
+  if(S.pvpClaimed===d.wk)return 'Nagroda za zeszły tydzień jest już odebrana.';
+  if(!(d.rank>=1)||!(d.pts>=1))return 'W zeszłym tygodniu nie zdobyłeś punktów w pojedynkach.';
+  const r=pvpRank(d.rank,d.pts);addDraw(r.los);S.pot+=r.pot;S.pvpClaimed=d.wk;
+  toast('Ranking pojedynków, miejsce '+d.rank+': '+pl(r.los,LOS)+' kart i +'+r.pot+' talentu.');return {};
+}
+// Wejście dla serwera: działania, do których potrzebne są dane innych graczy. Te dane podaje wyłącznie serwer, nigdy przeglądarka.
+function pvpServe(op,state,data,t){
+  clockAt=t;OUT.toasts=[];OUT.nav=null;
+  if(op==='weeks')return {wk:pvpWeek(0),prev:pvpWeek(-1)};
+  if(op==='pub'){const set=duelSet(data&&data.lv,data&&data.dset);return {pow:setPow(set),cnt:set.length}}
+  if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
+  S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();advance();
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):'Nieznana akcja.';
+  if(typeof r==='string')return {ok:false,err:r};
+  advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
+  return {ok:true,state:S,view:pub(),toasts:OUT.toasts,nav:null,fx:{},changed:true,rec:r};
 }
 function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosztuje '+fmt(c)+' €.');S.eur-=c;S.camps++;S.pot+=25;toast('Talent +25')}
 function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));S.en-=n;S.eur+=p;S.sk.produkcja+=n;toast(j.n+': wypłata '+fmt(p)+' €, Produkcja +'+n)}
@@ -950,6 +1014,7 @@ const ACT={
   fabCollect:{f:()=>fabCollect()},
   fabUp:{f:()=>fabUp()},
   duel:{v:a=>isInt(a[0],0,RIVALS.length-1),f:a=>duel(a[0])},
+  dset:{v:a=>Array.isArray(a[0])&&a[0].length<=3&&a[0].every(x=>typeof x==='string'&&x.length<24),f:a=>setDset(a[0])},
   stard:{v:a=>isInt(a[0],0,STARS_N-1),f:a=>starDuel(a[0])},
   draw:{v:a=>isInt(a[0],1,100000),f:a=>drawCards(a[0]),ld:1},
   reroll:{f:()=>reroll(),ld:1},
@@ -1048,4 +1113,4 @@ function serve(state,act,args,t){
   if(act==='draw'||act==='reroll')fx.ld=S.ld||[];
   return {ok:true,state:S,view:pub(),toasts:OUT.toasts,nav:OUT.nav,fx,changed:!!ch};
 }
-if(typeof globalThis.JEDENASTKA_SERVER==='object'&&globalThis.JEDENASTKA_SERVER)Object.assign(globalThis.JEDENASTKA_SERVER,{serve,CORE_V});
+if(typeof globalThis.JEDENASTKA_SERVER==='object'&&globalThis.JEDENASTKA_SERVER)Object.assign(globalThis.JEDENASTKA_SERVER,{serve,pvp:pvpServe,CORE_V});
