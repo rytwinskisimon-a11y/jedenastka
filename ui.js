@@ -1,5 +1,5 @@
 // Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
-let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={},coachAll=false;
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={},coachAll=false,nkTab='z';
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function flag(code){
   const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
@@ -747,7 +747,19 @@ function vToplisty(){
   return `<div class="cols">${tabs}<section class="panel span"><h2>${title} <span class="sub">${L.level}. liga, sezon ${L.season}</span></h2><div class="in">${body}<p class="note">Ranking obejmuje ${L.t.length*11} zawodników i ${L.t.length} klubów Twojej ligi i odświeża się na bieżąco. Rankingi wszystkich graczy, najbogatszych klubów i największych pensji dojdą w wersji online.</p></div></section></div>`;
 }
 function vKlub(){
-  if(!S.club)return `<section class="panel" style="max-width:680px"><h2>Załóż klub</h2><div class="in"><p class="note">Żeby założyć klub, potrzebujesz co najmniej ${CLUB_UM} um łącznie (masz ${fmt(um())}) i 5.000 €. Klub startuje w 8. lidze z piętnastoma drużynami komputerowymi. Trzy pierwsze miejsca dają awans.</p><form class="form" id="found"><label class="field">Nazwa klubu<input id="f-club" maxlength="24" required placeholder="np. Zielona Jedenastka"></label><button class="btn" type="submit" ${um()<CLUB_UM?'disabled':''}>${um()<CLUB_UM?'Brakuje '+fmt(CLUB_UM-um())+' um':'Załóż za 5.000 €'}</button></form></div></section>`;
+  if(!S.club){
+    // gracz bez klubu: menu z boku i jeden panel, tak jak w Treningu
+    const U=um(),okU=U>=CLUB_UM,okE=S.eur>=5000,chk=(ok,a,b)=>`<div class="kv ${ok?'ok':'no'}"><span>${a}</span><b class="num">${b} ${ok?'<i class="tag on">spełnione</i>':'<i class="tag">brakuje</i>'}</b></div>`;
+    const menu=`<section class="panel"><h2>Klub</h2><nav class="vmenu" aria-label="Klub">${[['z','Załóż swój klub',''],['i','Co daje klub','']].map(t=>`<button type="button" data-act="nktab" data-id="${t[0]}" aria-pressed="${nkTab===t[0]}"><span>${t[1]}</span></button>`).join('')}<button type="button" disabled><span>Szukaj klubu</span><small>wkrótce</small></button><button type="button" disabled><span>Ranking klubów</span><small>wkrótce</small></button></nav></section>`;
+    const body=nkTab==='i'?`<section class="panel span"><h2>Co daje klub</h2><div class="in"><div class="howto"><p>Klub startuje w 8. lidze z piętnastoma drużynami komputerowymi. Trzy pierwsze miejsca na koniec sezonu dają awans.</p><p>Jako właściciel ustawiasz skład i taktykę, grasz mecze ligowe i pucharowe na żywo, rozbudowujesz stadion, podpisujesz sponsora i zbierasz karty taktyczne oraz klubowe.</p><p>Za mecze dostajesz premie w euro i talent, a Twoje gole i noty trafiają do toplist ligi.</p></div><h3 class="sec">Kluby innych graczy</h3><div class="howto"><p>Szukanie klubu i wspólny ranking klubów wymagają klubów, do których dołączają inni gracze. Tego jeszcze w grze nie ma, dlatego te dwie pozycje w menu są na razie wyłączone.</p></div></div></section>`
+    :`<section class="panel span"><h2>Załóż swój klub</h2><div class="in">
+      <p class="lead">Tutaj możesz założyć swój klub. Pamiętaj, że jako właściciel będziesz mieć sporo obowiązków: skład, taktykę, stadion i mecze co kolejkę.</p>
+      <form class="form found" id="found"><label class="field">Nazwa klubu<input id="f-club" maxlength="24" required placeholder="np. Zielona Jedenastka"></label><button class="btn" type="submit" ${okU&&okE?'':'disabled'}>${!okU?'Brakuje '+fmt(CLUB_UM-U)+' um':!okE?'Brakuje '+fmt(5000-S.eur)+' €':'Załóż klub'}</button></form>
+      <h3 class="sec">Warunki</h3>
+      <p class="lead">Musisz mieć <b>${fmt(CLUB_UM)} um</b> z treningu, żeby założyć klub. Kosztuje to <b>5.000 €</b>.</p>
+      <div class="rewg">${chk(okU,'Um z treningu',fmt(U)+' z '+fmt(CLUB_UM))}${chk(okE,'Euro',fmt(S.eur)+' z 5.000 €')}</div></div></section>`;
+    return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
+  }
   ensureClub();
   const L=S.lg,K=S.club;L.t[0].s=strength();
   const G=CLUBNAV[tab]||CLUBNAV.klub;if(!G.t.some(x=>x[0]===clubTab)&&!(G.x||[]).includes(clubTab))clubTab=G.t[0][0];
@@ -1044,7 +1056,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
