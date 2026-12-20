@@ -1173,13 +1173,13 @@ function chatHtml(){
 }
 function chatLoad(){
   if(typeof sb==='undefined'||!sb||!sb.from)return;chatAt=Date.now();
-  sb.from('chat').select('id,pid,name,body,at').order('id',{ascending:false}).limit(60).then(r=>{if(!r||r.error||!r.data)return;CHAT=r.data.reverse();const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=chatHtml();if(low)el.scrollTop=el.scrollHeight}},()=>{});
+  sb.from('chat').select('id,pid,name,body,at').order('id',{ascending:false}).limit(60).then(r=>{if(!r||r.error||!r.data)return;CHAT=r.data.reverse();const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=chatHtml();if(low)el.scrollTop=el.scrollHeight}const cn=document.getElementById('chatcnt');if(cn)cn.textContent='wpisów: '+CHAT.length;},()=>{});
 }
 setInterval(()=>{if(S&&tab==='czat'&&Date.now()-chatAt>7000)chatLoad()},2000);
 function vCzat(){
   if(!CHAT||Date.now()-chatAt>7000)chatLoad();setTimeout(()=>{const el=document.getElementById('chatlist');if(el)el.scrollTop=el.scrollHeight},0);
   return `<div class="trn"><div class="trside"><section class="panel"><h2>Czat ogólny</h2><div class="in pside"><p class="lead" id="chatwait">${chatWait()?'Następną wiadomość wyślesz za '+chatWait()+' s.':'Możesz pisać.'}</p><p class="note">Rozmowa wszystkich graczy. Po wysłaniu wiadomości jest minuta przerwy. Do 200 znaków, bez linków.</p></div></section><section class="panel"><h2>Zasady czatu</h2><div class="in pside"><ol class="reg">${RULES.map(x=>`<li>${x}</li>`).join('')}</ol><a class="btn ghost" href="#regulamin">Cały regulamin gry</a></div></section></div>
-  <div class="cols"><section class="panel span"><h2>Czat <span class="num">${CHAT?CHAT.length+' ostatnich wpisów':''}</span></h2><div class="in"><div class="evt chatl" id="chatlist">${CHAT?chatHtml():'<p class="empty">Wczytuję czat.</p>'}</div>
+  <div class="cols"><section class="panel span"><h2>Czat <span class="num" id="chatcnt">${CHAT?'wpisów: '+CHAT.length:''}</span></h2><div class="in"><div class="evt chatl" id="chatlist">${CHAT?chatHtml():'<p class="empty">Wczytuję czat.</p>'}</div>
   <form class="form" id="chatform"><input id="f-chat" type="text" maxlength="200" autocomplete="off" placeholder="Napisz wiadomość" aria-label="Wiadomość na czat"><button class="btn" type="submit" id="chatsend" ${chatWait()?'disabled':''}>${chatWait()?'Za '+chatWait()+' s':'Wyślij'}</button></form></div></section></div></div>`;
 }
 function vMecz(){

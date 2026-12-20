@@ -958,12 +958,14 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .pfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.pft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.pft div{padding:16px 10px;text-align:center;background:rgba(0,0,0,.4);border:1px solid rgba(233,239,228,.1)}.pft b{color:var(--gold);font-size:18px}
 .pside .btn{width:100%;margin-bottom:8px}
 @media(max-width:760px){.pfm{grid-template-columns:1fr}.pfs,.pft{grid-template-columns:1fr}}
-.chatl{max-height:56vh;min-height:240px;overflow-y:auto;margin-bottom:12px}.chatl .cm{font-size:12px;color:var(--muted);margin-left:6px}
+.chatl{display:block;height:calc(100vh - 290px);min-height:380px;max-height:none;overflow-y:auto;margin-bottom:12px;background:rgba(0,0,0,.25);padding:4px 0}
+.chatl .ev{display:flex;align-items:baseline;gap:10px;padding:3px 12px;min-height:0;margin:0;border:0;box-shadow:none;background:none;line-height:1.4}.chatl .ev:nth-child(odd){background:rgba(233,239,228,.04)}
+.chatl .ev time{flex:none;width:auto;min-width:44px;font-size:12.5px;font-weight:600;color:var(--muted)}.chatl .ev span{flex:1;min-width:0;overflow-wrap:anywhere}.chatl .cm{font-size:12px;color:var(--muted);margin-left:6px}
 #chatform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}#chatform input{width:100%;box-sizing:border-box;padding:10px 12px;background:rgba(0,0,0,.35);border:1px solid rgba(233,239,228,.22);color:var(--ink);font:inherit}
 .reg{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;color:var(--muted);font-size:14px;line-height:1.45}.reg li::marker{color:var(--gold);font-weight:700}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=32"></script>
-<script src="ui.js?v=52"></script>
+<script src="ui.js?v=53"></script>
 </body>
 </html>
