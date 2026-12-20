@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Sparingi i przekazanie klubu",
+  "x": "Wrócił sparing na żądanie: trzy dziennie, po 10 energii. Gdy właściciel odchodzi, klub przejmuje najlepszy zawodnik kadry. Gole w statystykach kariery zgadzają się ze strzelcami pod meczem."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Kadry klubów, strzelcy i podania",
   "x": "W profilu klubu jest lista zawodników z golami, a pod wynikiem meczu minuty i strzelcy. Do klubu innego gracza można złożyć podanie; właściciel przyjmuje graczy i może powiększyć kadrę do 18 miejsc."
  },
