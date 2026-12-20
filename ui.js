@@ -1120,6 +1120,12 @@ function konView(){
   <p class="note">Pensje idą raz dziennie z budżetu klubu. Jeśli budżetu zabraknie, tego dnia nikt nie dostaje wypłaty, a zawodnicy mogą odejść bez kary. Zawodnik bez kontraktu nie dostaje pensji i może odejść po 3 godzinach. Kontrakt trwa do końca sezonu; kto zrywa go wcześniej, płaci pięć dziennych pensji. Zawodników komputera wzmacniasz w Przeglądzie (kadra) i w Budynkach klubowych (akademia).</p></div></section>`;
 }
 // Klub, zakładka Zarząd: wizytówka klubu, czyli opis i własny herb widoczne dla wszystkich w profilu klubu
+// Zarząd bez powtórek: rozbudowa jest w zakładkach Stadion i Budynki, a ustawienia meczu w Składzie i taktyce. Zostaje tylko odnowa formy.
+function mgrClean(h){
+  const m=h.match(/<div class="row"><div class="grow"><b>Zredukuj zmęczenie[\s\S]*?<\/button><\/div>/),row=m?m[0]:'';
+  h=h.replace(/<section class="panel[^"]*"><h2>(Ustawienia meczowe|Rozbudowa)[\s\S]*?<\/section>/g,'');
+  return row?h.replace(/(<section class="panel[^"]*"><h2>Inne[\s\S]*?<div class="in">)/,'$1'+row):h;
+}
 function wizView(){
   if(!LG||Date.now()-lgAt>300000)lgFetch();const m=LG&&LG.mine&&LG.mine.r==='o'?LG.mine:null;
   if(!m)return `<section class="panel span"><h2>Wizytówka klubu</h2><div class="in"><p class="note">Opis i herb ustawisz, gdy klub wejdzie do ligi. Zwykle trwa to do kilku minut.</p></div></section>`;
@@ -1212,7 +1218,7 @@ function vKlub(){
   const tabs=G.t.length>1?`<section class="panel"><h2>${{klub:'Menu',liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>${tab==='klub'?`<section class="panel"><h2>Inne</h2>${vm([['l','Tabela ligi',MYN?LGN[MYN.lg]:''],['t','Terminarz'],['r','Puchar kraju'],['eu','Puchary europejskie']],'Inne')}</section>`:''}`:'';
   const NR=L.t.length-1,ZK=zoneK(),opp=L.t[1+(L.round%NR)],kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
   let body;
-  if(clubTab==='z'){body=konView();}else if(clubTab==='s'){body=stadView();}else if(clubTab==='bd'){body=bldView();}else if(clubTab==='fi'){body=finView();}else if(clubTab==='sk'){body=skSplit();}else if(clubTab==='pir'){body=pirView();}else if(clubTab==='eu'){body=euView();}else if(clubTab==='pm'){body=wizView()+'<div class="mgr" style="grid-column:1/-1">'+mgrView()+'</div>';}else if(clubTab==='kt'){body=tcView();}else if(clubTab==='kk'){body=kkView();}else if(clubTab==='m'){
+  if(clubTab==='z'){body=konView();}else if(clubTab==='s'){body=stadView();}else if(clubTab==='bd'){body=bldView();}else if(clubTab==='fi'){body=finView();}else if(clubTab==='sk'){body=skSplit();}else if(clubTab==='pir'){body=pirView();}else if(clubTab==='eu'){body=euView();}else if(clubTab==='pm'){body=wizView()+'<div class="mgr" style="grid-column:1/-1">'+mgrClean(mgrView())+'</div>';}else if(clubTab==='kt'){body=tcView();}else if(clubTab==='kk'){body=kkView();}else if(clubTab==='m'){
     const M=S.match;
     if(!M)body=`<section class="panel span"><h2>Mecz</h2><div class="in"><p class="note">Nie rozegrano jeszcze meczu. Zacznij go przyciskiem „Zagraj mecz” w zakładce Klub.</p></div></section>`;
     else body=`<section class="panel span"><h2>${M.done?'Ostatni mecz':'Mecz na żywo'} <span class="sub">${M.type==='gw'?'mecz z drużyną gwiazd':M.type==='spar'?'sparing':M.type==='eu'?(ECUP[M.eid]||ECUP.e).n+', '+(CUP[M.cr]||CUP[0]).n:M.type==='cup'?'Puchar Krajowy, '+(CUP[M.cr]||CUP[0]).n:'liga, kolejka '+(M.r+1)}</span></h2><div class="in"><div id="mlive">${matchInner()}</div>
