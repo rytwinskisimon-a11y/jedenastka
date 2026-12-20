@@ -709,9 +709,29 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .rewg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:3px 12px}
 .rewg .kv{padding:6px 9px;border:0;background:rgba(233,239,228,.055)}
 @media(max-width:980px){.trn{grid-template-columns:minmax(0,1fr)}.vmenu{flex-direction:row;overflow-x:auto;padding:0}.vmenu button{flex:none;border-left:0;border-bottom:3px solid transparent}.vmenu button small{display:none}.vmenu button[aria-pressed="true"]{border-bottom-color:var(--accent)}}
+.lead{margin:0 0 4px;color:var(--ink)}
+.trback{align-self:flex-start;padding:0;font-size:13.5px}
+.trf{display:grid;gap:6px}
+.coef{display:flex;align-items:center;gap:14px;padding:6px 10px;background:rgba(233,239,228,.045)}
+.coef>b{flex:0 0 170px;font:600 14.5px var(--body)}
+.cf{display:flex;flex-wrap:wrap;gap:6px}
+.cf label{position:relative;cursor:pointer}
+.cf input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cf span{display:grid;place-items:center;width:42px;height:36px;font:700 18px var(--display);color:var(--muted);background:rgba(8,16,11,.6);border:1px solid var(--line);border-radius:2px}
+.cf label:hover span{color:var(--ink);border-color:rgba(233,239,228,.45)}
+.cf input:checked+span{color:var(--on-acc);background:linear-gradient(var(--acc-hi),var(--acc));border-color:var(--acc-hi)}
+.cf input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.trgo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.trgo .btn{padding:9px 22px}
+.howto{display:grid;gap:8px;max-width:86ch;color:var(--muted);font-size:14px;line-height:1.5}.howto p{margin:0}
+.trnow{padding-top:0}
+.trk td:nth-child(3),.trk th:nth-child(3){text-align:left}
+.trk .btn{min-width:150px}
+.sec #tr-left{color:var(--gold)}
+@media(max-width:700px){.coef{flex-direction:column;align-items:flex-start;gap:6px}.coef>b{flex:none}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=14"></script>
-<script src="ui.js?v=14"></script>
+<script src="ui.js?v=15"></script>
 </body>
 </html>

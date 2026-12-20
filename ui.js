@@ -386,13 +386,26 @@ function vTrening(){
   }else if(trainTab==='t'){
     const cur=S.tr.cur,ct=cur&&TRICKS.find(x=>x[0]===cur.id);
     const list=TRICKS.slice().sort((a,b)=>(w[b[2]]||0)-(w[a[2]]||0));
-    body=`<section class="panel span"><h2>Triki <span class="num">${Object.values(S.tr.lv).reduce((a,b)=>a+b,0)} poziomów</span></h2><div class="in">
-    <p class="note">Każdy trik ma swój tajny szyfr: po jednej liczbie od 1 do 10 na każdy poziom. Szyfr jest inny na każdym koncie. Żeby zdobyć poziom, podaj po kolei liczby wszystkich wcześniejszych poziomów i spróbuj trafić nową. Gra nie pokazuje ani nie przypomina trafionych liczb, więc zapisuj je na kartce. Po nieudanej próbie dowiesz się, przy którym poziomie była pomyłka. Próba kosztuje ${TR_EN} energii. Im wyższy poziom, tym dłużej czekasz na koniec próby, od ${trDur(0)} na pierwszym poziomie do ${trDur(TR_MAX-1)} na ostatnim. Dopiero po tym czasie dowiesz się, czy trafiłeś. Uczysz się jednego triku naraz.</p>
-    ${(()=>{const st=!cur&&TRICKS.find(x=>x[0]===trSel);if(!st||trLvl(st[0])>=TR_MAX)return '';const n=trLvl(st[0])+1;return `<form class="form" id="trform"><div class="grow"><b>${st[1]}: próba poziomu ${n}</b><div class="note">${n>1?'Podaj zapisane liczby poziomów 1–'+(n-1)+' i nową liczbę dla poziomu '+n+'.':'Wybierz liczbę dla poziomu 1.'}</div></div>${Array.from({length:n},(_,i)=>`<label class="field">Poziom ${i+1}${i===n-1?' (nowy)':''}<select id="f-tr-${i}" data-trk="${i}"><option value="">?</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}" ${trPick[i]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<button class="btn" type="submit">Ucz się</button></form>`})()}
-    ${ct?`<div class="row"><div class="grow"><b>${ct[1]}</b> <span class="note">nauka poziomu ${trLvl(ct[0])+1} · <span id="tr-left"></span></span><div class="bar"><i id="tr-bar"></i></div></div><button class="btn ghost" data-act="unlearn">Przerwij</button></div>`:''}
-    <div class="tbl"><table class="t1 tt"><thead><tr><th>Trik</th><th>Poziom</th><th>Czas próby</th><th>Liczb do podania</th><th>Nagroda</th><th></th></tr></thead><tbody>
-    ${list.map(t=>{const l=trLvl(t[0]),mx=l>=TR_MAX;return `<tr><td style="border-left:4px solid ${stripe(t[2])}"><b>${t[1]}</b><div class="note">rozwija: ${SK[t[2]]}</div></td><td class="num">${mx?'MAX':l}</td><td class="num">${mx?'':trDur(l)}</td><td class="num">${mx?'':l+1}</td><td class="num">${mx?'':'+'+fmt(trReward(l+1))+' um'}</td><td>${mx?'':`<button class="btn ghost" data-act="trsel" data-id="${t[0]}" aria-pressed="${trSel===t[0]}" ${cur?'disabled':''}>Wybierz</button>`}</td></tr>`}).join('')}</tbody></table></div>
-    <p class="note">${legend}</p></div></section>`;
+    const total=Object.values(S.tr.lv).reduce((a,b)=>a+b,0);
+    const prog=ct?`<h3 class="sec">Trwa nauka: ${ct[1]}, poziom ${trLvl(ct[0])+1} <span id="tr-left"></span></h3><div class="row trnow"><div class="grow"><div class="bar"><i id="tr-bar"></i></div><div class="note">Wynik próby poznasz, gdy pasek dojdzie do końca. W tym czasie nie zaczniesz nauki innego triku.</div></div><button class="btn ghost" data-act="unlearn">Przerwij</button></div>`:'';
+    const st=TRICKS.find(x=>x[0]===trSel);
+    if(st&&trLvl(st[0])<TR_MAX){
+      // ekran jednego triku: współczynniki do zaznaczenia, po jednym na każdy poziom
+      const lv=trLvl(st[0]),n=lv+1;
+      body=`<section class="panel span"><h2>Triki <span class="num">${pl(total,['poziom','poziomy','poziomów'])}</span></h2><div class="in">
+      <button class="lnk trback" data-act="trback">← Lista trików</button>${prog}
+      <h3 class="sec">${st[1]}, poziom: ${n} <span>rozwija: ${SK[st[2]]} · nagroda +${fmt(trReward(n))} um · próba trwa ${trDur(lv)}</span></h3>
+      <form id="trform" class="trf">${Array.from({length:n},(_,i)=>`<div class="coef" role="radiogroup" aria-label="Współczynnik ${i+1}"><b>Współczynnik ${i+1}${i===n-1&&n>1?' <span class="tag on">nowy</span>':''}</b><div class="cf">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<label><input type="radio" name="tr-${i}" value="${v}" data-trk="${i}" ${trPick[i]===v?'checked':''}><span>${v}</span></label>`).join('')}</div></div>`).join('')}
+      <div class="trgo"><button class="btn" type="submit" ${cur?'disabled':''}>Spróbuj się nauczyć</button><span class="note">Próba kosztuje ${TR_EN} energii.${cur?' Najpierw musi się skończyć trwająca nauka.':''}</span></div></form>
+      <h3 class="sec">Jak się nauczyć triku?</h3>
+      <div class="howto"><p>Każdy poziom triku ma swój współczynnik: tajną liczbę od 1 do 10. Im wyższy poziom, tym więcej współczynników trzeba zaznaczyć: wszystkie z poprzednich poziomów i jeden nowy.</p><p>Zaznacz liczby i kliknij „Spróbuj się nauczyć”. Po odczekaniu czasu próby dowiesz się, czy trafiłeś, a jeśli nie, to przy którym współczynniku była pomyłka.</p><p>Gra nie pokazuje ani nie przypomina trafionych liczb, więc zapisuj je na kartce. Szyfr jest inny na każdym koncie.</p></div></div></section>`;
+    }else{
+      body=`<section class="panel span"><h2>Triki <span class="num">${pl(total,['poziom','poziomy','poziomów'])}</span></h2><div class="in">
+      <p class="lead">Witaj w centrum trików. Możesz tu nauczyć się różnych zagrań, o ile masz dobrą pamięć i szczęście.</p>${prog}
+      <div class="tbl"><table class="t1 tt trt trk"><thead><tr><th>Nazwa triku</th><th>Poziom</th><th>Rozwija</th><th>Czas próby</th><th>Nagroda za nauczenie</th><th>Akcja</th></tr></thead><tbody>
+      ${list.map(t=>{const l=trLvl(t[0]),mx=l>=TR_MAX,on=cur&&cur.id===t[0];return `<tr class="${on?'rec':''}"><td style="border-left:4px solid ${stripe(t[2])}"><b>${t[1]}</b>${on?' <span class="tag on">trwa nauka</span>':''}</td><td class="num">${mx?'MAX':l}</td><td>${SK[t[2]]}</td><td class="num">${mx?'':trDur(l)}</td><td class="num">${mx?'':'+'+fmt(trReward(l+1))+' um'}</td><td>${mx?'<span class="tag on">opanowany</span>':`<button class="btn" data-act="trsel" data-id="${t[0]}">${l?'Ucz się dalej':'Rozpocznij naukę'}</button>`}</td></tr>`}).join('')}</tbody></table></div>
+      <p class="note">${legend} Każdy trik ma ${TR_MAX} poziomów. Próba kosztuje ${TR_EN} energii, a im wyższy poziom, tym dłużej czekasz na wynik: od ${trDur(0)} na pierwszym poziomie do ${trDur(TR_MAX-1)} na ostatnim. Uczysz się jednego triku naraz.</p></div></section>`;
+    }
   }else if(trainTab==='w'){body=wkView();
   }else if(trainTab==='g'){
     const own=CARDS.filter(c=>S.cards[c.id]>0),used=D.star;
@@ -1023,7 +1036,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
@@ -1062,8 +1075,8 @@ document.addEventListener('submit',e=>{
   else if(f.id==='bankform')srv('bankIn',+val('f-bank')||0);
   else if(f.id==='renform')srv('ren',val('f-ren'));
   else if(f.id==='found'){const n=val('f-club').trim();if(n)srv('found',n)}
-  else if(f.id==='trform'){const n=trLvl(trSel)+1,seq=[];for(let i=0;i<n;i++)seq.push(+val('f-tr-'+i));
-    if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast(n===1?'Wybierz liczbę od 1 do 10.':'Podaj liczbę od 1 do 10 dla każdego z '+n+' poziomów.');
+  else if(f.id==='trform'){const n=trLvl(trSel)+1,seq=[];for(let i=0;i<n;i++)seq.push(+trPick[i]);
+    if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast(n===1?'Zaznacz liczbę od 1 do 10.':'Zaznacz liczbę przy każdym z '+n+' współczynników.');
     srv('learn',trSel,seq).then(ok=>{if(ok&&S&&S.tr.cur){trPick=[];render()}})}
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
