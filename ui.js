@@ -374,14 +374,35 @@ function mgrView(){
   ${row('Szpital','pojawi się razem z kontuzjami','<span class="tag">wkrótce</span>')}</div></section>`;
 }
 function giftStrip(){const d=S.day.gift||[],dn=S.day.done||0;return `<div class="gifts">${GIFTS.map(g=>{const got=g.t<400?d.includes(g.t):!!S.day.bonus,rdy=!got&&dn>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span class="note">${g.n}</span>${got?'<span class="tag on">odebrane</span>':g.t>=400?`<span class="tag">${rdy?'wybierz niżej':'próg'}</span>`:`<button class="btn" data-act="gift" data-id="${g.t}" ${rdy?'':'disabled'}>Odbierz</button>`}</div>`}).join('')}</div>`}
-let starPg=-1;
-function starsView(){
-  ensureTrain();const W=S.stars||{},per=10,pages=STARS_N/per,first=Array.from({length:STARS_N},(_,i)=>i).find(i=>!W[i]),pg=Math.max(0,Math.min(pages-1,starPg<0?Math.floor((first==null?0:first)/per):starPg)),left=Math.max(0,STARS_DAY-(S.day.sd||0)),P=potential();
-  return `<section class="panel span"><h2>Zagraj pojedynek <span class="num">pokonane ${starsWon()} z ${STARS_N}</span></h2><div class="in">
-  <p class="note">Lista stu zmyślonych gwiazd, od najsłabszej do najmocniejszej. O wyniku decyduje Twój potencjał przeciw potencjałowi gwiazdy, a szansę widzisz przed pojedynkiem. Każdą gwiazdę pokonujesz raz i dostajesz za to talent. Pojedynek kosztuje ${STARS_EN} energii, dziś jeszcze ${left} z ${STARS_DAY}. Twój potencjał: ${fmt(P)}.</p>
-  <div class="seg" role="group" aria-label="Strony listy">${Array.from({length:pages},(_,k)=>`<button class="btn ghost" data-act="starpg" data-id="${k}" aria-pressed="${k===pg}">${k*per+1}–${k*per+per}</button>`).join('')}</div>
-  <div class="tbl"><table class="t1 tt"><thead><tr><th>Gwiazda</th><th>Potencjał</th><th>Klub</th><th>Szansa</th><th>Nagroda</th><th></th></tr></thead><tbody>
-  ${Array.from({length:per},(_,k)=>starInfo(pg*per+k)).map(st=>{const won=W[st.i],ch=Math.max(.03,Math.min(.97,share(P,st.pot)));return `<tr class="${won?'me':''}"><td><b>${st.i+1}. ${st.n}</b></td><td class="num">${fmt(st.pot)} pkt</td><td>${crest(st.club,1)}${esc(st.club)}</td><td class="num">${won?'':Math.round(ch*100)+'%'}</td><td class="num">+${st.rew} talentu</td><td>${won?'<span class="tag on">pokonany</span>':`<button class="btn" data-act="stard" data-id="${st.i}" ${left>0?'':'disabled'}>Zagraj</button>`}</td></tr>`}).join('')}</tbody></table></div></div></section>`;
+let starPg=-1,starTab='d';
+function starChance(st){return Math.max(.03,Math.min(.97,share(potential(),st.pot)))}
+function starsView(back){
+  ensureTrain();const W=S.stars||{},per=10,pages=STARS_N/per,first=starNext(),left=Math.max(0,STARS_DAY-(S.day.sd||0)),P=potential(),e=energy(),won=starsWon(),L=S.starLast;
+  const pg=Math.max(0,Math.min(pages-1,starPg<0?Math.floor(Math.min(first,STARS_N-1)/per):starPg)),ini=n=>n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
+  const can=i=>!W[i]&&i>=first&&i<first+STARS_REACH,why=left<1?'Limit na dziś':e<STARS_EN?'Brak energii':'';
+  const menu=`<section class="panel"><h2>Pojedynki z gwiazdami</h2><nav class="vmenu" aria-label="Gwiazdy"><button type="button" data-act="startab" data-id="d" aria-pressed="${starTab!=='p'}"><span>Drabinka</span><small>${first<STARS_N?'następna: '+(first+1):'ukończona'}</small></button><button type="button" data-act="startab" data-id="p" aria-pressed="${starTab==='p'}"><span>Pokonane gwiazdy</span><small>${won} z ${STARS_N}</small></button></nav></section>
+  <section class="panel"><h2>Dziś <span class="num">${left} z ${STARS_DAY}</span></h2><div class="in pside"><div class="kvl"><div class="kv"><span>Twój potencjał</span><b class="num">${fmt(P)}</b></div><div class="kv"><span>Koszt pojedynku</span><b class="num">${STARS_EN} energii</b></div><div class="kv"><span>Pokonane</span><b class="num">${won} z ${STARS_N}</b></div></div><div class="bar"><i style="width:${won/STARS_N*100}%"></i></div></div></section>`;
+  let body;
+  if(starTab==='p'){
+    const day=t=>new Date(t).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}),list=Object.keys(W).map(Number).sort((a,b)=>b-a);
+    body=`<section class="panel span"><h2>Pokonane gwiazdy <span class="num">${won} z ${STARS_N}</span></h2><div class="in">${list.length?`<div class="tbl"><table class="t1 tt trt ptop"><thead><tr><th>Nr</th><th>Gwiazda</th><th>Klub</th><th>Potencjał</th><th>Pokonany</th></tr></thead><tbody>${list.map(i=>{const st=starInfo(i);return `<tr><td class="num">${i+1}.</td><td><b>${st.n}</b></td><td>${crest(st.club,1)}${esc(st.club)}</td><td class="num">${fmt(st.pot)}</td><td class="num">${W[i]>1?day(W[i]):''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Nie pokonałeś jeszcze żadnej gwiazdy. Pierwsza czeka na drabince.</p>'}</div></section>`;
+  }else{
+    const st=first<STARS_N?starInfo(first):null,ch=st?starChance(st):0,r=st?starRew(first):null;
+    const feat=st?`<div class="starc"><div class="idc-av"><div class="bigav pav">${ini(st.n)}</div><span class="note">gwiazda nr ${first+1}</span></div>
+      <div class="starb"><span class="note">Następny rywal</span><b>${st.n}</b><span class="stcl">${crest(st.club,1)}${esc(st.club)}</span>
+      <div class="vsbar"><span class="num">Ty ${fmt(P)}</span><div class="bar"><i style="width:${Math.round(P/(P+st.pot)*100)}%"></i></div><span class="num">${fmt(st.pot)} on</span></div>
+      <div class="rewg"><div class="kv"><span>Szansa na wygraną</span><b class="num">${Math.round(ch*100)}%</b></div><div class="kv"><span>Nagroda</span><b>+${r.pot} talentu i ${fmt(r.eur)} €${r.los?', '+pl(r.los,LOS)+' kart':''}</b></div></div></div>
+      <div class="stgo">${why?`<span class="tag">${why}</span>`:`<button class="btn big" data-act="stard" data-id="${first}">Wyzwij</button>`}<span class="note">${STARS_EN} energii</span></div></div>`:'<p class="empty">Pokonałeś wszystkie sto gwiazd. Drabinka ukończona.</p>';
+    body=`<section class="panel span"><h2>Drabinka gwiazd <span class="num">pokonane ${won} z ${STARS_N}</span></h2><div class="in">
+    <p class="lead">Sto gwiazd od najsłabszej do najmocniejszej. O wyniku decyduje Twój potencjał przeciw potencjałowi gwiazdy, a szansę widzisz przed pojedynkiem.</p>
+    ${feat}
+    ${L?`<div class="casres ${L.win?'win':'loss'}"><b>${L.win?'Wygrana':'Przegrana'}: ${esc(starInfo(L.i).n)}</b><span class="note">szansa wynosiła ${Math.round(L.ch*100)}%${L.win?' · '+esc(L.r):' · spróbuj jeszcze raz'}</span></div>`:''}
+    <h3 class="sec">Cała drabinka <span class="evnav">${Array.from({length:pages},(_,k)=>`<button class="btn ghost" data-act="starpg" data-id="${k}" aria-pressed="${k===pg}">${k*per+1}–${k*per+per}</button>`).join('')}</span></h3>
+    <div class="tbl"><table class="t1 tt trt ptop"><thead><tr><th>Nr</th><th>Gwiazda</th><th>Klub</th><th>Potencjał</th><th>Szansa</th><th>Nagroda</th><th></th></tr></thead><tbody>
+    ${Array.from({length:per},(_,k)=>starInfo(pg*per+k)).map(x=>{const w=W[x.i],c=starChance(x),rw=starRew(x.i);return `<tr class="${w?'done':can(x.i)?'rec':''}"><td class="num">${x.i+1}.</td><td><b>${x.n}</b>${(x.i+1)%10?'':' <span class="tag on">lider dziesiątki</span>'}</td><td>${crest(x.club,1)}${esc(x.club)}</td><td class="num">${fmt(x.pot)}</td><td class="num">${w?'':Math.round(c*100)+'%'}</td><td>+${rw.pot} talentu · ${fmt(rw.eur)} €${rw.los?' · '+pl(rw.los,LOS):''}</td><td>${w?'<span class="tag on">pokonany</span>':can(x.i)?(why?`<span class="tag">${why}</span>`:`<button class="btn" data-act="stard" data-id="${x.i}">Wyzwij</button>`):'<span class="tag">poza zasięgiem</span>'}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="note">W zasięgu są zawsze trzy kolejne niepokonane gwiazdy, więc możesz przeskoczyć najwyżej dwie. Każdą gwiazdę pokonujesz raz. Nagroda to talent i euro liczone od Twojej stawki w pracy, a co dziesiąta gwiazda, lider dziesiątki, dokłada losowania kart. Pojedynek kosztuje ${STARS_EN} energii, najwyżej ${STARS_DAY} dziennie. Gwiazdy i ich kluby są zmyślone.</p></div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
 }
 function drawSky(){
   const c=$('#skyline');if(!c||!c.getContext)return;
@@ -846,7 +867,7 @@ function vMiasto(){
     <div class="tbl"><table class="t1"><thead><tr><th>Praca</th><th>Wymagane um</th><th>Za punkt energii</th><th></th></tr></thead><tbody>
     ${JOBS.slice().reverse().map(j=>{const ok=U>=j.req;return `<tr class="${j.i===jobSel?'me':''}"><td>${j.n}</td><td class="num">${fmt(j.req)}</td><td class="num">${fmt(jobRate(j))} €</td><td>${j.i===jobSel?'<span class="tag on">wybrana</span>':ok?`<button class="btn ghost" data-act="job" data-id="${j.i}">Wybierz</button>`:'<span class="tag">zablokowana</span>'}</td></tr>`}).join('')}</tbody></table></div></div></section></div>`;
   }
-  if(cityTab==='gwiazdy')return `<div class="cols">${back}${starsView()}</div>`;
+  if(cityTab==='gwiazdy')return starsView(back);
   if(cityTab==='skaut'){cityTab=null;achTab='n';achCat='';goTab('osiagniecia');return vOsiagniecia()}
   if(cityTab==='dom')return propView(back);
   if(cityTab==='sklep')return `<div class="cols">${back}${shopPanel()}</div>`;
@@ -1297,7 +1318,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane

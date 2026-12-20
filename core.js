@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=13;
+const CORE_V=14;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -661,11 +661,17 @@ function giftClaim(t){ensureTrain();const g=GIFTS.find(x=>x.t===t),d=S.day.gift|
 const STARS_N=100,STARS_DAY=5,STARS_EN=10;
 function starInfo(i){return {i,n:FN[i%FN.length]+' '+LN[(i*7+Math.floor(i/FN.length)*5)%LN.length],club:KCARDS[(i*13)%KCARDS.length].n,pot:Math.round(500*Math.pow(1.105,i+1)/10)*10,rew:5+Math.floor(i/4)}}
 function starsWon(){return Object.keys(S.stars||{}).length}
+// Drabinka: w zasięgu są trzy kolejne niepokonane gwiazdy, żeby nie dało się od razu polować na najmocniejsze przy minimalnej szansie.
+const STARS_REACH=3;
+function starNext(){const W=S.stars||{};for(let i=0;i<STARS_N;i++)if(!W[i])return i;return STARS_N}
+function starRew(i){return {pot:5+Math.floor(i/4),eur:Math.round((10+i)*wage()/100)*100,los:(i+1)%10?0:3}}
 function starDuel(i){
   ensureTrain();if(!(i>=0&&i<STARS_N))return;const st=starInfo(i);if(S.stars&&S.stars[i])return toast('Tę gwiazdę już pokonałeś.');
+  const first=starNext();if(i<first||i>=first+STARS_REACH)return toast('Ta gwiazda jest poza zasięgiem. Najpierw pokonaj wcześniejsze, w zasięgu są trzy kolejne.');
   if((S.day.sd||0)>=STARS_DAY)return toast('Na dziś koniec pojedynków z gwiazdami. Wróć jutro.');if(energy()<STARS_EN)return toast('Za mało energii. Pojedynek kosztuje '+STARS_EN+'.');
-  S.en-=STARS_EN;S.day.sd=(S.day.sd||0)+1;const ch=Math.max(.03,Math.min(.97,share(potential(),st.pot)));
-  if(Math.random()<ch){(S.stars=S.stars||{})[i]=now();S.pot+=st.rew;toast('Wygrana! '+st.n+' pokonany. Talent +'+st.rew)}else toast(st.n+' był dziś lepszy. Szansa wynosiła '+Math.round(ch*100)+'%. Spróbuj jeszcze raz.');
+  S.en-=STARS_EN;S.day.sd=(S.day.sd||0)+1;const ch=Math.max(.03,Math.min(.97,share(potential(),st.pot))),win=Math.random()<ch,r=starRew(i),txt='talent +'+r.pot+', '+fmt(r.eur)+' €'+(r.los?', '+pl(r.los,LOS)+' kart':'');
+  if(win){(S.stars=S.stars||{})[i]=now();S.pot+=r.pot;S.eur+=r.eur;if(r.los)addDraw(r.los);toast('Wygrana! '+st.n+' pokonany. Nagroda: '+txt+'.')}else toast(st.n+' był dziś lepszy. Szansa wynosiła '+Math.round(ch*100)+'%. Spróbuj jeszcze raz.');
+  S.starLast={i,win,ch,r:win?txt:'',t:now()};
 }
 function duelPrize(r){return Math.round((4+r.lv)*wage()/10)*10}
 function duelPot(r){return Math.ceil(r.lv/3)}

@@ -909,9 +909,17 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .casres.win{border-left-color:var(--accent);background:rgba(147,217,125,.1)}.casres.win b{color:var(--accent)}.casres.loss{border-left-color:var(--bad)}.casres.loss b{color:var(--bad)}
 .stk{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}.stk .field input{width:190px}.stk .note b{color:var(--gold)}
 .kvl .kv b.up{color:var(--accent)}.kvl .kv b.dn{color:var(--bad)}
+.starc{display:grid;grid-template-columns:170px minmax(0,1fr) 200px;gap:20px;align-items:center;padding:14px;background:rgba(233,239,228,.05);border-left:3px solid var(--gold)}
+.starb{display:flex;flex-direction:column;gap:6px;min-width:0}.starb>b{font:900 34px/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.stcl{display:flex;align-items:center;color:var(--muted)}
+.vsbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px;margin:4px 0}.vsbar .bar{margin:0;background:rgba(217,82,63,.45)}
+.stgo{display:flex;flex-direction:column;align-items:center;gap:6px}.stgo .btn{min-width:170px}
+.trt tr.done td{color:var(--dim)}.trt tr.done b{color:var(--muted)}
+.sec .evnav .btn{padding:3px 8px;font:600 12.5px var(--body);letter-spacing:0;text-transform:none}
+@media(max-width:900px){.starc{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=22"></script>
-<script src="ui.js?v=29"></script>
+<script src="core.js?v=23"></script>
+<script src="ui.js?v=30"></script>
 </body>
 </html>
