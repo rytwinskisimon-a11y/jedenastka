@@ -1,5 +1,5 @@
 // Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
-let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='all',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={},coachAll=false,nkTab='z',evPg=0,evF='';const EV_PER=8;
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='um',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={},coachAll=false,nkTab='z',evPg=0,evF='';const EV_PER=8;
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function flag(code){
   const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
@@ -938,23 +938,30 @@ function vMiasto(){
   return `<div class="cols"><section class="panel span"><h2>Miasto</h2><div class="in"><canvas class="skyline" id="skyline" role="img" aria-label="Nocna panorama miasta ze stadionem"></canvas>
   <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[c[0]]}</svg><b>${c[1]}</b><span>${c[2]===1?'wkrótce':c[2]===2?'w wersji online':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
 }
+// Toplisty: ranking prawdziwych graczy z serwera. Menu kategorii z boku, w środku tabela.
+let TOP=null,topAt=0,topTry=0,topPos='';
+function topFetch(){if(Date.now()-topTry<15000)return;topTry=Date.now();setTimeout(()=>srv('topInfo'),0)}
+const TOPCAT=[['um','Najlepsi gracze','wszystkie um','UM łącznie',x=>x.um],['pot','Potencjał','siła na boisku','Potencjał',x=>x.pot],['val','Wartość rynkowa','wycena zawodnika','Wartość',x=>x.val],['g','Najwięcej goli','cała kariera','Gole',x=>x.g],['m','Najwięcej meczów','cała kariera','Mecze',x=>x.m]];
 function vToplisty(){
-  if(!S.club||!S.lg)return `<section class="panel" style="max-width:680px"><h2>Toplisty</h2><div class="in"><p class="note">Toplisty obejmują ligę, w której grasz. Załóż klub w zakładce Klub i liga, a pojawią się tutaj rankingi zawodników i klubów.</p></div></section>`;
-  ensureClub();const L=S.lg;L.t[0].s=strength();
-  const cats=[['all','Najlepszy gracz'],['BR','Najlepszy bramkarz'],['OBR','Najlepszy obrońca'],['POM','Najlepszy pomocnik'],['NAP','Najlepszy napastnik'],['gole','Najwięcej goli'],['klub','Najsilniejszy klub']];
-  const tabs=`<div class="seg span" role="group" aria-label="Ranking">${cats.map(c=>`<button class="btn ghost" data-act="toptab" data-id="${c[0]}" aria-pressed="${topTab===c[0]}">${c[1]}</button>`).join('')}</div>`,title=(cats.find(c=>c[0]===topTab)||cats[0])[1];
+  if(!TOP||Date.now()-topAt>60000)topFetch();
+  if(!TOPCAT.some(c=>c[0]===topTab)&&topTab!=='klub')topTab='um';
+  const rows=(TOP&&TOP.rows||[]).filter(r=>r&&POS[r.pos]),num=v=>+v||0,clubs=rows.filter(r=>r.club).sort((a,b)=>num(b.cs)-num(a.cs)),me=rows.find(r=>r.me);
+  const place=c=>{const a=rows.slice().sort((x,y)=>num(c[4](y))-num(c[4](x)));return a.findIndex(r=>r.me)+1};
+  const menu=`<section class="panel"><h2>Toplisty</h2><nav class="vmenu" aria-label="Ranking">${TOPCAT.map(c=>`<button type="button" data-act="toptab" data-id="${c[0]}" aria-pressed="${topTab===c[0]}"><span>${c[1]}</span><small>${c[2]}</small></button>`).join('')}<button type="button" data-act="toptab" data-id="klub" aria-pressed="${topTab==='klub'}"><span>Kluby graczy</span><small>${TOP?clubs.length:''}</small></button></nav></section>
+  <section class="panel"><h2>Twoje miejsca</h2><div class="in pside">${me?`<div class="kvl">${TOPCAT.map(c=>`<div class="kv"><span>${c[1]}</span><b class="num">${(c[0]==='g'||c[0]==='m')&&!num(c[4](me))?'jeszcze brak':place(c)+'. z '+rows.length}</b></div>`).join('')}</div>`:`<p class="note">${TOP?'Twoje miejsce pojawi się po pierwszej akcji w grze.':'Wczytuję ranking.'}</p>`}<p class="note">W rankingu są tylko prawdziwi gracze. Odświeża się co minutę.</p></div></section>`;
   let body;
-  if(topTab==='klub'){
-    const cl=L.t.map((t,i)=>({t,i})).sort((a,b)=>b.t.s-a.t.s);
-    body=`<div class="tbl"><table><thead><tr><th>#</th><th>Klub</th><th>Siła</th><th>Punkty w lidze</th></tr></thead><tbody>${cl.map((x,n)=>`<tr class="${x.i?'':'me'}"><td class="num">${n+1}</td><td>${x.i?`<button class="lnk" data-act="club" data-id="${x.i}">${esc(x.t.n)}</button>`:esc(x.t.n)}</td><td class="num">${f1(x.t.s)}</td><td class="num">${x.t.p}</td></tr>`).join('')}</tbody></table></div>`;
+  if(!TOP)body=`<section class="panel span"><h2>Ranking</h2><div class="in"><p class="empty">Wczytuję ranking z serwera.</p></div></section>`;
+  else if(topTab==='klub'){
+    body=`<section class="panel span"><h2>Kluby graczy <span class="num">${clubs.length}</span></h2><div class="in">${clubs.length?`<div class="tbl"><table class="t1 tt trt ptop"><thead><tr><th>Miejsce</th><th>Klub</th><th>Właściciel</th><th>Liga</th><th>Siła drużyny</th></tr></thead><tbody>${clubs.map((r,i)=>`<tr class="${r.me?'rec':''}"><td class="num">${i+1}.</td><td><b>${esc(r.club)}</b></td><td>${flag(r.nat)} ${esc(r.n)}</td><td class="num">${r.lg?r.lg+'. liga':''}</td><td class="num"><b>${f1(num(r.cs))}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Żaden gracz nie założył jeszcze klubu. Swój założysz w zakładce Klub.</p>'}</div></section>`;
   }else{
-    let all=[];for(let ci=0;ci<L.t.length;ci++)squad(ci).forEach((q,i)=>{const d=q.me?null:profData(ci,i);all.push({ci,i,q,g:(L.sc||{})[ci+':'+q.n]||0,um:q.me?um():d.um,pot:q.me?potential():d.pot})});
-    if(POS[topTab])all=all.filter(x=>x.q.pos===topTab);
-    if(topTab==='gole')all=all.filter(x=>x.g>0).sort((a,b)=>b.g-a.g);else all.sort((a,b)=>b.pot-a.pot);
-    const mine=all.findIndex(x=>x.q.me),top=all.slice(0,20),row=(x,n)=>`<tr class="${x.q.me?'me':''}"><td class="num">${n+1}</td><td>${plink(x.ci,x.i,x.q.n,x.q.me)}</td><td class="num">${x.ci?`<button class="lnk" data-act="club" data-id="${x.ci}">${esc(L.t[x.ci].n)}</button>`:esc(L.t[0].n)}</td><td class="num">${POS[x.q.pos].n}</td><td class="num">${topTab==='gole'?x.g:fmt(x.um)}</td><td class="num">${fmt(x.pot)}</td></tr>`;
-    body=all.length?`<div class="tbl"><table><thead><tr><th>#</th><th>Zawodnik</th><th>Klub</th><th>Pozycja</th><th>${topTab==='gole'?'Gole w sezonie':'Umiejętności'}</th><th>Potencjał</th></tr></thead><tbody>${top.map(row).join('')}${mine>=20?row(all[mine],mine):''}</tbody></table></div><p class="note">${mine<0?(topTab==='gole'?'Nie masz jeszcze gola w tym sezonie.':'Grasz na innej pozycji, więc nie ma Cię w tym rankingu.'):'Twoje miejsce: '+(mine+1)+' z '+all.length+'.'}</p>`:'<p class="note">W tym sezonie nie padł jeszcze żaden gol.</p>';
+    const c=TOPCAT.find(x=>x[0]===topTab),val=r=>num(c[4](r)),all=rows.filter(r=>!topPos||r.pos===topPos).filter(r=>(topTab!=='g'&&topTab!=='m')||val(r)>0).sort((a,b)=>val(b)-val(a)||num(b.um)-num(a.um)),mine=all.findIndex(r=>r.me),show=v=>topTab==='val'?short(v)+' €':fmt(v);
+    const row=(r,i)=>`<tr class="${r.me?'rec':''}"><td class="num">${i+1}.</td><td>${flag(r.nat)} <b>${esc(r.n)}</b></td><td>${r.club?esc(r.club):'bez klubu'}</td><td class="num">${POS[r.pos].n}</td>${topTab==='um'?'':`<td class="num">${fmt(num(r.um))}</td>`}<td class="num"><b>${show(val(r))}</b></td></tr>`;
+    const chips=`<div class="seg" role="group" aria-label="Pozycja">${[['','Wszyscy'],['BR','Bramkarze'],['OBR','Obrońcy'],['POM','Pomocnicy'],['NAP','Napastnicy']].map(p=>`<button class="btn ghost" type="button" data-act="toppos" data-id="${p[0]}" aria-pressed="${topPos===p[0]}">${p[1]}</button>`).join('')}</div>`;
+    body=`<section class="panel span"><h2>${c[1]} <span class="num">${all.length} ${all.length===1?'gracz':'graczy'}</span></h2><div class="in">${chips}
+    ${all.length?`<div class="tbl"><table class="t1 tt trt ptop"><thead><tr><th>Miejsce</th><th>Zawodnik</th><th>Klub</th><th>Pozycja</th>${topTab==='um'?'':'<th>UM łącznie</th>'}<th>${c[3]}</th></tr></thead><tbody>${all.slice(0,50).map(row).join('')}${mine>=50?row(all[mine],mine):''}</tbody></table></div>`:`<p class="empty">${topTab==='g'?'Nikt jeszcze nie strzelił gola w meczu.':topTab==='m'?'Nikt jeszcze nie rozegrał meczu.':'Na tej pozycji nie ma jeszcze żadnego gracza.'}</p>`}
+    ${rows.length<5?'<p class="note">Graczy jest na razie niewielu, więc ranking jest krótki. Każde nowe konto pojawia się tu od razu po stworzeniu piłkarza.</p>':''}</div></section>`;
   }
-  return `<div class="cols">${tabs}<section class="panel span"><h2>${title} <span class="sub">${L.level}. liga, sezon ${L.season}</span></h2><div class="in">${body}<p class="note">Ranking obejmuje ${L.t.length*11} zawodników i ${L.t.length} klubów Twojej ligi i odświeża się na bieżąco. Rankingi wszystkich graczy, najbogatszych klubów i największych pensji dojdą w wersji online.</p></div></section></div>`;
+  return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
 function vKlub(){
   if(!S.club){
@@ -1198,7 +1205,7 @@ function typing(){const a=document.activeElement;return !!(a&&a.closest&&a.close
 function applyState(r,quiet){
   const had=!!S,wasLive=had&&S.match&&!S.match.done;S=r.state||null;
   if(!S)return showCreate();
-  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}
+  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}
   if(fx.ld)lastDraw=fx.ld.map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
   if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;
   if(fx.kLast){kLast=fx.kLast.map(x=>({c:KCARDS.find(c=>c.no===x.c),isNew:!!x.n})).filter(x=>x.c);kSel=fx.kSel}
@@ -1246,7 +1253,7 @@ function authErr(e){
   if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
   return 'Nie udało się. Spróbuj ponownie.';
 }
-function showAuth(msg){S=null;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
+function showAuth(msg){S=null;TOP=null;topTry=0;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.70';
@@ -1338,7 +1345,7 @@ async function enter(){
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
 const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
-  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobManual&&jobSel>=0&&um()>=JOBS[jobSel].req?jobSel:bestJob(),stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);

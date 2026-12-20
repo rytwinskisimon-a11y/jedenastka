@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=15;
+const CORE_V=16;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -737,16 +737,22 @@ function pvpClaim(d){
   toast('Ranking pojedynków, miejsce '+d.rank+': '+pl(r.los,LOS)+(r.los===1?' karty':' kart')+' i +'+r.pot+' talentu.');return {};
 }
 // Wejście dla serwera: działania, do których potrzebne są dane innych graczy. Te dane podaje wyłącznie serwer, nigdy przeglądarka.
+// Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
+function pubCard(){
+  const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn();
+  return {pos:S.pos,nat:S.nat,um:um(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null};
+}
 function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.nav=null;
   if(op==='weeks')return {wk:pvpWeek(0),prev:pvpWeek(-1)};
   if(op==='pub'){const set=duelSet(data&&data.lv,data&&data.dset);return {pow:setPow(set),cnt:set.length}}
   if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
+  if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();advance();
   const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
-  return {ok:true,state:S,view:pub(),toasts:OUT.toasts,nav:null,fx:{},changed:true,rec:r};
+  return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true,rec:r};
 }
 function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosztuje '+fmt(c)+' €.');S.eur-=c;S.camps++;S.pot+=25;toast('Talent +25')}
 function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));S.en-=n;S.eur+=p;S.sk.produkcja+=n;S.day.wk=(S.day.wk||0)+p;S.day.wkE=(S.day.wkE||0)+n;S.earned=(S.earned||0)+p;toast(j.n+': wypłata '+fmt(p)+' €, Produkcja +'+n)}
@@ -1122,7 +1128,7 @@ function serve(state,act,args,t){
     const n=cleanName(args[0],2);if(n===null)return fail('Imię i nazwisko: od 2 do 24 znaków, litery, cyfry, spacja, kropka, myślnik.');
     if(!own(POS,args[1])||!own(NAT,args[2]))return fail('Wybierz pozycję i reprezentację.');
     newPlayer(n,args[1],args[2]);ensureCareer();ensureClub();trSeed();checkAch(true);toast('Witaj w grze. Startowy talent: '+S.pot);
-    return {ok:true,state:S,view:pub(),toasts:OUT.toasts,nav:null,fx:{},changed:true};
+    return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true};
   }
   if(!state)return {ok:true,state:null,view:null,toasts:[],nav:null,fx:{},changed:false};
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();
@@ -1139,6 +1145,6 @@ function serve(state,act,args,t){
   if(!sane())return fail('Akcja dała nieprawidłowy stan gry i została cofnięta.');
   const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
   if(act==='draw'||act==='reroll')fx.ld=S.ld||[];
-  return {ok:true,state:S,view:pub(),toasts:OUT.toasts,nav:OUT.nav,fx,changed:!!ch};
+  return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:OUT.nav,fx,changed:!!ch};
 }
 if(typeof globalThis.JEDENASTKA_SERVER==='object'&&globalThis.JEDENASTKA_SERVER)Object.assign(globalThis.JEDENASTKA_SERVER,{serve,pvp:pvpServe,CORE_V});

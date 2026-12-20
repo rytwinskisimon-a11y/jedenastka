@@ -2,6 +2,12 @@
  {
   "d": "20.12.2026",
   "k": "new",
+  "t": "Toplisty tylko z prawdziwymi graczami",
+  "x": "Ranking pokazuje wyłącznie konta graczy: wszystkie um, potencjał, wartość, gole, mecze i kluby. Nie trzeba mieć klubu, żeby go zobaczyć."
+ },
+ {
+  "d": "20.12.2026",
+  "k": "new",
   "t": "Praca w nowym wyglądzie",
   "x": "Kalkulator wypłaty przed wyjściem do pracy, podgląd następnej oferty i licznik dzisiejszych zarobków."
  },

@@ -55,10 +55,27 @@ async function pvpInfo(uid: string, now: number): Promise<any> {
     hist: (hs.data ?? []).map((h: any) => ({ mine: h.a === uid, n: h.a === uid ? h.d_name : h.a_name, win: h.win, pa: h.pts_a, pd: h.pts_d, rounds: h.rounds, at: h.at })),
   };
 }
+// Ranking graczy. Czyta wizytówki (kolumna pub), a nie całe stany gry. Wynik trzyma w pamięci przez pół minuty.
+// Starszym kontom, które nie mają jeszcze wizytówki, dopisuje ją przy okazji.
+let topCache: { at: number; rows: any[] } | null = null;
+async function topInfo(uid: string, now: number): Promise<any> {
+  if (!topCache || Date.now() - topCache.at > 30_000) {
+    const { data: old, error: e0 } = await admin.from("players").select("user_id,state").is("pub", null).limit(20);
+    if (e0) throw e0;
+    for (const o of old ?? []) {
+      const c = G.pvp("card", o.state, null, now);
+      if (c && c.ok) await admin.from("players").update({ pub: c.card }).eq("user_id", o.user_id).is("pub", null);
+    }
+    const { data, error } = await admin.rpc("top_players", { p_limit: 300 });
+    if (error) throw error;
+    topCache = { at: Date.now(), rows: (data ?? []).map((p: any) => ({ id: p.user_id, n: p.name, ...(p.pub ?? {}) })) };
+  }
+  return { rows: topCache.rows.map((r: any) => (r.id === uid ? { ...r, me: 1 } : r)), at: topCache.at };
+}
 // Zapis stanu gracza z kontrolą wersji. Zwraca false, gdy w międzyczasie zapis zmienił się gdzie indziej.
-async function saveRow(uid: string, row: { rev: number }, state: unknown, now: number) {
+async function saveRow(uid: string, row: { rev: number }, state: unknown, now: number, card?: unknown) {
   const { data, error } = await admin.from("players")
-    .update({ state, rev: row.rev + 1, updated_at: new Date(now).toISOString() })
+    .update({ state, rev: row.rev + 1, updated_at: new Date(now).toISOString(), ...(card ? { pub: card } : {}) })
     .eq("user_id", uid).eq("rev", row.rev).select("rev");
   if (error) throw error;
   return !!(data && data.length);
@@ -88,7 +105,7 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
       r = G.pvp("claim", row.state, { wk: W.prev, rank: i + 1, pts: i < 0 ? 0 : Number(prev![i].pts) }, now);
     }
     if (!r.ok) return { ok: false, err: r.err, now };
-    if (!(await saveRow(uid, row, r.state, now))) continue;
+    if (!(await saveRow(uid, row, r.state, now, r.card))) continue;
     if (act === "pvp") {
       const { error: e3 } = await admin.from("duels").insert({ wk: r.rec.wk, a: uid, d: opp.id, a_name: row.name, d_name: opp.name, win: r.rec.win, pts_a: r.rec.pa, pts_d: r.rec.pd, rounds: r.rec.rounds });
       if (e3) console.error("duels insert", e3);
@@ -120,8 +137,8 @@ Deno.serve(async (req: Request) => {
       return json(out, out.ok || out.now ? 200 : 409);
     }
     // Lista graczy, ranking i historia pojedynków: zwykłe odświeżenie stanu plus dane o pojedynkach
-    const wantPvp = act === "pvpInfo";
-    if (wantPvp) act = "sync";
+    const wantPvp = act === "pvpInfo", wantTop = act === "topInfo";
+    if (wantPvp || wantTop) act = "sync";
 
     // Zapis ma numer wersji (rev). Jeśli w trakcie akcji ktoś inny zmienił zapis (druga karta, drugie urządzenie),
     // zapis się nie uda i akcja liczy się od nowa na świeżym stanie. Dzięki temu dwie akcje naraz nie wydadzą tych samych euro.
@@ -133,7 +150,7 @@ Deno.serve(async (req: Request) => {
       if (!r.ok) return json({ ok: false, err: r.err, now });
       if (r.changed && r.state) {
         if (!row) {
-          const { error: insertError } = await admin.from("players").insert({ user_id: uid, name: r.state.name, state: r.state, rev: 1 });
+          const { error: insertError } = await admin.from("players").insert({ user_id: uid, name: r.state.name, state: r.state, rev: 1, pub: r.card ?? null });
           if (insertError) {
             if (insertError.code === "23505" && /players_name_key/.test(insertError.message ?? "")) {
               return json({ ok: false, err: "Ta nazwa piłkarza jest już zajęta. Wybierz inną.", now });
@@ -143,13 +160,13 @@ Deno.serve(async (req: Request) => {
           }
         } else {
           const { data: saved, error: saveError } = await admin.from("players")
-            .update({ state: r.state, rev: row.rev + 1, updated_at: new Date(now).toISOString() })
+            .update({ state: r.state, rev: row.rev + 1, updated_at: new Date(now).toISOString(), ...(r.card ? { pub: r.card } : {}) })
             .eq("user_id", uid).eq("rev", row.rev).select("rev");
           if (saveError) throw saveError;
           if (!saved || !saved.length) continue;
         }
       }
-      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}) });
+      return json({ ok: true, state: r.view, toasts: r.toasts, nav: r.nav, fx: r.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}) });
     }
     return json({ ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() }, 409);
   } catch (e) {
