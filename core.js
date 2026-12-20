@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=8;
+const CORE_V=9;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -175,8 +175,11 @@ function tire(x){form();S.form=Math.max(0,Math.min(100,S.form-x))}
 function ensureTrain(){if(!S.quests)S.quests={};fixJob();ensureKit();if(!S.cards)S.cards={};if(!S.fab)S.fab={lv:1,at:now()};if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
 function bestKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]/S.sk[b]-w[a]/S.sk[a])[0]}
 function weakest(){return Object.keys(POS[S.pos].w).sort((a,b)=>S.sk[a]-S.sk[b])[0]}
-function rewEur(){return Math.round(3000*(1+S.sk.produkcja/300)/100)*100}
-function jobRate(j){return Math.round(j.ppm*(1+S.sk.produkcja/300))}
+function rewEur(){return Math.round(50*wage()/100)*100}
+// Produkcja podnosi stawki coraz wolniej i najwyżej dwukrotnie. Bez tej granicy zarobki rosły z każdym dniem pracy
+// i po miesiącu euro przestawało mieć znaczenie przy cenach trenerów, łatek czy domów.
+function prodMult(){const p=S.sk.produkcja||0;return 1+p/(p+20000)}
+function jobRate(j){return Math.round(j.ppm*prodMult())}
 function bestJob(){const u=um();let b=0;for(const j of JOBS)if(u>=j.req)b=j.i;return b}
 function fixJob(){const J=S.job;if(J){S.eur+=J.pay!=null?J.pay:({ulotki:400,juniorzy:2000,reklama:6000}[J.id]||400);S.job=null}}
 function house(){return HOUSES[S.house||0]}
@@ -233,7 +236,8 @@ function teammates(){
   return slots.map((pos,i)=>i===mine?{n:S.name,pos,r:potential(),me:1}:{n:genName(r,used),pos,r:S.club.q*(.92+r()*.16)});
 }
 function squadCost(){return Math.round(S.club.q*15/PU)*10}
-function campCost(){return Math.round(8000*(1+.5*S.camps))}
+// Każdy kolejny obóz jest o 20% droższy od poprzedniego, żeby talentu nie dało się kupować bez końca
+function campCost(){return Math.round(8000*Math.pow(1.2,S.camps||0)/100)*100}
 function poisson(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function sorted(){return S.lg.t.map((t,i)=>({...t,i})).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
 function newLeague(name,level,season,titles){
@@ -344,7 +348,7 @@ const BUY_MAX=5,CARD={um:.5,pot:1,en:30,eur:50,los:.6,one:{um:.25,en:10,eur:20},
 function wage(){return jobRate(JOBS[bestJob()])}
 // Sponsor zawodnika: kontrakt na 7 dni, cała kwota od razu. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
 // Kwota to równowartość określonej liczby energii przepracowanej w najlepszej dostępnej pracy, więc rośnie razem z graczem.
-const PSP=[['Warzywniak Burak',250,150,'#8a2346'],['Myjnia Bąbel',2000,250,'#2a7fb8'],['Meble Sęk',10000,400,'#8a5a2b'],['Radio Trybuna',50000,600,'#c7462e'],['Napoje Źródło',200000,800,'#1f8a70'],['Bank Skarbonka',1000000,1000,'#b8860b'],['Linie Bocian',3000000,1200,'#3d4fb8']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3]})),PSP_DAYS=7;
+const PSP=[['Warzywniak Burak',250,200,'#8a2346'],['Myjnia Bąbel',2000,240,'#2a7fb8'],['Meble Sęk',10000,280,'#8a5a2b'],['Radio Trybuna',50000,330,'#c7462e'],['Napoje Źródło',200000,380,'#1f8a70'],['Bank Skarbonka',1000000,430,'#b8860b'],['Linie Bocian',3000000,480,'#3d4fb8']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3]})),PSP_DAYS=7;
 function pspVal(i){return Math.round(PSP[i].k*wage()/100)*100}
 function pspOn(){return S.psp&&now()<S.psp.until?S.psp:null}
 function pspSign(i){
@@ -493,7 +497,7 @@ function bankOut(x){
   S.eur+=x;S.bank={amt:b-x,at:now()};toast('Wypłacono '+fmt(x)+' €');
 }
 function bankDaily(){return (now()-S.bank.at)/864e5<BANK_DAYS?Math.floor(S.bank.amt*BANK_RATE):0}
-function fabRate(){return Math.round((200+S.sk.produkcja*5)*(1+.25*(S.fab.lv-1)))}
+function fabRate(){return Math.round(Math.max(100,wage()*.7)*(1+.25*(S.fab.lv-1)))}
 function fabStock(){return Math.floor(fabRate()*Math.min(8,(now()-S.fab.at)/36e5))}
 function fabCollect(){const x=fabStock();if(x<1)return toast('Magazyn jest pusty.');S.eur+=x;S.fab.at=now();toast('Odebrano '+fmt(x)+' €')}
 function fabCost(){return 4000*S.fab.lv*S.fab.lv}
@@ -780,7 +784,7 @@ function profData(ci,i){
   let tot=0;for(const k in SK){if(k!=='produkcja'){sk[k]=w[k]?.8+r()*.4:k==='kondycja'?.5+r()*.4:.05+r()*.2;tot+=sk[k]}}
   const pot=Math.max(1,Math.round(p.r)),u0=pot/(2*(.72+r()*.26));for(const k in sk)sk[k]=Math.max(1,Math.round(sk[k]/tot*u0));
   const um=Object.values(sk).reduce((a,b)=>a+b,0);
-  return {p,club:c.n,ci,sk,um,pot,age:18+Math.floor(r()*16),nat:r()<.7?'PL':keys[Math.floor(r()*keys.length)],val:Math.round((um*150+pot*400)/100)*100,goals:(S.lg.sc||{})[ci+':'+p.n]||0};
+  return {p,club:c.n,ci,sk,um,pot,age:18+Math.floor(r()*16),nat:r()<.7?'PL':keys[Math.floor(r()*keys.length)],val:Math.round((um*150+pot*400)/100)*100,goals:(S.lg.sc||{})[ci+':'+p.n]||0,sp:(o=>o&&r()<.75?o.i:-1)(PSP.filter(o=>um>=o.req).pop())};
 }
 const CUP=[{n:'1/8 finału',club:'Wicher Zarzecze',f:.7},{n:'Ćwierćfinał',club:'Metalik Brzeźno',f:1},{n:'Półfinał',club:'Korona Dąbrówka',f:1.5},{n:'Finał',club:'Olimp Stołeczny',f:2.2}],SPAR_MAX=3;
 function lgAvg(){const t=S.lg.t;let s=0;for(let i=1;i<t.length;i++)s+=t[i].s;return s/(t.length-1)}
