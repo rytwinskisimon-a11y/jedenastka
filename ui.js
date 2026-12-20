@@ -35,13 +35,43 @@ const ICON={
   rynek:'<path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2.4"/>'};
 const CREATE_HTML=document.querySelector('#view').innerHTML;
 const $=s=>document.querySelector(s);
-function manuView(){
-  const n=nici(),worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean);
-  return `<section class="panel span"><h2>Manufaktura <span class="num">${fmt(n)} nici</span></h2><div class="in">
-  <p class="note">W manufakturze przeszywasz sprzęt na miarę. Każde przeszycie podnosi bonus przedmiotu o ${MQ_STEP}%, najwyżej do +${MQ_STEP*MQ_MAX}%, więc Twój przedmiot jest lepszy niż ten sam ze sklepu. Przeszycie zostaje przy tym konkretnym przedmiocie, a nowo kupiony zaczyna od zera. Sprzętu legendy nie da się przeszyć.</p>
-  <div class="kvs"><div class="kv"><span>Nici w magazynie</span><b class="num">${fmt(n)} / ${fmt(niciCap())}</b></div><div class="kv"><span>Fabryka przędzie</span><b class="num">${niciRate()} nici / godz.</b></div></div>
-  <div class="row"><div class="grow"><b>Paczka ${NICI_PACK} nici</b><div class="note">dziś jeszcze ${NICI_BUY-(S.day.nici||0)} z ${NICI_BUY} · wyższy poziom fabryki przędzie szybciej</div></div><button class="btn ghost" data-act="buyNici" ${(S.day.nici||0)>=NICI_BUY?'disabled':''}>Kup za ${fmt(niciPrice())} €</button></div>
-  ${worn.length?`<div>${worn.map(it=>{const l=mqLv(it),c=sewCost(it),mx=l>=MQ_MAX;return `<div class="row">${itemIcon(it)}<div class="grow"><b>${it.n}</b> <span class="tag ${l?'on':''}">${l?'przeszyte +'+l*MQ_STEP+'%':'ze sklepu'}</span><div class="note">${it.x?'sprzęt legendy, nie wymaga szycia':'teraz +'+fmt(itemB(it))+' um'+(mx?'':' · po przeszyciu +'+fmt(Math.round(it.b*(1+(l+1)*MQ_STEP/100)))+' um · koszt: '+fmt(c.n)+' nici i '+fmt(c.eur)+' €')}</div></div>${it.x?'':mx?'<span class="tag on">maksimum</span>':`<button class="btn" data-act="sew" data-id="${it.id}" ${n>=c.n&&S.eur>=c.eur?'':'disabled'}>Przeszyj</button>`}</div>`}).join('')}</div>`:'<p class="note">Najpierw załóż sprzęt w Szatni. Przeszywa się przedmioty, które masz na sobie.</p>'}</div></section>`;
+// Fabryka łatek: menu z boku, a w środku szycie, gotowe łatki albo magazyn i rozbudowa
+let fabTab='a',fabAll=false,ptPick={};
+function patchIcon(t,big){const a=TCOL[t]||'#8a8f96',b=KIT2[t]||'#20262b';return `<svg class="iico${big?' big':''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v12c0 9-6 14-14 17C12 34 6 29 6 20V8z" fill="${a}" stroke="rgba(0,0,0,.45)"/><path d="M20 7.500 30 11v9c0 6.500-4 10.500-10 12.800C14 30.500 10 26.500 10 20v-9z" fill="none" stroke="${b}" stroke-width="1.600" stroke-dasharray="2.600 2"/><text x="20" y="24.500" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="2.400" paint-order="stroke">${t+1}</text></svg>`}
+function ptDur(ms){const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' godz.'+(m%60?' '+m%60+' min':'')}
+function fabView(back){
+  ensureTrain();const P=S.pt||{cur:null,list:[]},n=nici(),U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),cur=P.cur,free=P.list.filter(p=>!p.on).length;
+  const menu=`<section class="panel"><h2>Fabryka łatek</h2><nav class="vmenu" aria-label="Fabryka">${[['a','Aktualnie szyte',cur?'trwa':'nic'],['s','Szyj łatkę',''],['m','Moje łatki',P.list.length?P.list.length+(free?' · wolne '+free:''):'0'],['r','Magazyn i rozbudowa','poziom '+S.fab.lv]].map(t=>`<button type="button" data-act="fabtab" data-id="${t[0]}" aria-pressed="${fabTab===t[0]}"><span>${t[1]}</span><small>${t[2]}</small></button>`).join('')}</nav></section>
+  <section class="panel"><h2>Nici <span class="num">${fmt(n)} / ${fmt(niciCap())}</span></h2><div class="in"><div class="bar"><i style="width:${Math.min(100,n/niciCap()*100)}%"></i></div><p class="note">Fabryka przędzie ${niciRate()} nici na godzinę, także gdy nie grasz.</p><button class="btn ghost" data-act="buyNici" ${(S.day.nici||0)>=NICI_BUY?'disabled':''}>Kup ${NICI_PACK} nici za ${fmt(niciPrice())} €</button><p class="note">Dziś jeszcze ${NICI_BUY-(S.day.nici||0)} z ${NICI_BUY} paczek.</p></div></section>`;
+  const now1=cur?`<div class="row ptnow">${patchIcon(cur.t,1)}<div class="grow"><b>Łatka klasy ${TNAME[cur.t]}</b> <span class="note">+${fmt(ptB(cur.t))} um · <span id="pt-left"></span></span><div class="bar"><i id="pt-bar" data-ms="${ptCost(cur.t).ms}"></i></div></div></div>`:`<p class="empty">Obecnie nie szyjesz żadnej łatki.</p>`;
+  let body;
+  if(fabTab==='s'){
+    const best=Math.min(top,2*S.fab.lv+1),list=TIERS.map((_,t)=>t).filter(t=>fabAll||(t<=best+1&&t>=best-4)).reverse();
+    body=`<section class="panel span"><h2>Szyj łatkę <span>${cur?'szyjesz teraz łatkę klasy '+TNAME[cur.t]:'jedna łatka naraz'}</span></h2><div class="in">
+    <div class="seg"><button class="btn ghost" data-act="faball" aria-pressed="${!fabAll}">Klasy dla mnie</button><button class="btn ghost" data-act="faball" aria-pressed="${fabAll}">Wszystkie klasy</button></div>
+    <div class="shoplist">${list.map(t=>{const c=ptCost(t),have=colCount(c.col),why=cur?'Szyjesz inną':U<TIERS[t]?'Brakuje um':S.fab.lv<ptFabNeed(t)?'Rozbuduj fabrykę':have<c.n?'Brakuje kart':n<c.nici?'Brakuje nici':S.eur<c.eur?'Brakuje euro':'',lock=U<TIERS[t]||S.fab.lv<ptFabNeed(t);
+      return `<div class="shoprow ptrow ${lock?'lock':''}">${patchIcon(t,1)}<div class="grow"><b>Łatka klasy ${TNAME[t]}</b><span class="note">Wymaga: ${fmt(TIERS[t])} um z treningu · fabryka na poziomie ${ptFabNeed(t)}</span></div><div class="sc"><span class="note">Dodaje do przedmiotu</span><b>+${fmt(ptB(t))} um</b><span class="note">szycie trwa ${ptDur(c.ms)}</span></div><div class="sc"><span class="note">Koszt</span><b><i class="dot" style="--cc:${COLS[c.col].c}"></i>${pl(c.n,KARTN)} · ${COLS[c.col].n}</b><span class="note">${fmt(c.nici)} nici · ${fmt(c.eur)} €</span></div>${why?`<span class="tag">${why}</span>`:`<button class="btn" data-act="ptSew" data-id="${t}">Szyj</button>`}</div>`}).join('')}</div>
+    <p class="note">Łatka dodaje stałą liczbę um do przedmiotu, do którego ją przyszyjesz, czyli do tej samej umiejętności, którą daje przedmiot. Łatka danej klasy to połowa bonusu przedmiotu tej samej klasy. Karty biorą się z Twojej kolekcji, tak jak przy zakupie sprzętu: najpierw znikają zwykłe karty, których masz najwięcej.</p></div></section>`;
+  }else if(fabTab==='m'){
+    const can=S.inv.map(id=>ITEM[id]).filter(it=>it&&!it.x&&!ptOf(it.id)).sort((a,b)=>(S.items[b.slot]===b.id)-(S.items[a.slot]===a.id)||b.b-a.b);
+    body=`<section class="panel span"><h2>Moje łatki <span class="num">${P.list.length} / ${PT_MAX}</span></h2><div class="in">
+    ${P.list.length?`<div class="shoplist">${P.list.slice().sort((a,b)=>b.t-a.t).map(p=>{const it=p.on&&ITEM[p.on];return `<div class="shoprow ptrow">${patchIcon(p.t,1)}<div class="grow"><b>Łatka klasy ${TNAME[p.t]}</b><span class="note">+${fmt(ptB(p.t))} um do przedmiotu</span></div><div class="sc"><span class="note">Stan</span><b>${it?'przyszyta: '+it.n:'wolna'}</b>${it?`<span class="note">${S.items[it.slot]===it.id?'przedmiot jest założony':'przedmiot leży w Szatni'}</span>`:''}</div>${it?`<div class="sc"><span class="note">Odprucie</span><b>${fmt(ptOffCost(p.t))} nici</b></div><button class="btn ghost" data-act="ptOff" data-id="${p.id}" ${n>=ptOffCost(p.t)?'':'disabled'}>Odpruj</button>`:can.length?`<div class="sc"><label class="field">Przyszyj do<select id="f-pt-${p.id}" data-pt="${p.id}">${can.map(x=>`<option value="${x.id}" ${ptPick[p.id]===x.id?'selected':''}>${x.n}${S.items[x.slot]===x.id?' (założone)':''}</option>`).join('')}</select></label></div><button class="btn" data-act="ptOn" data-id="${p.id}">Przyszyj</button>`:`<div class="sc"><span class="note">Brak wolnego przedmiotu</span><b>każdy mieści jedną łatkę</b></div><span class="tag">czeka</span>`}</div>`}).join('')}</div>`:`<p class="empty">Nie masz jeszcze żadnej łatki. Uszyj pierwszą w „Szyj łatkę”.</p>`}
+    <p class="note">Każdy przedmiot ze sklepu mieści jedną łatkę. Sprzętu legendy nie da się łatać. Odprucie kosztuje nici, a łatka wraca tutaj i możesz ją przyszyć do innego przedmiotu.</p></div></section>`;
+  }else if(fabTab==='r'){
+    const st=fabStock(),cap=fabRate()*8,mx=Math.min(TIERS.length-1,2*S.fab.lv+1);
+    body=`<section class="panel span"><h2>Magazyn i rozbudowa <span>poziom ${S.fab.lv} z 10</span></h2><div class="in">
+    <div class="rewg"><div class="kv"><span>Zarobek fabryki</span><b class="num">${fmt(fabRate())} € / godz.</b></div><div class="kv"><span>Magazyn</span><b class="num">${fmt(st)} / ${fmt(cap)} €</b></div><div class="kv"><span>Nici</span><b class="num">${niciRate()} / godz.</b></div><div class="kv"><span>Najlepsza łatka</span><b>klasa ${TNAME[mx]} (${mx+1})</b></div></div>
+    <div class="bar"><i style="width:${Math.min(100,st/cap*100)}%"></i></div>
+    <div><div class="row"><div class="grow"><span class="note">Magazyn mieści 8 godzin zarobku. Pełny przestaje rosnąć.</span></div><button class="btn" data-act="fabCollect" ${st?'':'disabled'}>Odbierz ${fmt(st)} €</button></div>
+    ${S.fab.lv<10?`<div class="row"><div class="grow"><b>Rozbudowa do poziomu ${S.fab.lv+1}</b><div class="note">+25% zarobku, +2 nici na godzinę i dwie kolejne klasy łatek.</div></div><button class="btn ghost" data-act="fabUp">Rozbuduj za ${fmt(fabCost())} €</button></div>`:''}</div>
+    <p class="note">Fabryka zarabia i przędzie nici sama, także gdy nie grasz. Im wyższa Twoja Produkcja (${fmt(S.sk.produkcja)}), tym więcej euro na godzinę. Produkcję podnosi praca.</p></div></section>`;
+  }else{
+    body=`<section class="panel span"><h2>Łatki</h2><div class="in">
+    <p class="lead">Witamy w fabryce łatek. Tutaj ulepszysz dowolny przedmiot ze sklepu. Zanim zaczniesz, przeczytaj krótką instrukcję.</p>
+    <ul class="howl"><li>W grze są ${TIERS.length} klasy łatek, tyle co klas sprzętu. Każda dodaje określoną liczbę um do przedmiotu, do którego ją przyszyjesz.</li><li>Żeby uszyć łatkę, potrzebujesz kart kolekcjonerskich, nici i euro. Nici przędzie fabryka, możesz je też dokupić.</li><li>Im lepsza łatka, tym więcej kosztuje i tym dłużej się szyje: od ${ptDur(ptCost(0).ms)} do ${ptDur(ptCost(TIERS.length-1).ms)}.</li><li>Lepsze klasy wymagają więcej um z treningu i wyższego poziomu fabryki.</li><li>Naraz szyjesz jedną łatkę. Szycie trwa także wtedy, gdy nie grasz.</li><li>Gotowa łatka trafia do „Moje łatki”. Stamtąd przyszywasz ją do wybranego przedmiotu.</li><li>Przyszytą łatkę możesz odpruć za nici i przyszyć do innego przedmiotu.</li></ul>
+    <h3 class="sec">Aktualnie szyte łatki</h3>${now1}${cur?'':`<div><button class="btn" data-act="fabtab" data-id="s">Szyj łatkę</button></div>`}</div></section>`;
+  }
+  return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
 }
 function crest(nm,sm){
   nm=nm||S.club.name;let hsh=0;for(const ch of nm)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
@@ -607,7 +637,7 @@ function cityStatus(id){
   if(id==='skaut'){const n=QUESTS.filter(q=>{const l=S.quests[q.id]||0;return l<q.t.length&&q.v()>=q.t[l]}).length;return n?'do odebrania: '+n:'wykonane: '+questDone()}
   if(id==='sklep')return 'masz: '+S.inv.length+' z '+ITEMS.filter(i=>!i.x).length;
   if(id==='bank')return fmt(bankBal())+' € na lokacie';
-  if(id==='fabryka')return fmt(fabStock())+' € do odbioru';
+  if(id==='fabryka'){const P=S.pt,f=P?P.list.filter(p=>!p.on).length:0;return (P&&P.cur?'szyje się łatka':f?'wolne łatki: '+f:'łatki do sprzętu')+' · '+fmt(fabStock())+' € do odbioru'}
   if(id==='pojedynek')return (DUELS-(S.day.duels||0))+' z '+DUELS+' na dziś';
   if(id==='kasyno')return (CAS_MAX-(S.day.cas||0))+' gier na dziś';
   if(id==='karty')return 'masz: '+cardCount()+(S.draws?' · '+pl(S.draws,LOS):'');
@@ -653,15 +683,7 @@ function vMiasto(){
     <form class="form" id="boutform"><label class="field">Chcę wycofać (€)<input id="f-bout" type="number" min="1" step="1" inputmode="numeric" placeholder="${b?'do '+fmt(b):'lokata jest pusta'}"></label><button class="btn" type="submit" ${b?'':'disabled'}>Wyjmij pieniądze</button><button class="btn ghost" type="button" data-act="bankOut" ${b?'':'disabled'}>Wypłać wszystko</button></form>
     <p class="note">Odsetki naliczają się najwyżej przez ${BANK_DAYS} dni od ostatniej wpłaty lub wypłaty. Każda operacja dolicza narosłe odsetki do lokaty i liczy ${BANK_DAYS} dni od nowa, więc wystarczy zajrzeć do banku raz w tygodniu.</p></div></section></div>`;
   }
-  if(cityTab==='fabryka'){
-    const st=fabStock(),cap=fabRate()*8;
-    return `<div class="cols">${back}<section class="panel"><h2>Fabryka <span>poziom ${S.fab.lv}</span></h2><div class="in">
-    <div class="kvs"><div class="kv"><span>Zarobek</span><b class="num">${fmt(fabRate())} € / godz.</b></div><div class="kv"><span>Magazyn</span><b class="num">${fmt(st)} / ${fmt(cap)} €</b></div></div>
-    <div class="bar"><i style="width:${Math.min(100,st/cap*100)}%"></i></div>
-    <div><div class="row"><div class="grow"><span class="note">Magazyn mieści 8 godzin zarobku. Pełny przestaje rosnąć.</span></div><button class="btn" data-act="fabCollect" ${st?'':'disabled'}>Odbierz ${fmt(st)} €</button></div>
-    ${S.fab.lv<10?`<div class="row"><div class="grow"><b>Rozbudowa do poziomu ${S.fab.lv+1}</b><div class="note">Każdy poziom to +25% zarobku.</div></div><button class="btn ghost" data-act="fabUp">Rozbuduj za ${fmt(fabCost())} €</button></div>`:''}</div>
-    <p class="note">Fabryka sprzętu sportowego zarabia sama, także gdy nie grasz. Im wyższa Twoja Produkcja (${fmt(S.sk.produkcja)}), tym więcej na godzinę. Produkcję podnosi praca.</p></div></section>${manuView()}</div>`;
-  }
+  if(cityTab==='fabryka')return fabView(back);
   if(cityTab==='pojedynek'){
     const left=DUELS-(S.day.duels||0),lv=Object.values(S.tr.lv),D=S.duel;
     return `<div class="cols">${back}<section class="panel"><h2>Pojedynek na triki <span class="num">${left} z ${DUELS}</span></h2><div class="in">
@@ -994,11 +1016,14 @@ function due(){
   if(M&&!M.done){if(matchMin()>90)return true;if(tab==='mecz'&&M.cut!=null&&M.cut<90&&matchMin()+1>=M.cut)return true}
   if(S.q.length&&t>=S.qAt+tMs())return true;
   if(S.tr.cur&&t>=S.tr.cur.end)return true;
+  if(S.pt&&S.pt.cur&&t>=S.pt.cur.end)return true;
   return achDue();
 }
 function tick(){
   if(!S)return;ensureTrain();
   if(!busy&&(forceSync||(due()&&Date.now()-syncAt>syncWait))){forceSync=false;syncAt=Date.now();srv('sync')}
+  const pb=$('#pt-bar');
+  if(pb&&S.pt&&S.pt.cur){const left=Math.max(0,S.pt.cur.end-now()),tot=+pb.dataset.ms||1,pl2=$('#pt-left');pb.style.width=Math.min(100,(1-left/tot)*100)+'%';if(pl2)pl2.textContent=left?'zostało '+(left>=3600000?Math.floor(left/3600000)+' godz. ':'')+Math.floor(left%3600000/60000)+' min '+Math.floor(left%60000/1000)+' s':'gotowa, zaraz trafi do „Moje łatki”'}
   const tl=$('#tr-left');
   if(tl&&S.tr.cur){const left=Math.max(0,S.tr.cur.end-now()),tot=trTime(trLvl(S.tr.cur.id));tl.textContent='zostało '+Math.floor(left/60000)+' min '+Math.floor(left%60000/1000)+' s';const tb=$('#tr-bar');if(tb)tb.style.width=Math.min(100,(1-left/tot)*100)+'%'}
   const e=energy(),mx=enMax(),ql=$('#q-left');
@@ -1063,7 +1088,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id},achtab:id=>{achTab=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
@@ -1074,7 +1099,7 @@ const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
   match:()=>['match'],mskip:()=>['mskip'],cup:()=>['cup'],eu:()=>['eu'],spar:id=>['spar',+id],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
-  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],sew:id=>['sew',id],buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
   signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
   tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],
@@ -1106,7 +1131,7 @@ document.addEventListener('submit',e=>{
     srv('learn',trSel,seq).then(ok=>{if(ok&&S&&S.tr.cur){trPick=[];render()}})}
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});
-$('#view').addEventListener('change',e=>{const t=e.target.id;if(t==='f-shopsk'){shopSkBy[shopCat]=e.target.value;return render()}if(t!=='f-give'&&t!=='f-want')return;if(t==='f-give')fGive=e.target.value;else fWant=e.target.value;render();const el=document.getElementById(t);if(el)el.focus()});
+$('#view').addEventListener('change',e=>{const t=e.target.id;if(t==='f-shopsk'){shopSkBy[shopCat]=e.target.value;return render()}if(e.target.dataset&&e.target.dataset.pt){ptPick[e.target.dataset.pt]=e.target.value;return}if(t!=='f-give'&&t!=='f-want')return;if(t==='f-give')fGive=e.target.value;else fWant=e.target.value;render();const el=document.getElementById(t);if(el)el.focus()});
 // Skład: przeciąganie rezerwowego na zawodnika z tej samej pozycji
 function boardUp(e){
   const d=dragB;dragB=null;if(!d||!d.on)return;

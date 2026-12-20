@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=6;
+const CORE_V=7;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -90,13 +90,16 @@ const short=x=>x>=1e9?f2(x/1e9)+' mld':x>=1e6?f2(x/1e6)+' mln':fmt(x);
 function itemSk(it){return !it.x&&S.isk&&S.isk[it.id]?S.isk[it.id]:it.sk}
 function bonus(k){let b=0;const w=POS[S.pos].w,tk=topKey();for(const id of Object.values(S.items)){const it=ITEM[id];if(!it)continue;const sk=itemSk(it),hit=sk===k?1:sk==='key'&&w[k]?w[k]:sk==='top'&&k===tk?1:0;if(hit)b+=(it.pu?um()*it.pu/100:itemB(it))*hit}return Math.round(b)}
 function topKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]-w[a])[0]}
-function itemText(it){const v=it.pu?'+'+fmt(Math.round(um()*it.pu/100))+' um, czyli '+it.pu+'% Twoich um łącznie':'+'+fmt(itemB(it))+' um'+(mqLv(it)?' (przeszyte +'+mqLv(it)*MQ_STEP+'%)':'');const sk=itemSk(it);return sk==='key'?'kluczowe um '+v+(it.pu?', rozdzielone według wag':' łącznie, według wag'):sk==='top'?SK[topKey()]+' '+v+' (Twoja najważniejsza um)':SK[sk]+' '+v}
+function itemText(it){const v=it.pu?'+'+fmt(Math.round(um()*it.pu/100))+' um, czyli '+it.pu+'% Twoich um łącznie':'+'+fmt(itemB(it))+' um'+(ptOf(it.id)?' (w tym łatka +'+fmt(ptB(ptOf(it.id).t))+')':'');const sk=itemSk(it);return sk==='key'?'kluczowe um '+v+(it.pu?', rozdzielone według wag':' łącznie, według wag'):sk==='top'?SK[topKey()]+' '+v+' (Twoja najważniejsza um)':SK[sk]+' '+v}
 function ensureKit(){
   if(!S.inv){S.inv=Object.values(S.items||{});S.kitV=0}
   // Porządki po zmianach w sprzęcie: rękawice zniknęły z gry, a miejsce „Ręce” nazywa się teraz „Opaska”
   if(S.items['Ręce']!==undefined){const id=S.items['Ręce'];delete S.items['Ręce'];if(ITEM[id]&&!S.items.Opaska)S.items.Opaska=id}
   if(S.inv.some(id=>!ITEM[id]))S.inv=S.inv.filter(id=>ITEM[id]);
   for(const k in S.items)if(!ITEM[S.items[k]]||ITEM[S.items[k]].slot!==k)delete S.items[k];
+  // dawne przeszywanie sprzętu zastąpiły łatki; łatka z przedmiotu, którego już nie ma, wraca do zapasu
+  if(S.mq)delete S.mq;
+  if(S.pt)for(const p of S.pt.list)if(p.on&&!S.inv.includes(p.on))p.on=null;
   if(S.kitV===3)return;
   const v2=S.kitV===2,mp=id=>{if(v2){const m=/^([a-z]{2})_(\d+)$/.exec(id);return m&&OLDTIER[+m[2]]!=null?m[1]+'_'+OLDTIER[+m[2]]:id}return OLDITEM[id]||id};
   S.inv=[...new Set(S.inv.map(mp).filter(id=>ITEM[id]))];
@@ -108,18 +111,46 @@ function wear(id){const it=ITEMS.find(i=>i.id===id);if(!it||!S.inv.includes(id))
 function unwear(slot){if(S.items[slot]){delete S.items[slot];toast('Zdjęto: '+slot.toLowerCase())}}
 function eff(k){return S.sk[k]+bonus(k)}
 function itemSum(){let s=0;for(const k in SK)if(k!=='produkcja')s+=bonus(k);return s}
-function itemB(it){return Math.round(it.b*(1+((S.mq&&S.mq[it.id])||0)/100))}
+function itemB(it){const p=ptOf(it.id);return it.b+(p?ptB(p.t):0)}
 function itemRank(it){return it.x?1e12:it.b}
-const MQ_STEP=10,MQ_MAX=5,NICI_PACK=50,NICI_BUY=4;
+const NICI_PACK=50,NICI_BUY=4;
 function niciRate(){return 4+2*((S.fab&&S.fab.lv)||1)}
 function niciCap(){return niciRate()*24}
 function nici(){if(S.nici==null){S.nici=30;S.niciAt=now()}const add=Math.floor((now()-S.niciAt)/3600000*niciRate());if(add>0){S.nici=Math.max(S.nici,Math.min(niciCap(),S.nici+add));S.niciAt+=add/niciRate()*3600000}return S.nici}
-function mqLv(it){return Math.round((((S.mq&&S.mq[it.id])||0))/MQ_STEP)}
-function sewCost(it){const l=mqLv(it)+1;return {n:10*(it.t+1)*l,eur:Math.round(it.eur*.1*l/100)*100}}
-function sew(id){
-  ensureTrain();const it=ITEM[id];if(!it||it.x||!S.inv.includes(id))return toast('Tego przedmiotu nie da się przeszyć.');if(mqLv(it)>=MQ_MAX)return toast('Ten przedmiot jest już przeszyty na maksa.');
-  const c=sewCost(it);if(nici()<c.n)return toast('Za mało nici. Potrzeba '+fmt(c.n)+', masz '+fmt(S.nici)+'.');if(S.eur<c.eur)return toast('Za mało euro. Przeszycie kosztuje '+fmt(c.eur)+' €.');
-  S.nici-=c.n;S.eur-=c.eur;(S.mq=S.mq||{})[id]=(mqLv(it)+1)*MQ_STEP;toast(it.n+': przeszyte, bonus +'+S.mq[id]+'%. Teraz daje +'+fmt(itemB(it))+' um.');
+// Łatki. Szyje się je w fabryce z kart, nici i euro, przez określony czas i po jednej naraz.
+// Gotową łatkę przyszywa się do przedmiotu ze sklepu: dodaje mu stałą liczbę um. Każdy przedmiot mieści jedną łatkę.
+const PT_MAX=40,PT_MIN=5;
+function pts(){if(!S.pt)S.pt={cur:null,list:[],n:0};return S.pt}
+function ptOf(itemId){return S.pt?S.pt.list.find(p=>p.on===itemId):undefined}
+function ptB(t){return Math.max(5,Math.round(ITEM['ko_'+t].b/2))}
+function ptFabNeed(t){return Math.max(1,Math.ceil((t-1)/2))}
+function ptCost(t){return {n:1+Math.floor(t/3),col:COLK[t%4],nici:25*(t+1),eur:Math.round(ITEM['ko_'+t].eur*.25/100)*100,ms:(t+1)*PT_MIN*60000}}
+function ptOffCost(t){return 10*(t+1)}
+function ptSew(t){
+  ensureTrain();const P=pts();t=+t;
+  if(P.cur)return toast('Szyjesz już jedną łatkę. Poczekaj, aż będzie gotowa.');
+  if(P.list.length>=PT_MAX)return toast('Masz już '+PT_MAX+' łatek. Więcej się w fabryce nie zmieści.');
+  if(um()<TIERS[t])return toast('Ta łatka wymaga '+fmt(TIERS[t])+' um z treningu.');
+  if(S.fab.lv<ptFabNeed(t))return toast('Ta łatka wymaga fabryki na poziomie '+ptFabNeed(t)+'.');
+  const c=ptCost(t),have=colCount(c.col);
+  if(have<c.n)return toast('Za mało kart. Ta łatka kosztuje '+pl(c.n,KARTN)+' z kolekcji '+COLS[c.col].n+', masz '+have+'.');
+  if(nici()<c.nici)return toast('Za mało nici. Potrzeba '+fmt(c.nici)+', masz '+fmt(S.nici)+'.');
+  if(S.eur<c.eur)return toast('Za mało euro. Uszycie tej łatki kosztuje '+fmt(c.eur)+' €.');
+  payCards(c.col,c.n);S.nici-=c.nici;S.eur-=c.eur;P.cur={t,end:now()+c.ms};toast('Szycie rozpoczęte: łatka klasy '+TNAME[t]+'.');
+}
+function processPatch(){const P=S.pt;if(!P||!P.cur||now()<P.cur.end)return 0;P.list.push({id:++P.n,t:P.cur.t,on:null});toast('Łatka klasy '+TNAME[P.cur.t]+' jest gotowa. Czeka w fabryce w „Moje łatki”.');P.cur=null;return 1}
+function ptOn(pid,itemId){
+  ensureTrain();const P=pts(),p=P.list.find(x=>x.id===pid),it=ITEM[itemId];if(!p||!it)return toast('Nie ma takiej łatki.');
+  if(p.on)return toast('Ta łatka jest już przyszyta. Najpierw ją odpruj.');
+  if(it.x)return toast('Do sprzętu legendy nie przyszyjesz łatki.');
+  if(!S.inv.includes(itemId))return toast('Nie masz tego przedmiotu.');
+  if(ptOf(itemId))return toast('Ten przedmiot ma już łatkę. Każdy mieści jedną.');
+  p.on=itemId;toast('Łatka przyszyta. '+it.n+' daje teraz +'+fmt(itemB(it))+' um.');
+}
+function ptOff(pid){
+  ensureTrain();const P=pts(),p=P.list.find(x=>x.id===pid);if(!p||!p.on)return toast('Ta łatka nie jest przyszyta.');
+  const c=ptOffCost(p.t);if(nici()<c)return toast('Odprucie kosztuje '+fmt(c)+' nici, masz '+fmt(S.nici)+'.');
+  S.nici-=c;p.on=null;toast('Łatka odpruta. Wraca do „Moje łatki”.');
 }
 function niciPrice(){return Math.round(NICI_PACK*4*wage()/100)*100}
 function buyNici(){ensureTrain();if((S.day.nici||0)>=NICI_BUY)return toast('Na dziś koniec zakupów nici. Wróć jutro.');const c=niciPrice();if(S.eur<c)return toast('Za mało euro. Paczka nici kosztuje '+fmt(c)+' €.');nici();S.eur-=c;S.nici+=NICI_PACK;S.day.nici=(S.day.nici||0)+1;toast('Kupiono '+NICI_PACK+' nici')}
@@ -890,7 +921,9 @@ const ACT={
   buy:{v:a=>own(ITEM,a[0])&&(a[1]==null||a[1]==='key'||skT(a[1])),f:a=>buy(a[0],a[1])},
   wear:{v:a=>own(ITEM,a[0]),f:a=>wear(a[0])},
   unwear:{v:a=>SLOT.includes(a[0]),f:a=>unwear(a[0])},
-  sew:{v:a=>own(ITEM,a[0]),f:a=>sew(a[0])},
+  ptSew:{v:a=>isInt(a[0],0,TIERS.length-1),f:a=>ptSew(a[0])},
+  ptOn:{v:a=>isInt(a[0],1,1e9)&&own(ITEM,a[1]),f:a=>ptOn(a[0],a[1])},
+  ptOff:{v:a=>isInt(a[0],1,1e9),f:a=>ptOff(a[0])},
   buyNici:{f:()=>buyNici()},
   bankIn:{v:a=>isNum(a[0]),f:a=>bankIn(a[0])},
   bankAll:{f:()=>bankIn(S.eur)},
@@ -940,7 +973,7 @@ const ACT={
 };
 // To, co dzieje się samo z upływem czasu: kolejka treningów, nauka triku, koniec meczu, osiągnięcia
 function advance(){
-  let n=0;if(S.q.length)n+=processQueue();n+=processTrick();
+  let n=0;if(S.q.length)n+=processQueue();n+=processTrick();n+=processPatch();
   if(matchLive()&&matchMin()>90){settleMatch();n++}
   return n+checkAch();
 }
