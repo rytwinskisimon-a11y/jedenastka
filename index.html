@@ -267,6 +267,15 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .amsg{margin:0;padding:8px 10px;font-size:13.5px;border-left:3px solid var(--gold);background:var(--s1)}
 </style>
 <style>
+/* Poczta */
+.pmnew{padding-bottom:4px}.pmnew .btn{width:100%}
+.pml{display:grid;gap:8px}
+.pmr{padding:10px 12px;border:1px solid var(--row);border-left:3px solid transparent;background:rgba(233,239,228,.04);min-width:0}
+.pmr.new{border-left-color:var(--gold);background:rgba(242,194,48,.08)}
+.pmh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}.pmh time{font-variant-numeric:tabular-nums}.pmh .lnk{margin:0;font-size:inherit;color:var(--ink)}
+.pmr p{margin:6px 0 9px;font-size:15px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.pma{display:flex;gap:6px 18px;flex-wrap:wrap}.pma .lnk{margin:0;font-size:13px;color:var(--accent)}
+.pmform{flex-direction:column;align-items:stretch;max-width:560px}.pmform .field input,.pmform .field textarea{width:100%;min-width:0;max-width:none}.pmform textarea{padding:9px 10px;color:var(--ink);font:inherit;background:var(--s1);border:1px solid var(--line);border-radius:3px;resize:vertical}.pmform .btn{align-self:flex-start}
 /* Strzałki: rysowane ikony, wyśrodkowane w kwadratowym przycisku */
 .chv{display:inline-block;width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:6px}
 .btn.ghost.ico{display:inline-grid;place-items:center;width:38px;height:38px;min-height:0;padding:0}.btn.ghost.ico .chv{margin:0;vertical-align:0}
@@ -1157,6 +1166,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=106"></script>
+<script src="ui.js?v=107"></script>
 </body>
 </html>

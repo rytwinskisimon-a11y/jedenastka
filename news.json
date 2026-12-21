@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Nowa poczta z folderami, płynniejsze przełączanie lig i profili",
+  "x": "Poczta ma teraz foldery: Odebrane, Wysłane, Spam i Kosz, osobny przycisk „Utwórz wiadomość” oraz osobną listę powiadomień z gry. Wiadomość przeniesiesz do spamu albo do kosza, przywrócisz ją albo usuniesz na zawsze, a natrętnego nadawcę zablokujesz. W profilu każdego gracza jest przycisk „Wyślij wiadomość”. Kontrakt zawodnika jest w zakładce Klub. Ligi przełączają się od razu, profil klubu i zawodnika otwiera się z kompletem danych, a strzałki i nazwy klubów wyglądają tak samo w całej grze."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Ekonomia: dzienny limit pracy, spokojniejszy mnożnik talentu, ceny majątku",
   "x": "Praca w mieście ma dzienny limit 300 energii, tak jak trening ma swój limit 400. Stawki się nie zmieniły, ale pieniędzy nie wystarcza już na wszystko naraz i trzeba wybierać między kartami, obozami, majątkiem i klubem. Mnożnik talentu rośnie trochę wolniej: gracz, który wykorzystuje wszystko, dochodzi do miliona um po około sześciu miesiącach. Pierwsze domy i pojazdy są droższe (od około dnia do kilku dni pracy), a w zakładce Majątek cena jest widoczna także przy pozycjach, które są jeszcze zablokowane."
  },
