@@ -1094,12 +1094,20 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
   const C=[H,A],zn=D.zn||'',pp=D.pp||'',cn=[0,1].map(k=>(D.fm[k]||'4-4-2').split('-').map(Number)),on=[0,1].map(k=>Array.from({length:11},(_,i)=>{const p=(D.lu[k]||[])[i];return p&&p.q!=null?p.q:i})),off=[{},{}],sc=[0,0],by={},rows=[],last={},ABC='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for(const e of D.tl||[])if(e[0]<=mn){const m=Math.max(1,e[0]);(by[m]=by[m]||[]).push(e)}
   const tn=k=>esc(C[k].n),TM=['gospodarze','goście'],TMG=['gospodarzy','gości'],cap=s=>s[0].toUpperCase()+s.slice(1),TXT={o:'gra ofensywna',d:'gra defensywna',n:'gra normalna'},RANK={info:0,yel:1,red:2,loss:3,win:3};
-  let bk=null,bp=null,pe='',hk=null,hp=null,vsc=[0,0];
+  let bk=null,bp=null,pe='',hk=null,hp=null,vsc=[0,0],ycN=0,stK=null,stN=0;const gcnt={};
   const sn=f=>'<b>'+String(f).replace(/<\/?b>/g,'').split(' ').pop()+'</b>';
   for(let m=1;m<=mn;m++){
     const r=mRand(Math.imul(seed|0,131)+m*7919),E=by[m]||[],out=[],notes=[],nm=(k,sl,mm)=>'<b>'+esc(mName(D,k,C[k],sl,mm==null?m:mm))+'</b>',lim=m===mn&&phase?phase:3;let stg=1;
     // zdanie z kilku wariantów; ten sam wariant nie pada dwa razy z rzędu
     const one=(key,a)=>{let i=Math.floor(r()*a.length);if(a.length>1&&last[key]===i)i=(i+1+Math.floor(r()*(a.length-1)))%a.length;last[key]=i;return a[i]},say=(t,c)=>out.push([stg,t,c||'info']);
+    // co ten gol zmienia w meczu i który to gol strzelca
+    const gctx=(s,q)=>{const a=sc[s],b=sc[1-s],n=gcnt[s+':'+q]=(gcnt[s+':'+q]||0)+1;
+      let t=a===b?(a===0?one('gc0',['Wynik meczu otwarty.',`${cap(TM[s])} wychodzą na prowadzenie.`,'To pierwszy gol w tym meczu.']):one('gc4',[`${cap(TM[s])} znów prowadzą.`,`${cap(TM[s])} wychodzą na prowadzenie.`]))
+        :a+1===b?one('gc1',['Jest wyrównanie.',`${cap(TM[s])} doprowadzają do remisu.`,'Mecz zaczyna się od nowa.'])
+        :a<b?(a+2===b?`Gol kontaktowy, ${TM[s]} wracają do gry.`:`${cap(TM[s])} odrabiają część strat.`)
+        :a+1-b>=3?one('gc3',['Robi się wysoko.',`${cap(TM[1-s])} są dziś bezradni.`,`${cap(TM[s])} nie zwalniają tempa.`]):one('gc2',[`${cap(TM[s])} podwyższają prowadzenie.`,`${cap(TM[s])} mają już dwa gole zapasu.`,`${cap(TM[s])} powiększają przewagę.`]);
+      if(n===2)t+=' To jego drugi gol w tym meczu.';else if(n===3)t+=' Hat-trick!';else if(n>3)t+=` To już jego ${n}. gol dzisiaj.`;
+      if(m>=85&&a<=b)t+=' Gol w samej końcówce!';return ' '+t};
     const line=(k,li)=>{const a=cn[k],lo=li===0?0:li===1?1:li===2?1+a[0]:1+a[0]+a[1],hi=li===0?1:li===1?1+a[0]:li===2?1+a[0]+a[1]:11;return on[k].slice(lo,hi).filter(q=>!off[k][q])};
     const pick=(k,lis,not)=>{let c=[];for(const li of lis)c=c.concat(line(k,li));c=c.filter(q=>q!==not);if(!c.length)c=on[k].slice(1).filter(q=>!off[k][q]&&q!==not);return c.length?c[Math.floor(r()*c.length)]:on[k][1]};
     const ok=(k,q)=>q!=null&&q>=0&&on[k].includes(q)&&!off[k][q],gkOf=k=>on[k][0];
@@ -1126,8 +1134,10 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
     else{h=from;named=fNamed}
     let rt=0,fk=false,played=false,ek=k,ep=h,et='';
     // sytuacja pod bramką: to samo zdanie niezależnie od tego, jak akcja się skończy, żeby wynik był niewiadomą do końca
-    const setup=(s,x)=>{const X=nm(s,x),Xs=X.split(' ').pop();stg=2;
-      say(x===h?one('su0',[`${Xs} widzi lukę w obronie i rusza na bramkę…`,`${Xs} nie ogląda się na partnerów, składa się do strzału…`,`${Xs} mija jednego rywala, jest na skraju pola karnego…`,`${Xs} ma trochę miejsca, podnosi głowę i uderza…`])
+    const setup=(s,x,kd)=>{const X=nm(s,x),Xs=X.split(' ').pop();stg=2;
+      say(kd===0?one('sk0',[`${X} nie ma komu podać, więc próbuje z dystansu…`,`${X} uderza z ponad dwudziestu metrów…`,`Nikt nie atakuje strzelca: ${X} przymierza zza pola karnego…`,`${X} schodzi z piłką do środka i decyduje się na strzał z daleka…`,`Piłka odbija się przed polem karnym, dopada do niej ${X} i uderza bez przyjęcia…`])
+        :kd===2?one('sk2',[`${X} ucieka obrońcom i jest sam na sam z bramkarzem…`,`Błąd w ustawieniu obrony! ${X} ma przed sobą tylko bramkarza…`,`Stuprocentowa sytuacja: ${X} dostaje piłkę na piątym metrze…`,`${X} wychodzi czysto za plecy obrońców, bramkarz zostaje na linii…`,`Świetne podanie rozcina obronę. ${X} jest w polu karnym zupełnie sam…`])
+        :x===h?one('su0',[`${Xs} widzi lukę w obronie i rusza na bramkę…`,`${Xs} nie ogląda się na partnerów, składa się do strzału…`,`${Xs} mija jednego rywala, jest na skraju pola karnego…`,`${Xs} ma trochę miejsca, podnosi głowę i uderza…`])
         :rt?one('su1',[`Piłka idzie na skrzydło i wraca dośrodkowaniem w pole karne. Wyskakuje do niej ${X}…`,`Wrzutka z boku boiska, piłka spada pod nogi. Dopada do niej ${X}…`,`Akcja skrzydłem, płaskie zagranie przed bramkę. Zamyka je ${X}…`,`Dośrodkowanie na długi słupek, tam czeka ${X}…`,`Piłka zagrana wzdłuż linii, zgranie do środka i z pierwszej piłki uderza ${X}…`])
         :one('su2',[`Prostopadłe podanie dostaje ${X}, wychodzi na pozycję…`,`Jeszcze jedno podanie i ${X} ma piłkę na szesnastym metrze. Składa się do strzału…`,`${X} dostaje piłkę przed polem karnym, przekłada ją na lepszą nogę…`,`Szybka klepka w środku i ${X} jest przed obrońcami. Uderza…`,`Piłka trafia pod nogi: ${X} ma ją w polu karnym, bramkarz wychodzi z bramki…`]));stg=3};
     for(const e of E){const t=e[2],s=e[1];
@@ -1147,7 +1157,7 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
         else{const Hn=hn();stg=1;say(vi===h?`${Hn} ${pre?pre+', prowadzi piłkę':'prowadzi piłkę'} ${rel===1?'na własnej połowie':rel===3?'na połowie rywala':'w środku pola'}.`:`${Hn} ${pre?pre+' i podaje':'podaje'} do przodu, piłkę przyjmuje ${V}.`);stg=2;
           say(one('u0',[`${FO} spóźnia się z wejściem i fauluje.`,`${FO} ciągnie rywala za koszulkę. Gwizdek.`,`${FO} zatrzymuje go nieprzepisowo.`,`${FO} zahacza go od tyłu, faul.`,`Ostre wejście: ${FO} trafia w nogi rywala.`,`${FO} przerywa akcję faulem taktycznym.`])+` Rzut wolny dla ${TMG[1-s]}.`);pre='';ek=1-s;ep=vi;et='u'}
         h=vi}
-      else if(t==='y')say(`<i class="yc" role="img" aria-label="żółta kartka"></i>${one('yc',['Żółta kartka:','Sędzia sięga po żółtą kartkę. Ukarany:','Jest żółta kartka, dostaje ją'])} ${nm(s,e[3])}.`,'yel');
+      else if(t==='y')say(`<i class="yc" role="img" aria-label="żółta kartka"></i>${one('yc',['Żółta kartka:','Sędzia sięga po żółtą kartkę. Ukarany:','Jest żółta kartka, dostaje ją'])} ${nm(s,e[3])}.`,'yel');ycN++;if(ycN===4||ycN===7)say(`To już ${ycN}. żółta kartka w tym meczu, sędzia ma sporo pracy.`,'yel');
       else if(t==='r'){say(`<i class="rcd" role="img" aria-label="czerwona kartka"></i>${e[4]===2?'Druga żółta kartka, a więc czerwona!':'Czerwona kartka za brutalny faul!'} ${nm(s,e[3])} schodzi z boiska, ${TM[s]} grają dalej w osłabieniu.`,'red');off[s][e[3]]=1}
       else if(t==='f'){played=true;fk=true;stg=2;const T=nm(s,e[3]);
         say(e[4]===1?one('f1',[`Do piłki podchodzi ${T} i dośrodkowuje w pole karne…`,`Piłkę ustawia ${T}. Wrzutka na piąty metr…`,`${T} bierze krótki rozbieg i posyła piłkę w tłum zawodników…`]):e[4]===0?one('f0',[`${rt?'Dośrodkowanie ze skrzydła':'Strzał sprzed pola karnego'} blokują obrońcy, piłka wychodzi za linię końcową. Rzut rożny dla ${TMG[s]}, dośrodkowuje ${T}…`,`Obrońca wybija piłkę za linię końcową. Do narożnika idzie ${T} i wrzuca w pole karne…`,`Będzie rzut rożny dla ${TMG[s]}. Dośrodkowuje ${T}, piłka leci na bliższy słupek…`]):`Stały fragment gry dla ${TMG[s]}. Dośrodkowuje ${T}…`);h=e[3];stg=3}
@@ -1156,11 +1166,11 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
         else if(e[4]==null)say(`${d} odbiera piłkę i przerywa akcję rywali.`);
         else{setup(1-s,e[4]);say(one('ib',[`${d} rzuca się pod nogi i blokuje strzał!`,`${d} w ostatniej chwili wybija mu piłkę spod nogi.`,`${d} zdążył z interwencją, strzał zablokowany.`,`Nic z tego: ${d} wygrywa pojedynek i zabiera piłkę.`,`${d} czyta zamiar rywala i czystym wślizgiem kończy akcję.`,`${d} ustawia się idealnie i nie daje się minąć.`]))}
         ek=s;ep=e[3];et='i'}
-      else if(t==='m'){played=true;setup(s,e[3]);say(one('m',['Obok słupka!','Wysoko nad poprzeczką.','Piłka mija bramkę o centymetry.','Niecelnie, piłka ląduje na trybunach.','Minimalnie obok, bramkarz tylko odprowadził piłkę wzrokiem.','Źle trafia w piłkę i strzał wychodzi daleko od bramki.','Piłka ociera się o słupek i wychodzi za linię końcową.']));ek=1-s;ep=gkOf(1-s);et='m'}
-      else if(t==='s'){played=true;setup(s,e[3]);const K=nm(1-s,gkOf(1-s));say(one('s',[`${K} broni!`,`${K} odbija piłkę na bok i łapie ją przy drugiej próbie.`,`Świetna interwencja, ${K} wyciąga się jak struna.`,`Prosto w bramkarza, ${K} łapie bez kłopotu.`,`${K} wygrywa ten pojedynek, piłka zostaje w jego rękach.`,`Strzał jest celny, ale ${K} stoi tam, gdzie trzeba.`,`${K} instynktownie odbija piłkę nogą, a potem ją nakrywa.`]));ek=1-s;ep=gkOf(1-s);et='s'}
+      else if(t==='m'){played=true;setup(s,e[3],e[4]);say(one(e[4]===0?'m0':e[4]===2?'m2':'m',e[4]===0?['Daleko od bramki.','Piłka leci wysoko nad poprzeczką, bramkarz nawet się nie ruszył.','Mocno, ale niecelnie.','Strzał z dystansu mija słupek o dobry metr.','Piłka szybuje nad bramką i ląduje za reklamami.']:e[4]===2?['Niewiarygodne! Z kilku metrów obok bramki.','Fatalne pudło, to powinien być gol.','Trafia w słupek! Piłka wraca w pole i obrońcy ją wybijają.','Za długo zwlekał i uderzył nad poprzeczką. Zmarnowana setka.','Poprzeczka! Piłka odbija się od niej i wychodzi w pole.']:['Obok słupka!','Wysoko nad poprzeczką.','Piłka mija bramkę o centymetry.','Niecelnie, piłka ląduje na trybunach.','Minimalnie obok, bramkarz tylko odprowadził piłkę wzrokiem.','Źle trafia w piłkę i strzał wychodzi daleko od bramki.','Piłka ociera się o słupek i wychodzi za linię końcową.']));ek=1-s;ep=gkOf(1-s);et='m'}
+      else if(t==='s'){played=true;setup(s,e[3],e[4]);const K=nm(1-s,gkOf(1-s));say(one(e[4]===0?'s0':e[4]===2?'s2':'s',e[4]===0?[`${K} widzi piłkę przez cały czas i łapie ją pewnie.`,`${K} paruje mocny strzał nad poprzeczkę.`,`Piłka leci w środek bramki, ${K} nie ma z nią kłopotu.`,`${K} odbija piłkę przed siebie, ale obrońcy są przy niej pierwsi.`]:e[4]===2?[`${K} wygrywa pojedynek sam na sam!`,`${K} wychodzi z bramki, skraca kąt i odbija piłkę nogami!`,`Co za parada! ${K} ratuje zespół w sytuacji, w której wszyscy widzieli już gola.`,`${K} do końca stoi na nogach i zatrzymuje strzał z bliska.`]:[`${K} broni!`,`${K} odbija piłkę na bok i łapie ją przy drugiej próbie.`,`Świetna interwencja, ${K} wyciąga się jak struna.`,`Prosto w bramkarza, ${K} łapie bez kłopotu.`,`${K} wygrywa ten pojedynek, piłka zostaje w jego rękach.`,`Strzał jest celny, ale ${K} stoi tam, gdzie trzeba.`,`${K} instynktownie odbija piłkę nogą, a potem ją nakrywa.`]));ek=1-s;ep=gkOf(1-s);et='s'}
       else if(t==='g'){played=true;const X=nm(s,e[3]),a=e[4]!=null&&e[4]!==e[3]?nm(s,e[4]):null;
-        if(fk){stg=3;say(one('gf',[`GOL! Najwyżej wyskakuje ${X} i głową pokonuje bramkarza.`,`GOL! Piłka spada pod nogi, a ${X} z bliska wpycha ją do siatki.`,`GOL! ${X} uprzedza obrońców i trafia przy słupku.`])+(a?` Dośrodkowywał ${a}.`:'')+` ${tn(0)} ${sc[0]+(s===0)}:${sc[1]+(s===1)} ${tn(1)}.`,myK==null||s===myK?'win':'loss')}
-        else{setup(s,e[3]);say(one('g',['GOL! Piłka w siatce, bramkarz bez szans.','GOL! Bramkarz dotknął piłki, ale nie zdołał jej zatrzymać.','GOL! Idealnie przy słupku.','GOL! Piłka wpada pod poprzeczkę.','GOL! Bramkarz rzucił się w drugi róg.','GOL! Precyzyjne uderzenie po ziemi.'])+(a?` ${one('ga',['Asysta:','Podawał','Ostatnie podanie zagrał'])} ${a}.`:'')+` ${tn(0)} ${sc[0]+(s===0)}:${sc[1]+(s===1)} ${tn(1)}.`,myK==null||s===myK?'win':'loss')}
+        if(fk){stg=3;say(one('gf',[`GOL! Najwyżej wyskakuje ${X} i głową pokonuje bramkarza.`,`GOL! Piłka spada pod nogi, a ${X} z bliska wpycha ją do siatki.`,`GOL! ${X} uprzedza obrońców i trafia przy słupku.`])+(a?` Dośrodkowywał ${a}.`:'')+` ${tn(0)} ${sc[0]+(s===0)}:${sc[1]+(s===1)} ${tn(1)}.`+gctx(s,e[3]),myK==null||s===myK?'win':'loss')}
+        else{setup(s,e[3],e[5]);say(one(e[5]===0?'g0':e[5]===2?'g2':'g',e[5]===0?['GOL! Co za uderzenie z dystansu, piłka wpada w samo okienko!','GOL! Mocny strzał zza pola karnego, bramkarz był zasłonięty.','GOL! Piłka po rykoszecie myli bramkarza i wpada do siatki.','GOL! Bramkarz sięgnął piłki końcami palców, ale strzał był za mocny.']:e[5]===2?['GOL! Z zimną krwią obok wychodzącego bramkarza.','GOL! Kładzie bramkarza zwodem i trafia do pustej bramki.','GOL! Pewne wykończenie z kilku metrów.','GOL! Podcinka nad bramkarzem, piłka spokojnie wpada do siatki.']:['GOL! Piłka w siatce, bramkarz bez szans.','GOL! Bramkarz dotknął piłki, ale nie zdołał jej zatrzymać.','GOL! Idealnie przy słupku.','GOL! Piłka wpada pod poprzeczkę.','GOL! Bramkarz rzucił się w drugi róg.','GOL! Precyzyjne uderzenie po ziemi.'])+(a?` ${one('ga',['Asysta:','Podawał','Ostatnie podanie zagrał'])} ${a}.`:'')+` ${tn(0)} ${sc[0]+(s===0)}:${sc[1]+(s===1)} ${tn(1)}.`+gctx(s,e[3]),myK==null||s===myK?'win':'loss')}
         sc[s]++;ek=1-s;ep=pick(1-s,[3]);et='g'}
     }
     stg=1;
@@ -1175,7 +1185,16 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
       ep=b}
     if(D.pe&&D.pe.length>=2*m&&(D.pe[2*m-2]==='0'||D.pe[2*m-2]==='1')){const q=ABC.indexOf(D.pe[2*m-1]);bk=+D.pe[2*m-2];bp=q>=0?q:ep}else{bk=ek;bp=ep}pe=et;
     stg=1;for(const n of notes)say(n);
-    stg=3;if(m===45)say(`Sędzia kończy pierwszą połowę. Do przerwy ${sc[0]}:${sc[1]}.`);else if(m===90&&fin)say(`Koniec meczu. ${tn(0)} ${sc[0]}:${sc[1]} ${tn(1)}.`);
+    stg=3;
+    // seria akcji jednej drużyny, podsumowania liczb co jakiś czas i zapowiedź końcówki
+    {const att=E.some(e=>e[2]==='b'||e[2]==='f'),gol=E.some(e=>e[2]==='g');
+      if(att){if(stK===k)stN++;else{stK=k;stN=1}if(stN===3&&!gol)say(one('mo',[`${G} nie wypuszczają rywala z jego połowy, to już trzecia akcja z rzędu.`,`${G} wyraźnie przyspieszyli. ${cap(TM[o])} bronią się całą drużyną.`,`Napór ${TMG[k]} rośnie, kolejna akcja pod bramką rywala.`]))}
+      else if(stK!==k){stK=null;stN=0}
+      if(m===30||m===60||m===75){const a=[0,0];for(let q=1;q<=m;q++){const F=[0,0];for(const e of by[q]||[]){if(e[2]==='f'){a[e[1]]++;F[e[1]]=1}else if(e[2]==='m'||e[2]==='s')a[e[1]]++;else if(e[2]==='g'&&!F[e[1]])a[e[1]]++}}
+        const ps=pp.slice(0,m),p=ps.length?Math.round(100*(ps.split('0').length-1)/ps.length):50;
+        say(`Po ${m} minutach: strzały ${a[0]}:${a[1]}, posiadanie piłki ${p}% do ${100-p}%.`+(Math.abs(a[0]-a[1])>=4?` ${cap(TM[a[0]>a[1]?0:1])} mają wyraźnie więcej sytuacji.`:''))}
+      if(m===80){const d=sc[0]-sc[1];say(d===0?'Ostatnie dziesięć minut i wciąż remis. Jeden błąd może rozstrzygnąć mecz.':Math.abs(d)===1?`Ostatnie dziesięć minut. ${cap(TM[d>0?1:0])} muszą zaryzykować, żeby gonić wynik.`:`Ostatnie dziesięć minut. ${cap(TM[d>0?0:1])} spokojnie kontrolują wynik.`)}}
+    if(m===45)say(`Sędzia kończy pierwszą połowę. Do przerwy ${sc[0]}:${sc[1]}.`);else if(m===90&&fin)say(`Koniec meczu. ${tn(0)} ${sc[0]}:${sc[1]} ${tn(1)}.`);
     const vis=out.filter(x=>x[0]<=lim),more=out.some(x=>x[0]>lim);let cls='info';for(const x of vis)if(RANK[x[2]]>RANK[cls])cls=x[2];
     if(m===mn){if(more){hk=k;hp=h}else{hk=bk;hp=bp}vsc=more?[sc[0]-E.filter(e=>e[2]==='g'&&e[1]===0).length,sc[1]-E.filter(e=>e[2]==='g'&&e[1]===1).length]:sc.slice();
       if(more&&out.some(x=>x[0]<=lim&&x[0]===3)){/* gol z rzutu rożnego jest już widoczny */}}
