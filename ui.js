@@ -957,6 +957,8 @@ function vSzatnia(){
     ${shown.length?`<div class="items">${shown.map(it=>`<div class="item">${itemIcon(it,1)}<div class="grow"><b>${it.n}</b><span class="note">${itemText(it)}</span></div><button class="btn" data-act="wear" data-id="${it.id}">Załóż</button></div>`).join('')}</div>`:`<p class="note">${spare.length?'Nie masz zapasowych przedmiotów tego rodzaju.':'Nie masz zapasowych przedmiotów. Kupione rzeczy, których nie nosisz, trafiają tutaj.'}</p>`}
   </div></section></div>`;
 }
+// Jedno zdanie pod nazwą miejsca na kaflu miasta.
+const CITYD={praca:'Zamień energię na euro',dom:'Dom, samochód i samolot',sklep:'Koszulki, korki, piłki i reszta sprzętu',bank:'Odłóż pieniądze na lokatę',fabryka:'Szyj łatki do sprzętu',pojedynek:'Zmierz się z innym graczem',gwiazdy:'Rywale z najwyższej półki',karne:'Seria strzałów z jedenastu metrów',karty:'Losuj i zbieraj karty',szpital:'Leczenie kontuzji',rynek:'Transfery między klubami'};
 function cityStatus(id){
   if(id==='praca')return fmt(jobRate(JOBS[bestJob()]))+' € za punkt energii';
   if(id==='dom')return house().n+(S.car?' · '+car().n:'')+(S.plane?' · '+plane().n:'');
@@ -1024,7 +1026,7 @@ function vMiasto(){
     return `<div class="cols">${back}${ktabs}${{m:pM+kol,l:pL+rr+pS,k:pK,w:pW,g:pG}[karTab]||pM+kol}<section class="panel span"><h2>Ranking kolekcjonerów i aukcje <span class="sub">w wersji online</span></h2><div class="in"><p class="note">Ranking kolekcjonerów, aukcje kart między graczami i umowy wymagają innych graczy, więc dojdą razem ze wspólnym światem.</p></div></section></div>`;
   }
   return `<div class="cols"><section class="panel span"><h2>Miasto</h2><div class="in">${scene('miasto','Centrum miasta','Tu zarabiasz, kupujesz sprzęt i mierzysz się z innymi graczami.')}
-  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[c[0]]}</svg><b>${c[1]}</b><span>${c[2]===1?'wkrótce':c[2]===2?'w wersji online':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
+  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="background-image:url(img/kafle/${c[0]}.webp)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
 let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,cupTab='k',lgClubSel=0;

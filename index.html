@@ -361,7 +361,24 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .wbar{display:inline-block;width:110px;height:6px;margin-right:10px;vertical-align:middle;background:rgba(233,239,228,.1)}
 .wbar i{display:block;height:100%}
 #view .trn2 .btn{min-width:104px}
-.pscene{position:relative;display:flex;align-items:flex-end;min-height:156px;padding:14px 16px;background:#0b1a10 center/cover no-repeat;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.city{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px;margin-top:12px}
+.city .tile{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;min-height:168px;padding:0;text-align:left;overflow:hidden;background:#0b1a10;border:1px solid var(--line);border-radius:3px}
+.city .tile>i{position:absolute;inset:0;z-index:-2;background:#0b1a10 center/cover no-repeat;transition:transform .35s ease}
+.city .tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(5,11,7,.95) 0,rgba(5,11,7,.74) 36%,rgba(5,11,7,.14) 74%,rgba(5,11,7,0) 100%)}
+.city .tile b{padding:0 14px;font:900 24px/1.02 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+.city .tile small{padding:4px 14px 0;font:500 13px/1.3 var(--body);color:var(--ink);opacity:.88}
+.city .tile span{display:block;margin-top:10px;padding:7px 14px 8px;font:600 12.5px/1.25 var(--body);color:var(--accent);background:rgba(5,11,7,.6);border-top:1px solid rgba(233,239,228,.1)}
+.city .tile span::first-letter{text-transform:uppercase}
+.city .tile:hover{border-color:var(--accent);background:#0b1a10}
+.city .tile:hover>i{transform:scale(1.05)}
+.city .tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.city .tile:disabled{border-style:solid;background:#0b1a10}
+.city .tile:disabled>i{filter:grayscale(1) brightness(.45);transform:none}
+.city .tile:disabled b{color:var(--muted)}
+.city .tile:disabled small,.city .tile:disabled span{color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.city .tile>i{transition:none}.city .tile:hover>i{transform:none}}
+@media(max-width:700px){.city{grid-template-columns:1fr 1fr;gap:8px}.city .tile{min-height:142px}.city .tile b{padding:0 10px;font-size:19px}.city .tile small{padding:3px 10px 0;font-size:12px}.city .tile span{margin-top:7px;padding:6px 10px 7px;font-size:11.5px}}
+.pscene{position:relative;display:flex;align-items:flex-end;min-height:168px;padding:14px 16px;background:#0b1a10 center/cover no-repeat;border:1px solid var(--line);border-radius:2px;overflow:hidden}
 .pscene::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,7,.86),rgba(5,11,7,.42) 46%,rgba(5,11,7,.1) 78%),linear-gradient(0deg,rgba(5,11,7,.55),rgba(5,11,7,0) 55%)}
 .pscene>div{position:relative;display:flex;flex-direction:column;gap:3px;max-width:560px}
 .pscene b{font:900 34px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
@@ -1196,6 +1213,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=112"></script>
+<script src="ui.js?v=113"></script>
 </body>
 </html>
