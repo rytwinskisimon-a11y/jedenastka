@@ -1933,7 +1933,11 @@ function clubHero(){
 const PCOL={BR:'#e0a11b',OBR:'#3b8bd9',POM:'#2fa565',NAP:'#d9523f'};
 let xiSel=null,dragB=null;
 let xiPick=null;
-function xiClub(){return LG&&LG.mine&&LG.mine.r==='o'?LG.clubs.find(x=>x.id===LG.mine.id):null}
+// Skład bierze się z danych mojej ligi. Jeśli akurat wczytana jest inna liga (po przeglądaniu tabel innych krajów),
+// wracam do swojej: z pamięci od razu, a w tle odświeżam z serwera.
+let xiTry=0,xiWait=null;
+function ensureMyLg(){const m=LG&&LG.mine;if(!m||!m.lg||LG.lg===m.lg)return;lgSel=m.lg;lgMine=false;lgDay=-1;if(lgTab==='c')lgTab='t';const c=LGMEM[m.lg];if(c){const at=c.at;lgTake(c.d);lgAt=at;LGMEM[m.lg].at=at}lgTry=0;lgFetch()}
+function xiClub(){ensureMyLg();return LG&&LG.mine&&LG.mine.r==='o'&&LG.lg===LG.mine.lg?LG.clubs.find(x=>x.id===LG.mine.id):null}
 const AIC=999999000;let sqSel=null;
 function lineOf(cn,i){return i===0?'BR':i<=cn[0]?'OBR':i<=cn[0]+cn[1]?'POM':'NAP'}
 function aiId(p,slot){return p.q==null?slot:(p.q>=30?p.q-30:p.q)}
@@ -1959,7 +1963,8 @@ function xiReal(T){return T.xi.map((p,i)=>p&&p.n?{...p,slot:i,inXi:1}:null).filt
 function xiPanel(){
   if(!LG||Date.now()-lgAt>300000)lgFetch();
   const c=xiClub(),T=c&&c.tm;
-  if(!T)return `<section class="panel span"><h2>Jedenastka na mecze ligi i pucharu</h2><div class="in"><p class="note">${LG?'Skład pojawi się, gdy Twój klub będzie w lidze.':'Wczytuję skład z serwera.'}</p></div></section>`;
+  if(T)xiTry=0;else if((!LG||(LG.mine&&LG.mine.r==='o'))&&xiTry<6&&!xiWait){xiTry++;xiWait=setTimeout(()=>{xiWait=null;if(tab==='klub'&&clubTab==='sk'){lgTry=0;lgFetch()}},3500)}
+  if(!T)return `<section class="panel span"><h2>Jedenastka na mecze ligi i pucharu</h2><div class="in"><p class="note">${!LG||(LG.mine&&(LG.lg!==LG.mine.lg||LG.mine.r==='o'))?'Wczytuję skład z serwera.':'Skład pojawi się, gdy Twój klub będzie w lidze.'}</p></div></section>`;
   const cn=T.c||[4,4,2],posOf=i=>POS[lineOf(cn,i)].n.toLowerCase(),bots=T.xi.filter(p=>p&&!p.n).length,sel=sqSel?sqSel.split(':'):null,selPos=sel?(sel[0]==='x'?lineOf(cn,+sel[1]):(T.bench[+sel[1]]||{}).p):null;
   let tk=0;T.xi.forEach((p,i)=>{if(((p.k||{}).d||0)>((T.xi[tk].k||{}).d||0))tk=i});
   const rowOf=(p,inXi,idx)=>{p=p||{};const re=!!p.n,id=(inXi?'x:':'b:')+idx,me=sqSel===id,pos=inXi?lineOf(cn,idx):p.p,can=sel&&(sel[0]==='x')!==!!inXi&&selPos===pos,P={n:p.n,bot:!re,pot:p.r,pos,k:p.k};
