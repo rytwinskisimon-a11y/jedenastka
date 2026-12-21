@@ -601,14 +601,30 @@ function vStatystyki(){
   <section class="panel span"><h2>Sezon i kariera</h2><div class="in"><div class="skg">
     ${kv('Minut w sezonie',fmt((C?C.sm:0)*90))}${kv('Goli w sezonie',C?C.sg:0)}${kv('Asyst w sezonie',C?C.sa:0)}${kv('Minut w karierze',fmt(cs('m')*90))}${kv('Goli w karierze',cs('g'))}${kv('Asyst w karierze',cs('a'))}
     ${kv('Interwencji w sezonie',C?C.sok||0:0)}${kv('Puszczone gole w sezonie',C?C.sconc||0:0)}${kv('Mecze bez straty gola',cs('cs'))}${kv('Interwencji w karierze',cs('ok'))}${kv('Puszczone gole w karierze',cs('ga'))}${kv('Nota za ostatni mecz',S.lastNote?f1(S.lastNote):'brak')}</div>
-    <p class="note">Liczą się mecze ligowe. Interwencje to Twoje udane akcje: odbiory, obrony i celne podania otwierające akcję. Puszczone gole dotyczą całej drużyny.</p></div></section>${accPanel()}</div></div>`;
+    <p class="note">Liczą się mecze ligowe. Interwencje to Twoje udane akcje: odbiory, obrony i celne podania otwierające akcję. Puszczone gole dotyczą całej drużyny.</p></div></section></div></div>`;
 }
-let accAsk=false;
-function accPanel(){
-  return `<section class="panel span"><h2>Konto i dane</h2><div class="in"><div class="kvl"><div class="kv"><span>Adres e-mail konta</span><b>${esc(userMail||'')}</b></div><div class="kv"><span>Nazwa piłkarza</span><b>${esc(S.name)}</b></div></div>
-  <div class="seg"><button class="btn ghost" type="button" data-act="lgapi" data-id="mydata||">Pobierz moje dane</button><button class="btn ghost" type="button" data-act="accask">${accAsk?'Anuluj usuwanie':'Usuń konto'}</button><a class="btn ghost" href="#regulamin">Regulamin i polityka prywatności</a></div>
-  ${accAsk?`<form class="form accdel" id="delform"><p class="amsg" role="alert">Usunięcie konta jest nieodwracalne. Znikną piłkarz, cały postęp, wiadomości i wpisy na czacie. Jeśli prowadzisz klub, wróci on do AI.</p><label class="field">Żeby potwierdzić, wpisz nazwę swojego piłkarza<input id="f-del" type="text" maxlength="40" autocomplete="off" required></label><button class="btn" type="submit">Usuń konto na zawsze</button></form>`:''}
-  <p class="note">Plik z danymi zawiera wszystko, co gra przechowuje o Twoim koncie: adres e-mail, stan gry, wiadomości i wpisy na czacie.</p></div></section>`;
+// Ustawienia konta: osobna zakładka otwierana z karty piłkarza (avatar albo link pod nazwą)
+function vKonto(){
+  const ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar),ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
+  return `<div class="cols acc">
+  <section class="panel"><h2>Konto</h2><div class="in"><div class="kvl"><div class="kv"><span>Adres e-mail</span><b>${esc(userMail||'')}</b></div><div class="kv"><span>Nazwa piłkarza</span><b>${esc(S.name)}</b></div></div>
+    <div class="seg"><button class="btn ghost" type="button" data-act="acclogout">Wyloguj</button></div>
+    <p class="note">Adres e-mail służy tylko do logowania i odzyskiwania hasła. Inni gracze go nie widzą.</p></div></section>
+  <section class="panel"><h2>Avatar</h2><div class="in"><div class="accav"><span class="badge big">${ok?`<img src="${S.avatar}" alt="">`:esc(ini)}</span><div class="seg"><button class="btn ghost" type="button" data-act="avpick">${ok?'Zmień avatar':'Dodaj avatar'}</button>${ok?'<button class="btn ghost" type="button" data-act="avdel">Usuń avatar</button>':''}</div></div>
+    <p class="note">Zdjęcie albo grafika z Twojego urządzenia. Gra przycina je do kwadratu i zmniejsza. Avatar widzą inni gracze.</p></div></section>
+  <section class="panel"><h2>Hasło</h2><div class="in"><form class="form" id="passform"><label class="field fpass">Nowe hasło<span class="pwrap"><input id="f-npass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" class="eye" data-eye aria-label="Pokaż hasło" aria-pressed="false">${PI.eye}</button></span></label><button class="btn" type="submit">Zmień hasło</button></form>
+    <p class="note">Co najmniej 8 znaków. Po zmianie zostajesz zalogowany na tym urządzeniu.</p></div></section>
+  <section class="panel"><h2>Twoje dane</h2><div class="in"><div class="seg"><button class="btn ghost" type="button" data-act="lgapi" data-id="mydata||">Pobierz moje dane</button><a class="btn ghost" href="#regulamin">Regulamin i polityka prywatności</a></div>
+    <p class="note">Plik z danymi zawiera wszystko, co gra przechowuje o Twoim koncie: adres e-mail, stan gry, wiadomości i wpisy na czacie.</p></div></section>
+  <section class="panel span"><h2>Usunięcie konta</h2><div class="in"><p class="note">Usunięcie konta jest nieodwracalne. Znikną piłkarz, cały postęp, wiadomości i wpisy na czacie. Jeśli prowadzisz klub, wróci on do AI.</p>
+    <div class="seg"><button class="btn ghost" type="button" data-act="accask">${accAsk?'Anuluj usuwanie':'Usuń konto'}</button></div>
+    ${accAsk?`<form class="form accdel" id="delform"><label class="field">Żeby potwierdzić, wpisz nazwę swojego piłkarza<input id="f-del" type="text" maxlength="40" autocomplete="off" required></label><button class="btn" type="submit">Usuń konto na zawsze</button></form>`:''}</div></section>
+  </div>`;
+}
+let accAsk=false,passBusy=false;
+async function passChange(){
+  const i=$('#f-npass'),pw=i?i.value:'';if(passBusy||!sb)return;if(pw.length<8)return showToast('Hasło musi mieć co najmniej 8 znaków.');
+  passBusy=true;try{const {error}=await sb.auth.updateUser({password:pw});if(error)showToast(authErr(error));else{const j=$('#f-npass');if(j)j.value='';showToast('Hasło zmienione')}}catch(e){showToast(authErr(e))}finally{passBusy=false}
 }
 // Sponsor zawodnika: lista firm z kwotą kontraktu, podpisuje się jedną na 7 dni
 let statTab='s';
@@ -1909,7 +1925,7 @@ function euView(){
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
-const VIEWS={regulamin:vRegulamin,czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,nazywo:vLive,liga:vLigaRoute,rozgrywki:vPuchar,ranking:vRanking},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+const VIEWS={konto:vKonto,regulamin:vRegulamin,czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,nazywo:vLive,liga:vLigaRoute,rozgrywki:vPuchar,ranking:vRanking},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
@@ -1929,7 +1945,7 @@ function render(){
   $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
 }
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
-function route(){if(!S){if(pubOn&&!recovering){const o=pubTab;pubFromHash(true);if(pubTab!==o){renderAuth();scrollTo(0,0)}}return}askLeave=askReset=false;cityTab=null;casRes=null;penRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
+function route(){accAsk=false;if(!S){if(pubOn&&!recovering){const o=pubTab;pubFromHash(true);if(pubTab!==o){renderAuth();scrollTo(0,0)}}return}askLeave=askReset=false;cityTab=null;casRes=null;penRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
 // ===== Konto gracza i połączenie z serwerem =====
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
@@ -2144,8 +2160,40 @@ function authClick(k){
   if(k==='in'||k==='up'||k==='reset'){const m=$('#f-mail');if(m)authMail=m.value.trim();authTab=k;authMsg='';pubTab='home';renderAuth()}
 }
 async function logout(){pending=null;S=null;try{await sb.auth.signOut()}catch(e){}authTab='in';showAuth('Wylogowano.')}
+// Ekran tworzenia piłkarza: formularz po lewej, po prawej podgląd zawodnika, boisko z jego strefą i umiejętności, które liczą się na wybranej pozycji
+const MKPOS={NAP:['Kończy akcje i strzela gole.',[30,104]],POM:['Rozgrywa piłkę i łączy obronę z atakiem.',[104,178]],OBR:['Odbiera piłkę i zatrzymuje ataki rywala.',[178,232]],BR:['Broni strzały. W jedenastce gra jeden.',[232,266]]};
+function mkPitch(){
+  let z='';for(const k of ['NAP','POM','OBR','BR']){const [y0,y1]=MKPOS[k][1];z+=`<g class="mkz" data-pos="${k}"><rect x="12" y="${y0}" width="176" height="${y1-y0}"/><text x="100" y="${(y0+y1)/2+5}" text-anchor="middle">${POS[k].n}</text></g>`}
+  return `<svg class="mkpitch" viewBox="0 0 200 280" role="img" aria-label="Boisko ze strefą wybranej pozycji"><rect class="g0" width="200" height="280"/>${[0,2,4,6].map(i=>`<rect class="g1" x="12" y="${14+i*31.5}" width="176" height="31.5"/>`).join('')}
+  <g class="ln"><rect x="12" y="14" width="176" height="252"/><path d="M12 140H188"/><circle cx="100" cy="140" r="24"/><rect x="52" y="14" width="96" height="40"/><rect x="76" y="14" width="48" height="16"/><rect x="52" y="226" width="96" height="40"/><rect x="76" y="250" width="48" height="16"/><path d="M82 54a20 20 0 0 0 36 0M82 226a20 20 0 0 1 36 0"/></g>${z}<text class="mkdir" x="100" y="10" text-anchor="middle">bramka rywala</text><text class="mkdir" x="100" y="277" text-anchor="middle">Twoja bramka</text></svg>`;
+}
 function showCreate(){
-  shell(false);$('#view').innerHTML=$('#tpl-create').innerHTML;$('#f-nat').innerHTML=natOptions();
+  shell(false);
+  $('#view').innerHTML=`<div class="mk"><section class="panel mkf"><h2>Stwórz piłkarza</h2><div class="in">
+    <p class="lead">Masz jednego zawodnika na konto. Zdecyduj, kim jest, i poprowadź go od amatora do legendy.</p>
+    <form id="create" class="mkform">
+      <label class="field">Imię i nazwisko<input id="f-name" maxlength="24" required placeholder="np. Adam Nowy" autocomplete="off"></label>
+      <p class="note">Tak zobaczą Cię inni gracze: w tabelach, w relacji z meczu i na czacie.</p>
+      <fieldset class="mkpos"><legend>Pozycja</legend>${['NAP','POM','OBR','BR'].map((k,i)=>`<label class="mkp"><input type="radio" name="pos" value="${k}"${i?'':' checked'}><span><b>${POS[k].n}</b><small>${MKPOS[k][0]}</small><i>${Object.keys(POS[k].w).slice(0,3).map(x=>SK[x]).join(', ')}</i></span></label>`).join('')}</fieldset>
+      <p class="note">Pozycję możesz później zmienić w grze, raz dziennie i za opłatą.</p>
+      <label class="field">Reprezentacja<span class="mknat"><span id="mk-flag"></span><select id="f-nat">${natOptions()}</select></span></label>
+      <p class="note">Reprezentację wybierasz raz, na całą karierę.</p>
+      <input type="hidden" id="f-pos" value="NAP"><button class="btn big" type="submit">Zacznij karierę</button>
+    </form></div></section>
+  <aside class="panel mkv"><h2>Twój zawodnik</h2><div class="in">
+    <div class="mkcard"><span class="badge big" id="mk-ini"></span><div><b id="mk-name"></b><span id="mk-meta"></span></div></div>
+    <div class="mkrow">${mkPitch()}<div class="mkskill"><h3>Co liczy się na tej pozycji</h3><div id="mk-w"></div><p class="note">Z tych umiejętności liczy się potencjał, czyli Twoja siła w meczu. Trenować możesz wszystkie.</p></div></div>
+    <h3 class="mkh">Na start dostajesz</h3>
+    <div class="mkstart"><div><b>10 um</b><span>po 1 w każdej umiejętności</span></div><div><b>100</b><span>energii na pierwszy trening</span></div><div><b>3 000 €</b><span>na początek</span></div><div><b>3</b><span>losowania kart legend</span></div></div>
+    <p class="note">Talent jest losowy, od 80 do 160 punktów. Im wyższy, tym więcej um daje każdy trening, a w grze da się go podnosić.</p></div></aside></div>
+  <p class="note mkout"><button type="button" class="lnk" data-auth="logout">Wyloguj</button></p>`;
+  const f=$('#create'),sync=()=>{const pos=(f.querySelector('input[name=pos]:checked')||{}).value||'NAP',nat=$('#f-nat').value,nm=$('#f-name').value.trim(),w=POS[pos].w;
+    $('#f-pos').value=pos;$('#mk-name').textContent=nm||'Twój piłkarz';$('#mk-ini').textContent=nm?nm.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase():'?';
+    $('#mk-flag').innerHTML=flag(nat);$('#mk-meta').innerHTML=flag(nat)+esc(NAT[nat]?NAT[nat][0]:'')+' · '+POS[pos].n+' · 17 lat';
+    $('#mk-w').innerHTML=Object.keys(w).sort((x,y)=>w[y]-w[x]).map(k=>`<div class="mkwr"><span>${SK[k]}</span><i><b style="width:${Math.round(w[k]/.6*100)}%"></b></i><em>${Math.round(w[k]*100)}%</em></div>`).join('');
+    document.querySelectorAll('.mkz').forEach(g=>g.classList.toggle('on',g.dataset.pos===pos))};
+  f.addEventListener('input',sync);f.addEventListener('change',sync);
+  document.querySelectorAll('.mkz').forEach(g=>g.addEventListener('click',()=>{const r=f.querySelector('input[name=pos][value='+g.dataset.pos+']');if(r){r.checked=true;sync()}}));sync();
 }
 // Po zalogowaniu: pobiera stan gry z serwera. Konto bez piłkarza trafia na ekran tworzenia
 async function enter(){
@@ -2157,7 +2205,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={sqsel:id=>sqSwap(id),lvopen:id=>{const a=String(id).split('|');lvSel=a[0]==='s'?{k:'s',id:+a[1]}:{k:a[0],c:a[1],r:+a[2],s:+a[3]};LVM=null;lvTry=0;scrollTo(0,0)},lvback:()=>{lvSel=null;LVM=null;lvAt=0;lvTry=0},evspar:()=>{spView=true;spAt=0;if(tab!=='mecz')goTab('mecz');else scrollTo(0,0)},evlg:id=>{const r=+id,my=LG&&LG.mine;lgOld=false;if(my&&my.lg!==LG.lg){lgSel=my.lg;lgTry=0;lgTab='m'}else{const x=my&&(LG.m||[]).find(x=>x[0]===r&&(x[3]===my.id||x[4]===my.id));if(x&&mDet(x)){lgMx={k:'l',r:x[0],s:x[1]};lgTab='x'}else lgTab='m'}if(tab!=='liga')goTab('liga');else scrollTo(0,0)},spar:id=>{srv('api','spar',{i:+id,lg:lgSel}).then(ok=>{if(ok)spView=true})},sparinv:id=>{srv('api','sparinv',{i:+id,lg:lgSel})},sparyes:id=>{srv('api','sparans',{id:+id,ok:1,lg:lgSel}).then(ok=>{if(ok){spView=true;if(tab!=='mecz')goTab('mecz')}})},sparno:id=>{srv('api','sparans',{id:+id,ok:0,lg:lgSel})},sparcancel:id=>{srv('api','sparcancel',{id:+id,lg:lgSel})},accask:()=>{accAsk=!accAsk},admsus:()=>{srv('api','admsus',{lg:lgSel})},sparshow:()=>{spView=true},sparback:()=>{spView=false},mlapply:()=>{srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})},avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>{if(id==='rk')goTab('ranking');else goClub(id)},bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={sqsel:id=>sqSwap(id),lvopen:id=>{const a=String(id).split('|');lvSel=a[0]==='s'?{k:'s',id:+a[1]}:{k:a[0],c:a[1],r:+a[2],s:+a[3]};LVM=null;lvTry=0;scrollTo(0,0)},lvback:()=>{lvSel=null;LVM=null;lvAt=0;lvTry=0},evspar:()=>{spView=true;spAt=0;if(tab!=='mecz')goTab('mecz');else scrollTo(0,0)},evlg:id=>{const r=+id,my=LG&&LG.mine;lgOld=false;if(my&&my.lg!==LG.lg){lgSel=my.lg;lgTry=0;lgTab='m'}else{const x=my&&(LG.m||[]).find(x=>x[0]===r&&(x[3]===my.id||x[4]===my.id));if(x&&mDet(x)){lgMx={k:'l',r:x[0],s:x[1]};lgTab='x'}else lgTab='m'}if(tab!=='liga')goTab('liga');else scrollTo(0,0)},spar:id=>{srv('api','spar',{i:+id,lg:lgSel}).then(ok=>{if(ok)spView=true})},sparinv:id=>{srv('api','sparinv',{i:+id,lg:lgSel})},sparyes:id=>{srv('api','sparans',{id:+id,ok:1,lg:lgSel}).then(ok=>{if(ok){spView=true;if(tab!=='mecz')goTab('mecz')}})},sparno:id=>{srv('api','sparans',{id:+id,ok:0,lg:lgSel})},sparcancel:id=>{srv('api','sparcancel',{id:+id,lg:lgSel})},accask:()=>{accAsk=!accAsk},avpick:()=>{const f=$('#f-avatar');if(f)f.click()},avdel:()=>{if(S)srv('avatarDel')},acclogout:()=>{logout()},admsus:()=>{srv('api','admsus',{lg:lgSel})},sparshow:()=>{spView=true},sparback:()=>{spView=false},mlapply:()=>{srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})},avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>{if(id==='rk')goTab('ranking');else goClub(id)},bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id;topSel=''},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false;if(lgTab==='c')lgTab='t'},lgclub:id=>{lgClubSel=+id;lgTab='c';cpTab='i';lgOld=false;if(tab!=='liga')goTab('liga')},mltx:id=>{srv('tx',id).then(ok=>{if(ok)srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})})},xipick:id=>{const c=xiClub(),T=c&&c.tm;if(!T)return;if(!xiPick)xiPick=xiReal(T).filter(p=>p.inXi).map(p=>p.i);const i=xiPick.indexOf(+id);if(i>=0)xiPick.splice(i,1);else if(xiPick.length<11)xiPick.push(+id);else showToast('W jedenastce jest już 11 graczy.')},lgmatch:id=>{const a=id.split('|');lgMx={k:a[0],r:+a[1],s:+a[2]};lgTab='x';if(tab!=='liga')goTab('liga');else scrollTo(0,0)},cptab:id=>{cpTab=id},cuptab:id=>{cupTab=id},crestpick:()=>{crestPick()},mailto:id=>{mailTo=id;if(tab!=='poczta')goTab('poczta')},gracz:id=>{topSel=id;prTab='i';if(tab!=='toplisty')goTab('toplisty')},prtab:id=>{prTab=id},sparlast:()=>{sparShow=true},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
@@ -2192,6 +2240,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='create'){const n=val('f-name').trim();if(n)srv('create',n,val('f-pos'),val('f-nat'));return}
   if(!S)return;
   if(f.id==='natform')srv('nat',val('f-nat2'));
+  else if(f.id==='passform')passChange();
   else if(f.id==='delform')srv('api','delacc',{name:val('f-del'),lg:lgSel});
   else if(f.id==='donform')srv('donate',+val('f-don')||0);
   else if(f.id==='subform')srv('api','mlive',{t:'sub',out:+val('f-subout'),in:+val('f-subin'),lg:lgSel}).then(()=>{spAt=0});
@@ -2230,7 +2279,7 @@ function setAvatar(file){
   r.onload=()=>{const im=new Image();im.onerror=()=>showToast('Nie udało się wczytać tego obrazu.');im.onload=()=>{try{const c=document.createElement('canvas'),z=160,s=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);srv('avatar',c.toDataURL('image/jpeg',.85))}catch(e){showToast('Nie udało się wczytać tego obrazu.')}};im.src=r.result};
   r.readAsDataURL(file);
 }
-{const fa=$('#f-avatar'),pick=()=>fa.click();$('#p-ini').addEventListener('click',pick);$('#av-set').addEventListener('click',pick);fa.addEventListener('change',()=>{setAvatar(fa.files&&fa.files[0]);fa.value=''});$('#av-del').addEventListener('click',()=>{if(S)srv('avatarDel')});$('#logout').addEventListener('click',logout)}
+{const fa=$('#f-avatar');fa.addEventListener('change',()=>{setAvatar(fa.files&&fa.files[0]);fa.value=''});$('#logout').addEventListener('click',logout)}
 addEventListener('hashchange',route);addEventListener('hashchange',navClose);
 // Tabela szersza niż ekran dostaje podpowiedź, że da się ją przesunąć w bok
 {let tq=0;const mark=()=>{tq=0;document.querySelectorAll('#view .tbl').forEach(t=>t.classList.toggle('ovf',t.scrollWidth>t.clientWidth+4))},ask=()=>{if(!tq)tq=requestAnimationFrame(mark)};addEventListener('DOMContentLoaded',()=>{const v=$('#view');if(v&&self.MutationObserver)new MutationObserver(ask).observe(v,{childList:true,subtree:true})});addEventListener('resize',ask)}
