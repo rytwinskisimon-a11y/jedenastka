@@ -2098,7 +2098,8 @@ function authErr(e){
 function showAuth(msg){S=null;MAIL=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
-const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.71';
+// Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.71';
 // Dane administratora do regulaminu i polityki prywatności. Puste pola pokazują się na stronie jako brakujące, więc trzeba je uzupełnić przed otwarciem gry dla wszystkich
 const ADMIN_NAME='',ADMIN_MAIL='';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
@@ -2116,7 +2117,7 @@ const GAL=[['mecz','Mecz na żywo'],['trening','Trening'],['statystyki','Twój z
 const PI={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM1 21q0-7 8-7t8 7zM17 11a3.500 3.500 0 1 0-1-6.800M17 14q6 0 6 7h-3"/>',shield:'<path d="M12 2 20 5v6c0 6-3.500 9-8 11-4.500-2-8-5-8-11V5z"/>',ball:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.500 3.300-1.700 5.200H9.200L7.500 10.300z"/>'};
 function loadPublic(){
   if(Date.now()-pubLoaded<60000)return;pubLoaded=Date.now();
-  fetch(PUB_URL).then(r=>r.json()).then(d=>{srvOk=!!(d&&d.ok);if(srvOk)PUB=d}).catch(()=>{srvOk=false}).then(()=>fillPublic());
+  fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;srvOk=!!(d&&d.ok);if(srvOk)PUB=d}).catch(()=>{srvOk=false}).then(()=>fillPublic());
   if(!NEWS)fetch('news.json?v='+VER+'-'+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(d=>{NEWS=Array.isArray(d)?d:[]}).catch(()=>{NEWS=[]}).then(()=>fillPublic());
 }
 function newsRow(n){return `<div class="nrow ${n.k==='fix'?'fix':n.k==='info'?'info':'new'}"><time>${esc(n.d||'')}</time><div><b>${esc(n.t||'')}</b>${n.x?`<span>${esc(n.x)}</span>`:''}</div></div>`}
