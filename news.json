@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Ekonomia: dzienny limit pracy, spokojniejszy mnożnik talentu, ceny majątku",
+  "x": "Praca w mieście ma dzienny limit 300 energii, tak jak trening ma swój limit 400. Stawki się nie zmieniły, ale pieniędzy nie wystarcza już na wszystko naraz i trzeba wybierać między kartami, obozami, majątkiem i klubem. Mnożnik talentu rośnie trochę wolniej: gracz, który wykorzystuje wszystko, dochodzi do miliona um po około sześciu miesiącach. Pierwsze domy i pojazdy są droższe (od około dnia do kilku dni pracy), a w zakładce Majątek cena jest widoczna także przy pozycjach, które są jeszcze zablokowane."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Samouczek, szukanie klubu, ustawienia konta i nowy ekran tworzenia piłkarza",
   "x": "Nowy gracz dostaje krótki samouczek: mały dymek prowadzi po liczbach w nagłówku, treningu, mieście, zadaniach i klubie. Da się go pominąć w każdej chwili, a wrócić do niego można w Ustawieniach konta. W zakładce Klub działa „Szukaj klubu”: lista wszystkich klubów z wyszukiwaniem, podanie do klubu innego gracza składasz z profilu klubu. Ustawienia konta otwierasz kliknięciem w avatar: avatar, zmiana hasła, pobranie danych i usunięcie konta są teraz w jednym miejscu. Tworzenie piłkarza pokazuje podgląd zawodnika, boisko z jego strefą i umiejętności ważne na wybranej pozycji. Gra działa pod adresem www.mojajedenastka.pl."
  },
