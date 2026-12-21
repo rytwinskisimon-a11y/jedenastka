@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Gra na telefonie i tablecie, nowa strona główna, regulamin",
+  "x": "Na telefonie i tablecie gra ma teraz dolny pasek skrótów (Zawodnik, Trening, Miasto, Klub, Liga) i pełne menu pod przyciskiem Menu. Nagłówek zajmuje mniej miejsca, tabele mieszczą się na ekranie, a w meczu na żywo relacja i decyzje są zaraz pod boiskiem. Strona główna pokazuje, jak działa gra, z aktualnymi zrzutami ekranu. Doszedł regulamin i polityka prywatności, a przy rejestracji trzeba je zaakceptować. Gra jest w wersji beta, darmowa i bez mikropłatności."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Zawodnicy AI w Twoim klubie rosną razem z właścicielem",
   "x": "Zawodnik AI w klubie gracza ma teraz potencjał równy części potencjału właściciela: 30% na start, do 54% z ośrodkiem treningowym i akademią młodzieży, do 60% z poziomem kadry (obóz szkoleniowy, karty klubowe). Rozbudowa klubu realnie wzmacnia więc drużynę. Mecze z drużyną gwiazd są wyłączone, bo liczył je stary silnik; losowanie karty klubowej wpada za każdą wygraną w lidze i pucharze."
  },

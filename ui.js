@@ -707,7 +707,7 @@ function vTrening(){
     body=`<section class="panel span"><h2>Zwykły trening <span class="num">+${g} um za trening</span></h2><div class="in trz">
     <h3 class="sec">Aktualnie trenowane <span class="num">${S.q.length} / ${Q_MAX}</span></h3><div class="qlist">${q}</div>
     <h3 class="sec">Dziś wytrenowałeś <b class="num">${D.done}</b> z ${DAY_CAP} energii <span class="num">limit ${D.used} / ${DAY_CAP}</span></h3>${dailyBar()}
-    <div class="tbl"><table class="t1 tt trt"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Na Twojej pozycji</th><th>Czas</th><th>Koszt</th><th></th></tr></thead><tbody>
+    <div class="tbl"><table class="t1 tt trt trnt"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Na Twojej pozycji</th><th>Czas</th><th>Koszt</th><th></th></tr></thead><tbody>
     ${order.map(k=>`<tr class="${k===best?'rec':''}"><td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b>${k===best?' <span class="tag on">polecane</span>':''}</td><td class="num">${fmt(S.sk[k])}</td><td>${pct(k)}</td><td class="num">${sec} s</td><td class="num">${T_EN} energii · ${T_EUR} €</td><td><button class="btn" data-act="train" data-id="${k}" ${blocked?'disabled':''}>Trenuj +${g}</button></td></tr>`).join('')}</tbody></table></div>
     <p class="note">Kliknij „Trenuj”, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i ${T_EUR} €, trwa ${sec} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. Treningi z kolejki wykonują się po kolei, także gdy gra jest zamknięta. ${legend}${D.used+T_EN>DAY_CAP?' Dzienny limit jest wykorzystany.':S.q.length>=Q_MAX?' Kolejka jest pełna.':''}</p>
     <h3 class="sec">Bonus za pełny trening</h3>${dailyBonus()}</div></section>`;
@@ -1152,7 +1152,7 @@ function lgMatchPage(x,C,opt){
   const head=`<div class="score"><div class="tm">${clubCrest(H)}<div class="tmi"><b>${link(H)}</b>${under(0)}</div></div><div class="sc"><b class="num">${cnt(0,'g')}–${cnt(1,'g')}</b><span>${live?Math.max(1,mn)+' min':'koniec'}</span></div><div class="tm r">${clubCrest(A)}<div class="tmi"><b>${link(A)}</b>${under(1)}</div></div></div><div class="bar"><i style="width:${mn/90*100}%"></i></div>`;
   return `<div class="trn"><div class="trside"><section class="panel"><h2>${W?'Na żywo':SPR?'Sparing':'Mecz'}</h2><div class="in pside"><p class="note">${SPR?esc(LBL):cup?'Puchar kraju':'Liga, kolejka '+x[0]} · ${LGD.format(x[2]*1000)}, ${LGT.format(x[2]*1000)}</p><p class="note">${live?'Mecz trwa 15 minut. Przebieg odsłania się sam, minuta po minucie.':'Mecz zakończony.'}</p>${W?'<button class="btn ghost" type="button" data-act="lvback">Wróć do listy meczów</button>':SPR?'<button class="btn ghost" type="button" data-act="sparback">Wróć do listy rywali</button>':cup?'<a class="btn ghost" href="#rozgrywki">Wróć do pucharu</a>':'<button class="btn ghost" type="button" data-act="lgtab" data-id="m">Wróć do terminarza</button>'}</div></section></div>
   <div class="cols"><section class="panel span"${live?` data-mlive="${x[2]}" data-key="${mn*3+ph}"`:''}><h2>${live?'Mecz na żywo':'Przebieg meczu'} <span class="num">${esc(D.fm[0])} kontra ${esc(D.fm[1])}</span></h2><div class="in">${head}
-  <div class="mgrid2"><div>${live&&mn>=1?mZone(D,H,A,mn,ST,ph||3)+'<p class="note">Podświetlona strefa to miejsce, w którym jest piłka: na zielono, gdy mają ją gospodarze, na niebiesko, gdy goście. Strzałka pokazuje kierunek ataku.</p>':''}
+  <div class="mgrid2"><div>${live&&mn>=1?'<div class="mgz">'+mZone(D,H,A,mn,ST,ph||3)+'<p class="note">Podświetlona strefa to miejsce, w którym jest piłka: na zielono, gdy mają ją gospodarze, na niebiesko, gdy goście. Strzałka pokazuje kierunek ataku.</p></div>':''}
   <h3 class="sec">Składy <span class="num">${esc(D.fm[0])} kontra ${esc(D.fm[1])}</span></h3>${mLineups(D,H,A,mn)}<p class="note">Na złoto gracze, pozostali to zawodnicy AI. Przy nazwisku widać kartkę, wykluczony jest przekreślony.</p>
   <h3 class="sec">Siła formacji</h3>${duel('atak',D.ln[0][0],D.ln[1][0])}${duel('pomoc',D.ln[0][2],D.ln[1][2])}${duel('obrona',D.ln[0][1],D.ln[1][1])}
   <p class="note">Siła zawodnika to jego potencjał razy forma. Z nich i z ustawienia powstają atak, pomoc i obrona, pomnożone przez zgranie (${fmt(D.zg[0])}% i ${fmt(D.zg[1])}%). Nastawienie: ${TXN[(D.tx[0]||'n')[0]]} i ${TXN[(D.tx[1]||'n')[0]]}.</p>
@@ -1282,7 +1282,7 @@ function vLiga(){
   }else{
     const T=lgTable();
     body=`<section class="panel span"><h2>${LN} <span class="num">sezon ${LG.season}, kolejka ${Math.min(30,nextR)} z 30</span></h2><div class="in">${banner}${noClub}
-    <div class="tbl"><table class="t1 tt trt lgt"><thead><tr><th>Miejsce</th><th>Klub</th><th>Mecze</th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th>Punkty</th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${i<2?'q1':i<3?'q2':i<5?'q3':''}${my&&r.c.id===my.id?' rec':''}"><td class="num">${i+1}.</td><td>${crS(r.c)}<b>${lgLink(r.c)}</b>${r.c.o?` <span class="note">${esc(r.c.o)}</span>`:''}</td><td class="num">${r.m}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table></div>
+    <div class="tbl"><table class="t1 tt trt lgt lgst"><thead><tr><th>Nr</th><th>Klub</th><th><span class="tlg">Mecze</span><span class="tsm">M</span></th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th><span class="tlg">Punkty</span><span class="tsm">Pkt</span></th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${i<2?'q1':i<3?'q2':i<5?'q3':''}${my&&r.c.id===my.id?' rec':''}"><td class="num">${i+1}.</td><td>${crS(r.c)}<b>${lgLink(r.c)}</b>${r.c.o?` <span class="note">${esc(r.c.o)}</span>`:''}</td><td class="num">${r.m}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table></div>
     <p class="note">Każdy klub gra z każdym dwa razy, sezon trwa 15 dni, a po nim od razu zaczyna się następny. Przy nazwie klubu widać właściciela, kluby bez podpisu prowadzi AI. Po sezonie miejsca 1 i 2 (złoty pasek) grają w Lidze Mistrzów, miejsca 4 i 5 (niebieski) w Lidze Europy, a trzecie miejsce (zielony) trafia do jednego z tych pucharów zależnie od punktów.</p></div></section>`;
   }
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
@@ -1483,17 +1483,38 @@ function chatWait(){let last=chatSent;for(const m of CHAT||[])if(PID&&m.pid===PI
 function chatTick(){const b=document.getElementById('chatsend'),n=document.getElementById('chatwait');if(!b)return;const w=chatWait();b.disabled=w>0;b.textContent=w>0?'Za '+w+' s':'Wyślij';if(n)n.textContent=w>0?'Następną wiadomość wyślesz za '+w+' s.':'Możesz pisać.'}
 setInterval(chatTick,1000);
 const RULES=['Szanuj innych graczy. Bez obrażania, gróźb, nękania i mowy nienawiści.','Bez wulgaryzmów, treści erotycznych i brutalnych.','Bez spamu, reklam, linków i handlu kontami.','Nie podawaj haseł ani danych osobowych, swoich i cudzych.','Nie podszywaj się pod administratora ani innych graczy.','Te same zasady dotyczą wiadomości prywatnych, nazw, opisów i herbów klubów oraz avatarów.','Za złamanie zasad administrator może usunąć treść, wyciszyć gracza na czacie albo zablokować konto.'];
-function vRegulamin(){
+// Regulamin i polityka prywatności. Ta sama treść jest na stronie głównej (przed logowaniem) i w grze
+function adminLine(){return (ADMIN_NAME?esc(ADMIN_NAME):'właściciel gry Jedenastka')+(ADMIN_MAIL?', kontakt: <a class="lnk" href="mailto:'+esc(ADMIN_MAIL)+'">'+esc(ADMIN_MAIL)+'</a>':'. Adres kontaktowy pojawi się tutaj przed otwarciem gry dla wszystkich')}
+function regHtml(){
   const sec=(t,a)=>`<h3 class="sec">${t}</h3><ol class="reg">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  return `<section class="panel" style="max-width:920px"><h2>Regulamin gry <span class="num">projekt, wersja z 20.12.2026</span></h2><div class="in">
-  <p class="lead">To roboczy regulamin na czas testów. Przed zaproszeniem graczy właściciel gry powinien uzupełnić dane administratora i kontakt oraz dać całość do sprawdzenia prawnikowi.</p>
-  ${sec('1. Gra i konto',['Jedenastka to darmowa gra przeglądarkowa o karierze piłkarza. Do gry potrzebne jest konto założone na adres e-mail.','Jedna osoba prowadzi jedno konto. Konta nie wolno sprzedawać, pożyczać ani udostępniać.','Gracz odpowiada za swoje hasło. Administrator nigdy o nie nie prosi.','Nazwa piłkarza i klubu nie może być wulgarna, obraźliwa ani podszywać się pod inną osobę lub prawdziwy klub.'])}
-  ${sec('2. Uczciwa gra',['Zabronione jest używanie botów, skryptów i błędów gry dla zysku. Znaleziony błąd zgłoś administratorowi.','Zabronione jest zakładanie dodatkowych kont, żeby pomagać kontu głównemu.','Wynik każdej akcji liczy serwer. Administrator może cofnąć korzyści zdobyte nieuczciwie.'])}
-  ${sec('3. Czat, wiadomości i treści graczy',RULES)}
-  ${sec('4. Moderacja',['Każdy wpis na czacie i każdą wiadomość można zgłosić przyciskiem „zgłoś”.','Administrator może usunąć treść, wyciszyć gracza na czacie na czas określony albo zablokować konto przy poważnych lub powtarzających się naruszeniach.','Od decyzji można się odwołać, pisząc na adres kontaktowy administratora.'])}
-  ${sec('5. Dane i zmiany',['Gra przechowuje adres e-mail konta oraz stan gry. Adresu e-mail nie widzą inni gracze. Szczegóły opisze polityka prywatności.','Gra jest w fazie testów: zasady, ceny i nagrody mogą się zmieniać, a postęp może zostać wyzerowany, o czym administrator uprzedzi w aktualnościach.','Zmiany regulaminu są ogłaszane w aktualnościach. Dalsza gra po zmianie oznacza jej akceptację.'])}
-  <p class="note">Administrator gry i adres kontaktowy: do uzupełnienia przez właściciela gry.</p></div></section>`;
+  return `<section class="panel legal"><h2>Regulamin gry <span class="num">wersja beta z 21.12.2026</span></h2><div class="in">
+  <p class="lead">Jedenastka jest w wersji beta. Ten regulamin obowiązuje w czasie bety i może się zmieniać razem z grą.</p>
+  ${sec('1. Gra i konto',['Jedenastka to darmowa gra przeglądarkowa o karierze piłkarza. Do gry potrzebne jest konto założone na adres e-mail.','Grać mogą osoby, które ukończyły 16 lat. Młodsi mogą grać za zgodą rodzica lub opiekuna.','Jedna osoba prowadzi jedno konto. Konta nie wolno sprzedawać, pożyczać ani udostępniać.','Gracz odpowiada za swoje hasło. Administrator nigdy o nie nie prosi.','Nazwa piłkarza i klubu nie może być wulgarna, obraźliwa ani podszywać się pod inną osobę lub prawdziwy klub.'])}
+  ${sec('2. Bez opłat',['Gra jest darmowa. Nie ma w niej mikropłatności, płatnych przyspieszeń, płatnych kont ani reklam.','Euro, karty i inne dobra w grze są fikcyjne. Nie mają wartości pieniężnej i nie można ich kupić, sprzedać ani wymienić na prawdziwe pieniądze.'])}
+  ${sec('3. Uczciwa gra',['Zabronione jest używanie botów, skryptów i błędów gry dla zysku. Znaleziony błąd zgłoś administratorowi.','Zabronione jest zakładanie dodatkowych kont, żeby pomagać kontu głównemu.','Wynik każdej akcji liczy serwer. Administrator może cofnąć korzyści zdobyte nieuczciwie.'])}
+  ${sec('4. Czat, wiadomości i treści graczy',RULES)}
+  ${sec('5. Moderacja',['Każdy wpis na czacie i każdą wiadomość można zgłosić przyciskiem „zgłoś”.','Administrator może usunąć treść, wyciszyć gracza na czacie na czas określony albo zablokować konto przy poważnych lub powtarzających się naruszeniach.','Od decyzji można się odwołać, pisząc do administratora.'])}
+  ${sec('6. Wersja beta',['W becie zasady, ceny i nagrody mogą się zmieniać. Zmiany opisujemy w aktualnościach.','Mogą zdarzać się błędy i przerwy w działaniu. Po poważnym błędzie administrator może wyrównać albo cofnąć jego skutki.','Postęp graczy może zostać wyzerowany przed startem pełnej wersji. Uprzedzimy o tym w aktualnościach.'])}
+  ${sec('7. Dane i zmiany regulaminu',['Jakie dane przechowuje gra i jakie masz prawa, opisuje polityka prywatności.','Konto można usunąć, pisząc do administratora. Razem z kontem usuwamy piłkarza i jego dane.','Zmiany regulaminu ogłaszamy w aktualnościach. Dalsza gra po zmianie oznacza jej akceptację.'])}
+  <p class="note">Administrator gry: ${adminLine()}.</p></div></section>`;
 }
+function privHtml(){
+  const sec=(t,h)=>`<h3 class="sec">${t}</h3>${h}`,ul=a=>`<ul class="reg">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  return `<section class="panel legal"><h2>Polityka prywatności <span class="num">wersja beta z 21.12.2026</span></h2><div class="in">
+  <p class="lead">Krótko: do gry potrzebujemy tylko adresu e-mail. Nie ma reklam, nie śledzimy Cię i nikomu nie sprzedajemy danych.</p>
+  ${sec('1. Kto odpowiada za Twoje dane',`<p>Administratorem danych osobowych jest ${adminLine()}.</p>`)}
+  ${sec('2. Jakie dane przechowujemy',ul(['Adres e-mail konta i hasło. Hasło jest zapisane w postaci zaszyfrowanego skrótu, nikt go nie widzi.','Nazwę piłkarza, pozycję, reprezentację i cały stan gry: umiejętności, majątek, klub, wyniki meczów.','To, co sam dodasz: avatar, herb i opis klubu, wpisy na czacie, wiadomości do innych graczy, zgłoszenia.','Dane techniczne potrzebne do działania serwera: adres IP i czas żądań w dziennikach dostawców usług.']))}
+  ${sec('3. Po co i na jakiej podstawie',ul(['Prowadzenie konta i gry: wykonanie umowy, którą jest regulamin (art. 6 ust. 1 lit. b RODO).','Bezpieczeństwo, moderacja czatu i zapobieganie nadużyciom: prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO).','Wiadomości systemowe na adres e-mail: potwierdzenie konta i zmiana hasła. Nie wysyłamy reklam ani newslettera.']))}
+  ${sec('4. Co widzą inni gracze',`<p>Inni gracze widzą nazwę piłkarza, klub, statystyki i miejsce w rankingach, avatar oraz to, co napiszesz na czacie. Adresu e-mail nie widzi nikt poza administratorem.</p>`)}
+  ${sec('5. Komu powierzamy dane',ul(['Supabase: baza danych i logowanie. Serwery bazy stoją w Londynie (Wielka Brytania).','GitHub Pages: pliki strony gry.','Nie korzystamy z sieci reklamowych ani narzędzi analitycznych. Nie przekazujemy danych nikomu więcej, chyba że wymaga tego prawo.']))}
+  ${sec('6. Jak długo',`<p>Dane konta i gry przechowujemy do usunięcia konta. Dzienniki techniczne dostawcy usuwają według własnych zasad, zwykle po kilku dniach lub tygodniach.</p>`)}
+  ${sec('7. Twoje prawa',`<p>Masz prawo do wglądu w swoje dane, ich poprawienia, usunięcia, ograniczenia przetwarzania, przeniesienia oraz do sprzeciwu. Żeby z nich skorzystać albo usunąć konto, napisz do administratora. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.</p>`)}
+  ${sec('8. Pliki cookie i pamięć przeglądarki',`<p>Gra nie używa plików cookie do reklam ani statystyk. W pamięci przeglądarki zapisuje tylko to, co potrzebne do działania: klucz logowania, dzięki któremu nie musisz logować się za każdym razem, i kilka ustawień. Wylogowanie usuwa klucz logowania.</p>`)}
+  ${sec('9. Zmiany',`<p>To wersja na czas bety. O zmianach polityki informujemy w aktualnościach.</p>`)}
+  </div></section>`;
+}
+function vRegulamin(){return `<div class="legalwrap">${regHtml()}${privHtml()}</div>`}
+
 function chatHtml(){
   const adm=REPORTS!==null;
   return (CHAT||[]).map(m=>`<div class="ev info"><time>${LGT.format(new Date(m.at))}</time>${chatAv(m)}<span><button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>: ${esc(m.body)} <button class="lnk cm" type="button" data-act="lgapi" data-id="chatrep|${m.id}|">zgłoś</button>${adm?` <button class="lnk cm" type="button" data-act="lgapi" data-id="chatdel|${m.id}|">usuń</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|60|${m.pid}">wycisz 1 h</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|1440|${m.pid}">wycisz 24 h</button>`:''}</span></div>`).join('')||'<p class="empty">Nikt jeszcze nic nie napisał. Zacznij rozmowę.</p>';
@@ -1556,7 +1577,7 @@ function vMecz(){
   const e=energy(),left=SP.left,can=SP.own&&left>0&&e>=10,T=SP.tm||{};
   return `<div class="trn"><div class="trside"><section class="panel"><h2>Sparing</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Dziś zostało</span><b class="num">${left} z 1</b></div><div class="kv"><span>Koszt</span><b class="num">10 energii</b></div><div class="kv"><span>Energia teraz</span><b class="num">${e} / ${enMax()}</b></div><div class="kv"><span>Siła drużyny</span><b class="num">${f1(SP.s)}</b></div></div>
   <p class="note">Sparing liczy ten sam silnik co ligę: gra prawdziwy skład klubu z zakładki Skład i taktyka, liczą się forma, ustawienie, taktyka i zgranie. Trwa 15 minut, minuta po minucie, i nie liczy się do tabeli. Daje małą premię i +1% zgrania, a wygrana trochę talentu. Kto zagra, traci 4% formy.</p>${D?'<button class="btn ghost" type="button" data-act="sparshow">Pokaż ostatni sparing</button>':''}</div></section></div>
-  <div class="cols"><section class="panel span"><h2>Wybierz rywala <span class="num">${SP.opps.length}</span></h2><div class="in"><div class="tbl"><table class="t1 tt trt lgt lgk"><thead><tr><th>Nr</th><th>Rywal</th><th>Kto prowadzi</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${SP.opps.map((o,k)=>`<tr><td class="num">${k+1}.</td><td><b>${esc(o[1])}</b></td><td>${o[3]?'gracz':'AI'}</td><td class="num">${f1(o[2])}</td><td><button class="btn ghost" type="button" data-act="spar" data-id="${o[0]}" ${can?'':'disabled'}>Zagraj sparing</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="cols"><section class="panel span"><h2>Wybierz rywala <span class="num">${SP.opps.length}</span></h2><div class="in"><div class="tbl"><table class="t1 tt trt lgt lgk spt"><thead><tr><th>Nr</th><th>Rywal</th><th>Kto prowadzi</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${SP.opps.map((o,k)=>`<tr><td class="num">${k+1}.</td><td><b>${esc(o[1])}</b></td><td>${o[3]?'gracz':'AI'}</td><td class="num">${f1(o[2])}</td><td><button class="btn ghost" type="button" data-act="spar" data-id="${o[0]}" ${can?'':'disabled'}>Zagraj sparing</button></td></tr>`).join('')}</tbody></table></div>
   <p class="note">${!SP.own?'Sparing umawia właściciel klubu. Gdy mecz trwa, obejrzysz go tutaj na żywo.':left<=0?'Na dziś koniec sparingów, limit wraca o północy.':e<10?'Masz za mało energii na sparing.':'Twoja drużyna gra u siebie. Klubem rywala, nawet jeśli ma właściciela, w sparingu kieruje AI.'}</p>${banNote(T)}</div></section></div></div>`;
 }
 function vLigaRoute(){return lgOld&&['c','p','f'].includes(clubTab)&&S.club&&S.lg?vKlub():vLiga()}
@@ -1872,7 +1893,7 @@ function render(){
   document.body.classList.add('playing');$('#status').hidden=false;$('#side').hidden=false;
   sideInfo();
   $('#p-flag').innerHTML=flag(S.nat);$('#p-name').textContent=S.name;$('#p-meta').textContent=POS[S.pos].n+' · '+S.age+' lat'+(S.club?' · '+S.club.name:'');
-  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em')].some(e=>!e.hidden)}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
 }
@@ -1881,8 +1902,9 @@ function route(){askLeave=askReset=false;cityTab=null;casRes=null;penRes=null;la
 // ===== Konto gracza i połączenie z serwerem =====
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
-let sb=null,busy=false,pending=null,syncAt=0,syncWait=2500,forceSync=false,authTab='in',authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
-function shell(on){document.body.classList.toggle('playing',on);$('#status').hidden=!on;$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links');if(n)n.hidden=true;if(f)f.hidden=true}
+let sb=null,busy=false,pending=null,syncAt=0,syncWait=2500,forceSync=false,authTab=(()=>{try{return localStorage.getItem('jd-was')?'in':'up'}catch(e){return 'in'}})(),authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
+function navClose(){document.body.classList.remove('navopen');const m=$('#navmore');if(m)m.setAttribute('aria-expanded','false')}
+function shell(on){document.body.classList.toggle('playing',on);if(!on){navClose();const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links');if(n)n.hidden=true;if(f)f.hidden=true}
 function box(title,inner){return `<section class="panel auth"><h2>${title}</h2><div class="in">${inner}</div></section>`}
 // Jedno żądanie do serwera gry. Wysyła nazwę akcji i jej dane, dostaje nowy stan gry
 async function api(act,args){
@@ -1973,8 +1995,10 @@ function authErr(e){
 function showAuth(msg){S=null;MAIL=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
-const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.70';
-const GAL=[['statystyki','Statystyki zawodnika'],['trening','System treningowy'],['miasto','Miasto'],['szatnia','Szatnia'],['mecz','Przebieg meczu'],['liga','Tabela ligowa']];
+const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.71';
+// Dane administratora do regulaminu i polityki prywatności. Puste pola pokazują się na stronie jako brakujące, więc trzeba je uzupełnić przed otwarciem gry dla wszystkich
+const ADMIN_NAME='',ADMIN_MAIL='';
+const GAL=[['mecz','Mecz na żywo'],['trening','Trening'],['statystyki','Twój zawodnik'],['liga','Tabela ligowa'],['miasto','Miasto'],['szatnia','Szatnia i sprzęt'],['triki','Triki']];
 const PI={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM1 21q0-7 8-7t8 7zM17 11a3.500 3.500 0 1 0-1-6.800M17 14q6 0 6 7h-3"/>',shield:'<path d="M12 2 20 5v6c0 6-3.500 9-8 11-4.500-2-8-5-8-11V5z"/>',ball:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.500 3.300-1.700 5.200H9.200L7.500 10.300z"/>'};
 function loadPublic(){
   if(Date.now()-pubLoaded<60000)return;pubLoaded=Date.now();
@@ -1994,8 +2018,8 @@ function fillPublic(inRender){
 }
 function pwScore(p){let s=0;if(p.length>=6)s++;if(p.length>=10)s++;if(/[a-ząćęłńóśźż]/.test(p)&&/[A-ZĄĆĘŁŃÓŚŹŻ]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(p))s++;return p.length<6?0:s}
 function pwMeter(){const m=$('#pwm'),p=$('#f-pass');if(!m||!p)return;const s=pwScore(p.value),L=['za krótkie','słabe','średnie','dobre','mocne','bardzo mocne'];m.dataset.s=s;m.firstElementChild.style.width=(p.value?Math.max(8,s*20):0)+'%';const n=$('#pwn');if(n)n.textContent=p.value?'Siła hasła: '+L[s]+'. Wymagane co najmniej 6 znaków.':'Co najmniej 6 znaków. Dłuższe hasło z cyfrą i znakiem specjalnym jest mocniejsze.'}
-function galHtml(){if(galI<0)return '';const g=GAL[galI];return `<div class="gal" role="dialog" aria-modal="true" aria-label="Zrzuty z gry"><button class="galx" type="button" data-gal="x" aria-label="Zamknij">×</button><button class="galn" type="button" data-gal="-1" aria-label="Poprzedni">‹</button><figure><img src="img/gra/${g[0]}.webp" alt="${g[1]}" width="1280" height="800"><figcaption><b>${g[1]}</b><span>${galI+1} z ${GAL.length}</span></figcaption></figure><button class="galn" type="button" data-gal="1" aria-label="Następny">›</button></div>`}
-function galGo(k){if(k==='x')galI=-1;else if(k==='open')galI=0;else galI=(galI+ +k+GAL.length)%GAL.length;let g=$('#galbox');if(!g){g=document.createElement('div');g.id='galbox';document.body.appendChild(g)}g.innerHTML=galHtml()}
+function galHtml(){if(galI<0)return '';const g=GAL[galI];return `<div class="gal" role="dialog" aria-modal="true" aria-label="Zrzuty z gry"><button class="galx" type="button" data-gal="x" aria-label="Zamknij">×</button><button class="galn" type="button" data-gal="-1" aria-label="Poprzedni">‹</button><figure><img src="img/gra/${g[0]}.webp" alt="${g[1]}" width="1440" height="900"><figcaption><b>${g[1]}</b><span>${galI+1} z ${GAL.length}</span></figcaption></figure><button class="galn" type="button" data-gal="1" aria-label="Następny">›</button></div>`}
+function galGo(k){if(k==='x')galI=-1;else if(k==='open')galI=0;else if(k[0]==='o')galI=+k.slice(1)||0;else galI=(galI+ +k+GAL.length)%GAL.length;let g=$('#galbox');if(!g){g=document.createElement('div');g.id='galbox';document.body.appendChild(g)}g.innerHTML=galHtml()}
 function pubGo(id){const m=$('#f-mail');if(m)authMail=m.value.trim();pubTab=id;authMsg='';renderAuth();scrollTo(0,0)}
 function authPanel(){
   const t=authTab,mail=`<label class="field fmail">E-mail<input id="f-mail" type="email" autocomplete="username" required maxlength="120" value="${esc(authMail)}"></label>`,pass=(l,ac)=>`<label class="field fpass">${l}<span class="pwrap"><input id="f-pass" type="password" autocomplete="${ac}" minlength="6" maxlength="72" required><button type="button" class="eye" data-eye aria-label="Pokaż hasło" aria-pressed="false">${PI.eye}</button></span></label>`,meter='<div class="pwm" id="pwm" data-s="0"><i></i></div><p class="note" id="pwn">Co najmniej 6 znaków. Dłuższe hasło z cyfrą i znakiem specjalnym jest mocniejsze.</p>';
@@ -2003,7 +2027,7 @@ function authPanel(){
   let body;
   if(t==='newpass')body=`${msg}<form class="form" id="authform">${pass('Nowe hasło','new-password')}${meter}<button class="btn" type="submit">Zapisz hasło</button></form>`;
   else if(t==='reset')body=`${msg}<p class="note">Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.</p><form class="form" id="authform">${mail}<button class="btn" type="submit">Wyślij link</button></form><button class="lnk" type="button" data-auth="in">Wróć do logowania</button>`;
-  else if(t==='up')body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}${meter}<button class="btn big" type="submit">Rozpocznij karierę</button></form><p class="note">Gra jest darmowa. Każdy gracz zaczyna od zera, a postęp zapisuje się na koncie.</p>${srv}`;
+  else if(t==='up')body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}${meter}<label class="chk"><input type="checkbox" id="f-ok" required><span>Mam ukończone 16 lat albo zgodę rodzica lub opiekuna. Akceptuję <button class="lnk" type="button" data-pub="reg">regulamin</button> i znam <button class="lnk" type="button" data-pub="priv">politykę prywatności</button>.</span></label><button class="btn big" type="submit">Rozpocznij karierę</button></form><p class="note">Gra jest darmowa i nie ma w niej mikropłatności. Każdy zaczyna od zera, a postęp zapisuje się na koncie. To wersja beta: zasady mogą się jeszcze zmieniać.</p>${srv}`;
   else body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','current-password')}<button class="btn big" type="submit">Zaloguj się</button></form><button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button><p class="note">Przeglądarka zapamięta Cię na tym urządzeniu, dopóki się nie wylogujesz.</p>${srv}`;
   return box(t==='newpass'?'Nowe hasło':t==='reset'?'Odzyskiwanie hasła':t==='up'?'Załóż konto':'Zaloguj się',body);
 }
@@ -2011,24 +2035,46 @@ function renderAuth(){
   pubOn=true;const nav=$('#pubnav'),fl=$('#foot-links');if(nav){nav.hidden=recovering;nav.querySelectorAll('[data-pub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pub===pubTab))}if(fl)fl.hidden=false;
   if(authTab==='newpass')pubTab='home';
   const cta=`<div class="pcta"><button class="btn big" type="button" data-pub="home">Zaloguj się albo rozpocznij karierę</button></div>`;let html;
-  if(pubTab==='o')html=`<div class="pubpage"><section class="panel"><h2>O grze</h2><div class="in howto">
-    <p class="lead">Jedenastka to przeglądarkowa gra o karierze piłkarza. Tworzysz jednego zawodnika i prowadzisz go od podwórka do światowej czołówki.</p>
-    <h3 class="sec">Twój zawodnik</h3><p>Wybierasz pozycję i reprezentację, a potem trenujesz dziesięć umiejętności. Każda pozycja ma swoje kluczowe umiejętności i to od nich zależy potencjał, czyli siła na boisku. Milion um to cel na mniej więcej pół roku regularnej gry.</p>
-    <h3 class="sec">Trening i triki</h3><p>Zwykły trening idzie w kolejce, także gdy nie grasz. Są też trenerzy w ośrodku szkoleniowym, trening z legendą z karty i triki, których uczysz się, zgadując tajny szyfr poziom po poziomie.</p>
-    <h3 class="sec">Klub i liga</h3><p>Od 100 um możesz założyć klub. Startujesz w 8. lidze, ustawiasz skład i taktykę, a mecze oglądasz na żywo z boiskiem i komentarzem. Trzy pierwsze miejsca dają awans.</p>
-    <h3 class="sec">Miasto</h3><p>W mieście pracujesz, kupujesz dom, pojazd i samolot, szyjesz łatki do sprzętu w fabryce, zbierasz karty legend i wymieniasz je na sprzęt.</p>
-    <h3 class="sec">Inni gracze</h3><p>Każdy ma swoje konto, a wynik każdej akcji liczy serwer. Z innymi graczami mierzysz się w pojedynkach na triki i w rankingu tygodnia.</p>
-    <h3 class="sec">Ile to kosztuje</h3><p>Gra jest darmowa. Nie ma w niej płatnych dodatków.</p></div></section>${cta}</div>`;
+  if(pubTab==='reg')html=`<div class="pubpage">${regHtml()}${cta}</div>`;
+  else if(pubTab==='priv')html=`<div class="pubpage">${privHtml()}${cta}</div>`;
+  else if(pubTab==='o')html=`<div class="pubpage"><section class="panel"><h2>O grze <span>wersja beta</span></h2><div class="in howto">
+    <p class="lead">Jedenastka to przeglądarkowa gra o karierze piłkarza. Tworzysz jednego zawodnika i prowadzisz go od podwórka do światowej czołówki, razem z innymi graczami.</p>
+    <h3 class="sec">Twój zawodnik</h3><p>Wybierasz pozycję i reprezentację, a potem trenujesz dziesięć umiejętności. Każda pozycja ma swoje kluczowe umiejętności i to od nich zależy potencjał, czyli siła na boisku. Talent mnoży każdy trening, więc rozwój z czasem przyspiesza. Milion um to cel na około pół roku dla najbardziej wytrwałych.</p>
+    <h3 class="sec">Trening i triki</h3><p>Zwykły trening idzie w kolejce, także gdy nie grasz. Są też trenerzy w ośrodku szkoleniowym, trening z legendą z karty i triki, których uczysz się, zgadując szyfr poziom po poziomie.</p>
+    <h3 class="sec">Klub i liga</h3><p>Od 100 um możesz przejąć klub w jednej z sześciu lig krajowych: polskiej, angielskiej, hiszpańskiej, włoskiej, niemieckiej albo francuskiej. Każda ma 16 klubów, a sezon trwa 15 dni. Ustawiasz kadrę 18 zawodników i taktykę, rozbudowujesz stadion i budynki, podpisujesz sponsora. Inni gracze mogą dołączyć do Twojego klubu, a Ty do cudzego. W klubie bez kompletu graczy resztę miejsc zajmują zawodnicy AI.</p>
+    <h3 class="sec">Mecze na żywo</h3><p>Liga gra dwa razy dziennie, do tego puchar kraju i sparingi. Każdy mecz trwa 15 minut i ma relację minuta po minucie: kto ma piłkę, kto podaje, strzały, kartki i zmiany. W trakcie meczu właściciel może zmienić taktykę i wpuścić graczy z ławki. Przed meczem można zagrać kartę taktyczną.</p>
+    <h3 class="sec">Miasto</h3><p>W mieście pracujesz, kupujesz dom, pojazd i samolot, prowadzisz fabrykę, zbierasz karty legend i wymieniasz je na sprzęt, który dodaje umiejętności. Jest też codzienny konkurs rzutów karnych.</p>
+    <h3 class="sec">Inni gracze</h3><p>Każdy ma swoje konto, a wynik każdej akcji liczy serwer. Z innymi mierzysz się w lidze, w pojedynkach na triki, w rankingach zawodników i klubów. Jest czat i poczta.</p>
+    <h3 class="sec">Ile to kosztuje</h3><p>Nic. Gra jest darmowa, bez mikropłatności, płatnych przyspieszeń i reklam. Przewagi nie da się kupić.</p>
+    <h3 class="sec">Wersja beta</h3><p>Gra jest jeszcze testowana. Zasady i ceny mogą się zmieniać, mogą zdarzać się błędy, a przed startem pełnej wersji postęp może zostać wyzerowany. O każdej zmianie piszemy w aktualnościach.</p></div></section>${cta}</div>`;
   else if(pubTab==='guide')html=`<div class="pubpage"><section class="panel"><h2>Poradnik <span>pierwsze kroki</span></h2><div class="in">
-    <ol class="steps"><li><b>Stwórz piłkarza.</b> Wybierz pozycję, na której chcesz grać. Od niej zależy, które umiejętności są kluczowe.</li><li><b>Trenuj to, co zielone.</b> W Treningu kluczowe umiejętności mają zielony pasek. Trener podpowiada, co teraz da najwięcej.</li><li><b>Wykorzystaj dzienny limit.</b> Zwykły trening ma limit 400 energii dziennie. Resztę energii przeznacz na pracę w Mieście.</li><li><b>Odbieraj nagrody.</b> Codziennie czeka nagroda za obecność w Kalendarzu, a w Zadaniach nagrody za postępy.</li><li><b>Załóż klub.</b> Od 100 um i 5.000 € możesz założyć klub i zacząć grać w lidze.</li><li><b>Zbieraj karty.</b> Losowania kart dostajesz za trening i zadania. Kartami płacisz za sprzęt w Szatni i za łatki w Fabryce.</li><li><b>Ucz się trików.</b> Triki dają um i są Twoją bronią w pojedynkach z innymi graczami.</li><li><b>Podpisz sponsora.</b> Od 250 um w Statystykach czeka pierwszy kontrakt sponsorski.</li></ol>
+    <ol class="steps"><li><b>Stwórz piłkarza.</b> Wybierz pozycję, na której chcesz grać. Od niej zależy, które umiejętności są kluczowe.</li><li><b>Trenuj to, co zielone.</b> W Treningu kluczowe umiejętności mają zielony pasek. Trener podpowiada, co teraz da najwięcej.</li><li><b>Wykorzystaj dzienny limit.</b> Zwykły trening ma limit 400 energii dziennie. Resztę energii przeznacz na pracę w Mieście.</li><li><b>Odbieraj nagrody.</b> Codziennie czeka nagroda za obecność w Kalendarzu, a w Zadaniach nagrody za postępy.</li><li><b>Przejmij klub.</b> Od 100 um w zakładce Liga, Kluby możesz przejąć klub bez właściciela i zacząć grać w lidze. Możesz też dołączyć do klubu innego gracza.</li><li><b>Ustaw skład.</b> W zakładce Klub, Skład i taktyka zamienisz zawodników dwoma kliknięciami. Siła drużyny liczy się z pierwszej jedenastki.</li><li><b>Oglądaj mecze.</b> Zakładka Na żywo pokazuje wszystkie trwające mecze. Swój mecz możesz prowadzić: zmieniać taktykę i robić zmiany.</li><li><b>Zbieraj karty.</b> Losowania kart dostajesz za trening i zadania. Kartami płacisz za sprzęt w Szatni, a sprzęt dodaje umiejętności.</li><li><b>Ucz się trików.</b> Triki dają um i są Twoją bronią w pojedynkach z innymi graczami.</li><li><b>Podpisz sponsora.</b> Od 250 um w Statystykach czeka pierwszy kontrakt, a kolejni sponsorzy odblokowują się razem z um.</li></ol>
     <p class="note">W grze przy dłuższych opisach jest odnośnik „Jak to działa”, który rozwija szczegóły danej zakładki.</p></div></section>${cta}</div>`;
   else if(pubTab==='news')html=`<div class="pubpage"><section class="panel"><h2>Aktualności <span>historia zmian</span></h2><div class="in">${NEWS?NEWS.map(newsRow).join('')||'<p class="note">Brak wpisów.</p>':'<p class="note">Wczytuję…</p>'}</div></section>${cta}</div>`;
   else if(pubTab==='rank')html=`<div class="pubpage"><section class="panel"><h2>Ranking zawodników <span>według um z treningu</span></h2><div class="in">${PUB&&PUB.top&&PUB.top.length?topTable(20):`<p class="empty">${PUB?'Ranking pojawi się, gdy w grze będzie więcej zawodników. Dołącz i bądź jednym z pierwszych.':srvOk===false?'Nie udało się wczytać rankingu.':'Wczytuję ranking…'}</p>`}<p class="note">W rankingu widać tylko nazwę piłkarza, klub i liczbę um.</p></div></section>${cta}</div>`;
-  else html=`<div class="land"><div class="hero"><p class="hk">Przeglądarkowa gra piłkarska</p><h2>Od amatora do legendy</h2><p class="hl">Stwórz własnego piłkarza, rozwijaj umiejętności, załóż klub i rywalizuj z innymi graczami. Twoja piłkarska kariera zaczyna się tutaj.</p>
-    <div class="hbtn"><button class="btn ghost big" type="button" data-gal="open">Zobacz, jak wygląda gra</button><button class="lnk" type="button" data-pub="o">Dowiedz się więcej o grze</button></div>
+  else{
+    const shot=(i,cls)=>`<button class="shot${cls||''}" type="button" data-gal="o${i}" aria-label="Powiększ zrzut: ${GAL[i][1]}"><img src="img/gra/${cls?'':'m-'}${GAL[i][0]}.webp" alt="${GAL[i][1]}" width="${cls?1440:720}" height="${cls?900:450}"${cls?'':' loading="lazy"'}></button>`;
+    const M=[[1,'Trening','Zwykły trening kosztuje energię i idzie w kolejce, także wtedy, gdy nie grasz. Dziennie wytrenujesz do 400 energii. Każda pozycja ma swoje kluczowe umiejętności i to one budują potencjał, czyli siłę w meczu. Talent mnoży każdy trening.'],
+      [2,'Twój zawodnik','Jeden piłkarz na konto: pozycja, reprezentacja i dziesięć umiejętności. Rośnie wartość rynkowa, przychodzą kolejni sponsorzy, a statystyki z ligi zapisują się w karierze: gole, asysty, odbiory, noty.'],
+      [3,'Klub i liga','Od 100 um przejmujesz klub albo dołączasz do klubu innego gracza. Kadra ma 18 miejsc, wolne zajmują zawodnicy AI. Sezon to 30 kolejek w 15 dni, po dwa mecze dziennie, do tego puchar kraju. Stadion i budynki wzmacniają drużynę.'],
+      [4,'Miasto i pieniądze','Euro zarabiasz pracą, kontraktami sponsorskimi i fabryką. Wydajesz je na dom, trenerów w ośrodku szkoleniowym i rozbudowę klubu. Energia odnawia się sama, więc decydujesz, ile idzie na trening, a ile na pracę.'],
+      [5,'Karty i sprzęt','Za trening i zadania dostajesz losowania kart legend. Kartami płacisz za koszulkę, buty i resztę sprzętu, a sprzęt dodaje umiejętności. Karty taktyczne zagrywasz przed meczem, żeby na przykład osłabić obronę rywala.'],
+      [6,'Triki i pojedynki','Trików uczysz się, łamiąc szyfr poziom po poziomie. Używasz ich w pojedynkach z innymi graczami i w drabince stu gwiazd. Codziennie masz też pięć rzutów karnych z nagrodą za każdego gola.']];
+    const soon=Date.now()<Date.UTC(2026,11,23,11,0);
+    html=`<div class="land"><div class="hero"><p class="hk">Przeglądarkowa gra piłkarska <i class="betab">beta</i></p><h2>Od amatora do legendy</h2><p class="hl">Stwórz własnego piłkarza, trenuj go codziennie, przejmij klub i graj w lidze z innymi graczami. Mecze oglądasz na żywo, minuta po minucie.</p>
+    <ul class="facts"><li><b>Za darmo</b><span>bez mikropłatności i reklam</span></li><li><b>15 minut</b><span>trwa każdy mecz, z relacją na żywo</span></li><li><b>6 lig, 96 klubów</b><span>do przejęcia przez graczy</span></li></ul>
+    <div class="hbtn"><button class="btn big" type="button" data-auth="up" data-go="1">Załóż darmowe konto</button><button class="btn ghost big" type="button" data-gal="open">Zobacz, jak wygląda gra</button></div>
+    ${soon?'<p class="hnote">Pierwszy sezon ligowy rusza w środę 23 grudnia o 12:00. Kluby czekają na właścicieli.</p>':''}
     <div class="ptiles" id="pub-stats"></div></div>
-    <div class="lauth">${authPanel()}</div>
+    <div class="lauth" id="lauth">${authPanel()}</div>
+    <section class="panel lfull"><h2>Mecz na żywo, minuta po minucie</h2><div class="in showg">${shot(0,' big')}<div class="showt"><p>Każdy mecz trwa 15 minut i dzieje się naprawdę: wszyscy widzą tę samą relację w tym samym czasie. Widać, kto ma piłkę, kto podaje, kto strzela, kto dostał kartkę.</p>
+      <ul class="mech"><li><b>Siła z pierwszej jedenastki.</b> Atak, pomoc i obrona liczą się osobno, z potencjału i formy zawodników. Gracz na obcej pozycji traci jedną czwartą siły.</li><li><b>Taktyka ma znaczenie.</b> Ustawienie, nastawienie, pressing, tempo, kierunek ataków i pułapka ofsajdowa zmieniają przebieg meczu.</li><li><b>Prowadzisz mecz sam.</b> W trakcie masz trzy zmiany taktyki i trzy zmiany zawodników z ławki.</li><li><b>Karta taktyczna.</b> Przed meczem możesz zagrać jedną kartę. Rywale prowadzeni przez AI też to robią.</li></ul>
+      <button class="btn" type="button" data-auth="up" data-go="1">Zagraj pierwszy mecz</button></div></div></section>
+    <section class="panel lfull"><h2>Jak działa gra</h2><div class="in"><div class="mechs">${M.map(m=>`<article class="mcard">${shot(m[0])}<h3>${m[1]}</h3><p>${m[2]}</p></article>`).join('')}</div></div></section>
+    <section class="panel lfull startp"><h2>Jak zacząć</h2><div class="in"><ol class="start3"><li><b>Załóż konto.</b> Wystarczy e-mail i hasło. Bez karty i bez opłat.</li><li><b>Stwórz piłkarza.</b> Nazwa, pozycja na boisku i reprezentacja.</li><li><b>Zrób pierwszy trening.</b> Od 100 um przejmiesz klub i wejdziesz do ligi.</li></ol><div class="startb"><button class="btn big" type="button" data-auth="up" data-go="1">Załóż darmowe konto</button><p class="note">Gra działa w przeglądarce na komputerze, tablecie i telefonie. Niczego nie instalujesz.</p></div></div></section>
+    <section class="panel lfull betap"><h2>To jest wersja beta</h2><div class="in"><p>Gra działa i można normalnie grać, ale wciąż ją testujemy. Zasady i ceny mogą się zmieniać, mogą zdarzać się błędy, a przed startem pełnej wersji postęp może zostać wyzerowany. O każdej zmianie piszemy w aktualnościach. Jeśli coś nie działa, daj znać na czacie w grze.</p></div></section>
     <div class="lrow"><section class="panel"><h2>Aktualności</h2><div class="in" id="pub-news"></div></section><div id="pub-top"></div></div></div>`;
+  }
   $('#view').innerHTML=html;fillPublic(true);loadPublic();
 }
 async function authSubmit(){
@@ -2036,7 +2082,7 @@ async function authSubmit(){
   const fail=e=>{authMsg=authErr(e);renderAuth()};
   try{
     if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw});if(error)return fail(error);authMsg='';await enter()}
-    else if(authTab==='up'){const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME}});if(error)return fail(error);
+    else if(authTab==='up'){const okb=$('#f-ok');if(okb&&!okb.checked){authMsg='Zaznacz zgodę pod hasłem, żeby założyć konto.';return renderAuth()}const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME}});if(error)return fail(error);
       if(data&&data.session){authMsg='';await enter()}else{authTab='in';authMsg='Wysłaliśmy wiadomość na adres '+mail+'. Kliknij w niej link, żeby potwierdzić konto, a potem zaloguj się tutaj.';renderAuth()}}
     else if(authTab==='reset'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME});if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
     else{const {error}=await sb.auth.updateUser({password:pw});if(error)return fail(error);recovering=false;authTab='in';authMsg='';await enter();showToast('Hasło zmienione')}
@@ -2054,7 +2100,7 @@ function showCreate(){
 // Po zalogowaniu: pobiera stan gry z serwera. Konto bez piłkarza trafia na ekran tworzenia
 async function enter(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return showAuth();
-  userMail=(session.user&&session.user.email)||'';S=null;shell(false);
+  userMail=(session.user&&session.user.email)||'';try{localStorage.setItem('jd-was','1')}catch(e){}S=null;shell(false);
   $('#view').innerHTML=box('Jedenastka','<p class="note">Wczytuję grę…</p>');
   const ok=await srv('sync');
   if(!ok&&!S&&sb&&$('#view').querySelector('.auth')&&!$('#authform'))$('#view').innerHTML=box('Jedenastka','<p class="amsg" role="status">Nie udało się połączyć z serwerem gry.</p><div class="seg"><button class="btn" type="button" data-auth="retry">Spróbuj ponownie</button><button class="btn ghost" type="button" data-auth="logout">Wyloguj</button></div>');
@@ -2085,7 +2131,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(galI<0)return;if(e.key==='Escape')galGo('x');else if(e.key==='ArrowRight')galGo('1');else if(e.key==='ArrowLeft')galGo('-1')});
 $('#view').addEventListener('click',e=>{
-  const a=e.target.closest('[data-auth]');if(a)return authClick(a.dataset.auth);
+  const a=e.target.closest('[data-auth]');if(a){authClick(a.dataset.auth);if(a.dataset.go){const b=$('#lauth'),m=$('#f-mail');if(b)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(m)m.focus({preventScroll:true})}return}
   const b=e.target.closest('[data-act]');if(!b||!S)return;const id=b.dataset.id,k=b.dataset.act;
   if(has(LOCAL,k)){LOCAL[k](id);return render()}
   if(has(REMOTE,k)){const q=REMOTE[k](id);if(q)srv(...q);else render()}
@@ -2134,7 +2180,10 @@ function setAvatar(file){
   r.readAsDataURL(file);
 }
 {const fa=$('#f-avatar'),pick=()=>fa.click();$('#p-ini').addEventListener('click',pick);$('#av-set').addEventListener('click',pick);fa.addEventListener('change',()=>{setAvatar(fa.files&&fa.files[0]);fa.value=''});$('#av-del').addEventListener('click',()=>{if(S)srv('avatarDel')});$('#logout').addEventListener('click',logout)}
-addEventListener('hashchange',route);
+addEventListener('hashchange',route);addEventListener('hashchange',navClose);
+// Tabela szersza niż ekran dostaje podpowiedź, że da się ją przesunąć w bok
+{let tq=0;const mark=()=>{tq=0;document.querySelectorAll('#view .tbl').forEach(t=>t.classList.toggle('ovf',t.scrollWidth>t.clientWidth+4))},ask=()=>{if(!tq)tq=requestAnimationFrame(mark)};addEventListener('DOMContentLoaded',()=>{const v=$('#view');if(v&&self.MutationObserver)new MutationObserver(ask).observe(v,{childList:true,subtree:true})});addEventListener('resize',ask)}
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#navmore');if(m){const on=document.body.classList.toggle('navopen');m.setAttribute('aria-expanded',on);if(on){const s=$('#side');if(s)s.scrollTop=0}return}if(document.body.classList.contains('navopen')&&e.target.closest&&e.target.closest('#side a,#tabbar a,#side button'))navClose()},true);addEventListener('keydown',e=>{if(e.key==='Escape')navClose()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)forceSync=true});
 async function start(){
   if(!self.supabase||!self.supabase.createClient){$('#view').innerHTML=box('Jedenastka','<p class="amsg" role="status">Nie udało się wczytać gry. Odśwież stronę.</p>');return}
