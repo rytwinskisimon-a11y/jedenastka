@@ -361,6 +361,20 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .wbar{display:inline-block;width:110px;height:6px;margin-right:10px;vertical-align:middle;background:rgba(233,239,228,.1)}
 .wbar i{display:block;height:100%}
 #view .trn2 .btn{min-width:104px}
+.strs{display:inline-block;font-size:20px;line-height:1;letter-spacing:0;white-space:nowrap;background:linear-gradient(90deg,var(--gold) var(--p),rgba(233,239,228,.22) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ccrest .strs,.pfa .strs{font-size:26px}
+.pfa .strs{display:block;width:max-content;margin:0 auto 10px}
+.starbox{margin-top:14px;padding:12px 14px;background:rgba(233,239,228,.04);border:1px solid var(--line);border-radius:2px}
+.sbh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.sbh b{font:800 18px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.sbh span{font-size:13.5px;color:var(--muted)}
+.sbar{height:6px;margin:9px 0 10px;background:rgba(233,239,228,.1);border-radius:3px;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--gold)}
+.sbt{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 16px;margin-top:12px}
+.sbt div{display:flex;align-items:center;gap:10px;padding:6px 8px;font-size:13.5px;border-radius:2px}
+.sbt div.on{background:rgba(233,239,228,.08);outline:1px solid var(--line)}
+.sbt .strs{font-size:17px}
+.starbox .note{margin-top:10px}
 .city{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px;margin-top:12px}
 .city .tile{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;min-height:168px;padding:0;text-align:left;overflow:hidden;background:#0b1a10;border:1px solid var(--line);border-radius:3px}
 .city .tile>i{position:absolute;inset:-1px;z-index:-1;background:#0b1a10 center/cover no-repeat;background-image:linear-gradient(0deg,rgba(5,11,7,.95) 0,rgba(5,11,7,.74) 36%,rgba(5,11,7,.14) 74%,rgba(5,11,7,0) 100%),var(--ph);transition:transform .35s ease}
@@ -1211,6 +1225,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=114"></script>
+<script src="ui.js?v=115"></script>
 </body>
 </html>
