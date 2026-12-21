@@ -190,6 +190,23 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
   return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() };
 }
 
+// Hamulec na zalew zapytań z jednego konta. Każde konto ma zapas 60 zapytań, który odnawia się o 1,5 na sekundę.
+// Zwykła gra zużywa ułamek tego, skrypt wysyłający zapytania bez przerwy dostaje odmowę, zanim dotknie bazy.
+const buckets = new Map<string, { t: number; at: number }>();
+function allow(uid: string, now: number): boolean {
+  let b = buckets.get(uid);
+  if (!b) {
+    if (buckets.size > 5000) buckets.clear();
+    b = { t: 60, at: now };
+    buckets.set(uid, b);
+  }
+  b.t = Math.min(60, b.t + (now - b.at) * 0.0015);
+  b.at = now;
+  if (b.t < 1) return false;
+  b.t -= 1;
+  return true;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, err: "Nieprawidłowe żądanie.", v: G.CORE_V }, 405);
@@ -202,6 +219,7 @@ Deno.serve(async (req: Request) => {
       return json({ ok: false, auth: true, err: "Zaloguj się ponownie.", v: G.CORE_V }, 401);
     }
     const uid = claims.sub;
+    if (!allow(uid, Date.now())) return json({ ok: false, err: "Za dużo zapytań naraz. Odczekaj kilka sekund.", now: Date.now() }, 429);
     if (Number(req.headers.get("content-length") ?? 0) > 100_000) return json({ ok: false, err: "Za duże żądanie." }, 413);
     let body: any;
     try { body = await req.json(); } catch (_) { return json({ ok: false, err: "Nieprawidłowe żądanie." }, 400); }
