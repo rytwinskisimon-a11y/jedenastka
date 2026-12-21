@@ -1,5 +1,5 @@
 // Jedenastka: widoki i obsługa ekranu. Zasady gry są w core.js, a każdą akcję gracza wykonuje serwer.
-let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='um',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={},coachAll=false,nkTab='z',evPg=0,evF='';const EV_PER=8;
+let tab='statystyki',toastT,askLeave=false,askReset=false,trainTab='z',cityTab=null,fGive='',fWant='',clubTab='g',szTab='s',shopAll=false,jobSel=-1,topTab='um',findQ='',karTab='m',casTab='r',profSel=null,profBack='z',clubSel=0,trSel=null,kkTab='n',szFilter='',shopCat='ko',shopPg=null,shopSkBy={},coachAll=false,nkTab='z',nkQ='',nkF='a',evPg=0,evF='';const EV_PER=8;
 function showToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function flag(code){
   const n=NAT[code];if(!n)return '';const [,t,c,r,k]=n;let s='';
@@ -608,7 +608,7 @@ function vKonto(){
   const ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar),ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
   return `<div class="cols acc">
   <section class="panel"><h2>Konto</h2><div class="in"><div class="kvl"><div class="kv"><span>Adres e-mail</span><b>${esc(userMail||'')}</b></div><div class="kv"><span>Nazwa piłkarza</span><b>${esc(S.name)}</b></div></div>
-    <div class="seg"><button class="btn ghost" type="button" data-act="acclogout">Wyloguj</button></div>
+    <div class="seg"><button class="btn ghost" type="button" data-act="tutgo">Pokaż samouczek</button><button class="btn ghost" type="button" data-act="acclogout">Wyloguj</button></div>
     <p class="note">Adres e-mail służy tylko do logowania i odzyskiwania hasła. Inni gracze go nie widzą.</p></div></section>
   <section class="panel"><h2>Avatar</h2><div class="in"><div class="accav"><span class="badge big">${ok?`<img src="${S.avatar}" alt="">`:esc(ini)}</span><div class="seg"><button class="btn ghost" type="button" data-act="avpick">${ok?'Zmień avatar':'Dodaj avatar'}</button>${ok?'<button class="btn ghost" type="button" data-act="avdel">Usuń avatar</button>':''}</div></div>
     <p class="note">Zdjęcie albo grafika z Twojego urządzenia. Gra przycina je do kwadratu i zmniejsza. Avatar widzą inni gracze.</p></div></section>
@@ -1191,8 +1191,9 @@ function lgEvents(x,C){
 }
 // Ranking najsilniejszych klubów na serwerze: wszystkie ligi, także kluby AI. Siła to pierwsza jedenastka, tak jak w meczu
 let CRK=null,crkAt=0,crkTry=0;
+function crkNeed(){if((!CRK||Date.now()-crkAt>300000)&&Date.now()-crkTry>15000){crkTry=Date.now();setTimeout(()=>srv('api','clubrank',{lg:lgSel}),0)}}
 function vRanking(){
-  if((!CRK||Date.now()-crkAt>300000)&&Date.now()-crkTry>15000){crkTry=Date.now();setTimeout(()=>srv('api','clubrank',{lg:lgSel}),0)}
+  crkNeed();
   if(!CRK)return `<div class="cols"><section class="panel span"><h2>Ranking klubów</h2><div class="in"><p class="empty">Wczytuję ranking z serwera.</p></div></section></div>`;
   const my=LG&&LG.mine?LG.mine.id:0,mine=CRK.findIndex(r=>r[0]===my),ai=CRK.filter(r=>!r[3]).length;
   return `<div class="cols"><section class="panel span"><h2>Ranking klubów <span class="num">${CRK.length} klubów · ${CRK.length-ai} z właścicielem · ${ai} prowadzi AI</span></h2><div class="in">
@@ -1685,8 +1686,18 @@ function vKlub(){
   if(!S.club){
     // gracz bez klubu: menu z boku i jeden panel, tak jak w Treningu
     const U=um(),okU=U>=CLUB_UM,okE=S.eur>=5000,chk=(ok,a,b)=>`<div class="kv ${ok?'ok':'no'}"><span>${a}</span><b class="num">${b} ${ok?'<i class="tag on">spełnione</i>':'<i class="tag">brakuje</i>'}</b></div>`;
-    const menu=`<section class="panel"><h2>Klub</h2><nav class="vmenu" aria-label="Klub">${[['z','Załóż swój klub',''],['i','Co daje klub','']].map(t=>`<button type="button" data-act="nktab" data-id="${t[0]}" aria-pressed="${nkTab===t[0]}"><span>${t[1]}</span></button>`).join('')}<button type="button" disabled><span>Szukaj klubu</span><small>wkrótce</small></button><button type="button" disabled><span>Ranking klubów</span><small>wkrótce</small></button></nav></section>`;
-    const body=nkTab==='i'?`<section class="panel span"><h2>Co daje klub</h2><div class="in"><div class="howto"><p>Klub startuje w 8. lidze z piętnastoma drużynami AI. Trzy pierwsze miejsca na koniec sezonu dają awans.</p><p>Jako właściciel ustawiasz skład i taktykę, grasz mecze ligowe i pucharowe na żywo, rozbudowujesz stadion, podpisujesz sponsora i zbierasz karty taktyczne oraz klubowe.</p><p>Za mecze dostajesz premie w euro i talent, a Twoje gole i noty trafiają do toplist ligi.</p></div><h3 class="sec">Kluby innych graczy</h3><div class="howto"><p>Szukanie klubu i wspólny ranking klubów wymagają klubów, do których dołączają inni gracze. Tego jeszcze w grze nie ma, dlatego te dwie pozycje w menu są na razie wyłączone.</p></div></div></section>`
+    const menu=`<section class="panel"><h2>Klub</h2><nav class="vmenu" aria-label="Klub">${[['z','Załóż swój klub',''],['s','Szukaj klubu',CRK?CRK.length+' klubów':''],['i','Co daje klub','']].map(t=>`<button type="button" data-act="nktab" data-id="${t[0]}" aria-pressed="${nkTab===t[0]}"><span>${t[1]}</span>${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('')}<button type="button" data-act="nkrank"><span>Ranking klubów</span></button></nav></section>`;
+    const body=nkTab==='s'?(()=>{
+      // Szukaj klubu: wszystkie kluby z serwera (te same dane co ranking klubów), z filtrem i wyszukiwaniem po nazwie, właścicielu albo lidze
+      crkNeed();if(!CRK)return `<section class="panel span"><h2>Szukaj klubu</h2><div class="in"><p class="empty">Wczytuję kluby z serwera.</p></div></section>`;
+      const q=nkQ.trim().toLowerCase(),has=x=>String(x||'').toLowerCase().includes(q),rows=CRK.filter(r=>(nkF==='a'||(nkF==='g')===!!r[3])&&(!q||has(r[2])||has(r[3])||has(LGN[r[1]]))),ng=CRK.filter(r=>r[3]).length;
+      return `<section class="panel span"><h2>Szukaj klubu <span class="num">${rows.length} z ${CRK.length}</span></h2><div class="in">
+      <p class="lead">Do klubu innego gracza składasz podanie z profilu klubu, a właściciel je przyjmuje albo odrzuca. Klub bez właściciela przejmiesz od ${CLUB_UM} um i od razu zostaniesz jego właścicielem.</p>
+      <form class="form found" id="nkform"><label class="field">Nazwa klubu, właściciel albo liga<input id="f-nk" maxlength="30" value="${esc(nkQ)}" placeholder="np. Granit albo Hiszpania"></label><button class="btn" type="submit">Szukaj</button></form>
+      <div class="seg">${[['a','Wszystkie',CRK.length],['g','Kluby graczy',ng],['w','Bez właściciela',CRK.length-ng]].map(t=>`<button class="btn ghost" type="button" data-act="nkf" data-id="${t[0]}" aria-pressed="${nkF===t[0]}">${t[1]} <span class="num">${t[2]}</span></button>`).join('')}</div>
+      ${rows.length?`<div class="tbl"><table class="t1 tt trt lgt lgk nkt"><thead><tr><th>Klub</th><th>Liga</th><th>Właściciel</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${crS({id:r[0],n:r[2]})}<b><button class="lnk" type="button" data-act="clubname" data-id="${esc(r[2])}">${esc(r[2])}</button></b></td><td>${esc(LGN[r[1]]||r[1])}</td><td>${r[3]?`<button class="lnk" type="button" data-act="gracz" data-id="${esc(r[3])}">${esc(r[3])}</button>`:'<span class="note">bez właściciela</span>'}</td><td class="num"><b>${f1(+r[4])}</b></td><td>${r[3]?`<button class="btn ghost" type="button" data-act="clubname" data-id="${esc(r[2])}">Profil i podanie</button>`:okU?`<button class="btn" type="button" data-act="clubname" data-id="${esc(r[2])}">Zobacz i przejmij</button>`:`<span class="tag">od ${CLUB_UM} um</span>`}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">Żaden klub nie pasuje do wyszukiwania. Zmień filtr albo wpisz inną nazwę.</p>`}
+      <p class="note">Kluby są ułożone od najsilniejszego. Jako zawodnik w klubie innego gracza dostajesz za mecze ligi i pucharu te same nagrody co właściciel.</p></div></section>`})()
+    :nkTab==='i'?`<section class="panel span"><h2>Co daje klub</h2><div class="in"><div class="howto"><p>Klub gra w jednej z sześciu lig po 16 drużyn: 30 kolejek w 15 dni, po dwa mecze dziennie, do tego puchar kraju. Mecze oglądasz na żywo.</p><p>Jako właściciel ustawiasz skład i taktykę, prowadzisz mecze ligowe i pucharowe, rozbudowujesz stadion, podpisujesz sponsora i zbierasz karty taktyczne.</p><p>Za mecze dostajesz premie w euro i talent, a Twoje gole i noty trafiają do toplist ligi.</p></div><h3 class="sec">Trzy drogi do klubu</h3><div class="howto"><p><b>Załóż własny.</b> Od ${CLUB_UM} um, za 5.000 €. Nowy klub wchodzi do ligi na miejsce najsłabszego klubu bez właściciela.</p><p><b>Przejmij klub bez właściciela.</b> Od ${CLUB_UM} um, bez opłaty. Dostajesz go razem z miejscem w tabeli, punktami i terminarzem.</p><p><b>Dołącz do klubu innego gracza.</b> Składasz podanie z profilu klubu, a właściciel je przyjmuje albo odrzuca. Grasz w jego kadrze i dostajesz za mecze te same nagrody co on.</p></div><button class="btn" type="button" data-act="nktab" data-id="s">Szukaj klubu</button></div></section>`
     :`<section class="panel span"><h2>Załóż swój klub</h2><div class="in">
       <p class="lead">Tutaj możesz założyć swój klub. Pamiętaj, że jako właściciel będziesz mieć sporo obowiązków: skład, taktykę, stadion i mecze co kolejkę.</p>
       <form class="form found" id="found"><label class="field">Nazwa klubu<input id="f-club" maxlength="24" required placeholder="np. Zielona Jedenastka"></label><button class="btn" type="submit" ${okU&&okE?'':'disabled'}>${!okU?'Brakuje '+fmt(CLUB_UM-U)+' um':!okE?'Brakuje '+fmt(5000-S.eur)+' €':'Załóż klub'}</button></form>
@@ -1935,6 +1946,47 @@ function sideInfo(){
   const pf=$('#p-form'),pb=$('#p-formbar');if(pf){pf.textContent=form()+'%';if(pb&&pb.style)pb.style.width=form()+'%'}
   ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||''}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length);set('kalendarz',loginState().last===today()?0:1);set('mecz',SP&&SP.own?spInv().in.length:0);
 }
+// ===== Samouczek: mały dymek, który przechodzi po kilku miejscach gry. Da się go pominąć w każdej chwili, a wrócić do niego można w Ustawieniach konta =====
+const TUT=[
+  {t:'Krótki samouczek',b:n=>'Cześć, '+n+'! Pokażę Ci krótko, od czego zacząć. Zajmie to niecałą minutę.'},
+  {t:'Twoje liczby',a:'#status',b:()=>'Um to suma umiejętności, a potencjał to Twoja siła w meczu. Energia odnawia się sama. Wydajesz ją na trening i pracę.'},
+  {t:'Trening',go:'trening',a:'#view [data-act=train]',b:()=>'Kliknij „Trenuj” przy umiejętności. Trening kosztuje energię i trochę euro. W kolejce czeka do '+Q_MAX+' treningów, także wtedy, gdy nie grasz. Zacznij od umiejętności z oznaczeniem „polecane”.'},
+  {t:'Miasto',go:'miasto',a:'#view [data-act=city]',b:()=>'Praca zamienia energię na euro. W mieście są też dom, sklep, fabryka, pojedynki i codzienne rzuty karne.'},
+  {t:'Zadania',go:'osiagniecia',a:'#view .panel>h2',b:()=>'Zadania podpowiadają kolejne cele i dają nagrody. Zajrzyj tu, gdy nie wiesz, co robić dalej.'},
+  {t:'Klub i liga',go:'klub',a:'#view .panel>h2',b:()=>'Od 100 um poprowadzisz własny klub albo dołączysz do klubu innego gracza. Z klubem grasz w lidze: dwa mecze dziennie, oglądane na żywo.'},
+  {t:'To wszystko',b:()=>'Zacznij od pierwszego treningu. Samouczek włączysz ponownie w Ustawieniach konta.'}];
+let tutI=-1,tutNew=false,tutChk=false,tutScroll=false;
+function tutSave(v){try{localStorage.setItem('jd-tut',v)}catch(e){}}
+function tutHide(){tutI=-1;['#tut','#tutring'].forEach(q=>{const e=$(q);if(e)e.remove()})}
+function tutEnd(){tutHide();tutSave('x')}
+function tutGo(i){
+  if(!S)return;if(i>=TUT.length)return tutEnd();tutI=Math.max(0,i);tutSave(String(tutI));const st=TUT[tutI],last=tutI===TUT.length-1;
+  let el=$('#tut'),ring=$('#tutring');
+  if(!el){el=document.createElement('div');el.id='tut';el.className='tut';el.setAttribute('role','dialog');el.setAttribute('aria-label','Samouczek');el.setAttribute('aria-live','polite');document.body.appendChild(el);
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;if(k==='skip')tutEnd();else if(k==='prev')tutGo(tutI-1);else if(tutI===TUT.length-1){tutEnd();if(tab!=='trening')location.hash='trening'}else tutGo(tutI+1)})}
+  if(!ring){ring=document.createElement('div');ring.id='tutring';ring.className='tutring';ring.hidden=true;document.body.appendChild(ring)}
+  el.innerHTML=`<i class="tutarr"></i><div class="tuth"><b>${st.t}</b><span>${tutI+1}/${TUT.length}</span></div><div class="tutbar"><i style="width:${Math.round((tutI+1)/TUT.length*100)}%"></i></div><p>${esc(st.b(S.name.split(/\s+/)[0]))}</p><div class="tutf">${last?'':'<button type="button" class="lnk" data-t="skip">Pomiń samouczek</button>'}<span></span>${tutI>0?'<button type="button" class="btn ghost" data-t="prev">Wstecz</button>':''}<button type="button" class="btn" data-t="next">${last?'Zaczynam trening':tutI?'Dalej':'Zaczynamy'}</button></div>`;
+  tutScroll=true;navClose();if(st.go&&tab!==st.go)location.hash=st.go;else tutPlace();
+}
+// Ustawia dymek przy wskazanym elemencie: pod nim, a gdy brak miejsca, nad nim. Bez elementu dymek staje na środku
+function tutPlace(){
+  const el=$('#tut'),ring=$('#tutring');if(!el||tutI<0)return;const st=TUT[tutI],tb=$('#tabbar'),vw=innerWidth,vh=innerHeight-(tb&&!tb.hidden&&tb.offsetHeight?tb.offsetHeight:0),bw=el.offsetWidth,bh=el.offsetHeight;
+  let a=st.a&&(!st.go||tab===st.go)?document.querySelector(st.a):null,r=a?a.getBoundingClientRect():null;if(r&&(!r.width||!r.height)){a=null;r=null}
+  if(a&&tutScroll){tutScroll=false;if(r.top<70||r.bottom>vh-bh-24){a.scrollIntoView({block:'center'});r=a.getBoundingClientRect()}}
+  if(!a){if(ring)ring.hidden=true;el.dataset.side='c';el.style.left=Math.max(12,(vw-bw)/2)+'px';el.style.top=Math.max(12,(vh-bh)/2)+'px';return}
+  if(ring){ring.hidden=false;ring.style.left=r.left-4+'px';ring.style.top=r.top-4+'px';ring.style.width=r.width+8+'px';ring.style.height=r.height+8+'px'}
+  const below=r.bottom+14+bh<=vh,above=r.top-14-bh>=8,left=Math.min(Math.max(12,r.left+Math.min(r.width,bw)/2-bw/2),vw-bw-12);
+  el.dataset.side=below?'b':above?'t':'c';el.style.left=left+'px';el.style.top=(below?r.bottom+14:above?r.top-14-bh:Math.max(12,vh-bh-12))+'px';
+  const ar=el.querySelector('.tutarr');if(ar)ar.style.left=Math.min(Math.max(16,r.left+Math.min(r.width,bw)/2-left-7),bw-30)+'px';
+}
+// Po każdym odświeżeniu widoku: start dla nowego piłkarza, wznowienie przerwanego samouczka i ponowne ustawienie dymka
+function tutAfter(){
+  if(tutNew){tutNew=false;tutChk=true;return tutGo(0)}
+  if(!tutChk){tutChk=true;let v=null;try{v=localStorage.getItem('jd-tut')}catch(e){}if(v!==null&&/^\d$/.test(v)&&+v>0)return tutGo(+v)}
+  if(tutI>=0)requestAnimationFrame(tutPlace);
+}
+addEventListener('resize',()=>{if(tutI>=0)tutPlace()});addEventListener('scroll',()=>{if(tutI>=0)tutPlace()},{passive:true});
+document.addEventListener('keydown',e=>{if(tutI>=0&&e.key==='Escape')tutEnd()});
 function render(){
   if(!S)return;
   document.body.classList.add('playing');$('#status').hidden=false;$('#side').hidden=false;
@@ -1942,7 +1994,7 @@ function render(){
   $('#p-flag').innerHTML=flag(S.nat);$('#p-name').textContent=S.name;$('#p-meta').textContent=POS[S.pos].n+' · '+S.age+' lat'+(S.club?' · '+S.club.name:'');
   document.querySelectorAll('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em')].some(e=>!e.hidden)}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
-  $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
+  $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();tutAfter();
 }
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
 function route(){accAsk=false;if(!S){if(pubOn&&!recovering){const o=pubTab;pubFromHash(true);if(pubTab!==o){renderAuth();scrollTo(0,0)}}return}askLeave=askReset=false;cityTab=null;casRes=null;penRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
@@ -1951,7 +2003,7 @@ function route(){accAsk=false;if(!S){if(pubOn&&!recovering){const o=pubTab;pubFr
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
 let sb=null,busy=false,pending=null,syncAt=0,syncWait=2500,forceSync=false,authTab=(()=>{try{return localStorage.getItem('jd-was')?'in':'up'}catch(e){return 'in'}})(),authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
 function navClose(){document.body.classList.remove('navopen');const m=$('#navmore');if(m)m.setAttribute('aria-expanded','false')}
-function shell(on){document.body.classList.toggle('playing',on);if(!on){navClose();const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links');if(n)n.hidden=true;if(f)f.hidden=true}
+function shell(on){document.body.classList.toggle('playing',on);if(!on){navClose();tutHide();tutChk=false;const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links');if(n)n.hidden=true;if(f)f.hidden=true}
 function box(title,inner){return `<section class="panel auth"><h2>${title}</h2><div class="in">${inner}</div></section>`}
 // Jedno żądanie do serwera gry. Wysyła nazwę akcji i jej dane, dostaje nowy stan gry
 async function api(act,args){
@@ -2205,7 +2257,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={sqsel:id=>sqSwap(id),lvopen:id=>{const a=String(id).split('|');lvSel=a[0]==='s'?{k:'s',id:+a[1]}:{k:a[0],c:a[1],r:+a[2],s:+a[3]};LVM=null;lvTry=0;scrollTo(0,0)},lvback:()=>{lvSel=null;LVM=null;lvAt=0;lvTry=0},evspar:()=>{spView=true;spAt=0;if(tab!=='mecz')goTab('mecz');else scrollTo(0,0)},evlg:id=>{const r=+id,my=LG&&LG.mine;lgOld=false;if(my&&my.lg!==LG.lg){lgSel=my.lg;lgTry=0;lgTab='m'}else{const x=my&&(LG.m||[]).find(x=>x[0]===r&&(x[3]===my.id||x[4]===my.id));if(x&&mDet(x)){lgMx={k:'l',r:x[0],s:x[1]};lgTab='x'}else lgTab='m'}if(tab!=='liga')goTab('liga');else scrollTo(0,0)},spar:id=>{srv('api','spar',{i:+id,lg:lgSel}).then(ok=>{if(ok)spView=true})},sparinv:id=>{srv('api','sparinv',{i:+id,lg:lgSel})},sparyes:id=>{srv('api','sparans',{id:+id,ok:1,lg:lgSel}).then(ok=>{if(ok){spView=true;if(tab!=='mecz')goTab('mecz')}})},sparno:id=>{srv('api','sparans',{id:+id,ok:0,lg:lgSel})},sparcancel:id=>{srv('api','sparcancel',{id:+id,lg:lgSel})},accask:()=>{accAsk=!accAsk},avpick:()=>{const f=$('#f-avatar');if(f)f.click()},avdel:()=>{if(S)srv('avatarDel')},acclogout:()=>{logout()},admsus:()=>{srv('api','admsus',{lg:lgSel})},sparshow:()=>{spView=true},sparback:()=>{spView=false},mlapply:()=>{srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})},avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>{if(id==='rk')goTab('ranking');else goClub(id)},bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={sqsel:id=>sqSwap(id),lvopen:id=>{const a=String(id).split('|');lvSel=a[0]==='s'?{k:'s',id:+a[1]}:{k:a[0],c:a[1],r:+a[2],s:+a[3]};LVM=null;lvTry=0;scrollTo(0,0)},lvback:()=>{lvSel=null;LVM=null;lvAt=0;lvTry=0},evspar:()=>{spView=true;spAt=0;if(tab!=='mecz')goTab('mecz');else scrollTo(0,0)},evlg:id=>{const r=+id,my=LG&&LG.mine;lgOld=false;if(my&&my.lg!==LG.lg){lgSel=my.lg;lgTry=0;lgTab='m'}else{const x=my&&(LG.m||[]).find(x=>x[0]===r&&(x[3]===my.id||x[4]===my.id));if(x&&mDet(x)){lgMx={k:'l',r:x[0],s:x[1]};lgTab='x'}else lgTab='m'}if(tab!=='liga')goTab('liga');else scrollTo(0,0)},spar:id=>{srv('api','spar',{i:+id,lg:lgSel}).then(ok=>{if(ok)spView=true})},sparinv:id=>{srv('api','sparinv',{i:+id,lg:lgSel})},sparyes:id=>{srv('api','sparans',{id:+id,ok:1,lg:lgSel}).then(ok=>{if(ok){spView=true;if(tab!=='mecz')goTab('mecz')}})},sparno:id=>{srv('api','sparans',{id:+id,ok:0,lg:lgSel})},sparcancel:id=>{srv('api','sparcancel',{id:+id,lg:lgSel})},accask:()=>{accAsk=!accAsk},avdel:()=>{if(S)srv('avatarDel')},acclogout:()=>{logout()},tutgo:()=>{tutGo(0)},nkf:id=>{nkF=id},nkrank:()=>{goTab('ranking')},admsus:()=>{srv('api','admsus',{lg:lgSel})},sparshow:()=>{spView=true},sparback:()=>{spView=false},mlapply:()=>{srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})},avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>{if(id==='rk')goTab('ranking');else goClub(id)},bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id;topSel=''},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false;if(lgTab==='c')lgTab='t'},lgclub:id=>{lgClubSel=+id;lgTab='c';cpTab='i';lgOld=false;if(tab!=='liga')goTab('liga')},mltx:id=>{srv('tx',id).then(ok=>{if(ok)srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})})},xipick:id=>{const c=xiClub(),T=c&&c.tm;if(!T)return;if(!xiPick)xiPick=xiReal(T).filter(p=>p.inXi).map(p=>p.i);const i=xiPick.indexOf(+id);if(i>=0)xiPick.splice(i,1);else if(xiPick.length<11)xiPick.push(+id);else showToast('W jedenastce jest już 11 graczy.')},lgmatch:id=>{const a=id.split('|');lgMx={k:a[0],r:+a[1],s:+a[2]};lgTab='x';if(tab!=='liga')goTab('liga');else scrollTo(0,0)},cptab:id=>{cpTab=id},cuptab:id=>{cupTab=id},crestpick:()=>{crestPick()},mailto:id=>{mailTo=id;if(tab!=='poczta')goTab('poczta')},gracz:id=>{topSel=id;prTab='i';if(tab!=='toplisty')goTab('toplisty')},prtab:id=>{prTab=id},sparlast:()=>{sparShow=true},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
@@ -2237,7 +2289,7 @@ $('#view').addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,val=id=>(($('#'+id)||{}).value||'');
   if(f.id==='authform')return authSubmit();
-  if(f.id==='create'){const n=val('f-name').trim();if(n)srv('create',n,val('f-pos'),val('f-nat'));return}
+  if(f.id==='create'){const n=val('f-name').trim();if(n){tutNew=true;srv('create',n,val('f-pos'),val('f-nat'))}return}
   if(!S)return;
   if(f.id==='natform')srv('nat',val('f-nat2'));
   else if(f.id==='passform')passChange();
@@ -2252,6 +2304,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='posform')srv('pos',val('f-newpos'));
   else if(f.id==='cxform')srv('cx',val('f-cxc'),val('f-cxr'));
   else if(f.id==='findform'){findQ=val('f-find');render();const el=$('#f-find');if(el)el.focus()}
+  else if(f.id==='nkform'){nkQ=val('f-nk');render();const el=$('#f-nk');if(el)el.focus()}
   else if(f.id==='workform'){const n=Math.floor(+val('f-work')||0);workN=0;srv('work',jobNow(),n)}
   else if(f.id==='boutform')srv('bankOut',+val('f-bout')||0);
   else if(f.id==='bankform')srv('bankIn',+val('f-bank')||0);

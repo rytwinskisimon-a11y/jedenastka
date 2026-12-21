@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Samouczek, szukanie klubu, ustawienia konta i nowy ekran tworzenia piłkarza",
+  "x": "Nowy gracz dostaje krótki samouczek: mały dymek prowadzi po liczbach w nagłówku, treningu, mieście, zadaniach i klubie. Da się go pominąć w każdej chwili, a wrócić do niego można w Ustawieniach konta. W zakładce Klub działa „Szukaj klubu”: lista wszystkich klubów z wyszukiwaniem, podanie do klubu innego gracza składasz z profilu klubu. Ustawienia konta otwierasz kliknięciem w avatar: avatar, zmiana hasła, pobranie danych i usunięcie konta są teraz w jednym miejscu. Tworzenie piłkarza pokazuje podgląd zawodnika, boisko z jego strefą i umiejętności ważne na wybranej pozycji. Gra działa pod adresem www.mojajedenastka.pl."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Konto pod kontrolą gracza, mocniejsze zabezpieczenia, pełniejszy regulamin",
   "x": "W zakładce Statystyki jest panel „Konto i dane”: pobierzesz tam kopię wszystkich swoich danych i samodzielnie usuniesz konto. Przy logowaniu i rejestracji działa weryfikacja „nie jestem botem”, nowe hasła muszą mieć co najmniej 8 znaków, a strona ładuje kod tylko z zaufanych adresów. Wpisy na czacie znikają po 30 dniach, wiadomości prywatne po 180. W wiadomościach prywatnych, tak jak na czacie, nie działają linki. Regulamin dostał wymagania techniczne, reklamacje, zasady kar i prawa autorskie, a polityka prywatności mówi dokładnie, co jest widoczne publicznie i jak długo trzymamy dane. Przy rejestracji są dwie osobne zgody."
  },

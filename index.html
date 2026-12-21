@@ -267,6 +267,22 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .amsg{margin:0;padding:8px 10px;font-size:13.5px;border-left:3px solid var(--gold);background:var(--s1)}
 </style>
 <style>
+/* Szukaj klubu */
+.nkt td:nth-child(2),.nkt th:nth-child(2){text-align:left}.nkt td:last-child{text-align:right;white-space:nowrap}.nkt .btn{min-height:34px;padding:6px 12px}
+@media(max-width:700px){.nkt td:nth-child(2),.nkt th:nth-child(2),.nkt td:nth-child(4),.nkt th:nth-child(4){display:none}.nkt td:last-child{white-space:normal}}
+/* Samouczek */
+.tut{position:fixed;z-index:70;left:12px;top:12px;width:min(340px,calc(100vw - 24px));padding:12px 14px;color:var(--ink);background:#0c2a16;border:1px solid var(--accent-d);border-top:3px solid var(--gold);box-shadow:0 12px 32px rgba(0,0,0,.6);transition:left .2s ease,top .2s ease}
+.tut p{margin:6px 0 12px;font-size:14.5px;line-height:1.5}
+.tuth{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tuth b{font:700 19px/1.15 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.tuth span{font:700 15px var(--display);letter-spacing:.06em;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}.tutbar{height:3px;margin-top:7px;background:rgba(233,239,228,.12)}.tutbar i{display:block;height:100%;background:var(--gold);transition:width .2s ease}
+.tutf{display:flex;align-items:center;gap:8px}.tutf span{flex:1}.tutf .lnk{margin:0;font-size:13px;color:var(--muted)}.tutf .btn{min-height:36px;padding:7px 14px}
+.tutarr{position:absolute;width:14px;height:14px;background:#0c2a16;border:1px solid var(--accent-d);transform:rotate(45deg)}
+.tut[data-side=b] .tutarr{top:-9px;border-right:0;border-bottom:0;border-top-color:var(--gold);border-left-color:var(--gold)}
+.tut[data-side=t] .tutarr{bottom:-8px;border-left:0;border-top:0}
+.tut[data-side=c] .tutarr{display:none}
+.tutring{position:fixed;z-index:69;pointer-events:none;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(242,194,48,.2)}
+@media(prefers-reduced-motion:reduce){.tut{transition:none}}
 /* Tworzenie piłkarza */
 .mk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;max-width:1180px;margin:0 auto;align-items:start}
 .mkform{display:flex;flex-direction:column;gap:10px;align-items:stretch}
@@ -1129,6 +1145,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=43"></script>
-<script src="ui.js?v=98"></script>
+<script src="ui.js?v=100"></script>
 </body>
 </html>
