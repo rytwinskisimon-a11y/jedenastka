@@ -1112,17 +1112,14 @@ function upBtn(k){
 }
 function matStrip(){const M=S.club.mats||{};return `<div class="mstrip">${matChips(Object.fromEntries(Object.keys(MATS).map(t=>[t,M[t]||0.0001])))}<button class="btn ghost" type="button" data-act="ctab" data-id="mt">Materiały: kup i sprawdź</button></div>`.replace(/0,0001|0\.0001/g,'0')}
 function matView(){
-  const K=S.club,M=K.mats||{},left=matLeft(),lim=matLimit(),g=bld('g'),spm=K.sponsor?+K.sponsor.mat||0:0,list=['st'].concat(Object.keys(BLD));
+  const K=S.club,M=K.mats||{},left=matLeft(),lim=matLimit(),g=bld('g'),spm=K.sponsor?+K.sponsor.mat||0:0;
   const use={c:'ściany: potrzebne prawie do każdej budowy',m:'fundamenty: stadion, ośrodek, odnowa, loże',s:'trybuny i loże: najrzadsza i najdroższa',d:'sklep kibica, akademia, marketing'};
   const src=(ico,t,x,mix)=>`<div class="srcc"><i class="bico">${ico}</i><b>${t}</b><span class="note">${x}</span>${mix?matChips(mix):''}</div>`;
   return `<section class="panel span"><h2>Materiały budowlane <span class="num">zakup dziś: ${left} z ${lim}</span></h2><div class="in">
   <p class="lead">Każda rozbudowa wymaga euro i konkretnych materiałów. Zdobywasz je w meczach, ze składu budowlanego i od sponsora, a brakujące kupujesz z budżetu klubu: najwyżej ${lim} sztuk dziennie łącznie.</p>
   <div class="matg">${Object.keys(MATS).map(t=>`<div class="matc">${MAT_ICO[t]}<b class="cnt num">${fmt(M[t]||0)}</b><span class="nm">${MATS[t].n}</span><span class="note">${use[t]}</span><form class="matbuy" data-t="${t}"><input type="number" min="1" max="${Math.max(1,left)}" step="1" inputmode="numeric" placeholder="ile" aria-label="Ile kupić: ${MATS[t].n}" ${left?'':'disabled'}><button class="btn" type="submit" ${left?'':'disabled'}>Kup po ${fmt(matPrice(t))} €</button></form></div>`).join('')}</div>
   <div class="bar" style="margin-top:14px"><i style="width:${(lim-left)/lim*100}%"></i></div>
-  <p class="note">Dziś kupione ${lim-left} z ${lim} sztuk. Limit jest wspólny dla wszystkich materiałów, odnawia się o północy i rośnie o 10 z każdym poziomem składu budowlanego. Budżet klubu: ${fmt(K.budget)} €.</p></div></section>
-  <section class="panel span"><h2>Na co pójdą materiały <span class="num">${K.build?'trwa budowa':'nic się teraz nie buduje'}</span></h2><div class="in">${buildBox()}
-  ${list.map(k=>{const isSt=k==='st',lv=isSt?K.st:bld(k),mx=lv>=(isSt?15:BLD_MAX);return `<div class="row"><i class="bico">${BLD_ICO[k]}</i>${lvlBox(lv,isSt?15:BLD_MAX)}<div class="grow"><b>${isSt?'Stadion':BLD[k].n}</b><div class="note">${isSt?'więcej miejsc, wyższy limit kibiców i wyższy dozwolony poziom budynków':BLD[k].d}</div>${lvlPips(lv,isSt?15:BLD_MAX)}</div>${upBtn(k)}</div>`}).join('')}
-  <p class="note">Czerwona ramka przy materiale oznacza, że klub ma go za mało. Budynek nie może mieć wyższego poziomu niż stadion, a naraz trwa jedna budowa.</p></div></section>
+  <p class="note">Dziś kupione ${lim-left} z ${lim} sztuk. Limit jest wspólny dla wszystkich materiałów, odnawia się o północy i rośnie o 10 z każdym poziomem składu budowlanego. Budżet klubu: ${fmt(K.budget)} €. Ile materiałów potrzeba na kolejny poziom, widać przy przyciskach w zakładkach Stadion i Budynki klubowe; czerwona ramka oznacza brak.</p>${buildBox()}</div></section>
   <section class="panel span"><h2>Skąd biorą się materiały</h2><div class="in"><div class="srcg">
   ${src(bico('<circle cx="24" cy="24" r="16"/><path d="M24 14l8 6-3 10H19l-3-10zM24 8v6M39 19l-7 1M34 38l-5-8M14 38l5-8M9 19l7 1"/>'),'Mecze ligi i pucharu','wygrana 12 sztuk, remis 5, porażka 2; tyle daje wygrana:',matMix(12))}
   ${src(BLD_ICO.g,'Skład budowlany',g?`poziom ${g}: ${6*g} sztuk dziennie`:'brak; każdy poziom daje 6 sztuk dziennie:',matMix(6*Math.max(1,g)))}
