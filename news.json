@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Zamiany w składzie, ranking klubów, rzuty karne i poprawki ekonomii",
+  "x": "W zakładce Klub, Skład i taktyka zamienisz zawodników dwoma kliknięciami, na tablicy albo na liście, także zawodników AI. Nowa zakładka Ranking klubów pokazuje najsilniejsze kluby całego serwera. Kasyno zastąpił darmowy konkurs rzutów karnych: pięć strzałów dziennie, nagroda za każdego gola. Doszło sześciu sponsorów zawodnika na pośrednich progach um. Poprawki ekonomii: pojedynki z gwiazdami dają mniej talentu i mocniej zależą od potencjału, Produkcja rośnie o punkt za każde 2 energii pracy, lokata ma limit, a mnożnik talentu jest trochę niższy."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Wynik meczu z golami, kartkami i zmianami, uporządkowane menu klubu",
   "x": "Pod nazwą każdej drużyny w meczu widać jej siłę oraz na bieżąco gole z asystami, kartki i zmiany. Nazwiska w relacji są pogrubione. Menu klubu ma cztery krótkie grupy zamiast jednej długiej listy. Na profilu każdego klubu jest pasek z siłą drużyny, a przy zawodnikach wystarczą um i potencjał. Siła drużyny liczy się tylko z pierwszej jedenastki. Klub na profilu zawodnika można kliknąć."
  },
