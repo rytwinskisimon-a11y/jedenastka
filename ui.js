@@ -707,7 +707,7 @@ const TRICO={
   w:`<rect x="3" y="5" width="18" height="16" rx="2" ${S2}/><path d="M3 10h18M8 3v4M16 3v4" ${S2}/><circle cx="14" cy="15.500" r="1.600"/><circle cx="18" cy="15.500" r="1.600"/>`
 };
 // Zdjęcie w panelu: pas z prawdziwą fotografią podbarwioną na zieleń gry, z tytułem i jednym zdaniem.
-function scene(k,t,s){return `<div class="pscene" style="background-image:url(img/sceny/${k}.webp)"><div><b>${t}</b>${s?`<span>${s}</span>`:''}</div></div>`}
+function scene(k,t,s){return `<div class="pscene" style="--ph:url(img/sceny/${k}.webp)"><div><b>${t}</b>${s?`<span>${s}</span>`:''}</div></div>`}
 function skIco(k){return `<svg class="ski" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SKICO[k]||''}</svg>`}
 function trIco(k){return `<svg class="ski" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${TRICO[k]||''}</svg>`}
 function vTrening(){
@@ -1026,7 +1026,7 @@ function vMiasto(){
     return `<div class="cols">${back}${ktabs}${{m:pM+kol,l:pL+rr+pS,k:pK,w:pW,g:pG}[karTab]||pM+kol}<section class="panel span"><h2>Ranking kolekcjonerów i aukcje <span class="sub">w wersji online</span></h2><div class="in"><p class="note">Ranking kolekcjonerów, aukcje kart między graczami i umowy wymagają innych graczy, więc dojdą razem ze wspólnym światem.</p></div></section></div>`;
   }
   return `<div class="cols"><section class="panel span"><h2>Miasto</h2><div class="in">${scene('miasto','Centrum miasta','Tu zarabiasz, kupujesz sprzęt i mierzysz się z innymi graczami.')}
-  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="background-image:url(img/kafle/${c[0]}.webp)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
+  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
 let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,cupTab='k',lgClubSel=0;
