@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=23;
+const CORE_V=24;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -213,6 +213,7 @@ const FN=['Adam','Bartek','Cezary','Damian','Eryk','Filip','Grzegorz','Hubert','
 function ensureClub(){
   const K=S.club;if(!K)return;
   if(K.budget==null){K.budget=0;K.fans=400;K.st=1;K.zg=20;K.tac='n';K.log=[];K.sponsor=null;K.lastInc=0}
+  if(K.mat==null){K.mat=30;K.build=null;K.stage=clubStage()}
   if(S.lg&&!S.lg.res)S.lg.res=[];
 }
 function clubLog(k,m){const L=S.club.log;L.unshift({t:now(),k,m});if(L.length>40)L.length=40}
@@ -224,17 +225,51 @@ function strength0(){let s=0,w=0;for(const p of matchTeam()){const k=p.me?4:1;s+
 function stCap(lv){return Math.round(800*Math.pow(lv||S.club.st,1.5)/100)*100}
 function stCost(){return Math.round(60*S.club.st*S.club.st*wage()/100)*100}
 // Wpływ z biletów za jeden mecz u siebie: 0,015 stawki od widza, plus 5% za każdy poziom działu marketingu
-function homeInc(lv){const K=S.club;return Math.round(Math.min(stCap(lv||K.st),K.fans)*.015*wage()*(1+.05*bld('b'))/10)*10}
+function homeInc(lv){const K=S.club;return Math.round(Math.min(stCap(lv||K.st),K.fans)*.015*wage()/10)*10}
 function ticketPrice(){return Math.round(10*prizeMult())}
 function zgCost(){return Math.round(2000*prizeMult()/10)*10}
 function sponsorOffers(){
-  const m=(1+Math.min(2,S.club.fans/20000))*(1+.1*bld('f')),r=x=>Math.round(x*m*wage()/100)*100;
-  return [{n:'Piekarnia Złoty Kłos',pay:r(25),win:0,left:14},{n:'Auto-Serwis Tłok',pay:r(15),win:r(25),left:20},{n:'Hurtownia Śruba',pay:r(8),win:r(50),left:30}];
+  const m=(1+Math.min(2,S.club.fans/20000))*(1+.1*bld('f'))*(1+.1*clubStage()),r=x=>Math.round(x*m*wage()/100)*100;
+  return [{n:'Piekarnia Złoty Kłos',pay:r(25),win:0,mat:0,left:14},{n:'Auto-Serwis Tłok',pay:r(15),win:r(25),mat:0,left:20},{n:'Hurtownia Śruba',pay:r(8),win:0,mat:Math.round(12*m),left:30}];
 }
 function signSponsor(i){ensureClub();const K=S.club,o=sponsorOffers()[i];if(!o||K.sponsor)return;K.sponsor=o;clubLog('info','Nowy sponsor: '+o.n+'. Umowa na '+o.left+' meczów.');toast('Podpisano umowę: '+o.n)}
-function stUp(){
-  ensureClub();const K=S.club,c=stCost();if(K.st>=15)return;if(K.budget<c)return toast('Rozbudowa kosztuje '+fmt(c)+' € z budżetu klubu.');
-  K.budget-=c;K.st++;clubLog('info','Stadion rozbudowany do poziomu '+K.st+': '+fmt(stCap())+' miejsc.');toast('Stadion ma teraz '+fmt(stCap())+' miejsc');
+// Rozbudowa klubu: oprócz euro potrzebne są materiały budowlane, budowa trwa i idzie tylko jedna naraz,
+// a żaden budynek nie może mieć wyższego poziomu niż stadion. Poziomy składają się na etap klubu.
+const MAT_BUY=40,STAGES=[0,5,15,30,50],STAGE_N=['klub osiedlowy','klub lokalny','klub regionalny','klub krajowy','potęga'];
+function stMat(){return 10*S.club.st*S.club.st}
+function bldMat(k){return 6*(bld(k)+1)*(bld(k)+1)}
+function buildSecs(k){return k==='st'?7200*(S.club.st+1):3600*(bld(k)+1)}
+function matPrice(){return Math.max(10,Math.round(wage()/10)*10)}
+function matLimit(){return MAT_BUY+10*bld('g')}
+function matLeft(){const K=S.club;return Math.max(0,matLimit()-(K.mb&&K.mb.d===today()?K.mb.n:0))}
+function clubPts(){let p=S.club.st-1;for(const k in BLD)p+=bld(k);return p}
+function clubStage(){const p=clubPts();let s=0;for(let i=0;i<STAGES.length;i++)if(p>=STAGES[i])s=i;return s}
+function shopInc(){return Math.round(bld('e')*(2+.0005*Math.min(stCap(),S.club.fans))*wage()/10)*10}
+function buildStart(k){
+  ensureClub();const K=S.club,isSt=k==='st';
+  if(K.build)return toast('Trwa już inna budowa. Następną zaczniesz, gdy ta się skończy.');
+  if(isSt){if(K.st>=15)return}else{if(!BLD[k]||bld(k)>=BLD_MAX)return;if(bld(k)>=K.st)return toast('Budynek nie może mieć wyższego poziomu niż stadion. Najpierw rozbuduj stadion.')}
+  const c=isSt?stCost():bldCost(k),m=isSt?stMat():bldMat(k),secs=buildSecs(k),nm=isSt?'Stadion':BLD[k].n,lv=(isSt?K.st:bld(k))+1;
+  if(K.budget<c)return toast('Za mało w budżecie klubu. Potrzeba '+fmt(c)+' €.');
+  if(K.mat<m)return toast('Brakuje materiałów budowlanych: potrzeba '+fmt(m)+', klub ma '+fmt(K.mat)+'.');
+  K.budget-=c;K.mat-=m;K.build={k,end:now()+secs*1000};clubLog('info','Ruszyła budowa: '+nm+', poziom '+lv+'. Potrwa '+Math.round(secs/3600)+' godz.');toast('Budowa ruszyła: '+nm+', poziom '+lv);
+}
+function stUp(){buildStart('st')}
+function matBuy(x){
+  ensureClub();const K=S.club,left=matLeft();x=Math.floor(x);if(!(x>0))return toast('Podaj liczbę materiałów.');
+  if(left<=0)return toast('Dzisiejszy limit zakupu materiałów jest wykorzystany. Wróć jutro.');if(x>left)x=left;
+  const c=x*matPrice();if(K.budget<c)return toast('Za mało w budżecie klubu. '+fmt(x)+' materiałów kosztuje '+fmt(c)+' €.');
+  K.budget-=c;K.mat+=x;K.mb={d:today(),n:(K.mb&&K.mb.d===today()?K.mb.n:0)+x};clubLog('info','Kupiono '+fmt(x)+' materiałów budowlanych za '+fmt(c)+' €.');toast('Kupiono materiały: '+fmt(x));
+}
+// Upływ czasu w klubie: skład budowlany dokłada materiały, a skończona budowa podnosi poziom i może dać nowy etap
+function clubTick(){
+  const K=S.club;if(!K||K.mat==null)return 0;let n=0;const g=bld('g');
+  if(g){if(!K.matAt)K.matAt=now();const h=Math.floor((now()-K.matAt)/3600000);if(h>0){K.matF=(K.matF||0)+Math.min(h,72)*6*g/24;const w=Math.floor(K.matF);K.mat+=w;K.matF-=w;K.matAt+=h*3600000;n++}}
+  if(K.build&&now()>=K.build.end){const k=K.build.k;K.build=null;n++;
+    if(k==='st'){K.st=Math.min(15,K.st+1);clubLog('info','Stadion rozbudowany do poziomu '+K.st+': '+fmt(stCap())+' miejsc.')}
+    else if(BLD[k]){(K.bld=K.bld||{})[k]=Math.min(BLD_MAX,bld(k)+1);if(k==='g')K.matAt=now();clubLog('info','Budowa skończona. '+BLD[k].n+': poziom '+bld(k)+'.')}
+    const st=clubStage();if(st>(K.stage||0)){K.stage=st;K.mat+=50*st;clubLog('info','Klub wszedł na etap '+(st+1)+' z 5: '+STAGE_N[st]+'. Nagroda: '+50*st+' materiałów, lepsze oferty sponsorów i premia dla kadry.')}}
+  return n;
 }
 function zgTrain(){
   ensureClub();const K=S.club,c=zgCost();if(K.zg>=100)return toast('Zgranie jest już maksymalne.');if(K.budget<c)return toast('Trening zgrania kosztuje '+fmt(c)+' € z budżetu klubu.');
@@ -645,10 +680,10 @@ function tcBuy(id){ensureTrain();const c=TCARDS.find(x=>x.id===id);if(!c)return;
 function tcToggle(id){const c=TCARDS.find(x=>x.id===id);if(!c)return;if(S.tcOn===id){S.tcOn=null;return toast(c.n+': karta odłożona')}if(tcN(id)<1)return toast('Nie masz tej karty.');S.tcOn=id;toast(c.n+': zagra w najbliższym meczu')}
 function useTc(){const id=S.tcOn;S.tcOn=null;if(id&&tcN(id)>0){S.tc[id]--;return id}return null}
 // Budynki klubowe. Każdy ma 10 poziomów, a koszt liczy się w stawkach z najlepszej pracy, więc rośnie razem z graczem.
-const BLD={a:{n:'Ośrodek treningowy',d:'+2% siły drużyny za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+5% wpływów z biletów i +10% do przyrostu kibiców za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'+3% do potencjału zawodników komputera za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'po każdym meczu ligi i pucharu 6 stawek do budżetu za każdy poziom',k:1},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:2}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
+const BLD={a:{n:'Ośrodek treningowy',d:'+2% siły drużyny za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'+3% do potencjału zawodników komputera za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:2},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
 function bld(k){return (S&&S.club&&S.club.bld&&S.club.bld[k])||0}
 function bldCost(k){return Math.round(40*(bld(k)+1)*(bld(k)+1)*BLD[k].k*wage()/100)*100}
-function bldUp(k){ensureClub();const K=S.club;if(!BLD[k]||bld(k)>=BLD_MAX)return;const c=bldCost(k);if(K.budget<c)return toast('Za mało w budżecie klubu. Potrzeba '+fmt(c)+' €.');K.budget-=c;(K.bld=K.bld||{})[k]=bld(k)+1;clubLog('info','Rozbudowa klubu. '+BLD[k].n+': poziom '+bld(k)+'.');toast('Rozbudowa gotowa: poziom '+bld(k))}
+function bldUp(k){buildStart(k)}
 function mgrCost(x){return Math.round(x*prizeMult()/100)*100}
 function clubRename(n){
   ensureClub();const K=S.club;n=String(n||'').trim().replace(/\s+/g,' ').slice(0,24);if(n.length<3)return toast('Nazwa musi mieć co najmniej 3 znaki.');if(n===K.name)return toast('Klub już tak się nazywa.');
@@ -797,10 +832,10 @@ function inboxApply(rows){
       C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;
       // dzień meczowy klubu właściciela: bilety (tylko u siebie), sklep kibica, sponsor i kibice
       if(S.club){ensureClub();const K=S.club,win=d.st.r==='w',draw=d.st.r==='d',home=typeof d.t==='string'&&d.t.indexOf(': '+K.name+' '+gf+':'+ga+' ')>=0;let sp=0;
-        const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=Math.round(6*bld('e')*wage()/10)*10;
-        if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
-        const fd=Math.round((win?.03:draw?.01:-.01)*K.fans*(1+.1*bld('b')))+(win?40:draw?10:0);K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
-        K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', kibice '+(fd>=0?'+':'')+fmt(fd)+'.'}}
+        const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=shopInc();let mat=win?12:draw?5:2;
+        if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);mat+=Math.max(0,Math.min(500,Math.round(+K.sponsor.mat||0)));if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
+        const up=1+.25*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);K.mat+=mat;K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
+        K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+'.'}}
     if(typeof d.t==='string'){last=d.t.slice(0,140);if(S.club){ensureClub();clubLog(['win','loss','draw','info'].includes(d.k)?d.k:'info',last+(e?' Premia '+fmt(e)+' €.':'')+club)}}
     n++;
   }
@@ -1124,6 +1159,7 @@ const ACT={
   zgTrain:{c:1,f:()=>zgTrain()},
   squad:{c:1,f:()=>upSquad()},
   donate:{c:1,v:a=>isNum(a[0]),f:a=>donate(a[0])},
+  matBuy:{c:1,v:a=>isInt(a[0],1,1000),f:a=>matBuy(a[0])},
   kdraw:{c:1,v:a=>isInt(a[0],1,1000),f:a=>kcDraw(a[0])},
   kbuy:{c:1,v:a=>isInt(a[0],1,KBUY_MAX),f:a=>kcBuy(a[0])},
   ksx:{c:1,v:a=>byId(KSETS,a[0]),f:a=>ksExchange(a[0])},
@@ -1139,6 +1175,7 @@ const ACT={
 function advance(){
   let n=0;if(S.q.length)n+=processQueue();n+=processTrick();n+=processPatch();
   if(matchLive()&&matchMin()>90){settleMatch();n++}
+  if(S.club)n+=clubTick();
   return n+checkAch();
 }
 // Stan gry w wersji dla przeglądarki. Bez szyfru trików, a w trakcie meczu tylko z tym, co już widać na boisku i z kilkoma minutami zapasu,
@@ -1160,7 +1197,7 @@ function sane(){
   for(const k in S.sk)if(!own(SK,k))return false;
   if(S.draws!=null&&!pos(S.draws))return false;
   if(S.bank&&!pos(S.bank.amt))return false;
-  if(S.club){const K=S.club;if(!ok(K.q)||(K.budget!=null&&(!pos(K.budget)||!pos(K.fans)||!ok(K.zg)))||(K.kd!=null&&!pos(K.kd)))return false}
+  if(S.club){const K=S.club;if(!ok(K.q)||(K.budget!=null&&(!pos(K.budget)||!pos(K.fans)||!ok(K.zg)))||(K.kd!=null&&!pos(K.kd))||(K.mat!=null&&!pos(K.mat)))return false}
   return true;
 }
 // Jedno żądanie gracza. state to zapis z bazy (albo null, gdy gracz nie ma jeszcze piłkarza), t to czas serwera.
