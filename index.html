@@ -979,9 +979,14 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 .lvl{flex:none;display:grid;justify-items:center;align-content:center;min-width:52px;padding:0 4px;line-height:1}.lvl small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.lvl b{font:700 36px/1 var(--display);color:var(--gold)}.lvl b.zero{color:var(--muted)}.lvl em{font-style:normal;font-size:10.5px;color:var(--muted)}
 .row .bico{width:58px;height:58px}.row .bico svg{width:38px;height:38px}
 .pips{display:flex;gap:3px;margin-top:7px;max-width:420px}.pips i{flex:1;height:7px;background:rgba(233,239,228,.12)}.pips i.on{background:var(--accent)}
+.mgrid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:12px}.mgrid2 .zones,.mgrid2 .mpitch{display:block;width:100%;max-width:680px;border:1px solid var(--line)}.mgrid2 #m-zones svg{max-width:460px}.mgrid2 .mlog,.mrel{max-height:330px;overflow-y:auto}
+.mpitch .ph{fill:#2f9e3f;stroke:#0b1a0b;stroke-width:2}.mpitch .pa{fill:#2f6fb8;stroke:#0b1a0b;stroke-width:2}.mpitch .real{stroke:var(--gold);stroke-width:3}.mpitch .pn{font:700 12px var(--body);fill:#fff;text-anchor:middle}.mpitch .pl{font:600 11px var(--body);fill:#e9efe4;text-anchor:middle;paint-order:stroke;stroke:#0b1a0b;stroke-width:3px}
+.dl2{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;gap:4px 10px;margin:8px 0;text-align:center}.dl2 span{color:var(--muted);font-size:13px}.dl2 b:first-child{text-align:left}.dl2 b:nth-child(3){text-align:right}.dl2 .bar{grid-column:1/4;margin:0}.bar.two{background:#2f6fb8}.bar.two i{background:#2f9e3f}
+.lgm.clk{cursor:pointer}.lgm.clk:hover{background:rgba(143,208,25,.08)}.livesc{color:var(--gold)}.livesc small{margin-left:6px;font-size:12px;color:var(--accent)}
+@media(max-width:1000px){.mgrid2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=34"></script>
-<script src="ui.js?v=61"></script>
+<script src="core.js?v=35"></script>
+<script src="ui.js?v=62"></script>
 </body>
 </html>

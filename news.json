@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Nowy silnik meczowy: 15 minut na żywo",
+  "x": "Mecze ligi, pucharu i sparingi trwają teraz 15 minut i można je oglądać minuta po minucie. O wyniku decydują potencjał i forma zawodników, ustawienie (12 do wyboru), taktyka i zgranie. Po meczu grający tracą 8% formy, a komputer dobiera taktykę do rywala i robi zmiany."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Cegły, cement, stal i drewno",
   "x": "Materiały budowlane mają teraz cztery rodzaje i własną zakładkę w klubie. Każda budowa ma swój zestaw: stadion potrzebuje najwięcej stali, sklep kibica drewna. Na górnym pasku widać też formę zawodnika; nowy gracz zaczyna od 95%."
  },

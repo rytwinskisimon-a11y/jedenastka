@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=25;
+const CORE_V=26;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -674,10 +674,10 @@ function setTx(id){
   if(k==='f'&&FORMS.includes(v))K.fm=v;else if(k==='p'&&['n','s','w'].includes(v))K.tp=v;else if(k==='t'&&['w','n','s'].includes(v))K.tt=v;else if(k==='w'&&['s','m','c'].includes(v))K.tw=v;else if(k==='o')K.to=v==='1'?1:0;else if(k==='a'&&TAC[v])K.tac=v;else return;
   if(live&&liveChange())toast('Taktyka zmieniona. Reszta meczu potoczy się już po nowemu.');
 }
-const FORMS=['4-4-2','4-3-3','4-5-1','3-5-2','5-3-2','3-4-3','5-4-1'];
+const FORMS=['4-4-2','4-3-3','4-5-1','3-5-2','5-3-2','3-4-3','5-4-1','4-2-4','3-6-1','5-2-3','4-6-0','3-3-4'];
 function fmOf(f){return FORMS.includes(f)?f.split('-').map(Number):[4,4,2]}
-function botForm(n){let x=5;for(const ch of String(n))x=(x*31+ch.charCodeAt(0))>>>0;return FORMS[x%FORMS.length]}
-function minMs(){return S&&S.mlong?20000:MIN_MS}
+function botForm(n){let x=5;for(const ch of String(n))x=(x*31+ch.charCodeAt(0))>>>0;return FORMS[x%7]}
+function minMs(){return MIN_MS}
 function tcN(id){return (S.tc&&S.tc[id])||0}
 function tcAdd(id,n){(S.tc=S.tc||{})[id]=tcN(id)+n}
 function tcPrice(c){return Math.round(c.p*wage()/100)*100}
@@ -782,8 +782,11 @@ function pvpClaim(d){
 // Wejście dla serwera: działania, do których potrzebne są dane innych graczy. Te dane podaje wyłącznie serwer, nigdy przeglądarka.
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
-  const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn();
-  return {pos:S.pos,nat:S.nat,um:um(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null};
+  const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
+  return {pos:S.pos,nat:S.nat,um:um(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+    // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
+    fm:K?(FORMS.includes(K.fm)?K.fm:'4-4-2'):null,tx:K?(TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0):null,zg:K?Math.round(+K.zg||0):null,
+    f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0};
 }
 function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.nav=null;
@@ -823,7 +826,7 @@ function inboxApply(rows){
     const msg=d.k==='msg',e=Math.round(num(d.w,5000)*wage()/100)*100+(msg?0:num(d.eur,1e12)),p=num(d.pot,50),l=num(d.los,10);S.eur+=e;
     // pensje: stała kwota w euro dla zawodnika (pole eur wyżej) i odpis z budżetu klubu właściciela
     if(d.bud&&S.club&&!msg){ensureClub();S.club.budget=Math.max(0,S.club.budget+Math.max(-1e12,Math.min(1e12,Math.round(+d.bud||0))))}
-    if(msg){mails++;last='Nowa wiadomość od: '+String(d.from||'gracz').slice(0,24)+'.';n++;continue}S.pot+=p;if(l)addDraw(l);eur+=e;pot+=p;los+=l;
+    if(msg){mails++;last='Nowa wiadomość od: '+String(d.from||'gracz').slice(0,24)+'.';n++;continue}S.pot+=p;if(l)addDraw(l);if(d.fat)tire(num(d.fat,30));eur+=e;pot+=p;los+=l;
     // przyjęcie do klubu innego gracza albo odejście z niego: zawodnik bez własnego klubu dostaje wpis w karierze
     if('team' in d){
       if(d.team&&typeof d.team==='object'&&!S.club){const nm=cleanName(String(d.team.n||''),3);if(nm){ensureCareer();if(S.team){const O=cur();if(O&&!O.to)O.to=now()}S.team={n:nm,lg:String(d.team.lg||'').slice(0,2)};S.career.push(newEntry(nm))}}
@@ -867,7 +870,8 @@ function found(name){
   S.eur-=5000;S.cup=null;S.club={name,q:22*PU};S.lg=newLeague(name,8);S.career.push(newEntry(name));ensureClub();clubLog('info','Klub założony przez: '+S.name+'.');toast('Klub założony. Wejdzie do ligi na miejsce klubu bez właściciela.');
 }
 function upSquad(){ensureClub();const K=S.club,c=squadCost();if(K.budget<c)return toast('Wzmocnienie kadry kosztuje '+fmt(c)+' € z budżetu klubu.');K.budget-=c;K.q=Math.round(K.q*11)/10;clubLog('info','Kadra wzmocniona. Poziom kadry: '+f1(K.q)+'.');toast('Kadra wzmocniona o 10%')}
-const MIN_MS=1000;
+// Każdy mecz, także sparing, trwa 15 minut: minuta meczu to 10 sekund
+const MIN_MS=10000;
 const STOP=[(p,s,d)=>d.n+' czyta zamiar rywala i przecina podanie.',(p,s,d)=>s.n+' próbuje się przedrzeć, ale '+d.n+' jest szybszy.',(p,s,d)=>'Świetny odbiór! '+d.n+' zabiera piłkę, '+s.n+' tylko rozkłada ręce.',(p,s,d)=>p.n+' szuka podaniem partnera, '+d.n+' wybija na aut.',(p,s,d)=>'Akcja rozbita przed polem karnym. '+d.n+' był na miejscu.'];
 const MISS=[(p,s)=>s.n+' uderza z dystansu. Piłka mija słupek.',(p,s)=>p.n+' dogrywa idealnie, '+s.n+' główkuje nad poprzeczką.',(p,s)=>'Znów pudło. '+s.n+' łapie się za głowę.',(p,s)=>s.n+' strzela, piłka po rykoszecie wychodzi na rzut rożny.',(p,s)=>'Dobra akcja, fatalne wykończenie. '+s.n+' posyła piłkę w trybuny.',(p,s)=>'Słupek! '+s.n+' był o centymetry od gola.',(p,s)=>'Poprzeczka! Piłka po strzale, który oddał '+s.n+', wraca w pole.'];
 const SAVE=[(s,g)=>s.n+' strzela, '+g.n+' na posterunku!',(s,g)=>'Kapitalna parada! '+g.n+' wyciąga piłkę spod poprzeczki.',(s,g)=>s.n+' uderza mocno, ale prosto w bramkarza. '+g.n+' łapie pewnie.',(s,g)=>g.n+' odbija strzał na rzut rożny. '+s.n+' był o krok od gola.'];
@@ -1151,9 +1155,9 @@ const ACT={
   coin:{v:a=>(a[0]==='o'||a[0]==='r')&&isNum(a[1]),f:a=>{casStake=a[1];coin(a[0])}},
   tcbuy:{v:a=>byId(TCARDS,a[0]),f:a=>tcBuy(a[0])},
   tcon:{v:a=>byId(TCARDS,a[0]),f:a=>tcToggle(a[0])},
-  mspd:{f:()=>{if(matchLive())return toast('Poczekaj do końca meczu.');S.mlong=!S.mlong}},
+  mspd:{f:()=>toast('Każdy mecz trwa 15 minut.')},
   found:{v:a=>!S.club&&cleanName(a[0],3)!==null,f:a=>found(cleanName(a[0],3))},
-  mskip:{c:1,f:()=>settleMatch()},
+  mskip:{c:1,f:()=>toast('Mecz trwa 15 minut. Wynik będzie po ostatnim gwizdku.')},
   spar:{c:1,v:a=>isInt(a[0],0,40),f:a=>playSpar(a[0])},
   stars:{c:1,v:a=>isInt(a[0],0,GW.length-1),f:a=>playStars(a[0])},
   tx:{c:1,v:a=>isStr(a[0],12)&&/^[fptwo]:[\w-]{1,6}$|^a:[a-z]$/.test(a[0])&&(a[0][0]!=='a'||own(TAC,a[0].slice(2))),f:a=>setTx(a[0])},

@@ -389,7 +389,6 @@ function mgrView(){
   <section class="panel"><h2>Ustawienia meczowe</h2><div class="in">
   ${row('Zgranie klubu i taktyka','zgranie '+K.zg+'% · taktyka: '+TAC[K.tac].l,go('sk','Otwórz'))}
   <div class="row"><div class="grow"><b>Ustawienie</b><div class="note">więcej obrońców wzmacnia obronę, pomocników posiadanie piłki, a napastników atak · najbliższy rywal gra ${botForm(L.t[1+(L.round%(L.t.length-1))].n)}</div></div><div class="seg">${FORMS.map(f=>`<button class="btn ghost" data-act="fm" data-id="${f}" aria-pressed="${(K.fm||'4-4-2')===f}">${f}</button>`).join('')}</div></div>
-  ${row('Tempo meczu',S.mlong?'pełny mecz trwa 30 minut':'szybki mecz trwa półtorej minuty',`<button class="btn ghost" data-act="mspd">${S.mlong?'Przełącz na szybki':'Przełącz na 30 minut'}</button>`)}
   ${row('Karty taktyczne','jedna karta na mecz',go('kt','Otwórz'))}
   ${row('Zredukuj zmęczenie','forma '+form()+'% · odnowa biologiczna daje +10% · dziś jeszcze '+Math.max(0,2-(S.day.fb||0))+' z 2',`<button class="btn" data-act="fboost" ${(S.day.fb||0)>=2||form()>=100?'disabled':''}>Odnowa za ${fmt(mgrCost(3000))} €</button>`)}</div></section>
   <section class="panel"><h2>Rozbudowa</h2><div class="in">${Object.keys(BLD).map(k=>row(BLD[k].n+' <span class="tag on">poziom '+bld(k)+' z '+BLD_MAX+'</span>',BLD[k].d,bld(k)>=BLD_MAX?'<span class="tag on">maksimum</span>':`<button class="btn" data-act="bld" data-id="${k}" ${K.budget>=bldCost(k)?'':'disabled'}>Rozbuduj za ${fmt(bldCost(k))} €</button>`)).join('')}
@@ -469,7 +468,7 @@ function timeline(M){
   if(TL&&TL.key===key)return TL;
   const T=[matchTeam(M),botTeam(M.away,1)],LI=[lineIdx(T[0],fmOf(fm[0])),lineIdx(T[1],fmOf(fm[1]))],at=[[],[]];
   for(const s of [0,1]){at[s][LI[s][0]]=[0,0,1];for(let li=1;li<4;li++)LI[s][li].forEach((i,j)=>{at[s][i]=[li,j,LI[s][li].length]})}
-  const segs=[],sgK=[[0,0]],lyK=[[0,0]],pulls=[T[0].map(()=>[]),T[1].map(()=>[])],zn=(M.st&&M.st.zn)||'',pp=(M.st&&M.st.pp)||'',A={},long=S.mlong?1:0,dec=long?.25:.8;
+  const segs=[],sgK=[[0,0]],lyK=[[0,0]],pulls=[T[0].map(()=>[]),T[1].map(()=>[])],zn=(M.st&&M.st.zn)||'',pp=(M.st&&M.st.pp)||'',A={},long=1,dec=long?.25:.8;
   for(const e of M.ev)if(e.a&&!A[e.m])A[e.m]=e.a;
   const P=(s,i)=>({s,i}),midP=s=>P(s,LI[s][2][LI[s][2].length>>1]),h0=midP(0);let hold=h0;
   const pass=(t0,t1,b,f)=>{segs.push({t0,t1,a:hold,b,f:f||0});hold=b},pull=(s,i,t0,t1,x,y)=>pulls[s][i].push([t0,t1,t1+dec,x,y]);
@@ -558,9 +557,8 @@ function matchInner(){
   const M=S.match,p=matchParts();
   return `<div id="m-head">${p.head}</div>
   <div class="bar"><i id="m-prog" style="width:${Math.min(100,p.cur/90*100)}%"></i></div>
-  <p class="zh">Boisko · ustawienie ${(M.fm||['4-4-2'])[0]} kontra ${(M.fm||['','4-4-2'])[1]}</p>${lineupSvg(M,p.cur)}<p class="note">Zielone kółka to Twoja drużyna, niebieskie to rywal. Ty masz złotą obwódkę.${p.cur<=90?' Piłka wędruje od zawodnika do zawodnika, a obie drużyny przesuwają się za akcją tak, jak opisuje ją relacja.':''}</p>
-  <div id="m-lines">${p.lines}</div><div id="m-zones">${p.zones}</div>
-  <div class="mlog" id="m-log">${p.log}</div>`;
+  <div class="mgrid2"><div><p class="zh">Boisko · ustawienie ${(M.fm||['4-4-2'])[0]} kontra ${(M.fm||['','4-4-2'])[1]}</p>${lineupSvg(M,p.cur)}<p class="note">Zielone kółka to Twoja drużyna, niebieskie to rywal. Ty masz złotą obwódkę.${p.cur<=90?' Piłka wędruje od zawodnika do zawodnika zgodnie z relacją.':''}</p></div>
+  <div><h3 class="sec">Relacja</h3><div class="mlog" id="m-log">${p.log}</div><div id="m-lines">${p.lines}</div><div id="m-zones">${p.zones}</div></div></div>`;
 }
 function matchTick(){const p=matchParts();for(const k of ['head','lines','zones','log']){const e=document.getElementById('m-'+k);if(e)e.innerHTML=p[k]}}
 function hint(k){
@@ -951,13 +949,42 @@ FR:[['Louis','Hugo','Lucas','Théo','Mathis','Antoine','Julien','Clément','Maxi
 const LGPOS=['BR','OBR','OBR','OBR','OBR','POM','POM','POM','NAP','NAP','NAP'];
 function lgBot(lg,id,i){const N=LGNM[lg]||[FN,LN];let h=(Math.imul(id,73856093)^Math.imul(i+1,19349663))>>>0;h=(h^(h>>>13))>>>0;return N[0][h%N[0].length]+' '+N[1][(h>>>8)%N[1].length]}
 function lgSquad(c){
+  const T=c.tm;
+  if(T&&Array.isArray(T.xi)){const cn=T.c||[4,4,2],pos=i=>i===0?'BR':i<=cn[0]?'OBR':i<=cn[0]+cn[1]?'POM':'NAP';
+    return {fm:T.fm,sq:T.xi.map((p,i)=>p&&p.n?{pos:pos(i),i,n:p.n,pot:+p.r||0,f:p.f,x:p.x?1:0,own:p.n===c.o}:{pos:pos(i),i,n:lgBot(LG.lg,c.id,i),bot:1,pot:p?+p.r||0:0}),bench:(T.bench||[]).map(p=>({pos:p.p,n:p.n,pot:+p.r||0,f:p.f,own:p.n===c.o}))}}
   const sq=LGPOS.map((pos,i)=>({pos,i,n:lgBot(LG.lg,c.id,i),bot:1})),bench=[];
   for(const p of c.pl||[]){let k=sq.findIndex(x=>x.bot&&x.pos===p.pos);if(k<0)k=sq.findIndex((x,i)=>x.bot&&i>0);const e={pos:p.pos,n:p.n,pot:+p.pot||0,own:p.own};if(k<0)bench.push(e);else sq[k]={...e,i:k}}
   return {sq,bench};
 }
+// Mecz z nowego silnika: szczegóły (ustawienia, składy, przebieg minuta po minucie) są ostatnim elementem wiersza meczu
+let lgMx=null,lgPaint=0;
+function mDet(x){const d=x[x.length-1];return d&&typeof d==='object'&&!Array.isArray(d)?d:null}
+function mMin(x){return Math.max(0,Math.min(90,Math.floor((now()-x[2]*1000)/10000)))}
+function mName(D,k,club,sl){const p=D&&D.lu&&D.lu[k]&&D.lu[k][sl];return p&&p.n?p.n:lgBot(LG.lg,club.id,sl)}
+function lgLiveAny(){const t=now();return !!LG&&(LG.m||[]).concat(LG.cup||[]).some(x=>x[5]==null&&x[3]&&x[4]&&x[2]*1000<=t&&t-x[2]*1000<17*60000)}
+function mPitch(D,H,A){
+  const side=(k,club)=>{const cn=(D.fm[k]||'4-4-2').split('-').map(Number),lu=D.lu[k]||[],xs=k?[94,82,68,56]:[6,18,32,44],out=[];let i=0;
+    [1,cn[0],cn[1],cn[2]].forEach((n,li)=>{for(let j=0;j<n;j++,i++){const p=lu[i]||{},x=xs[li]*6,y=380*(j+1)/(n+1),nm=mName(D,k,club,i).split(' ').pop();
+      out.push(`<g><circle cx="${x}" cy="${y}" r="13" class="${k?'pa':'ph'}${p.n?' real':''}"/><text x="${x}" y="${y+4}" class="pn">${i+1}</text><text x="${x}" y="${y+26}" class="pl">${esc(nm.slice(0,11))}</text></g>`)}});
+    return out.join('')};
+  return `<svg class="mpitch" viewBox="0 0 600 380" role="img" aria-label="Ustawienia: ${esc(D.fm[0])} kontra ${esc(D.fm[1])}"><rect width="600" height="380" fill="#1f5c1b"/>${[0,1,2,3,4,5].map(i=>`<rect x="${i*100}" width="50" height="380" fill="#000" fill-opacity=".09"/>`).join('')}<g fill="none" stroke="#e9efe4" stroke-opacity=".55" stroke-width="2"><rect x="6" y="6" width="588" height="368"/><path d="M300 6v368"/><circle cx="300" cy="190" r="46"/><rect x="6" y="100" width="78" height="180"/><rect x="516" y="100" width="78" height="180"/></g>${side(0,H)}${side(1,A)}</svg>`;
+}
+function lgMatchPage(x,C){
+  const D=mDet(x),H=C[x[3]],A=C[x[4]],live=x[5]==null,mn=live?mMin(x):90,cup=x.length>=10,tl=(D.tl||[]).filter(e=>e[0]<=mn),cnt=(k,ty)=>tl.filter(e=>e[1]===k&&ty.includes(e[2])).length,cl=k=>esc((k?A:H).n),nm=(k,sl)=>esc(mName(D,k,k?A:H,sl));
+  const txt=e=>e[2]==='g'?`Gol! ${nm(e[1],e[3])} trafia dla drużyny ${cl(e[1])}.`:e[2]==='s'?`${nm(e[1],e[3])} strzela, bramkarz rywali broni.`:e[2]==='m'?`${nm(e[1],e[3])} strzela obok bramki.`:e[2]==='o'?`Spalony. Akcja drużyny ${cl(e[1])} przerwana.`:e[2]==='c'?`Zmiana w drużynie ${cl(e[1])}: schodzi ${nm(e[1],e[3])}, wchodzi rezerwowy.`:e[2]==='t'?`${cl(e[1])}: ${e[0]<=1?'od pierwszej minuty':'zmiana taktyki,'} ${e[3]==='o'?'gra ofensywna':'gra defensywna'}.`:'';
+  const P=live?D.p:(D.st&&D.st.p),duel=(t,a,b)=>{const sum=(+a||0)+(+b||0)||1;return `<div class="dl2"><b class="num">${fmt(Math.round(a))}</b><span>${t}</span><b class="num">${fmt(Math.round(b))}</b><div class="bar two"><i style="width:${a/sum*100}%"></i></div></div>`};
+  const TXN={o:'ofensywne',d:'defensywne',n:'normalne'},head=`<div class="score"><div class="tm">${clubCrest(H)}<b>${lgLink(H)}</b></div><div class="sc"><b class="num">${cnt(0,'g')}–${cnt(1,'g')}</b><span>${live?mn+' min':'koniec'}</span></div><div class="tm r">${clubCrest(A)}<b>${lgLink(A)}</b></div></div><div class="bar"><i style="width:${mn/90*100}%"></i></div>`;
+  return `<div class="trn"><div class="trside"><section class="panel"><h2>Mecz</h2><div class="in pside"><p class="note">${cup?'Puchar kraju':'Liga, kolejka '+x[0]} · ${LGD.format(x[2]*1000)}, ${LGT.format(x[2]*1000)}</p><p class="note">${live?'Mecz trwa 15 minut. Przebieg odsłania się sam, minuta po minucie.':'Mecz zakończony.'}</p>${cup?'<a class="btn ghost" href="#rozgrywki">Wróć do pucharu</a>':'<button class="btn ghost" type="button" data-act="lgtab" data-id="m">Wróć do terminarza</button>'}</div></section></div>
+  <div class="cols"><section class="panel span"><h2>${live?'Mecz na żywo':'Przebieg meczu'} <span class="num">${esc(D.fm[0])} kontra ${esc(D.fm[1])}</span></h2><div class="in">${head}
+  <div class="mgrid2"><div>${mPitch(D,H,A)}<p class="note">Zieloni to gospodarze, niebiescy goście. Złota obwódka oznacza gracza, pozostali to zawodnicy komputera.</p>
+  <h3 class="sec">Siła formacji</h3>${duel('atak',D.ln[0][0],D.ln[1][0])}${duel('pomoc',D.ln[0][2],D.ln[1][2])}${duel('obrona',D.ln[0][1],D.ln[1][1])}
+  <p class="note">Siła zawodnika to jego potencjał razy forma. Z nich i z ustawienia powstają atak, pomoc i obrona, pomnożone przez zgranie (${fmt(D.zg[0])}% i ${fmt(D.zg[1])}%). Nastawienie: ${TXN[(D.tx[0]||'n')[0]]} i ${TXN[(D.tx[1]||'n')[0]]}.</p></div>
+  <div><h3 class="sec">Relacja <span class="num">${live?mn+'. minuta':'90 minut'}</span></h3><div class="evt mrel">${tl.length?tl.slice().reverse().map(e=>`<div class="ev ${e[2]==='g'?'win':'info'}"><time>${e[0]}'</time><span>${txt(e)}</span></div>`).join(''):'<p class="empty">Pierwszy gwizdek. Czekamy na pierwszą akcję.</p>'}</div>
+  <h3 class="sec">Statystyki</h3>${P?duel('posiadanie piłki, %',P[0],P[1]):''}${duel('strzały',cnt(0,'gsm'),cnt(1,'gsm'))}${duel('strzały celne',cnt(0,'gs'),cnt(1,'gs'))}</div></div></div></section></div></div>`;
+}
 function lgEvents(x,C){
   const ev=Array.isArray(x[8])?x[8]:Array.isArray(x[7])?x[7]:null;if(!ev||!ev.length||!C[x[3]]||!C[x[4]])return '';
-  const S2=[lgSquad(C[x[3]]).sq,lgSquad(C[x[4]]).sq],side=k=>ev.filter(e=>e[1]===k).map(e=>e[0]+"' "+esc((S2[k][e[2]]||{}).n||'')).join(', ');
+  const D=mDet(x),S2=D?null:[lgSquad(C[x[3]]).sq,lgSquad(C[x[4]]).sq],side=k=>ev.filter(e=>e[1]===k).map(e=>e[0]+"' "+esc(D?mName(D,k,C[x[k?4:3]],e[2]):(S2[k][e[2]]||{}).n||'')).join(', ');
   return `<div class="lge"><span></span><span class="h">${side(0)}</span><span></span><span class="a">${side(1)}</span></div>`;
 }
 function lgLink(c){return c?`<button class="lnk" type="button" data-act="lgclub" data-id="${c.id}">${esc(c.n)}</button>`:'do ustalenia'}
@@ -980,8 +1007,9 @@ function lgTable(){
   return Object.values(T).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.c.n.localeCompare(b.c.n,'pl'));
 }
 function lgRow(x,C,t,withDay){
-  const ko=x[2]*1000,st=x[5]!=null?`<b class="num">${x[5]}:${x[6]}</b>`:t>=ko?'<span class="tag on">trwa</span>':'<span class="tag">zaplanowany</span>',me=LG.my&&(x[3]===LG.my||x[4]===LG.my);
-  return `<div class="lgm${me?' me':''}"><span class="num">${withDay?LGD.format(ko)+', ':''}${LGT.format(ko)}</span><span class="h">${lgLink(C[x[3]])}</span>${st}<span class="a">${lgLink(C[x[4]])}</span></div>${lgEvents(x,C)}`;
+  const ko=x[2]*1000,D=mDet(x),live=x[5]==null&&D&&D.live,mn=live?mMin(x):0,g=k=>D.tl.filter(e=>e[2]==='g'&&e[1]===k&&e[0]<=mn).length;
+  const st=x[5]!=null?`<b class="num">${x[5]}:${x[6]}</b>`:live?`<b class="num livesc">${g(0)}:${g(1)}<small>${mn}'</small></b>`:t>=ko?'<span class="tag on">trwa</span>':'<span class="tag">zaplanowany</span>',me=LG.my&&(x[3]===LG.my||x[4]===LG.my);
+  return `<div class="lgm${me?' me':''}${D?' clk':''}"${D?` data-act="lgmatch" data-id="${x.length>=10?'c':'l'}|${x[0]}|${x[1]}" role="button" tabindex="0" title="Zobacz przebieg meczu"`:''}><span class="num">${withDay?LGD.format(ko)+', ':''}${LGT.format(ko)}</span><span class="h">${lgLink(C[x[3]])}</span>${st}<span class="a">${lgLink(C[x[4]])}</span></div>${lgEvents(x,C)}`;
 }
 // Profil klubu w układzie profilu zawodnika: menu z boku (Profil, Kadra, Mecze, Tytuły), informacje główne, trzy najbliższe mecze i kafle sezonu
 let cpTab='i';
@@ -1005,7 +1033,7 @@ function clubProfile(c,C,M,t,my,LN){
   else{
     const nx=mm.filter(x=>x[5]==null).map(x=>({x,cup:0})).concat(cupM.filter(x=>x[5]==null&&x[3]&&x[4]).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2]).slice(0,3);
     body=`<section class="panel span"><h2>Informacje główne <span class="num">${LN}</span></h2><div class="in"><div class="pfm"><div class="pfa">${clubCrest(c)}<b>${esc(c.n)}</b></div>
-    <div class="pfl">${row('Liga',`<button class="lnk" type="button" data-act="lgtab" data-id="t">${LN}</button>`)}${row('Miejsce w tabeli',`<button class="lnk" type="button" data-act="lgtab" data-id="t">${pi+1}. z ${T.length}</button>`)}${row('Właściciel',c.o?`<button class="lnk" type="button" data-act="gracz" data-id="${esc(c.o)}">${esc(c.o)}</button>`:'komputer, klub do przejęcia')}${row('Siła drużyny',f1(+c.s||0))}${row('Kadra',c.o?(c.pl||[]).length+((c.pl||[]).length===1?' gracz · ':' graczy · ')+(c.cap||11)+' miejsc':'11 zawodników komputera')}${row('Puchar kraju',cupTxt)}${row('Tytuły',titles.length?titles.length:'brak')}</div></div>
+    <div class="pfl">${row('Liga',`<button class="lnk" type="button" data-act="lgtab" data-id="t">${LN}</button>`)}${row('Miejsce w tabeli',`<button class="lnk" type="button" data-act="lgtab" data-id="t">${pi+1}. z ${T.length}</button>`)}${row('Właściciel',c.o?`<button class="lnk" type="button" data-act="gracz" data-id="${esc(c.o)}">${esc(c.o)}</button>`:'komputer, klub do przejęcia')}${row('Siła drużyny',f1(+c.s||0))}${c.tm?row('Ustawienie',esc(c.tm.fm))+row('Atak · pomoc · obrona',fmt(Math.round(c.tm.A))+' · '+fmt(Math.round(c.tm.M))+' · '+fmt(Math.round(c.tm.D)))+row('Zgranie',fmt(c.tm.zg)+'%'):''}${row('Kadra',c.o?(c.pl||[]).length+((c.pl||[]).length===1?' gracz · ':' graczy · ')+(c.cap||11)+' miejsc':'11 zawodników komputera')}${row('Puchar kraju',cupTxt)}${row('Tytuły',titles.length?titles.length:'brak')}</div></div>
     ${dsc?`<h3 class="sec">O klubie</h3><p class="lead">${esc(dsc)}</p>`:''}</div></section>
     <section class="panel span"><h2>Najbliższe mecze <span class="num">${nx.length?'':'brak'}</span></h2><div class="in">${nx.length?`<div class="nx3">${nx.map(o=>{const x=o.x,home=x[3]===c.id,opp=C[home?x[4]:x[3]];return `<div class="nx"><span class="note">${LGD.format(x[2]*1000)}, ${LGT.format(x[2]*1000)}</span>${opp?clubCrest(opp):''}<b>${lgLink(opp)}</b><span class="tag ${o.cup?'on':''}">${o.cup?'puchar':'liga, kolejka '+x[0]} · ${home?'u siebie':'wyjazd'}</span></div>`}).join('')}</div>`:'<p class="empty">Ten klub nie ma już meczów w tym sezonie.</p>'}</div></section>
     <section class="panel span"><h2>Sezon ${LG.season}</h2><div class="in"><div class="pft"><div>Punkty: <b>${r.p}</b></div><div>Bilans: <b>${r.w} W · ${r.d} R · ${r.l} P</b></div><div>Bramki: <b>${r.gf}:${r.ga}</b></div></div><div class="pfl" style="margin-top:12px">${row('Rozegrane mecze',r.m+' z '+mm.length)}${row('Forma z pięciu ostatnich',form.join(' ')||'brak meczów')}</div></div></section>`;
@@ -1016,6 +1044,7 @@ function vLiga(){
   if(lgStale())lgFetch();
   if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>Liga</h2><div class="in"><p class="note">Wczytuję ligę.</p></div></section></div><div class="cols"><section class="panel span"><h2>Liga</h2><div class="in"><p class="empty">Wczytuję tabelę i terminarz z serwera.</p></div></section></div></div>`;
   const t=now(),C={};LG.clubs.forEach(c=>C[c.id]=c);
+  if(lgTab==='x'){const mx=lgMx&&(lgMx.k==='c'?LG.cup||[]:LG.m).find(x=>x[0]===lgMx.r&&x[1]===lgMx.s);if(mx&&mDet(mx)&&C[mx[3]]&&C[mx[4]])return lgMatchPage(mx,C);lgTab='m'}
   const M=LG.m.filter(x=>C[x[3]]&&C[x[4]]).sort((a,b)=>a[2]-b[2]),first=M.length?M[0][2]*1000:0,open=M.filter(x=>x[5]==null),played=M.length-open.length,nextR=open.length?Math.min(...open.map(x=>x[0])):30,my=LG.my?C[LG.my]:null,free=LG.clubs.filter(c=>!c.o).length;
   const days=Math.max(1,Math.ceil(Math.max(0,...M.map(x=>x[0]))/2));if(lgDay<0||lgDay>=days)lgDay=open.length?Math.floor((open[0][0]-1)/2):days-1;
   const myNext=my?open.find(x=>x[3]===my.id||x[4]===my.id):null,before=t<first;
@@ -1372,7 +1401,7 @@ function vKlub(){
     const M=S.match;
     if(!M)body=`<section class="panel span"><h2>Mecz</h2><div class="in"><p class="note">Nie rozegrano jeszcze meczu. Zacznij go przyciskiem „Zagraj mecz” w zakładce Klub.</p></div></section>`;
     else body=`<section class="panel span"><h2>${M.done?'Ostatni mecz':'Mecz na żywo'} <span class="sub">${M.type==='gw'?'mecz z drużyną gwiazd':M.type==='spar'?'sparing':M.type==='eu'?(ECUP[M.eid]||ECUP.e).n+', '+(CUP[M.cr]||CUP[0]).n:M.type==='cup'?'Puchar Krajowy, '+(CUP[M.cr]||CUP[0]).n:'liga, kolejka '+(M.r+1)}</span></h2><div class="in"><div id="mlive">${matchInner()}</div>
-    ${M.done?'':'<div class="seg"><button class="btn ghost" data-act="mskip">Przewiń do końca</button></div>'}</div></section>${M.done||!S.club?'':skSplit()}
+    ${M.done?'':'<p class="note">Mecz trwa 15 minut. Możesz w tym czasie robić inne rzeczy w grze, wynik zapisze się sam.</p>'}</div></section>${M.done||!S.club?'':skSplit()}
     ${M.done?`<section class="panel"><h2>Twój występ <span class="num">${f1(M.my.note)}</span></h2><div class="in"><div class="kvs">${kv('Gole',M.my.g)}${kv('Asysty',M.my.a)}${kv('Udane akcje',M.my.ok)}${kv('Nieudane akcje',M.my.bad)}</div><p class="note">Nota za występ w skali 3–10. Podnoszą ją gole, asysty, udane podania, odbiory i obrony, a obniżają straty, niecelne strzały i stracone bramki.</p></div></section>
     <section class="panel"><h2>Statystyki meczu</h2><div class="in"><div class="kvs">${kv('Posiadanie piłki',M.st.pos+'% – '+(100-M.st.pos)+'%')}${kv('Strzały',M.st.sh[0]+' – '+M.st.sh[1])}${kv('Strzały celne',M.st.on[0]+' – '+M.st.on[1])}</div></div></section>`:''}`;
   }else if(clubTab==='r'){
@@ -1616,6 +1645,7 @@ function due(){
 function tick(){
   if(!S)return;ensureTrain();
   if(!busy&&(forceSync||(due()&&Date.now()-syncAt>syncWait))){forceSync=false;syncAt=Date.now();srv('sync')}
+  if((tab==='liga'||tab==='rozgrywki')&&lgLiveAny()){if(!busy&&Date.now()-lgAt>20000)lgFetch();if(Date.now()-lgPaint>5000&&!typing()){lgPaint=Date.now();render()}}
   const pb=$('#pt-bar');
   if(pb&&S.pt&&S.pt.cur){const left=Math.max(0,S.pt.cur.end-now()),tot=+pb.dataset.ms||1,pl2=$('#pt-left');pb.style.width=Math.min(100,(1-left/tot)*100)+'%';if(pl2)pl2.textContent=left?'zostało '+(left>=3600000?Math.floor(left/3600000)+' godz. ':'')+Math.floor(left%3600000/60000)+' min '+Math.floor(left%60000/1000)+' s':'gotowa, zaraz trafi do „Moje łatki”'}
   {const bl=$('#bd-left'),B=S.club&&S.club.build;if(bl&&B){const left=Math.max(0,Math.round((B.end-now())/1000)),bb=$('#bd-bar');bl.textContent=left?'jeszcze '+(left<3600?Math.floor(left/60)+' min '+left%60+' s':durTxt(left)):'kończy się';if(bb)bb.style.width=Math.min(100,(1-left/(+bb.dataset.tot||1))*100)+'%'}}
@@ -1735,7 +1765,7 @@ async function enter(){
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
 const LOCAL={avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=energy();workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>goClub(id),bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
-  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id;topSel=''},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false;if(lgTab==='c')lgTab='t'},lgclub:id=>{lgClubSel=+id;lgTab='c';cpTab='i';lgOld=false;if(tab!=='liga')goTab('liga')},cptab:id=>{cpTab=id},cuptab:id=>{cupTab=id},crestpick:()=>{crestPick()},mailto:id=>{mailTo=id;if(tab!=='poczta')goTab('poczta')},gracz:id=>{topSel=id;prTab='i';if(tab!=='toplisty')goTab('toplisty')},prtab:id=>{prTab=id},sparlast:()=>{sparShow=true},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
+  prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id;topSel=''},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false;if(lgTab==='c')lgTab='t'},lgclub:id=>{lgClubSel=+id;lgTab='c';cpTab='i';lgOld=false;if(tab!=='liga')goTab('liga')},lgmatch:id=>{const a=id.split('|');lgMx={k:a[0],r:+a[1],s:+a[2]};lgTab='x';if(tab!=='liga')goTab('liga');else scrollTo(0,0)},cptab:id=>{cpTab=id},cuptab:id=>{cupTab=id},crestpick:()=>{crestPick()},mailto:id=>{mailTo=id;if(tab!=='poczta')goTab('poczta')},gracz:id=>{topSel=id;prTab='i';if(tab!=='toplisty')goTab('toplisty')},prtab:id=>{prTab=id},sparlast:()=>{sparShow=true},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{clubTab='g';askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobManual&&jobSel>=0&&um()>=JOBS[jobSel].req?jobSel:bestJob(),stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
