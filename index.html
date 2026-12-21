@@ -348,6 +348,22 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 @media(max-width:940px){.mk{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.mkpos{grid-template-columns:minmax(0,1fr)}.mkrow{grid-template-columns:minmax(0,1fr)}.mkpitch{max-width:190px;margin:0 auto}.mkstart{grid-template-columns:repeat(2,minmax(0,1fr))}.mkform .btn.big{align-self:stretch}.mkform .field input,.mkform .field select{max-width:none}}
 </style>
+<style>
+.trfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.trfacts>div{display:flex;flex-direction:column;gap:3px;padding:9px 12px;background:rgba(233,239,228,.05);border-left:3px solid var(--accent-d)}
+.trfacts span{font-size:12.5px;color:var(--muted)}
+.trfacts b{font:700 19px/1.1 var(--display);letter-spacing:.03em;color:var(--ink)}
+.trz .trstop{margin:0 0 12px;padding:9px 12px;font-weight:600;color:var(--gold);background:rgba(240,185,58,.08);border-left:3px solid var(--gold)}
+#view .trn2 tr.grp th{padding:16px 8px 7px;text-align:left;font:700 13.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:none;border-bottom:1px solid var(--line)}
+#view .trn2 tbody:first-of-type tr.grp th{padding-top:6px}
+#view .trn2 tr.grp th span{margin-left:8px;font:500 12.5px var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
+#view .trn2 td.wc{white-space:nowrap}
+.wbar{display:inline-block;width:110px;height:6px;margin-right:10px;vertical-align:middle;background:rgba(233,239,228,.1)}
+.wbar i{display:block;height:100%}
+#view .trn2 .btn{min-width:104px}
+@media(max-width:1240px){.trv>.trside{display:contents}.trv>.cols{order:1}.trv>.trside>.panel:nth-child(n+2){order:2}}
+@media(max-width:700px){.trfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.wbar{display:none}#view .trn2 .btn{min-width:0}#view .trn2 tr.grp th span{display:block;margin:2px 0 0}#view .trn2 td:first-child{min-width:0}#view .trn2 td.wc{white-space:normal;line-height:1.25}#view .trn2 td.wc .note{font-size:12.5px}}
+</style>
 <main id="view"><section class="panel auth"><h2>Jedenastka</h2><div class="in"><p class="note">Wczytuję grę…</p></div></section></main>
 
 
@@ -1166,6 +1182,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=109"></script>
+<script src="ui.js?v=110"></script>
 </body>
 </html>
