@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=30;
+const CORE_V=31;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -799,12 +799,12 @@ function pvpClaim(d){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
     fm:K?(FORMS.includes(K.fm)?K.fm:'4-4-2'):null,tx:K?(TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0):null,zg:K?Math.round(+K.zg||0):null,
     f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0,
     // umiejętności do pojedynków w meczu (atak, obrona, podania, bronienie, celność, strzały, dośrodkowania, skuteczność, szybkość) i ręcznie wybrana jedenastka
-    sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc'].map(k=>Math.round(+S.sk[k]||0)),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
+    sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc'].map(k=>Math.round((+S.sk[k]||0)+bonus(k))),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
 }
 function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.nav=null;
