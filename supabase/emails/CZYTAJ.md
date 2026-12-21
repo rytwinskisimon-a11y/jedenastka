@@ -1,12 +1,13 @@
 # Wiadomości e-mail gry
 
-Szablony do wklejenia w Supabase: Authentication, Emails, Templates.
+Szablony do wklejenia w Supabase: Authentication, Emails, Templates. Edycja szablonów jest dostępna dopiero po ustawieniu własnego serwera SMTP.
 
 | Szablon w Supabase | Plik | Temat wiadomości |
 |---|---|---|
-| Confirm signup | potwierdzenie-konta.html | Potwierdź konto w Jedenastce |
-| Reset password | nowe-haslo.html | Nowe hasło do Jedenastki |
+| Confirm sign up | potwierdzenie-konta.html | Potwierdź konto w Jedenastce |
+| Reset password | nowe-haslo.html | Ustaw nowe hasło do Jedenastki |
 | Change email address | zmiana-adresu.html | Potwierdź nowy adres e-mail w Jedenastce |
+| Password changed (Security) | haslo-zmienione.html | Hasło do Twojego konta w Jedenastce zostało zmienione |
 
-Nadawca (Authentication, Emails, SMTP Settings): nazwa `Jedenastka`, adres z własnej domeny, na przykład `konto@twojadomena.pl`.
-Bez własnego serwera SMTP Supabase wysyła wiadomości tylko na adresy członków zespołu projektu.
+Nadawca (Authentication, Emails, SMTP Settings): nazwa `Jedenastka`, adres `konto@mojajedenastka.pl`.
+Bez własnego serwera SMTP Supabase wysyła wiadomości tylko na adresy członków zespołu projektu i tylko w domyślnym, angielskim szablonie.
