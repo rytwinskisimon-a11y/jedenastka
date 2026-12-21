@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Zaproszenia na sparing, kluby AI rozwijają się codziennie, finanse w profilu klubu",
+  "x": "Sparing nic nie kosztuje. Z klubem AI grasz od razu, a klub prowadzony przez gracza trzeba zaprosić: właściciel przyjmuje albo odrzuca zaproszenie w zakładce Klub, Sparingi, po przyjęciu mecz zaczyna się od razu i obaj prowadzą swoje drużyny. Bilety na sparing są tańsze: gospodarz dostaje ćwierć wpływów z meczu ligowego, gość dziesiątą część swoich. Kluby AI nie kopiują już siły właściciela: rozwijają się każdego dnia w tempie przeciętnie aktywnego gracza o tym samym stażu. Kto rozwija zawodnika i klub szybciej, wyprzedza kolejne kluby w tabeli, kto wolniej, spada. Profil każdego klubu pokazuje kibiców, dochód z ostatniego meczu i sponsora. Serwer ma limit zapytań na konto."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Gra na telefonie i tablecie, nowa strona główna, regulamin",
   "x": "Na telefonie i tablecie gra ma teraz dolny pasek skrótów (Zawodnik, Trening, Miasto, Klub, Liga) i pełne menu pod przyciskiem Menu. Nagłówek zajmuje mniej miejsca, tabele mieszczą się na ekranie, a w meczu na żywo relacja i decyzje są zaraz pod boiskiem. Strona główna pokazuje, jak działa gra, z aktualnymi zrzutami ekranu. Doszedł regulamin i polityka prywatności, a przy rejestracji trzeba je zaakceptować. Gra jest w wersji beta, darmowa i bez mikropłatności."
  },

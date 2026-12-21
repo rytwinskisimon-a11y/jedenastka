@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=33;
+const CORE_V=34;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -802,6 +802,8 @@ function pvpClaim(d){
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
   return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+    // finanse klubu do profilu, który widzą inni: kibice, dochód z ostatniego meczu i sponsor
+    kf:K?Math.round(+K.fans||0):null,ki:K?Math.round(+K.lastInc||0):null,ks:K&&K.sponsor&&K.sponsor.n?String(K.sponsor.n).slice(0,40):null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
     fm:K?(FORMS.includes(K.fm)?K.fm:'4-4-2'):null,tx:K?(TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0):null,zg:K?Math.round(+K.zg||0):null,
     f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0,
@@ -864,6 +866,8 @@ function inboxApply(rows){
         if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);mat+=Math.max(0,Math.min(500,Math.round(+K.sponsor.mat||0)));if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
         const up=1+.25*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);matAdd(matMix(mat));K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
         K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(1)}club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+'.'}}
+    // sparing: bilety są tańsze niż na meczu o stawkę. Gospodarz dostaje ćwierć zwykłych wpływów z biletów, gość dziesiątą część swoich
+    if(d.sp&&S.club&&!d.st){ensureClub();const tk=Math.round(homeInc()*(+d.sp===1?.25:.1)/10)*10;if(tk>0){S.club.budget+=tk;club+=' Bilety ze sparingu: budżet klubu +'+fmt(tk)+' €.'}}
     if(typeof d.tc==='string'){const c=TCARDS.find(x=>x.id===d.tc);if(c){if(tcN(c.id)>0)S.tc[c.id]--;if(S.tcOn===c.id)S.tcOn=null;club+=' Zagrana karta taktyczna: '+c.n+'.'}}
     if(typeof d.t==='string'){last=d.t.slice(0,140);if(S.club){ensureClub();clubLog(['win','loss','draw','info'].includes(d.k)?d.k:'info',last+(e?' Premia '+fmt(e)+' €.':'')+club)}}
     n++;
