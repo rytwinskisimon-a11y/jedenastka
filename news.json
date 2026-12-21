@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Jeden silnik meczowy, relacja co minutę i kartki",
+  "x": "Sparing liczy teraz ten sam silnik co ligę i puchar: gra prawdziwy skład klubu, a właściciel może zmieniać taktykę i robić zmiany. Relacja opisuje każdą minutę i każdą akcję od wyprowadzenia piłki, z podaniem strefy boiska. Doszły faule oraz żółte i czerwone kartki: drużyna z czerwoną gra w osłabieniu, a w lidze czerwona kartka i co czwarta żółta oznaczają pauzę. Wpis o meczu w wydarzeniach klubu prowadzi prosto do meczu."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Decyzje w trakcie meczu",
   "x": "Właściciel klubu może w trakcie meczu ligi i pucharu trzy razy zmienić taktykę i trzy razy wprowadzić gracza z ławki. Zniknęło płatne wzmacnianie kadry i płatny trening zgrania: zgranie rośnie tylko przez granie."
  },
