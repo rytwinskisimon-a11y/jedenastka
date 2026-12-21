@@ -361,6 +361,15 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .wbar{display:inline-block;width:110px;height:6px;margin-right:10px;vertical-align:middle;background:rgba(233,239,228,.1)}
 .wbar i{display:block;height:100%}
 #view .trn2 .btn{min-width:104px}
+.trscene{display:block;width:100%;height:150px;border:1px solid var(--line);border-radius:2px}
+.trz .trfacts{margin-top:0}
+.skn{display:flex;align-items:center;gap:11px;min-width:0}
+.skt{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:2px;color:var(--c,var(--muted));background:rgba(233,239,228,.07)}
+@supports(background:color-mix(in srgb,red 10%,transparent)){.skt{background:color-mix(in srgb,var(--c,#8a9985) 16%,transparent)}}
+.ski{display:block;width:20px;height:20px}
+.vmenu button>span{display:inline-flex;align-items:center;gap:9px}
+.vmenu .ski{flex:none;width:18px;height:18px;opacity:.9}
+@media(max-width:700px){.trscene{height:104px}.skn{gap:8px}.skt{width:28px;height:28px}.skt .ski{width:17px;height:17px}.skn .tag{display:block;width:max-content;margin:2px 0 0}#view .trn2 td,#view .trn2 th{padding-left:6px;padding-right:6px}#view .trn2 .btn{padding:6px 9px}}
 @media(max-width:1240px){.trv>.trside{display:contents}.trv>.cols{order:1}.trv>.trside>.panel:nth-child(n+2){order:2}}
 @media(max-width:700px){.trfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.wbar{display:none}#view .trn2 .btn{min-width:0}#view .trn2 tr.grp th span{display:block;margin:2px 0 0}#view .trn2 td:first-child{min-width:0}#view .trn2 td.wc{white-space:normal;line-height:1.25}#view .trn2 td.wc .note{font-size:12.5px}}
 </style>
@@ -1182,6 +1191,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=110"></script>
+<script src="ui.js?v=111"></script>
 </body>
 </html>

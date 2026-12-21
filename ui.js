@@ -684,14 +684,57 @@ function dailyPanel(){
   const D=S.day;
   return `<section class="panel"><h2>Dzienny trening <span class="num">${D.used} / ${DAY_CAP}</span></h2><div class="in"><div><div class="note">Ukończono ${D.done} z ${DAY_CAP} energii zwykłego treningu. Limit odnawia się o północy.</div>${giftStrip()}<div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div></div>${dailyBonus()}</div></section>`;
 }
+// Grafiki treningu: ikony umiejętności, ikony rodzajów treningu i rysunek boiska treningowego. Wszystko narysowane ręcznie.
+const S2='fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"';
+const SKICO={
+  atak:`<circle cx="7.500" cy="16.500" r="4.500"/><path d="M13 11l7.500-7.500M14.500 3.500h6v6" ${S2}/>`,
+  skutecznosc:`<circle cx="12" cy="12" r="9" ${S2}/><circle cx="12" cy="12" r="5" ${S2}/><circle cx="12" cy="12" r="1.900"/>`,
+  strzaly:`<circle cx="16" cy="12" r="5.500"/><path d="M2.500 7.500h6M1.500 12h7M2.500 16.500h6" ${S2}/>`,
+  celnosc:`<circle cx="12" cy="12" r="6.500" ${S2}/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5" ${S2}/><circle cx="12" cy="12" r="1.700"/>`,
+  szybkosc:`<path d="M3 6l6 6-6 6M10 6l6 6-6 6M17 6l5 6-5 6" ${S2}/>`,
+  kondycja:`<path d="M12 21C5.500 15.500 2 12.300 2 8.200A5.200 5.200 0 0 1 12 6.300 5.200 5.200 0 0 1 22 8.200c0 4.100-3.500 7.300-10 12.800z"/>`,
+  obrona:`<path d="M12 2l8 3v6.200c0 5.300-3.400 8.800-8 10.800-4.600-2-8-5.500-8-10.800V5z"/>`,
+  podania:`<circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 15.500l8-6.800" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-dasharray="1 4"/>`,
+  bronienie:`<path d="M7.500 22v-5.500l-2.500-3.500V7.300a1.500 1.500 0 0 1 3 0V11h1V4.200a1.500 1.500 0 0 1 3 0V11h1V4.800a1.500 1.500 0 0 1 3 0V11.500h1V8a1.500 1.500 0 0 1 3 0v8c0 3.300-2.200 6-5.500 6z"/>`,
+  dosrodkowania:`<path d="M4 19C6 9 13 5 20.500 8" ${S2}/><path d="M20.500 8l-5.200-.800M20.500 8l-2.300 4.600" ${S2}/><circle cx="4" cy="19.500" r="2.600"/>`
+};
+const TRICO={
+  z:`<path d="M2.500 9.500v5M5.500 7v10M18.500 7v10M21.500 9.500v5M5.500 12h13" ${S2}/>`,
+  e:`<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>`,
+  o:`<rect x="5" y="4.500" width="14" height="16.500" rx="2" ${S2}/><path d="M9 3h6v3.500H9z"/><path d="M9 13l2.200 2.200L15.500 11" ${S2}/>`,
+  t:`<path d="M12 2l2.300 7.200L21.500 11.500l-7.200 2.300L12 21l-2.300-7.200L2.500 11.500l7.200-2.300z"/>`,
+  g:`<rect x="5" y="3" width="14" height="18" rx="2" ${S2}/><path d="M12 8l1.200 2.700 2.900.300-2.200 2 .600 2.900L12 14.400l-2.500 1.500.600-2.900-2.200-2 2.900-.300z"/>`,
+  w:`<rect x="3" y="5" width="18" height="16" rx="2" ${S2}/><path d="M3 10h18M8 3v4M16 3v4" ${S2}/><circle cx="14" cy="15.500" r="1.600"/><circle cx="18" cy="15.500" r="1.600"/>`
+};
+function skIco(k){return `<svg class="ski" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SKICO[k]||''}</svg>`}
+function trIco(k){return `<svg class="ski" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${TRICO[k]||''}</svg>`}
+function trScene(){
+  let s=7;const r=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
+  let trees='M0 96';for(let x=0;x<=1000;x+=26){const h=58+r()*20;trees+=`Q${x+13} ${h} ${x+26} ${66+r()*12}`}trees+='V96z';
+  const stripes=Array.from({length:14},(_,i)=>{const a=500+(i-7)*95,b=500+(i-6)*95,c=500+(i-6)*190,d=500+(i-7)*190;return `<path d="M${a} 90H${b}L${c} 150H${d}z" fill="${i%2?'#1f6331':'#184f28'}"/>`}).join('');
+  const cone=(x,y,k)=>`<ellipse cx="${x}" cy="${y}" rx="${9*k}" ry="${2.600*k}" fill="rgba(0,0,0,.35)"/><path d="M${x-6.500*k} ${y}L${x-1.200*k} ${y-17*k}h${2.400*k}L${x+6.500*k} ${y}z" fill="#f0b93a"/><path d="M${x-4.300*k} ${y-7*k}h${8.600*k}l${-1*k} ${-3.200*k}h${-6.600*k}z" fill="#fff" opacity=".9"/>`;
+  const lamp=x=>`<circle cx="${x}" cy="20" r="52" fill="url(#trs-g)"/><path d="M${x} 90V26" stroke="#24382a" stroke-width="3"/><rect x="${x-15}" y="12" width="30" height="13" rx="1.500" fill="#23362a"/>${[0,1,2,3].map(i=>`<rect x="${x-13+i*7}" y="14" width="5" height="4" fill="#e6f6cf"/><rect x="${x-13+i*7}" y="19.500" width="5" height="4" fill="#e6f6cf"/>`).join('')}`;
+  const dummy=(x,y)=>`<ellipse cx="${x}" cy="${y+31}" rx="9" ry="2.400" fill="rgba(0,0,0,.35)"/><rect x="${x-7}" y="${y+7}" width="14" height="24" rx="5" fill="#8fd019"/><circle cx="${x}" cy="${y+3}" r="5" fill="#8fd019"/>`;
+  const rungs=Array.from({length:6},(_,i)=>{const t=i/5,y=104+t*38,xl=612-t*34,xr=672+t*14;return `<path d="M${xl} ${y}H${xr}" stroke="#e9efe4" stroke-width="${2+t*1.600}" opacity=".85"/>`}).join('');
+  return `<svg class="trscene" viewBox="0 0 1000 150" preserveAspectRatio="${self.innerWidth<700?'xMaxYMid':'xMidYMid'} slice" aria-hidden="true"><defs><linearGradient id="trs-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a08"/><stop offset="1" stop-color="#173b23"/></linearGradient><radialGradient id="trs-g"><stop offset="0" stop-color="#dff5c8" stop-opacity=".42"/><stop offset="1" stop-color="#dff5c8" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="150" fill="url(#trs-s)"/><path d="${trees}" fill="#0c2415"/>${lamp(150)}${lamp(850)}
+  <rect y="84" width="1000" height="7" fill="#0d2616"/><rect y="90" width="1000" height="60" fill="#17502a"/>${stripes}<path d="M0 91.500H1000" stroke="#e9efe4" stroke-width="1.600" opacity=".55"/>
+  <g fill="none" stroke="#e9efe4" stroke-linejoin="round"><path d="M772 112V66h92v46" stroke-width="3.200"/><path d="M772 66l10 8h72l10-8M782 74v32M854 74v32" stroke-width="1.200" opacity=".5"/><path d="M782 82h72M782 90h72M782 98h72M794 74v32M806 74v32M818 74v32M830 74v32M842 74v32" stroke-width=".800" opacity=".3"/></g>
+  ${dummy(700,78)}${dummy(722,78)}${dummy(744,78)}
+  <path d="M612 104L578 142M672 104l14 38" stroke="#e9efe4" stroke-width="2.400" opacity=".85"/>${rungs}
+  ${cone(250,116,.8)}${cone(318,132,1.050)}${cone(392,114,.78)}${cone(462,134,1.100)}${cone(534,116,.8)}
+  <ellipse cx="196" cy="139" rx="13" ry="3.400" fill="rgba(0,0,0,.4)"/><circle cx="196" cy="128" r="11" fill="#eef3ea"/><path d="M196 122.500l5 3.600-1.900 5.900h-6.200l-1.900-5.900z" fill="#16241b"/><path d="M196 122.500V117M201 126.100l5.200-1.700M199.100 132l3.200 4.400M192.900 132l-3.200 4.400M191 126.100l-5.200-1.700" stroke="#16241b" stroke-width="1.300"/></svg>`;
+}
 function vTrening(){
   ensureTrain();
   const w=POS[S.pos].w,g=trainGain(),best=bestKey(),D=S.day;
   const stripe=k=>w[k]>=.2?'var(--accent)':w[k]?'var(--gold)':k==='kondycja'?'#4aa3d8':'#5a2a26';
-  const cell=(k,extra)=>`<td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b>${extra||''}<div class="note">${hint(k)}</div></td>`;
+  const tint=k=>w[k]>=.2?'var(--accent)':w[k]?'var(--gold)':k==='kondycja'?'#4aa3d8':'var(--muted)';
+  const skn=(k,extra)=>`<div class="skn"><span class="skt" style="--c:${tint(k)}">${skIco(k)}</span><div><b>${SK[k]}</b>${extra||''}</div></div>`;
+  const cell=(k,extra)=>`<td style="border-left:4px solid ${stripe(k)}">${skn(k,(extra||'')+`<div class="note">${hint(k)}</div>`)}</td>`;
   const legend='Kolor z lewej: zielony to umiejętność kluczowa na Twojej pozycji, żółty pomocnicza, niebieski Kondycja, ciemnoczerwony bez wpływu na mecz na tej pozycji.';
   const tinfo={z:S.q.length+' / '+Q_MAX,e:'od ręki',o:D.center?'wykorzystany':'1 dziennie',t:Object.values(S.tr.lv).reduce((a,b)=>a+b,0)+' poz.',g:D.star?'wykorzystany':'1 dziennie',w:'sobota i niedziela'};
-  const tabs=`<section class="panel"><h2>Trening</h2><nav class="vmenu" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['e','Trening ekspresowy'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy']].map(t=>`<button type="button" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}"><span>${t[1]}</span><small>${tinfo[t[0]]}</small></button>`).join('')}</nav></section>`;
+  const tabs=`<section class="panel"><h2>Trening</h2><nav class="vmenu" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['e','Trening ekspresowy'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy']].map(t=>`<button type="button" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}"><span>${trIco(t[0])}${t[1]}</span><small>${tinfo[t[0]]}</small></button>`).join('')}</nav></section>`;
   const side=`<section class="panel"><h2>Rada trenera</h2><div class="in"><div class="advice"><span class="note">Teraz najwięcej da</span><b>${SK[best]}</b><span class="note">Potencjał ${fmt(potential())} · idealny rozwój ${Math.round(devPct()*100)}%</span></div><p class="note">To umiejętność z Twojej pozycji, która najbardziej odstaje od pozostałych względem swojej wagi, więc jej trening najmocniej podniesie potencjał. W meczu najlepiej wypadasz, gdy umiejętności z zielonym i żółtym paskiem rozwijasz równo, w proporcji do ich wag.</p></div></section>
   <section class="panel"><h2>Obóz talentów</h2><div class="in"><p class="note">Jednorazowo +25 talentu. Każdy kolejny obóz jest o 20% droższy.</p><button class="btn ghost" data-act="camp">Jedź za ${fmt(campCost())} €</button></div></section>`;
   let body;
@@ -712,7 +755,7 @@ function vTrening(){
     <div class="cport">${coachSvg(c.id)}</div>
     <div class="cbody"><div class="cstat"><div><span>Klasa</span><b>${c.cl.replace('Klasa ','')}</b></div><div><span>Trening</span><b class="num">+${fmt(c.x*g)} um</b></div><div><span>Energia</span><b class="num">−${c.en}</b></div><div><span>Talent</span><b class="num">+${c.pot}</b></div></div>
     <div class="tbl"><table class="t1 tt trt"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Koszt</th><th>Akcja</th></tr></thead><tbody>
-    ${shown.map(k=>`<tr><td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b></td><td class="num">${fmt(S.sk[k])}</td><td class="num">${fmt(cCost(c,k))} €</td><td><button class="btn" data-act="coach" data-id="${c.id}:${k}" ${used?'disabled':''}>Trenuj</button></td></tr>`).join('')}</tbody></table></div></div></div></section>`}).join('')}`;
+    ${shown.map(k=>`<tr><td style="border-left:4px solid ${stripe(k)}">${skn(k)}</td><td class="num">${fmt(S.sk[k])}</td><td class="num">${fmt(cCost(c,k))} €</td><td><button class="btn" data-act="coach" data-id="${c.id}:${k}" ${used?'disabled':''}>Trenuj</button></td></tr>`).join('')}</tbody></table></div></div></div></section>`}).join('')}`;
   }else if(trainTab==='t'){
     const cur=S.tr.cur,ct=cur&&TRICKS.find(x=>x[0]===cur.id);
     const list=TRICKS.slice().sort((a,b)=>(w[b[2]]||0)-(w[a[2]]||0));
@@ -749,12 +792,12 @@ function vTrening(){
     // Umiejętności w trzech grupach: kluczowe, pomocnicze i pozostałe. Koszt i czas są takie same w każdym wierszu, więc stoją raz, nad tabelą.
     const grp=[['Kluczowe na pozycji '+POS[S.pos].n,'liczą się najmocniej w meczu',order.filter(k=>w[k]>=.2)],['Pomocnicze','liczą się w meczu, ale słabiej',order.filter(k=>w[k]&&w[k]<.2)],['Pozostałe','nie liczą się w meczu na tej pozycji',order.filter(k=>!w[k])]].filter(x=>x[2].length);
     const wcell=k=>w[k]?`<span class="wbar"><i style="width:${Math.round(w[k]/wmax*100)}%;background:${stripe(k)}"></i></span><span class="num">${Math.round(w[k]*100)}%</span>`:`<span class="note">${k==='kondycja'?'zwiększa maks. energię':'bez wpływu'}</span>`;
-    const row=k=>`<tr class="${k===best?'rec':''}"><td style="border-left:4px solid ${stripe(k)}"><b>${SK[k]}</b>${k===best?' <span class="tag on">polecane</span>':''}</td><td class="num">${fmt(S.sk[k])}</td><td class="wc">${wcell(k)}</td><td><button class="btn" data-act="train" data-id="${k}" ${blocked?'disabled':''} aria-label="Trenuj: ${SK[k]}, +${g} um">Trenuj</button></td></tr>`;
+    const row=k=>`<tr class="${k===best?'rec':''}"><td style="border-left:4px solid ${stripe(k)}">${skn(k,k===best?' <span class="tag on">polecane</span>':'')}</td><td class="num">${fmt(S.sk[k])}</td><td class="wc">${wcell(k)}</td><td><button class="btn" data-act="train" data-id="${k}" ${blocked?'disabled':''} aria-label="Trenuj: ${SK[k]}, +${g} um">Trenuj</button></td></tr>`;
     const left=D.used+T_EN>DAY_CAP?'Dzienny limit treningu jest wykorzystany. Wróć jutro.':S.q.length>=Q_MAX?'Kolejka jest pełna. Poczekaj, aż skończy się trening, albo anuluj jeden z kolejki.':'';
     body=`<section class="panel span"><h2>Zwykły trening <span>${POS[S.pos].n}</span></h2><div class="in trz">
-    <div class="trfacts"><div><span>Jeden trening daje</span><b class="num">+${g} um</b></div><div><span>Kosztuje</span><b class="num">${T_EN} energii · ${T_EUR} €</b></div><div><span>Trwa</span><b class="num">${sec} s</b></div><div><span>Dziś</span><b class="num">${D.done} / ${DAY_CAP} energii</b></div></div>
+    ${trScene()}<div class="trfacts"><div><span>Jeden trening daje</span><b class="num">+${g} um</b></div><div><span>Kosztuje</span><b class="num">${T_EN} energii · ${T_EUR} €</b></div><div><span>Trwa</span><b class="num">${sec} s</b></div><div><span>Dziś</span><b class="num">${D.done} / ${DAY_CAP} energii</b></div></div>
     ${q?`<h3 class="sec">W kolejce <span class="num">${S.q.length} / ${Q_MAX}</span></h3><div class="qlist">${q}</div>`:''}${left?`<p class="trstop">${left}</p>`:''}
-    <div class="tbl"><table class="t1 tt trt trn2"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Waga w meczu</th><th></th></tr></thead>
+    <div class="tbl"><table class="t1 tt trt trn2"><thead><tr><th>Umiejętność</th><th><span class="tlg">Poziom</span><span class="tsm">Poz.</span></th><th>Waga<span class="tlg"> w meczu</span></th><th></th></tr></thead>
     ${grp.map(x=>`<tbody><tr class="grp"><th colspan="4" scope="colgroup">${x[0]} <span>${x[1]}</span></th></tr>${x[2].map(row).join('')}</tbody>`).join('')}</table></div>
     <p class="note">Kliknij „Trenuj”, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i ${T_EUR} €, trwa ${sec} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. W kolejce mieści się ${Q_MAX} treningów. Wykonują się po kolei, także gdy gra jest zamknięta. Waga pokazuje, jak mocno umiejętność liczy się w meczu na Twojej pozycji. Najlepiej rozwijać umiejętności kluczowe i pomocnicze równo, w proporcji do wag.</p>
     <h3 class="sec">Dzisiejszy trening <span class="num">${D.done} / ${DAY_CAP} energii${D.used>D.done?' · w kolejce '+(D.used-D.done):''}</span></h3>${dailyBar()}
