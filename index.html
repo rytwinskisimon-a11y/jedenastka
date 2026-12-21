@@ -998,9 +998,16 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 @media(max-width:520px){.mlu{grid-template-columns:1fr}}
 .dots{font-style:normal;color:var(--gold);letter-spacing:2px;animation:dots 1.2s steps(3,end) infinite}@keyframes dots{0%{opacity:.25}50%{opacity:1}100%{opacity:.25}}@media(prefers-reduced-motion:reduce){.dots{animation:none}}
 .sqb .ball{cursor:default}.board.sqb{min-height:300px;aspect-ratio:1000/620}.ball.real i{box-shadow:0 0 0 3px var(--gold),0 2px 5px rgba(0,0,0,.4)}.benchrow.sqb .ball{cursor:default}
+.crs{display:inline-flex;vertical-align:middle;margin-right:8px}.crs .crest,.crs .crest.sm,.crs .crestimg{width:22px;height:26px;margin:0;object-fit:cover;border-radius:2px}.lgm .h .crs{margin:0 0 0 8px}.lgm .a .crs{margin:0 8px 0 0}
+.aktab th.ak,.aktab td.ak{padding-left:6px;padding-right:6px;text-align:right;white-space:nowrap}.aktab th.ak abbr{text-decoration:none;cursor:help}.aktab td.ak{color:var(--muted)}.aktab td.ak.top{color:var(--ink);font-weight:700}.aktab tr.rec td.ak{color:var(--ink)}
+.aktab th,.aktab td{padding-left:7px;padding-right:7px}.aktab th.ak,.aktab td.ak{padding-left:4px;padding-right:4px;font-size:13px}.aktab td:first-child{width:1%;white-space:nowrap}.aktab td:first-child .btn{min-width:0;padding:5px 12px}.aktab td:nth-child(3){font-size:13px;max-width:190px}
+.tstrip{display:grid;grid-template-columns:1.4fr repeat(7,minmax(0,1fr));gap:8px;margin:0 0 14px}.ts{display:grid;gap:2px;padding:10px 12px;background:rgba(0,0,0,.38);border:1px solid rgba(233,239,228,.12);border-radius:4px}.ts b{font:700 22px var(--display);color:var(--ink);line-height:1.1}.ts span{font-size:12.5px;color:var(--muted)}
+.ts.main{background:rgba(240,185,58,.12);border-color:var(--gold)}.ts.main b{font-size:30px;color:var(--gold)}.ts.main span{color:var(--ink);font-weight:600}
+@media(max-width:900px){.tstrip{grid-template-columns:repeat(4,minmax(0,1fr))}.ts.main{grid-column:1/-1}}@media(max-width:480px){.tstrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.aktab{table-layout:auto}.aktab th,.aktab td{padding-left:5px;padding-right:5px}.aktab th:first-child,.aktab td:first-child{width:1%;white-space:nowrap}.aktab td.ak,.aktab th.ak{width:1%}.aktab .btn{min-width:0;padding:5px 10px}.aktab td:nth-child(2),.aktab td:nth-child(3){white-space:normal}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=38"></script>
-<script src="ui.js?v=71"></script>
+<script src="ui.js?v=74"></script>
 </body>
 </html>
