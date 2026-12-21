@@ -1,0 +1,15 @@
+Jedenastka (https://www.mojajedenastka.pl)
+© 2026 administrator gry Jedenastka. Wszelkie prawa zastrzeżone.
+
+To repozytorium jest publiczne wyłącznie dlatego, że z niego działa strona gry.
+Nie jest to projekt o otwartym kodzie. Kod gry, kod serwera, zasady, teksty,
+grafiki i nazwa nie są udostępnione na żadnej wolnej ani otwartej licencji.
+
+Bez pisemnej zgody administratora nie wolno kopiować, zmieniać, publikować
+ani uruchamiać gry lub jej części pod inną nazwą albo pod innym adresem.
+
+Wyjątki, czyli części należące do innych autorów i używane na ich licencjach:
+- fonts/      kroje pisma, licencje opisane w fonts/LICENCJE.txt
+- vendor/     biblioteka Supabase, licencja MIT
+
+Kontakt: kontakt@mojajedenastka.pl
