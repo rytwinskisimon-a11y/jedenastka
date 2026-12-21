@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Zawodnicy AI w Twoim klubie rosną razem z właścicielem",
+  "x": "Zawodnik AI w klubie gracza ma teraz potencjał równy części potencjału właściciela: 30% na start, do 54% z ośrodkiem treningowym i akademią młodzieży, do 60% z poziomem kadry (obóz szkoleniowy, karty klubowe). Rozbudowa klubu realnie wzmacnia więc drużynę. Mecze z drużyną gwiazd są wyłączone, bo liczył je stary silnik; losowanie karty klubowej wpada za każdą wygraną w lidze i pucharze."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Karty taktyczne działają w meczach, sprzęt daje um",
   "x": "Karta taktyczna aktywowana przed meczem ligi albo pucharu działa teraz w silniku meczu i zużywa się po spotkaniu. Kluby AI też zagrywają karty, mniej więcej w co piątym meczu; widać to w relacji w 1. minucie. Um ze sprzętu liczą się w umiejętnościach zawodnika w meczu i w tabelach składu. Zadania od sponsora klubu znów się zaliczają, a za wygraną klub dostaje losowanie karty klubowej. Siła klubów AI zależy teraz od prawdziwej siły drużyn właścicieli w lidze."
  },

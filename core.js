@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=32;
+const CORE_V=33;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -218,7 +218,9 @@ function ensureClub(){
 }
 function clubLog(k,m){const L=S.club.log;L.unshift({t:now(),k,m});if(L.length>40)L.length=40}
 function zoneK(){return S.lg.t.length>=16?3:2}
-function strength(){return strength0()*(1+.02*bld('a'))}
+function aiShare(){const K=S.club;return .30+.012*bld('a')+.012*bld('d')+Math.max(0,Math.min(.06,((K.q||220)/220-1)*.1))}
+function aiQ(){const K=S.club;return Math.max((K.q||220)*(1+.03*bld('d')),potential()*aiShare())}
+function strength(){return (4*potential()+10*aiQ())/14}
 const PU=10;
 function ensurePot(){if(!S||S.pv)return;if(S.club)S.club.q=Math.round(S.club.q*PU*10)/10;if(S.lg)for(const t of S.lg.t)t.s*=PU;if(S.match&&S.match.os)S.match.os*=PU;S.pv=1}
 function strength0(){let s=0,w=0;for(const p of matchTeam()){const k=p.me?4:1;s+=k*p.r;w+=k}return s/w}
@@ -700,7 +702,7 @@ function tcBuy(id){ensureTrain();const c=TCARDS.find(x=>x.id===id);if(!c)return;
 function tcToggle(id){const c=TCARDS.find(x=>x.id===id);if(!c)return;if(S.tcOn===id){S.tcOn=null;return toast(c.n+': karta odłożona')}if(tcN(id)<1)return toast('Nie masz tej karty.');S.tcOn=id;toast(c.n+': zagra w najbliższym meczu')}
 function useTc(){const id=S.tcOn;S.tcOn=null;if(id&&tcN(id)>0){S.tc[id]--;return id}return null}
 // Budynki klubowe. Każdy ma 10 poziomów, a koszt liczy się w stawkach z najlepszej pracy, więc rośnie razem z graczem.
-const BLD={a:{n:'Ośrodek treningowy',d:'+2% siły drużyny za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'+3% do potencjału zawodników AI za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:2},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
+const BLD={a:{n:'Ośrodek treningowy',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:2},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
 function bld(k){return (S&&S.club&&S.club.bld&&S.club.bld[k])||0}
 function bldCost(k){return Math.round(40*(bld(k)+1)*(bld(k)+1)*BLD[k].k*wage()/100)*100}
 function bldUp(k){buildStart(k)}
@@ -1183,7 +1185,7 @@ const ACT={
   found:{v:a=>!S.club&&cleanName(a[0],3)!==null,f:a=>found(cleanName(a[0],3))},
   mskip:{c:1,f:()=>toast('Mecz trwa 15 minut. Wynik będzie po ostatnim gwizdku.')},
   spar:{c:1,f:()=>toast('Sparing liczy teraz serwer, tym samym silnikiem co ligę. Odśwież stronę.')},
-  stars:{c:1,v:a=>isInt(a[0],0,GW.length-1),f:a=>playStars(a[0])},
+  stars:{c:1,f:()=>toast('Mecze z drużyną gwiazd są wyłączone. Losowanie karty klubowej wpada za każdą wygraną w lidze i pucharze.')},
   tx:{c:1,v:a=>isStr(a[0],12)&&/^[fptwo]:[\w-]{1,6}$|^a:[a-z]$/.test(a[0])&&(a[0][0]!=='a'||own(TAC,a[0].slice(2))),f:a=>setTx(a[0])},
   xi:{c:1,v:a=>isInt(a[0],0,10)&&isInt(a[1],-1,6),f:a=>setXi(a[0],a[1])},
   sub:{c:1,v:a=>isInt(a[0],0,10)&&isInt(a[1],0,6),f:a=>subIn(a[0],a[1])},
