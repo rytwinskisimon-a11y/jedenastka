@@ -1506,7 +1506,7 @@ function privHtml(){
   ${sec('2. Jakie dane przechowujemy',ul(['Adres e-mail konta i hasło. Hasło jest zapisane w postaci zaszyfrowanego skrótu, nikt go nie widzi.','Nazwę piłkarza, pozycję, reprezentację i cały stan gry: umiejętności, majątek, klub, wyniki meczów.','To, co sam dodasz: avatar, herb i opis klubu, wpisy na czacie, wiadomości do innych graczy, zgłoszenia.','Dane techniczne potrzebne do działania serwera: adres IP i czas żądań w dziennikach dostawców usług.']))}
   ${sec('3. Po co i na jakiej podstawie',ul(['Prowadzenie konta i gry: wykonanie umowy, którą jest regulamin (art. 6 ust. 1 lit. b RODO).','Bezpieczeństwo, moderacja czatu i zapobieganie nadużyciom: prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO).','Wiadomości systemowe na adres e-mail: potwierdzenie konta i zmiana hasła. Nie wysyłamy reklam ani newslettera.']))}
   ${sec('4. Co widzą inni gracze',`<p>Inni gracze widzą nazwę piłkarza, klub, statystyki i miejsce w rankingach, avatar oraz to, co napiszesz na czacie. Adresu e-mail nie widzi nikt poza administratorem.</p>`)}
-  ${sec('5. Komu powierzamy dane',ul(['Supabase: baza danych i logowanie. Serwery bazy stoją w Londynie (Wielka Brytania).','GitHub Pages: pliki strony gry.','Nie korzystamy z sieci reklamowych ani narzędzi analitycznych. Nie przekazujemy danych nikomu więcej, chyba że wymaga tego prawo.']))}
+  ${sec('5. Komu powierzamy dane',ul(['Supabase: baza danych i logowanie. Serwery bazy stoją w Londynie (Wielka Brytania).','GitHub Pages: pliki strony gry.',...(CAP_KEY?['Cloudflare Turnstile: sprawdzenie przy logowaniu i rejestracji, czy formularz wypełnia człowiek. Cloudflare dostaje wtedy adres IP i dane techniczne przeglądarki.']:[]),'Nie korzystamy z sieci reklamowych ani narzędzi analitycznych. Nie przekazujemy danych nikomu więcej, chyba że wymaga tego prawo.']))}
   ${sec('6. Jak długo',`<p>Dane konta i gry przechowujemy do usunięcia konta. Dzienniki techniczne dostawcy usuwają według własnych zasad, zwykle po kilku dniach lub tygodniach.</p>`)}
   ${sec('7. Twoje prawa',`<p>Masz prawo do wglądu w swoje dane, ich poprawienia, usunięcia, ograniczenia przetwarzania, przeniesienia oraz do sprzeciwu. Żeby z nich skorzystać albo usunąć konto, napisz do administratora. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.</p>`)}
   ${sec('8. Pliki cookie i pamięć przeglądarki',`<p>Gra nie używa plików cookie do reklam ani statystyk. W pamięci przeglądarki zapisuje tylko to, co potrzebne do działania: klucz logowania, dzięki któremu nie musisz logować się za każdym razem, i kilka ustawień. Wylogowanie usuwa klucz logowania.</p>`)}
@@ -2010,6 +2010,17 @@ let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.71';
 // Dane administratora do regulaminu i polityki prywatności. Puste pola pokazują się na stronie jako brakujące, więc trzeba je uzupełnić przed otwarciem gry dla wszystkich
 const ADMIN_NAME='',ADMIN_MAIL='';
+// Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
+// CAP_KEY to klucz publiczny widżetu. Dopóki jest pusty, formularze działają bez weryfikacji.
+const CAP_KEY='';let capTok='',capId=null,capLoad=0;
+function capBox(){return CAP_KEY?'<div class="capbox" id="capbox"></div>':''}
+function capMount(){
+  const el=$('#capbox');if(!CAP_KEY||!el)return;capTok='';capId=null;
+  const go=()=>{const e=$('#capbox');if(!e||!self.turnstile||e.dataset.on)return;e.dataset.on='1';try{capId=self.turnstile.render(e,{sitekey:CAP_KEY,theme:'dark',language:'pl',callback:t=>{capTok=t},'expired-callback':()=>{capTok=''},'error-callback':()=>{capTok=''}})}catch(x){}};
+  if(self.turnstile)return go();
+  if(!capLoad){capLoad=1;const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=go;sc.onerror=()=>{capLoad=0};document.head.appendChild(sc)}else setTimeout(go,600);
+}
+function capReset(){capTok='';try{if(self.turnstile&&capId!=null)self.turnstile.reset(capId)}catch(x){}}
 const GAL=[['mecz','Mecz na żywo'],['trening','Trening'],['statystyki','Twój zawodnik'],['liga','Tabela ligowa'],['miasto','Miasto'],['szatnia','Szatnia i sprzęt'],['triki','Triki']];
 const PI={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM1 21q0-7 8-7t8 7zM17 11a3.500 3.500 0 1 0-1-6.800M17 14q6 0 6 7h-3"/>',shield:'<path d="M12 2 20 5v6c0 6-3.500 9-8 11-4.500-2-8-5-8-11V5z"/>',ball:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.500 3.300-1.700 5.200H9.200L7.500 10.300z"/>'};
 function loadPublic(){
@@ -2038,9 +2049,9 @@ function authPanel(){
   const msg=authMsg?`<p class="amsg" role="alert">${esc(authMsg)}</p>`:'',tabs=`<div class="seg" role="group" aria-label="Konto"><button class="btn ghost" type="button" data-auth="in" aria-pressed="${t==='in'}">Logowanie</button><button class="btn ghost" type="button" data-auth="up" aria-pressed="${t==='up'}">Rejestracja</button></div>`,srv='<p class="srv" id="pub-srv"></p>';
   let body;
   if(t==='newpass')body=`${msg}<form class="form" id="authform">${pass('Nowe hasło','new-password')}${meter}<button class="btn" type="submit">Zapisz hasło</button></form>`;
-  else if(t==='reset')body=`${msg}<p class="note">Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.</p><form class="form" id="authform">${mail}<button class="btn" type="submit">Wyślij link</button></form><button class="lnk" type="button" data-auth="in">Wróć do logowania</button>`;
-  else if(t==='up')body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}${meter}<label class="chk"><input type="checkbox" id="f-ok" required><span>Mam ukończone 16 lat albo zgodę rodzica lub opiekuna. Akceptuję <button class="lnk" type="button" data-pub="reg">regulamin</button> i znam <button class="lnk" type="button" data-pub="priv">politykę prywatności</button>.</span></label><button class="btn big" type="submit">Rozpocznij karierę</button></form><p class="note">Gra jest darmowa i nie ma w niej mikropłatności. Każdy zaczyna od zera, a postęp zapisuje się na koncie. To wersja beta: zasady mogą się jeszcze zmieniać.</p>${srv}`;
-  else body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','current-password')}<button class="btn big" type="submit">Zaloguj się</button></form><button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button><p class="note">Przeglądarka zapamięta Cię na tym urządzeniu, dopóki się nie wylogujesz.</p>${srv}`;
+  else if(t==='reset')body=`${msg}<p class="note">Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.</p><form class="form" id="authform">${mail}${capBox()}<button class="btn" type="submit">Wyślij link</button></form><button class="lnk" type="button" data-auth="in">Wróć do logowania</button>`;
+  else if(t==='up')body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}${meter}<label class="chk"><input type="checkbox" id="f-ok" required><span>Mam ukończone 16 lat albo zgodę rodzica lub opiekuna. Akceptuję <button class="lnk" type="button" data-pub="reg">regulamin</button> i znam <button class="lnk" type="button" data-pub="priv">politykę prywatności</button>.</span></label>${capBox()}<button class="btn big" type="submit">Rozpocznij karierę</button></form><p class="note">Gra jest darmowa i nie ma w niej mikropłatności. Każdy zaczyna od zera, a postęp zapisuje się na koncie. To wersja beta: zasady mogą się jeszcze zmieniać.</p>${srv}`;
+  else body=`${tabs}${msg}<form class="form" id="authform">${mail}${pass('Hasło','current-password')}${capBox()}<button class="btn big" type="submit">Zaloguj się</button></form><button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button><p class="note">Przeglądarka zapamięta Cię na tym urządzeniu, dopóki się nie wylogujesz.</p>${srv}`;
   return box(t==='newpass'?'Nowe hasło':t==='reset'?'Odzyskiwanie hasła':t==='up'?'Załóż konto':'Zaloguj się',body);
 }
 function renderAuth(){
@@ -2087,18 +2098,19 @@ function renderAuth(){
     <section class="panel lfull betap"><h2>To jest wersja beta</h2><div class="in"><p>Gra działa i można normalnie grać, ale wciąż ją testujemy. Zasady i ceny mogą się zmieniać, mogą zdarzać się błędy, a przed startem pełnej wersji postęp może zostać wyzerowany. O każdej zmianie piszemy w aktualnościach. Jeśli coś nie działa, daj znać na czacie w grze.</p></div></section>
     <div class="lrow"><section class="panel"><h2>Aktualności</h2><div class="in" id="pub-news"></div></section><div id="pub-top"></div></div></div>`;
   }
-  $('#view').innerHTML=html;fillPublic(true);loadPublic();
+  $('#view').innerHTML=html;capMount();fillPublic(true);loadPublic();
 }
 async function authSubmit(){
   if(authBusy||!sb)return;const m=$('#f-mail'),p=$('#f-pass'),mail=m?m.value.trim():authMail,pw=p?p.value:'';authMail=mail;authBusy=true;const sb0=$('#authform button[type=submit]');if(sb0){sb0.disabled=true;sb0.classList.add('loading');sb0.dataset.t=sb0.textContent;sb0.textContent=authTab==='in'?'Loguję…':authTab==='up'?'Zakładam konto…':'Chwileczkę…'}
-  const fail=e=>{authMsg=authErr(e);renderAuth()};
+  const fail=e=>{authMsg=authErr(e);renderAuth()},cap=CAP_KEY&&authTab!=='newpass'?{captchaToken:capTok}:{};
   try{
-    if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw});if(error)return fail(error);authMsg='';await enter()}
-    else if(authTab==='up'){const okb=$('#f-ok');if(okb&&!okb.checked){authMsg='Zaznacz zgodę pod hasłem, żeby założyć konto.';return renderAuth()}const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME}});if(error)return fail(error);
+    if(CAP_KEY&&authTab!=='newpass'&&!capTok){authMsg='Poczekaj na weryfikację pod formularzem albo zaznacz ją, a potem spróbuj ponownie.';return renderAuth()}
+    if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw,options:cap});if(error)return fail(error);authMsg='';await enter()}
+    else if(authTab==='up'){const okb=$('#f-ok');if(okb&&!okb.checked){authMsg='Zaznacz zgodę pod hasłem, żeby założyć konto.';return renderAuth()}const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME,...cap}});if(error)return fail(error);
       if(data&&data.session){authMsg='';await enter()}else{authTab='in';authMsg='Wysłaliśmy wiadomość na adres '+mail+'. Kliknij w niej link, żeby potwierdzić konto, a potem zaloguj się tutaj.';renderAuth()}}
-    else if(authTab==='reset'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME});if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
+    else if(authTab==='reset'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME,...cap});if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
     else{const {error}=await sb.auth.updateUser({password:pw});if(error)return fail(error);recovering=false;authTab='in';authMsg='';await enter();showToast('Hasło zmienione')}
-  }catch(e){fail(e)}finally{authBusy=false;const b1=$('#authform button[type=submit]');if(b1&&b1.classList.contains('loading')){b1.disabled=false;b1.classList.remove('loading');b1.textContent=b1.dataset.t||b1.textContent}}
+  }catch(e){fail(e)}finally{authBusy=false;capReset();const b1=$('#authform button[type=submit]');if(b1&&b1.classList.contains('loading')){b1.disabled=false;b1.classList.remove('loading');b1.textContent=b1.dataset.t||b1.textContent}}
 }
 function authClick(k){
   if(k==='retry')return enter();
