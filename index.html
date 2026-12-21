@@ -364,6 +364,18 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .strs{display:inline-block;font-size:20px;line-height:1;letter-spacing:0;white-space:nowrap;background:linear-gradient(90deg,var(--gold) var(--p),rgba(233,239,228,.22) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .ccrest .strs,.pfa .strs{font-size:26px}
 .pfa .strs{display:block;width:max-content;margin:0 auto 10px}
+.chero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;margin-bottom:14px}
+.chc{display:flex;flex-direction:column;align-items:center;gap:10px}
+.chc .crest{width:124px;height:148px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.chc .strs{font-size:25px}
+.cht{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.chl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.chf{margin-left:8px;font-size:13px;color:var(--muted)}
+.chm .starbox{margin-top:12px}
+.ck3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ck3 .kv span{color:var(--dim)}
+@media(max-width:1100px){.ck3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.chero{grid-template-columns:minmax(0,1fr);gap:12px}.cht,.chl{justify-content:center}.chf{margin-left:0}.ck3{grid-template-columns:minmax(0,1fr)}}
 .starbox{margin-top:14px;padding:12px 14px;background:rgba(233,239,228,.04);border:1px solid var(--line);border-radius:2px}
 .sbh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
 .sbh b{font:800 18px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}
@@ -1225,6 +1237,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=116"></script>
+<script src="ui.js?v=117"></script>
 </body>
 </html>
