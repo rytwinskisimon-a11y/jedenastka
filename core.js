@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=31;
+const CORE_V=32;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -626,7 +626,7 @@ const KSETS=[...KLIG.map((l,i)=>({id:'l'+i,n:'Kluby: '+l[0],f:c=>c.lg===i,r:[['b
 const KBUY_MAX=10,GW=[{n:'Gwiazdy Regionu',f:1.1,d:2},{n:'Gwiazdy Kraju',f:1.8,d:4},{n:'Gwiazdy Świata',f:3,d:8}];
 function kc(){ensureClub();const K=S.club;if(!K.kc)K.kc={};if(K.kd==null)K.kd=3;return K}
 function kcAdd(n){if(S.club)kc().kd+=n}
-function kcPrice(){return Math.round(1200*prizeMult()/100)*100}
+function kcPrice(){return Math.max(100,Math.round(20*wage()/100)*100)}
 function kcCount(){return Object.values(kc().kc).reduce((a,b)=>a+b,0)}
 function kcDraw(n){
   const K=kc();n=Math.min(n,K.kd);if(!(n>=1))return toast('Klub nie ma losowań. Zdobędziesz je za wygraną z drużyną gwiazd.');kLast=[];
@@ -651,10 +651,10 @@ function playStars(i){
 }
 const TCARDS=[{id:'sedzia',n:'Sędzia',d:'Twoja drużyna nie dostanie żadnej kartki',p:60,i:'<circle cx="9" cy="15" r="5.5"/><path d="M9 9.5h12v4.5h-7z"/><path d="M4 4l2.5 3.5M9 2.5V6M14 4l-2.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>'},
   {id:'prowokator',n:'Prowokator',d:'+25% szans na kartkę u rywala',p:60,i:'<rect x="7" y="3" width="10" height="15" rx="1.5" transform="rotate(12 12 10)"/><path d="M4 21.5h16" stroke="currentColor" stroke-width="2"/>'},
-  {id:'stalowe',n:'Stalowe nogi',d:'Grasz jak przy formie 100%',p:90,i:'<path d="M8 2h6v11l6 4v4H8z"/><path d="M8 6h6" stroke="#0b0d0a" stroke-width="1.5"/>'},
+  {id:'stalowe',n:'Stalowe nogi',d:'Gracze Twojej drużyny grają jak przy formie 100%',p:90,i:'<path d="M8 2h6v11l6 4v4H8z"/><path d="M8 6h6" stroke="#0b0d0a" stroke-width="1.5"/>'},
   {id:'taran',n:'Taran',d:'Obrona rywala słabsza o 15%',p:120,i:'<path d="M2 9.5h10l5-4.5v14l-5-4.5H2z"/><path d="M20.5 7v10" stroke="currentColor" stroke-width="2.2"/>'},
-  {id:'sauna',n:'Sauna',d:'O 2% mniejsze zmęczenie po meczu',p:60,i:'<path d="M3 17h18v3.5H3z"/><path d="M8 14c-2.2-3 2.2-4 0-8M12 14c-2.2-3 2.2-4 0-8M16 14c-2.2-3 2.2-4 0-8" fill="none" stroke="currentColor" stroke-width="2"/>'},
-  {id:'rakieta',n:'Rakieta',d:'Rywal opada z sił po 60. minucie',p:100,i:'<path d="M12 1.5c4.2 3.2 5.2 8.5 3 13.5H9C6.800 10 7.800 4.700 12 1.500zM9 16l-3.500 5.500 5.500-2.500zM15 16l3.500 5.500-5.500-2.500z"/><circle cx="12" cy="8" r="1.8" fill="#0b0d0a"/>'},
+  {id:'sauna',n:'Sauna',d:'Po meczu drużyna traci 6% formy zamiast 8%',p:60,i:'<path d="M3 17h18v3.5H3z"/><path d="M8 14c-2.2-3 2.2-4 0-8M12 14c-2.2-3 2.2-4 0-8M16 14c-2.2-3 2.2-4 0-8" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  {id:'rakieta',n:'Rakieta',d:'Po 60. minucie atak i obrona rywala słabsze o 10%',p:100,i:'<path d="M12 1.5c4.2 3.2 5.2 8.5 3 13.5H9C6.800 10 7.800 4.700 12 1.500zM9 16l-3.500 5.500 5.500-2.500zM15 16l3.500 5.500-5.500-2.500z"/><circle cx="12" cy="8" r="1.8" fill="#0b0d0a"/>'},
   {id:'strzelec',n:'Strzelec',d:'+5% szans na gola',p:120,i:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.500 3.300-1.700 5.200H9.200L7.500 10.300z"/>'},
   {id:'snajper',n:'Snajper',d:'+10% szans na gola',p:250,i:'<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.500"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5" stroke="currentColor" stroke-width="2"/>'}];
 const TC_BUY=3;
@@ -704,7 +704,7 @@ const BLD={a:{n:'Ośrodek treningowy',d:'+2% siły drużyny za każdy poziom',k:
 function bld(k){return (S&&S.club&&S.club.bld&&S.club.bld[k])||0}
 function bldCost(k){return Math.round(40*(bld(k)+1)*(bld(k)+1)*BLD[k].k*wage()/100)*100}
 function bldUp(k){buildStart(k)}
-function mgrCost(x){return Math.round(x*prizeMult()/100)*100}
+function mgrCost(x){return Math.max(100,Math.round(x/60*wage()/100)*100)}
 function clubRename(n){
   ensureClub();const K=S.club;n=String(n||'').trim().replace(/\s+/g,' ').slice(0,24);if(n.length<3)return toast('Nazwa musi mieć co najmniej 3 znaki.');if(n===K.name)return toast('Klub już tak się nazywa.');
   if(S.match&&!S.match.done)return toast('Poczekaj do końca meczu.');if(S.lg.t.some((t,i)=>i&&t.n===n))return toast('Taki klub już gra w Twojej lidze.');
@@ -712,7 +712,7 @@ function clubRename(n){
 }
 function formBoost(){ensureTrain();ensureClub();const K=S.club;if((S.day.fb||0)>=2)return toast('Sztab medyczny zajmował się Tobą dziś już dwa razy.');if(form()>=100)return toast('Masz pełną formę.');const c=mgrCost(3000);if(K.budget<c)return toast('Odnowa kosztuje '+fmt(c)+' € z budżetu klubu.');K.budget-=c;tire(-10);S.day.fb=(S.day.fb||0)+1;toast('Odnowa biologiczna: forma '+S.form+'%')}
 function clubCamp(){ensureClub();const K=S.club,L=S.lg;if(K.campS===L.season)return toast('Obóz szkoleniowy jest raz na sezon.');const c=mgrCost(25000);if(K.budget<c)return toast('Obóz kosztuje '+fmt(c)+' € z budżetu klubu.');K.budget-=c;K.campS=L.season;K.q=Math.round(K.q*103)/100;K.zg=Math.min(100,K.zg+10);tire(-100);clubLog('info','Obóz szkoleniowy: kadra +3%, zgranie +10.');toast('Obóz zakończony: kadra +3%, zgranie +10, forma 100%')}
-const SPT=[{id:'w',n:'Wygraj dziś mecz ligowy',t:1,v:()=>S.day.lw||0,x:3000},{id:'m',n:'Rozegraj dziś 3 mecze ligowe',t:3,v:()=>S.day.lm||0,x:5000}];
+const SPT=[{id:'w',n:'Wygraj dziś mecz',t:1,v:()=>S.day.lw||0,x:3000},{id:'m',n:'Rozegraj dziś 2 mecze',t:2,v:()=>S.day.lm||0,x:5000}];
 function sptClaim(id){ensureTrain();ensureClub();const K=S.club,q=SPT.find(x=>x.id===id);if(!q||!K.sponsor)return;const d=S.day.spc||[];if(d.includes(id)||q.v()<q.t)return;const e=mgrCost(q.x);K.budget+=e;S.day.spc=[...d,id];clubLog('info','Zadanie od sponsora wykonane: '+q.n+'. Budżet +'+fmt(e)+' €.');toast('Sponsor wpłaca '+fmt(e)+' € do budżetu klubu')}
 const GIFTS=[{t:150,n:'+25 energii'},{t:300,n:'1 losowanie karty i +5 talentu'},{t:400,n:'nagroda do wyboru poniżej'}];
 function giftClaim(t){ensureTrain();const g=GIFTS.find(x=>x.t===t),d=S.day.gift||[];if(!g||t>=400||d.includes(t)||S.day.done<t)return;if(t===150){energy();S.en+=25}else{addDraw(1);S.pot+=5}S.day.gift=[...d,t];toast('Prezent za '+t+' energii treningu: '+g.n)}
@@ -799,7 +799,7 @@ function pvpClaim(d){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
     fm:K?(FORMS.includes(K.fm)?K.fm:'4-4-2'):null,tx:K?(TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0):null,zg:K?Math.round(+K.zg||0):null,
     f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0,
@@ -861,7 +861,8 @@ function inboxApply(rows){
         const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=shopInc();let mat=win?12:draw?5:2;
         if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);mat+=Math.max(0,Math.min(500,Math.round(+K.sponsor.mat||0)));if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
         const up=1+.25*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);matAdd(matMix(mat));K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
-        K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+'.'}}
+        K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(1)}club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+'.'}}
+    if(typeof d.tc==='string'){const c=TCARDS.find(x=>x.id===d.tc);if(c){if(tcN(c.id)>0)S.tc[c.id]--;if(S.tcOn===c.id)S.tcOn=null;club+=' Zagrana karta taktyczna: '+c.n+'.'}}
     if(typeof d.t==='string'){last=d.t.slice(0,140);if(S.club){ensureClub();clubLog(['win','loss','draw','info'].includes(d.k)?d.k:'info',last+(e?' Premia '+fmt(e)+' €.':'')+club)}}
     n++;
   }
