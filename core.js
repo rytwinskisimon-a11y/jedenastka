@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=26;
+const CORE_V=27;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -783,10 +783,12 @@ function pvpClaim(d){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
     fm:K?(FORMS.includes(K.fm)?K.fm:'4-4-2'):null,tx:K?(TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0):null,zg:K?Math.round(+K.zg||0):null,
-    f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0};
+    f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0,
+    // umiejętności do pojedynków w meczu (atak, obrona, podania, bronienie, celność, strzały, dośrodkowania, skuteczność, szybkość) i ręcznie wybrana jedenastka
+    sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc'].map(k=>Math.round(+S.sk[k]||0)),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
 }
 function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.nav=null;
@@ -837,7 +839,7 @@ function inboxApply(rows){
       S.team=null;S.cup=null;S.club={name:nm,q:22*PU};S.lg=newLeague(nm,8);ensureClub();clubLog('info','Nowy właściciel klubu: '+S.name+'.')}}
     if(d.st&&typeof d.st==='object'&&(S.club||S.team)&&S.career&&S.career.length){const C=cur(),gf=num(d.st.gf,20),ga=num(d.st.ga,20),sc=SCORE[S.pos]||[0,0];let g=0,a=0;
       if(d.st.g!=null){g=Math.min(gf,num(d.st.g,20));a=Math.min(gf-g,num(d.st.a,20))}else for(let i=0;i<gf;i++){const x=Math.random();if(x<sc[0])g++;else if(x<sc[0]+sc[1])a++}
-      C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;
+      C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;C.iv=(C.iv||0)+num(d.st.iv,60);C.sv=(C.sv||0)+num(d.st.sv,60);
       // dzień meczowy klubu właściciela: bilety (tylko u siebie), sklep kibica, sponsor i kibice
       if(S.club){ensureClub();const K=S.club,win=d.st.r==='w',draw=d.st.r==='d',home=typeof d.t==='string'&&d.t.indexOf(': '+K.name+' '+gf+':'+ga+' ')>=0;let sp=0;
         const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=shopInc();let mat=win?12:draw?5:2;
@@ -1168,6 +1170,7 @@ const ACT={
   zgTrain:{c:1,f:()=>zgTrain()},
   squad:{c:1,f:()=>upSquad()},
   donate:{c:1,v:a=>isNum(a[0]),f:a=>donate(a[0])},
+  lineup:{c:1,v:a=>a[0]===null||(Array.isArray(a[0])&&a[0].length>=1&&a[0].length<=11&&a[0].every(x=>isInt(x,1,1e9))&&new Set(a[0]).size===a[0].length),f:a=>{ensureClub();S.club.lx=a[0]?a[0].slice():null;toast(a[0]?'Skład zapisany. W jedenastce wybranych graczy: '+a[0].length+'.':'Skład ustawia się teraz sam, według siły i formy.')}},
   matBuy:{c:1,v:a=>typeof a[0]==='string'&&Object.prototype.hasOwnProperty.call(MATS,a[0])&&isInt(a[1],1,1000),f:a=>matBuy(a[0],a[1])},
   kdraw:{c:1,v:a=>isInt(a[0],1,1000),f:a=>kcDraw(a[0])},
   kbuy:{c:1,v:a=>isInt(a[0],1,KBUY_MAX),f:a=>kcBuy(a[0])},

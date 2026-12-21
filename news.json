@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Umiejętności w meczu i klasyfikacje ligi",
+  "x": "W meczu liczą się teraz umiejętności każdego zawodnika: obrońcy odbierają piłkę, bramkarze bronią, pomocnicy asystują, a stałe fragmenty wykonuje najlepiej dośrodkowujący. Każda liga ma klasyfikacje goli, asyst, odbiorów i obron, a właściciel może sam wybrać jedenastkę."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Nowy silnik meczowy: 15 minut na żywo",
   "x": "Mecze ligi, pucharu i sparingi trwają teraz 15 minut i można je oglądać minuta po minucie. O wyniku decydują potencjał i forma zawodników, ustawienie (12 do wyboru), taktyka i zgranie. Po meczu grający tracą 8% formy, a komputer dobiera taktykę do rywala i robi zmiany."
  },
