@@ -3,7 +3,7 @@
   "d": "21.12.2026",
   "k": "new",
   "t": "Jeden silnik meczowy, relacja co minutę i kartki",
-  "x": "Sparing liczy teraz ten sam silnik co ligę i puchar: gra prawdziwy skład klubu, a właściciel może zmieniać taktykę i robić zmiany. Relacja opisuje każdą minutę i każdą akcję od wyprowadzenia piłki, z podaniem strefy boiska. Doszły faule oraz żółte i czerwone kartki: drużyna z czerwoną gra w osłabieniu, a w lidze czerwona kartka i co czwarta żółta oznaczają pauzę. Wpis o meczu w wydarzeniach klubu prowadzi prosto do meczu."
+  "x": "Sparing liczy teraz ten sam silnik co ligę i puchar: gra prawdziwy skład klubu, a właściciel może zmieniać taktykę i robić zmiany. Relacja opisuje każdą minutę i każdą akcję od wyprowadzenia piłki, z podaniem strefy boiska. Doszły faule oraz żółte i czerwone kartki: drużyna z czerwoną gra w osłabieniu, a w lidze czerwona kartka i co czwarta żółta oznaczają pauzę. Wpis o meczu w wydarzeniach klubu prowadzi prosto do meczu. Silnik pamięta, kto ma piłkę: liczy każde podanie i przechwyt z Podań podającego i Obrony rywala, więc dobry rozgrywający i dobry odbierający w pomocy dają drużynie więcej piłki i więcej akcji."
  },
  {
   "d": "21.12.2026",

@@ -1000,14 +1000,23 @@ function mStory(D,H,A,mn,seed,fin,myK){
     const act=E.find(e=>'bofmsg'.includes(e[2])),def=E.find(e=>e[2]==='i'||e[2]==='u'),z=zn[m-1]!=null?+zn[m-1]:null;
     const k=pp[m-1]!=null?+pp[m-1]:act?act[1]:def?1-def[1]:bk!=null?bk:(r()<.5?0:1),o=1-k,rel=z==null?2:Math.max(1,Math.min(3,k?4-z:z)),G=cap(TM[k]);
     if(bk!=null&&!ok(bk,bp))bp=pick(bk,[2]);
-    // kto zaczyna minutę z piłką
-    let h,named=false,pre='';const hn=()=>{const f=nm(k,h);if(!named)return f;named=false;return f.split(' ').pop()};
-    if(m===1||m===46||bk==null){h=pick(k,[3]);out.push((m===1?'Pierwszy gwizdek. ':m===46?'Początek drugiej połowy. ':'')+`Od środka zaczynają ${TM[k]}, piłkę ma ${nm(k,h)}.`);named=true}
-    else if(pe==='g'){if(bk===k){h=bp;out.push(`${G} wznawiają grę od środka, piłkę ma ${nm(k,h)}.`)}else{h=pick(k,[2,1]);out.push(`${cap(TM[bk])} wznawiają od środka, ale szybko tracą piłkę. Przejmuje ją ${nm(k,h)}.`)}named=true}
-    else if(bk===k){h=bp;pre=pe==='m'?'wznawia grę od bramki':pe==='s'?'po udanej interwencji wprowadza piłkę do gry':pe==='u'?'wznawia grę z rzutu wolnego':pe==='o'?'wznawia grę z rzutu wolnego po spalonym rywala':''}
-    else{h=pick(k,[2,1]);const P=nm(bk,bp),N=nm(k,h);
-      out.push(bp===gkOf(bk)?one('tg',[`${P} wybija piłkę daleko w pole, w powietrzu wygrywa ją ${N}.`,`Długie wznowienie od bramki nie dochodzi do adresata. Piłkę zgarnia ${N}.`,`${P} zagrywa nogą do partnera, ale niedokładnie. Piłkę ma ${N}.`])
-        :one('tt',[`${P} traci piłkę w pojedynku, przejmuje ją ${N}.`,`Niedokładne podanie, które zagrał ${P}. Piłkę przejmuje ${N}.`,`${N} odbiera piłkę rywalowi. Stracił ją ${P}, teraz przy piłce są ${TM[k]}.`,`${P} za długo zwleka z podaniem i ${N} wyłuskuje mu piłkę spod nóg.`,`${P} próbuje dryblingu, ale ${N} jest szybszy i zabiera piłkę.`]));named=true}
+    // kto zaczyna minutę z piłką i co robi: podanie do partnera albo strata. Silnik liczy to z Podań podającego i Obrony rywala;
+    // przy starszych meczach bez tych danych relacja dobiera zawodników sama
+    const quiet=!E.some(e=>'bofmsgiu'.includes(e[2])),isAct=E.some(e=>e[2]==='b'||e[2]==='o'),hasB=!!(D.ps&&D.ps.length>=3*m),ABC='0123456789abcdefghijklmnopqrstuvwxyz';
+    let p0,from,to,turn,h,named=false,fNamed=false,pre='',passDone=false;const hn=()=>{const f=nm(k,h);if(!named)return f;named=false;return f.split(' ').pop()};
+    if(hasB){turn=D.ps[3*m-1]==='x';p0=turn?o:k;from=ABC.indexOf(D.ps[3*m-3]);to=ABC.indexOf(D.ps[3*m-2])}
+    else{const st0=m===1||m===46||bk==null;p0=st0?k:bk;from=st0?pick(k,[3]):bp;turn=p0!==k;to=turn?pick(k,[2,1]):quiet?pick(k,rel===1?(r()<.2?[0]:[1]):rel===2?[2]:[3,2],from):from}
+    let F=nm(p0,from);
+    if(m===1||m===46||bk==null){out.push((m===1?'Pierwszy gwizdek. ':m===46?'Początek drugiej połowy. ':'')+`Od środka zaczynają ${TM[p0]}, piłkę ma ${F}.`);F=F.split(' ').pop();fNamed=true}
+    else if(pe==='g'){out.push(`${cap(TM[p0])} wznawiają grę od środka, piłkę ma ${F}.`);F=F.split(' ').pop();fNamed=true}
+    else pre=pe==='m'?'wznawia grę od bramki':pe==='s'?'po udanej interwencji wprowadza piłkę do gry':pe==='u'?'wznawia grę z rzutu wolnego':pe==='o'?'wznawia grę z rzutu wolnego po spalonym rywala':'';
+    if(turn){const N=nm(k,to);
+      out.push(pre?`${F} ${pre}, ale podanie przecina ${N}.`:from===gkOf(p0)?one('tg',[`${F} wybija piłkę daleko w pole, w powietrzu wygrywa ją ${N}.`,`Długie zagranie od bramki nie dochodzi do adresata. Piłkę zgarnia ${N}.`,`${F} zagrywa nogą do partnera, ale niedokładnie. Piłkę ma ${N}.`])
+        :one('tt',[`${F} traci piłkę w pojedynku, przejmuje ją ${N}.`,`Niedokładne podanie, które zagrał ${F}. Piłkę przejmuje ${N}.`,`${N} odbiera piłkę rywalowi. Stracił ją ${F}, teraz przy piłce są ${TM[k]}.`,`${F} za długo zwleka z podaniem i ${N} wyłuskuje mu piłkę spod nóg.`,`${F} próbuje dryblingu, ale ${N} jest szybszy i zabiera piłkę.`,`${N} czyta zamiar rywala i przechwytuje podanie, które zagrał ${F}.`]));
+      pre='';h=to;named=true;passDone=true}
+    else if(isAct&&to!==from){const Tn=nm(k,to);
+      out.push(pre?`${F} ${pre}, piłkę dostaje ${Tn}.`:one('lp',[`${F} zagrywa do partnera, piłkę ma ${Tn}.`,`${F} podaje, przyjmuje ${Tn}.`,`${F} oddaje piłkę, dostaje ją ${Tn}.`]));pre='';h=to;named=true;passDone=true}
+    else{h=from;named=fNamed}
     let rt=0,fk=false,played=false,ek=k,ep=h,et='';
     for(const e of E){const t=e[2],s=e[1];
       if(t==='t')notes.push(`${tn(s)}: ${m<=1&&e[4]!==1?'od pierwszej minuty':'zmiana taktyki,'} ${TXT[e[3]]||TXT.n}.`);
@@ -1054,14 +1063,15 @@ function mStory(D,H,A,mn,seed,fin,myK){
           :one('gs',[`${X} sam mija obrońcę i pewnie pokonuje bramkarza. GOL!`,`GOL! ${X} uderza zza pola karnego nie do obrony.`]))+` ${tn(0)} ${sc[0]}:${sc[1]} ${tn(1)}.`);
         ek=1-s;ep=pick(1-s,[3]);et='g'}
     }
-    if(!played){const b=pick(k,rel===1?(r()<.2?[0]:[1]):rel===2?[2]:[3,2],h),B=nm(k,b),Hn=hn();
+    if(!played&&passDone){const Hn=hn();out.push(one('tq',[`${Hn} uspokaja grę i rozgląda się za partnerami.`,`${Hn} od razu szuka podania do przodu, ale nie ma komu zagrać.`,`${Hn} osłania piłkę i czeka, aż partnerzy wyjdą na pozycje.`]));ep=h}
+    else if(!played){const b=to,B=nm(k,b),Hn=hn();
       out.push(pre?(b===h?`${Hn} ${pre} i sam prowadzi piłkę.`:`${Hn} ${pre}, piłkę ${rel===2?'w środku pola ':rel===3?'na połowie rywala ':''}dostaje ${B}.`):b===h?`${Hn} prowadzi piłkę i szuka miejsca do podania.`
         :h===gkOf(k)?one('pg',[`${Hn} wprowadza piłkę do gry krótkim podaniem, dostaje ją ${B}.`,`${Hn} wybija piłkę od bramki, opanowuje ją ${B}.`,`${Hn} rozgląda się i zagrywa do najbliższego partnera. Przy piłce ${B}.`])
         :rel===1?one('p1',[`${Hn} rozgrywa spokojnie na własnej połowie, piłkę dostaje ${B}.`,`${G} budują akcję od tyłu: ${Hn} zagrywa wszerz boiska, przyjmuje ${B}.`,`${Hn} nie widzi wolnego partnera z przodu i cofa piłkę. Ma ją teraz ${B}.`,`${Hn} oddaje piłkę do tyłu, ${TM[o]} nie atakują wysoko. Przy piłce ${B}.`])
         :rel===2?one('p2',[`${Hn} gra do środka pola, piłkę przyjmuje ${B} i osłania ją przed rywalem.`,`Wymiana podań w środkowej strefie: ${Hn} oddaje piłkę, ma ją ${B}.`,`${Hn} przyspiesza grę krótkim podaniem. ${B} przyjmuje piłkę i rozgląda się za partnerami.`,`${G} utrzymują się przy piłce. ${Hn} zagrywa do boku, tam czeka ${B}.`,`${Hn} mija jednego rywala i podaje dalej. Piłkę w środku boiska ma ${B}.`])
         :one('p3',[`${G} są już na połowie rywala. ${Hn} zagrywa do przodu, piłkę przed polem karnym ma ${B}, ale obrona stoi ciasno.`,`${Hn} przenosi grę na połowę przeciwnika. ${B} przyjmuje piłkę przy linii bocznej i czeka na wsparcie.`,`Atak pozycyjny ${TMG[k]}: ${Hn} podaje, ${B} zastawia piłkę przed obrońcą i szuka miejsca do dogrania.`,`${Hn} szuka podaniem napastnika. ${B} przyjmuje piłkę tyłem do bramki, ${TM[o]} bronią całą drużyną.`]));
       ep=b}
-    bk=ek;bp=ep;pe=et;
+    if(D.pe&&D.pe.length>=2*m){bk=+D.pe[2*m-2];bp=ABC.indexOf(D.pe[2*m-1])}else{bk=ek;bp=ep}pe=et;
     for(const n of notes)out.push(n);
     if(m===45)out.push(`Sędzia kończy pierwszą połowę. Do przerwy ${sc[0]}:${sc[1]}.`);else if(m===90&&fin)out.push(`Koniec meczu. ${tn(0)} ${sc[0]}:${sc[1]} ${tn(1)}.`);
     rows.push(`<div class="ev ${cls}"><time>${m}'${z!=null?`<small>${ZNAME[z]}</small>`:''}</time><span>${out.join(' ')}</span></div>`);
@@ -1092,7 +1102,7 @@ function mLineups(D,H,A,mn){
 function lgMatchPage(x,C,opt){
   const SPR=!!(opt&&opt.spar);mLg=SPR?opt.lg:LG.lg;
   const D=mDet(x),H=C[x[3]],A=C[x[4]],live=x[5]==null,mn=live?mMin(x):90,cup=!SPR&&x.length>=10,tl=(D.tl||[]).filter(e=>e[0]<=mn),cnt=(k,ty)=>tl.filter(e=>e[1]===k&&ty.includes(e[2])).length,nm=(k,sl)=>esc(mName(D,k,k?A:H,sl,mn)),st=mState(D,mn);
-  const P=live?D.p:(D.st&&D.st.p),duel=(t,a,b)=>{const sum=(+a||0)+(+b||0)||1;return `<div class="dl2"><b class="num">${fmt(Math.round(a))}</b><span>${t}</span><b class="num">${fmt(Math.round(b))}</b><div class="bar two"><i style="width:${a/sum*100}%"></i></div></div>`};
+  const PS=(()=>{const pp=(D.pp||'').slice(0,Math.max(1,mn)),ps=D.ps||'',o={po:null,k:[0,0],x:[0,0]};if(pp.length){const h0=pp.split('0').length-1;o.po=[Math.round(h0/pp.length*100),100-Math.round(h0/pp.length*100)]}for(let g=1;g<=pp.length&&3*g<=ps.length;g++){const sd=+pp[g-1];if(ps[3*g-1]==='x')o.x[sd]++;else if(ps[3*g-1]==='k')o.k[sd]++}o.has=ps.length>=3;return o})(),P=PS.po||(live?D.p:(D.st&&D.st.p)),duel=(t,a,b)=>{const sum=(+a||0)+(+b||0)||1;return `<div class="dl2"><b class="num">${fmt(Math.round(a))}</b><span>${t}</span><b class="num">${fmt(Math.round(b))}</b><div class="bar two"><i style="width:${a/sum*100}%"></i></div></div>`};
   const inM=SPR||!!(LG.mine&&(x[3]===LG.mine.id||x[4]===LG.mine.id)),mk=SPR?0:(LG.mine&&x[4]===LG.mine.id?1:0),mine=live&&inM&&(SPR?!!opt.own:LG.mine.r==='o');let ctl='';
   if(mine){const me=SPR?{id:opt.myId,tm:opt.tm}:C[LG.mine.id],on=st.on[mk].slice(1).filter(q=>!st.off[mk][q]);
     const played=(D.lu[mk]||[]).map(q=>q&&q.n).filter(Boolean),T=me.tm||{},bench=(T.bench||[]).concat((T.xi||[]).filter(q=>q&&q.n)).filter(q=>!played.includes(q.n)),tc=(D.chg||[0,0])[mk],sbn=(D.sb||[0,0])[mk],cur=(D.tx[mk]||'n')[0];
@@ -1109,8 +1119,8 @@ function lgMatchPage(x,C,opt){
   <p class="note">Siła zawodnika to jego potencjał razy forma. Z nich i z ustawienia powstają atak, pomoc i obrona, pomnożone przez zgranie (${fmt(D.zg[0])}% i ${fmt(D.zg[1])}%). Nastawienie: ${TXN[(D.tx[0]||'n')[0]]} i ${TXN[(D.tx[1]||'n')[0]]}.</p>
   ${zp?`<h3 class="sec">Gra w strefach boiska</h3>${zonesSvg(zp)}<p class="note">Ile minut meczu piłka spędziła w każdej strefie. Po lewej pole karne gospodarzy, po prawej pole karne gości.</p>`:''}</div>
   <div>${ctl}<h3 class="sec">Relacja <span class="num">${live?Math.max(1,mn)+'. minuta':'90 minut'}</span></h3><div class="evt mrel">${ST?ST.html:'<p class="empty">Drużyny wychodzą na boisko. Za chwilę pierwszy gwizdek.</p>'}</div>
-  <h3 class="sec">Statystyki</h3>${P?duel('posiadanie piłki, %',P[0],P[1]):''}${duel('strzały',cnt(0,'gsm'),cnt(1,'gsm'))}${duel('strzały celne',cnt(0,'gs'),cnt(1,'gs'))}${duel('odbiory',cnt(0,'i'),cnt(1,'i'))}${duel('stałe fragmenty',cnt(0,'f'),cnt(1,'f'))}${duel('faule',cnt(0,'u'),cnt(1,'u'))}${duel('żółte kartki',cnt(0,'y'),cnt(1,'y'))}${duel('czerwone kartki',cnt(0,'r'),cnt(1,'r'))}
-  <p class="note">Stałe fragmenty wykonuje zawodnik z najlepszymi dośrodkowaniami w jedenastce${D.tk?': '+nm(0,D.tk[0])+' i '+nm(1,D.tk[1]):''}. Kartki: za faul sędzia może pokazać żółtą, druga żółta tego samego zawodnika to czerwona, a za brutalny faul czerwona od razu. Drużyna z czerwoną kartką gra do końca w osłabieniu. Wysoki pressing to więcej fauli, niski mniej.${SPR?'':' W lidze czerwona kartka i co czwarta żółta w sezonie oznaczają pauzę gracza do najbliższego meczu ligowego klubu.'}</p></div></div></div></section></div></div>`;
+  <h3 class="sec">Statystyki</h3>${P?duel('posiadanie piłki, %',P[0],P[1]):''}${duel('strzały',cnt(0,'gsm'),cnt(1,'gsm'))}${duel('strzały celne',cnt(0,'gs'),cnt(1,'gs'))}${duel('odbiory',cnt(0,'i'),cnt(1,'i'))}${duel('stałe fragmenty',cnt(0,'f'),cnt(1,'f'))}${PS.has?duel('celne podania',PS.k[0],PS.k[1])+duel('przechwyty',PS.x[0],PS.x[1]):''}${duel('faule',cnt(0,'u'),cnt(1,'u'))}${duel('żółte kartki',cnt(0,'y'),cnt(1,'y'))}${duel('czerwone kartki',cnt(0,'r'),cnt(1,'r'))}
+  <p class="note">Stałe fragmenty wykonuje zawodnik z najlepszymi dośrodkowaniami w jedenastce${D.tk?': '+nm(0,D.tk[0])+' i '+nm(1,D.tk[1]):''}. Piłka: w każdej minucie zawodnik z piłką podaje albo ją traci. Im lepsze ma Podania i im słabszą Obronę ma rywal, który go naciska, tym rzadziej strata; o piłkę częściej walczy ten rywal z danej strefy, który ma najlepszą Obronę, więc jeden dobry odbierający w pomocy robi różnicę. Kto dobrze podaje, częściej też zawiązuje akcję pod bramką. Kartki: za faul sędzia może pokazać żółtą, druga żółta tego samego zawodnika to czerwona, a za brutalny faul czerwona od razu. Drużyna z czerwoną kartką gra do końca w osłabieniu. Wysoki pressing to więcej fauli, niski mniej.${SPR?'':' W lidze czerwona kartka i co czwarta żółta w sezonie oznaczają pauzę gracza do najbliższego meczu ligowego klubu.'}</p></div></div></div></section></div></div>`;
 }
 function lgEvents(x,C){
   const ev=Array.isArray(x[8])?x[8]:Array.isArray(x[7])?x[7]:null;if(!ev||!ev.length||!C[x[3]]||!C[x[4]])return '';
@@ -1172,8 +1182,8 @@ function clubProfile(c,C,M,t,my,LN){
 }
 // Klasyfikacje ligi w sezonie: gracze po nazwie, zawodnicy komputera po miejscu w składzie swojego klubu
 function lgStatsBody(C){
-  const ST=LG.stats||{},cat=[['g','Najwięcej goli','Gole'],['a','Najwięcej asyst','Asysty'],['iv','Najwięcej odbiorów','Odbiory'],['sv','Najwięcej obron bramkarza','Obrony'],['yc','Żółte kartki','Kartki'],['rc','Czerwone kartki','Kartki']];
-  return cat.map(c=>{const R=(ST[c[0]]||[]).filter(r=>C[r[0]]).slice(0,10);return `<section class="panel"><h2>${c[1]} <span class="num">${R.length?'sezon '+LG.season:'brak'}</span></h2><div class="in">${R.length?`<div class="tbl"><table class="t1 tt trt"><thead><tr><th>Nr</th><th>Zawodnik</th><th>Klub</th><th>${c[2]}</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="${r[2]&&r[2]===S.name?'rec':''}"><td class="num">${i+1}.</td><td><b>${r[2]?`<button class="lnk" type="button" data-act="gracz" data-id="${esc(r[2])}">${esc(r[2])}</button>`:esc(lgBot(LG.lg,r[0],r[1]))}</b></td><td>${lgLink(C[r[0]])}</td><td class="num">${fmt(r[3])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Klasyfikacja pojawi się po pierwszej kolejce.</p>'}</div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Liczą się mecze ligi w tym sezonie. Odbiór dostaje obrońca, który wygrał pojedynek z atakującym albo wybił piłkę po stałym fragmencie; obronę dostaje bramkarz za każdy celny strzał bez gola; asystę najczęściej pomocnik z dobrymi podaniami, a po stałym fragmencie jego wykonawca. Czerwona kartka i co czwarta żółta w sezonie oznaczają pauzę gracza do najbliższego meczu ligowego jego klubu.</p></div></section>`;
+  const ST=LG.stats||{},cat=[['g','Najwięcej goli','Gole'],['a','Najwięcej asyst','Asysty'],['iv','Najwięcej odbiorów','Odbiory'],['sv','Najwięcej obron bramkarza','Obrony'],['pa','Najwięcej celnych podań','Podania'],['px','Najwięcej przechwytów','Przechwyty'],['yc','Żółte kartki','Kartki'],['rc','Czerwone kartki','Kartki']];
+  return cat.map(c=>{const R=(ST[c[0]]||[]).filter(r=>C[r[0]]).slice(0,10);return `<section class="panel"><h2>${c[1]} <span class="num">${R.length?'sezon '+LG.season:'brak'}</span></h2><div class="in">${R.length?`<div class="tbl"><table class="t1 tt trt"><thead><tr><th>Nr</th><th>Zawodnik</th><th>Klub</th><th>${c[2]}</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="${r[2]&&r[2]===S.name?'rec':''}"><td class="num">${i+1}.</td><td><b>${r[2]?`<button class="lnk" type="button" data-act="gracz" data-id="${esc(r[2])}">${esc(r[2])}</button>`:esc(lgBot(LG.lg,r[0],r[1]))}</b></td><td>${lgLink(C[r[0]])}</td><td class="num">${fmt(r[3])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Klasyfikacja pojawi się po pierwszej kolejce.</p>'}</div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Liczą się mecze ligi w tym sezonie. Odbiór dostaje obrońca, który wygrał pojedynek z atakującym albo wybił piłkę po stałym fragmencie; obronę dostaje bramkarz za każdy celny strzał bez gola; asystę najczęściej pomocnik z dobrymi podaniami, a po stałym fragmencie jego wykonawca. Podanie i przechwyt silnik liczy co minutę: podanie udaje się tym częściej, im lepsze Podania ma zawodnik z piłką i im słabsza Obrona rywala. Czerwona kartka i co czwarta żółta w sezonie oznaczają pauzę gracza do najbliższego meczu ligowego jego klubu.</p></div></section>`;
 }
 function vLiga(){
   if(lgStale())lgFetch();
