@@ -2011,8 +2011,8 @@ const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.71';
 // Dane administratora do regulaminu i polityki prywatności. Puste pola pokazują się na stronie jako brakujące, więc trzeba je uzupełnić przed otwarciem gry dla wszystkich
 const ADMIN_NAME='',ADMIN_MAIL='';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
-// CAP_KEY to klucz publiczny widżetu. Dopóki jest pusty, formularze działają bez weryfikacji.
-const CAP_KEY='';let capTok='',capId=null,capLoad=0;
+// CAP_KEY to klucz publiczny widżetu. Na komputerze programisty (localhost) weryfikacja jest wyłączona.
+const CAP_KEY=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'0x4AAAAAAG7Be2u461oY66O0';let capTok='',capId=null,capLoad=0;
 function capBox(){return CAP_KEY?'<div class="capbox" id="capbox"></div>':''}
 function capMount(){
   const el=$('#capbox');if(!CAP_KEY||!el)return;capTok='';capId=null;
