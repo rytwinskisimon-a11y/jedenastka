@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Cegły, cement, stal i drewno",
+  "x": "Materiały budowlane mają teraz cztery rodzaje i własną zakładkę w klubie. Każda budowa ma swój zestaw: stadion potrzebuje najwięcej stali, sklep kibica drewna. Na górnym pasku widać też formę zawodnika; nowy gracz zaczyna od 95%."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Rozbudowa klubu: materiały, czas budowy i etapy",
   "x": "Stadion i budynki kosztują teraz euro oraz materiały budowlane, budowa trwa i idzie jedna naraz, a budynek nie może przerosnąć stadionu. Materiały dają mecze, nowy skład budowlany, sponsor Hurtownia Śruba i zakup z dziennym limitem. Wejście klubu na nowy etap daje premię całej kadrze i lepszych sponsorów."
  },
