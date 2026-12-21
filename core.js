@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=27;
+const CORE_V=28;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -284,7 +284,8 @@ function donate(x){
   ensureClub();x=Math.floor(x);if(!(x>0))return toast('Podaj kwotę wpłaty.');if(x>S.eur)return toast('Nie masz tyle euro.');
   S.eur-=x;S.club.budget+=x;clubLog('info',S.name+' wpłacił do budżetu '+fmt(x)+' €.');toast('Wpłacono do budżetu '+fmt(x)+' €');
 }
-function genName(r,used){let n;do{n=FN[Math.floor(r()*FN.length)]+' '+LN[Math.floor(r()*LN.length)]}while(used.has(n));used.add(n);return n}
+// Nazwisko nie powtarza się w jednej drużynie (pierwszy skład i ławka), żeby zawodników dało się odróżnić
+function genName(r,used){let n,sn,g=0;do{sn=LN[Math.floor(r()*LN.length)];n=FN[Math.floor(r()*FN.length)]+' '+sn}while((used.has(n)||(used.has('~'+sn)&&g<80))&&++g<500);used.add(n);used.add('~'+sn);return n}
 function teammates(){
   let s=5;for(const ch of S.club.name)s=(s*31+ch.charCodeAt(0))>>>0;
   const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},slots=['BR','OBR','OBR','OBR','OBR','POM','POM','POM','NAP','NAP','NAP'],mine=slots.indexOf(S.pos),used=new Set([S.name]);
@@ -644,7 +645,7 @@ const TCARDS=[{id:'sedzia',n:'Sędzia',d:'Twoja drużyna nie dostanie żadnej ka
   {id:'snajper',n:'Snajper',d:'+10% szans na gola',p:250,i:'<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.500"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5" stroke="currentColor" stroke-width="2"/>'}];
 const TC_BUY=3;
 let simTc=null,simFm=null,simTx=null,simFrom=null;
-function bench(){const T=myTeam().filter(q=>!q.me),avg=T.reduce((s,q)=>s+q.r,0)/Math.max(1,T.length),want={BR:1,OBR:2,POM:2,NAP:2},o=[];for(const q of botTeam(S.club.name+' II',1))if(want[q.pos]>0){want[q.pos]--;o.push({n:q.n,pos:q.pos,r:avg*.93,b:1})}return o}
+function bench(){const T0=myTeam(),T=T0.filter(q=>!q.me),avg=T.reduce((s,q)=>s+q.r,0)/Math.max(1,T.length),want={BR:1,OBR:2,POM:2,NAP:2},o=[],used=new Set();for(const q of T0){used.add(q.n);used.add('~'+q.n.split(' ').pop())}let z=7;for(const ch of S.club.name)z=(z*33+ch.charCodeAt(0))>>>0;const r=()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296};for(const q of botTeam(S.club.name+' II',1))if(want[q.pos]>0){want[q.pos]--;o.push({n:genName(r,used),pos:q.pos,r:avg*.93,b:1})}return o}
 function benchOn(M){const on=new Set(Object.values(S.club.xi||{}));if(M)for(const s of M.subs||[])on.add(s.bi);return on}
 function matchTeam(M){const T=myTeam().slice(),B=bench(),put=(si,bi,m)=>{const a=T[si],b=B[bi];if(a&&!a.me&&b&&b.pos===a.pos)T[si]=m?{...b,in:m}:{...b}};for(const si in S.club.xi||{})put(+si,S.club.xi[si]);if(M)for(const s of M.subs||[])put(s.si,s.bi,s.m);return T}
 function setXi(si,bi){
@@ -1167,8 +1168,8 @@ const ACT={
   sub:{c:1,v:a=>isInt(a[0],0,10)&&isInt(a[1],0,6),f:a=>subIn(a[0],a[1])},
   signSp:{c:1,v:a=>isInt(a[0],0,2),f:a=>signSponsor(a[0])},
   stUp:{c:1,f:()=>stUp()},
-  zgTrain:{c:1,f:()=>zgTrain()},
-  squad:{c:1,f:()=>upSquad()},
+  zgTrain:{c:1,f:()=>toast('Zgranie rośnie tylko przez granie meczów.')},
+  squad:{c:1,f:()=>toast('Kadry nie da się już wzmocnić za pieniądze.')},
   donate:{c:1,v:a=>isNum(a[0]),f:a=>donate(a[0])},
   lineup:{c:1,v:a=>a[0]===null||(Array.isArray(a[0])&&a[0].length>=1&&a[0].length<=11&&a[0].every(x=>isInt(x,1,1e9))&&new Set(a[0]).size===a[0].length),f:a=>{ensureClub();S.club.lx=a[0]?a[0].slice():null;toast(a[0]?'Skład zapisany. W jedenastce wybranych graczy: '+a[0].length+'.':'Skład ustawia się teraz sam, według siły i formy.')}},
   matBuy:{c:1,v:a=>typeof a[0]==='string'&&Object.prototype.hasOwnProperty.call(MATS,a[0])&&isInt(a[1],1,1000),f:a=>matBuy(a[0],a[1])},

@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Decyzje w trakcie meczu",
+  "x": "Właściciel klubu może w trakcie meczu ligi i pucharu trzy razy zmienić taktykę i trzy razy wprowadzić gracza z ławki. Zniknęło płatne wzmacnianie kadry i płatny trening zgrania: zgranie rośnie tylko przez granie."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Umiejętności w meczu i klasyfikacje ligi",
   "x": "W meczu liczą się teraz umiejętności każdego zawodnika: obrońcy odbierają piłkę, bramkarze bronią, pomocnicy asystują, a stałe fragmenty wykonuje najlepiej dośrodkowujący. Każda liga ma klasyfikacje goli, asyst, odbiorów i obron, a właściciel może sam wybrać jedenastkę."
  },
