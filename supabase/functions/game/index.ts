@@ -16,6 +16,8 @@ const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  // Przeglądarka pamięta zgodę na zapytania przez 2 godziny i nie pyta o nią przed każdą akcją
+  "Access-Control-Max-Age": "7200",
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -119,6 +121,10 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
 }
 // Pozostałe akcje ligowe (podania do klubów, kadra) obsługuje baza w funkcji player_api. Najpierw pytamy, czy akcja jest możliwa
 // i ile kosztuje, potem pobieramy opłatę ze stanu gracza, a na końcu baza wykonuje akcję.
+// Akcje, które tylko czytają dane (profil gracza, profil klubu, ranking): wystarcza jedno zapytanie do bazy zamiast dwóch.
+const API_READ = new Set(["find", "clubinfo", "clubfind", "clubrank", "sparinfo", "admsus", "mydata"]);
+// Akcje, które niczego nie zmieniają w danych ligi: po nich nie czytamy całej ligi od nowa.
+const API_NO_LG = new Set([...API_READ, "mail", "chat", "msg", "block", "report", "del", "chatrep", "chatdel", "chatmute", "delacc"]);
 async function api(uid: string, args: unknown[]): Promise<any> {
   const op = args[0], arg = args[1] && typeof args[1] === "object" ? args[1] as any : {};
   const now = Date.now();
@@ -128,7 +134,7 @@ async function api(uid: string, args: unknown[]): Promise<any> {
     if (error) throw error;
     return data ?? {};
   };
-  const pre = await call(false);
+  const pre = API_READ.has(op) ? { ok: true } : await call(false);
   if (!pre.ok) return { ok: false, err: pre.err ?? "Nie udało się wykonać akcji.", now };
   const { data: row, error } = await admin.from("players").select("state, rev").eq("user_id", uid).maybeSingle();
   if (error) throw error;
@@ -144,8 +150,15 @@ async function api(uid: string, args: unknown[]): Promise<any> {
   if (changed && !(await saveRow(uid, row, r.state, now, r.card))) return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
   const res = await call(true);
   if (!res.ok) return { ok: false, err: res.err ?? "Nie udało się wykonać akcji.", now };
+  // Liga w odpowiedzi: po akcjach, które ją zmieniają, zawsze świeża. Przy podglądzie klubu z innej ligi niż ta, którą ma strona,
+  // dokładamy ligę tego klubu, żeby profil otworzył się od razu, bez drugiego zapytania.
+  const wantLg = typeof arg.lg === "string" ? arg.lg : undefined;
+  const club = res.data && typeof res.data === "object" ? (res.data as any).club : null;
+  let lg: any = null;
+  if (!API_NO_LG.has(op)) lg = await lgInfo(uid, wantLg, true);
+  else if (club && typeof club.lg === "string" && club.lg !== wantLg) lg = await lgInfo(uid, club.lg);
   return { ok: true, state: r.view, toasts: [...(r.toasts ?? []), ...(res.msg ? [String(res.msg)] : [])], nav: null, fx: {}, now, v: G.CORE_V, data: res.data ?? null,
-    lg: await lgInfo(uid, typeof arg.lg === "string" ? arg.lg : undefined, true) };
+    ...(lg ? { lg } : {}) };
 }
 // Zapis stanu gracza z kontrolą wersji. Zwraca false, gdy w międzyczasie zapis zmienił się gdzie indziej.
 async function saveRow(uid: string, row: { rev: number }, state: unknown, now: number, card?: unknown) {

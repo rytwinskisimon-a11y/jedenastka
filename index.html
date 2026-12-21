@@ -267,6 +267,13 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .amsg{margin:0;padding:8px 10px;font-size:13.5px;border-left:3px solid var(--gold);background:var(--s1)}
 </style>
 <style>
+/* Wybór ligi: flaga zawsze w tym samym miejscu, nazwa wyrównana do lewej */
+#view .lgpick .btn{justify-content:flex-start;gap:9px;padding:7px 10px;text-align:left}#view .lgpick .btn .flag{flex:none;margin:0;width:26px;height:17px}
+/* Statystyki: górne panele tej samej wysokości */
+.st2{align-items:stretch}.st2>.panel{display:flex;flex-direction:column}.st2>.panel>.in{flex:1;justify-content:center}
+.in>details.hint>p.note+p.note{margin-top:8px}
+/* Nazwy klubów jako odnośniki: bez podkreślenia, podkreślenie dopiero po najechaniu */
+.lnk[data-act=clubname],.lnk[data-act=lgclub]{text-decoration:none}.lnk[data-act=clubname]:hover,.lnk[data-act=lgclub]:hover,.lnk[data-act=clubname]:focus-visible,.lnk[data-act=lgclub]:focus-visible{text-decoration:underline}
 /* Szukaj klubu */
 .nkt td:nth-child(2),.nkt th:nth-child(2){text-align:left}.nkt td:last-child{text-align:right;white-space:nowrap}.nkt .btn{min-height:34px;padding:6px 12px}
 @media(max-width:700px){.nkt td:nth-child(2),.nkt th:nth-child(2),.nkt td:nth-child(4),.nkt th:nth-child(4){display:none}.nkt td:last-child{white-space:normal}}
@@ -1145,6 +1152,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=103"></script>
+<script src="ui.js?v=105"></script>
 </body>
 </html>
