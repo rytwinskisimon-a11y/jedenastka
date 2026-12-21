@@ -17,7 +17,7 @@ function flag(code){
   return `<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="${n[0]}">${s}<rect x=".4" y=".4" width="29.2" height="19.2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".8"/></svg>`;
 }
 function natOptions(){return Object.keys(NAT).sort((a,b)=>a==='PL'?-1:b==='PL'?1:NAT[a][0].localeCompare(NAT[b][0],'pl')).map(c=>`<option value="${c}">${NAT[c][0]}</option>`).join('')}
-const CITY=[['praca','Praca'],['dom','Dom i majątek'],['sklep','Sklep'],['bank','Bank'],['fabryka','Fabryka'],['pojedynek','Pojedynek na triki'],['gwiazdy','Pojedynki z gwiazdami'],['kasyno','Kasyno'],['stadion','Stadion',1],['karty','Karty'],['szpital','Szpital',1],['ranking','Ranking',2],['rynek','Rynek transferowy',2]];
+const CITY=[['praca','Praca'],['dom','Dom i majątek'],['sklep','Sklep'],['bank','Bank'],['fabryka','Fabryka'],['pojedynek','Pojedynek na triki'],['gwiazdy','Pojedynki z gwiazdami'],['karne','Rzuty karne'],['karty','Karty'],['szpital','Szpital',1],['rynek','Rynek transferowy',2]];
 const ICON={
   praca:'<rect x="3" y="8" width="18" height="11"/><path d="M9 8V5h6v3" fill="none" stroke="currentColor" stroke-width="2"/>',
   sklep:'<path d="M5 9h14l-1.5 11h-11z"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -31,6 +31,7 @@ const ICON={
   ranking:'<rect x="3" y="13" width="4" height="8"/><rect x="10" y="8" width="4" height="13"/><rect x="17" y="3" width="4" height="18"/>',
   skaut:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14.5 14.5 21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
   dom:'<path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/>',
+  karne:'<path d="M3 19V6h18v13h-2.200V8.200H5.200V19z"/><circle cx="12" cy="15.500" r="2.600"/>',
   kasyno:'<path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
   rynek:'<path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2.4"/>'};
 const CREATE_HTML=document.querySelector('#view').innerHTML;
@@ -153,6 +154,20 @@ function propView(back){
 // Kasyno: menu gier z boku, stół po środku, pod spodem ostatnie gry i zasady
 function dieSvg(v){const P={1:[[20,20]],2:[[11,11],[29,29]],3:[[11,11],[20,20],[29,29]],4:[[11,11],[29,11],[11,29],[29,29]],5:[[11,11],[29,11],[20,20],[11,29],[29,29]],6:[[11,10],[29,10],[11,20],[29,20],[11,30],[29,30]]}[v]||[];return `<svg class="dsv" viewBox="0 0 40 40" role="img" aria-label="${v}"><rect x="1.500" y="1.500" width="37" height="37" rx="7" fill="#f1efe6" stroke="rgba(0,0,0,.4)"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.600" fill="#17231c"/>`).join('')}</svg>`}
 function coinSvg(side,big){return `<svg class="csv${big?' big':''}" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#c9a227" stroke="#8a6d12" stroke-width="3"/><circle cx="30" cy="30" r="21" fill="none" stroke="#f2d16b" stroke-width="1.500" stroke-dasharray="2 3"/>${side==='o'?'<path d="M30 16l4 6 7-3-3 8 6 5-8 1 1 9-7-5-7 5 1-9-8-1 6-5-3-8 7 3z" fill="#fff3c4" stroke="#8a6d12"/>':'<text x="30" y="40" text-anchor="middle" style="font:900 28px var(--display)" fill="#fff3c4" stroke="#8a6d12">1</text>'}</svg>`}
+// Konkurs rzutów karnych: bez stawek, pięć strzałów dziennie. Sześć pól bramki to przyciski; po strzale widać, gdzie rzucił się bramkarz
+function penView(back){
+  ensureTrain();const D=S.day,left=Math.max(0,PEN_MAX-(D.pen||0)),R=penRes,P=S.pen||{n:0,g:0,s5:0},ZN=['lewy górny róg','środek pod poprzeczkę','prawy górny róg','lewy dolny róg','środek po ziemi','prawy dolny róg'],KN=['w lewo','na środku','w prawo'];
+  const menu=`<section class="panel"><h2>Rzuty karne</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Zostało strzałów</span><b class="num">${left} z ${PEN_MAX}</b></div><div class="kv"><span>Gole dziś</span><b class="num">${D.penG||0}</b></div><div class="kv"><span>Zarobek dziś</span><b class="num">${fmt(D.penE||0)} €</b></div><div class="kv"><span>Nagroda za gola</span><b class="num">${fmt(penPrize())} €</b></div><div class="kv"><span>Wszystkie strzały</span><b class="num">${fmt(P.n)}</b></div><div class="kv"><span>Skuteczność</span><b class="num">${P.n?Math.round(P.g/P.n*100)+'%':'–'}</b></div><div class="kv"><span>Komplety 5 z 5</span><b class="num">${fmt(P.s5||0)}</b></div></div></div></section>`;
+  const out=R?`<div class="casres ${R.goal?'win':'loss'}"><b>${R.goal?'Gol! +'+fmt(R.e)+' €':R.miss?'Nad poprzeczką':'Bramkarz obronił'}</b><span class="note">strzał: ${ZN[R.z]} · bramkarz: ${KN[R.kc]}${R.card?' · komplet pięciu goli, losowanie karty':''}</span></div>`:'';
+  const body=`<section class="panel span"><h2>Konkurs rzutów karnych <span class="num">${left?left+' strzałów na dziś':'wróć jutro'}</span></h2><div class="in">
+  <p class="lead">Wybierz pole bramki i strzelaj. Bramkarz rzuca się w jedną z trzech stron. Za każdego gola dostajesz ${fmt(penPrize())} €, a za pięć goli z pięciu strzałów losowanie karty.</p>
+  <div class="pgoal" role="group" aria-label="Bramka">${ZN.map((n,z)=>`<button type="button" class="pz${R&&R.z===z?(R.goal?' hit':' no'):''}" data-act="pen" data-id="${z}" ${left?'':'disabled'} aria-label="Strzał: ${n}">${R&&R.z===z?'<i class="pball"></i>':''}</button>`).join('')}${R?`<i class="pkeep k${R.kc}" aria-hidden="true"></i>`:'<i class="pkeep k1" aria-hidden="true"></i>'}</div>
+  ${out}
+  <p class="note">Strzał po ziemi wpada, gdy bramkarz wybierze inną stronę. Strzał górą bramkarz broni tylko w połowie przypadków, ale co siódmy taki strzał leci nad poprzeczką. Konkurs jest darmowy i nie ma w nim stawek.</p>
+  <h3 class="sec">Ostatnie strzały</h3>${(S.penLog||[]).length?`<div class="tbl"><table class="t1 tt trt"><thead><tr><th>Kiedy</th><th>Strzał</th><th>Wynik</th></tr></thead><tbody>${S.penLog.map(x=>`<tr><td>${LGD.format(x.t)}, ${LGT.format(x.t)}</td><td>${ZN[x.z]||''}</td><td>${x.g?'<span class="tag on">gol</span>':x.m?'nad poprzeczką':'obroniony'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nie oddałeś jeszcze żadnego strzału.</p>'}
+  </div></section>`;
+  return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
+}
 function casView(back){
   ensureTrain();const D=S.day,left=CAS_MAX-(D.cas||0),R=casRes,mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),net=D.casNet||0,C=S.cas||{n:0,net:0,best:0};
   if(!(casStake>=mn))casStake=mn;if(casStake>casMax())casStake=casMax();
@@ -194,7 +209,7 @@ function workView(back){
   ensureTrain();const U=um(),e=energy(),D=S.day,open=JOBS.filter(j=>U>=j.req),next=JOBS.find(j=>U<j.req);if(!jobManual||jobSel<0||U<JOBS[jobSel].req){jobSel=bestJob();jobManual=false}
   const J=JOBS[jobSel],rate=jobRate(J),pay=evToday('pay'),pm=Math.round((prodMult()-1)*100);workN=Math.max(0,Math.min(e,Math.floor(workN)||0));if(!workN&&e)workN=e;
   const menu=`<section class="panel"><h2>Praca</h2><nav class="vmenu" aria-label="Praca"><button type="button" data-act="worktab" data-id="p" aria-pressed="${workTab!=='o'}"><span>Idź do pracy</span><small>${fmt(rate)} € za energię</small></button><button type="button" data-act="worktab" data-id="o" aria-pressed="${workTab==='o'}"><span>Oferty pracy</span><small>${open.length} z ${JOBS.length}</small></button></nav></section>
-  <section class="panel"><h2>Dziś</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Zarobione dziś</span><b class="num">${fmt(D.wk||0)} €</b></div><div class="kv"><span>Przepracowana energia</span><b class="num">${fmt(D.wkE||0)}</b></div><div class="kv"><span>Energia teraz</span><b class="num">${e} / ${enMax()}</b></div><div class="kv"><span>Produkcja</span><b class="num">${fmt(S.sk.produkcja)}</b></div><div class="kv"><span>Premia za Produkcję</span><b class="num">+${pm}%</b></div></div><div class="bar"><i style="width:${pm}%"></i></div><p class="note">Każdy punkt energii w pracy to +1 Produkcji. Premia rośnie coraz wolniej, najwyżej do +100%.</p></div></section>`;
+  <section class="panel"><h2>Dziś</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Zarobione dziś</span><b class="num">${fmt(D.wk||0)} €</b></div><div class="kv"><span>Przepracowana energia</span><b class="num">${fmt(D.wkE||0)}</b></div><div class="kv"><span>Energia teraz</span><b class="num">${e} / ${enMax()}</b></div><div class="kv"><span>Produkcja</span><b class="num">${fmt(S.sk.produkcja)}</b></div><div class="kv"><span>Premia za Produkcję</span><b class="num">+${pm}%</b></div></div><div class="bar"><i style="width:${pm}%"></i></div><p class="note">Każde 2 punkty energii w pracy to +1 Produkcji. Premia rośnie coraz wolniej, najwyżej do +100%.</p></div></section>`;
   let body;
   if(workTab==='o'){
     body=`<section class="panel span"><h2>Oferty pracy <span class="num">${open.length} z ${JOBS.length}</span></h2><div class="in">
@@ -211,7 +226,7 @@ function workView(back){
     ${e?'':'<p class="empty">Nie masz energii. Wróć, gdy się odnowi, albo odpocznij w domu.</p>'}
     <h3 class="sec">Następna oferta</h3>
     ${next?`<div class="rewg"><div class="kv"><span>Praca</span><b>${next.n}</b></div><div class="kv"><span>Stawka</span><b class="num">${fmt(jobRate(next))} € za energię</b></div><div class="kv"><span>Wymaga</span><b class="num">${fmt(next.req)} um</b></div><div class="kv"><span>Brakuje</span><b class="num">${fmt(next.req-U)} um</b></div></div><div class="bar"><i style="width:${Math.min(100,U/next.req*100)}%"></i></div>`:'<p class="note">Masz już najlepszą pracę w grze.</p>'}
-    <p class="note">Stawka zależy od pracy i od Produkcji. Lepsze prace odblokowują się razem z um z treningu, a Produkcję podnosi sama praca. Od Twojej stawki liczą się też inne kwoty w grze: kontrakt sponsora, nagrody za obecność, ceny losowań kart, stawki w kasynie i zarobek fabryki.</p></div></section>`;
+    <p class="note">Stawka zależy od pracy i od Produkcji. Lepsze prace odblokowują się razem z um z treningu, a Produkcję podnosi sama praca. Od Twojej stawki liczą się też inne kwoty w grze: kontrakt sponsora, nagrody za obecność, ceny losowań kart, nagrody w konkursie rzutów karnych i zarobek fabryki.</p></div></section>`;
   }
   return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
 }
@@ -402,7 +417,7 @@ function mgrView(){
 }
 function giftStrip(){const d=S.day.gift||[],dn=S.day.done||0;return `<div class="gifts">${GIFTS.map(g=>{const got=g.t<400?d.includes(g.t):!!S.day.bonus,rdy=!got&&dn>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span class="note">${g.n}</span>${got?'<span class="tag on">odebrane</span>':g.t>=400?`<span class="tag">${rdy?'wybierz niżej':'próg'}</span>`:`<button class="btn" data-act="gift" data-id="${g.t}" ${rdy?'':'disabled'}>Odbierz</button>`}</div>`}).join('')}</div>`}
 let starPg=-1,starTab='d';
-function starChance(st){return Math.max(.03,Math.min(.97,share(potential(),st.pot)))}
+function starChance(st){return starCh(st.pot)}
 function starsView(back){
   ensureTrain();const W=S.stars||{},per=10,pages=STARS_N/per,first=starNext(),left=Math.max(0,STARS_DAY-(S.day.sd||0)),P=potential(),e=energy(),won=starsWon(),L=S.starLast;
   const pg=Math.max(0,Math.min(pages-1,starPg<0?Math.floor(Math.min(first,STARS_N-1)/per):starPg)),ini=n=>n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
@@ -581,9 +596,9 @@ function vStatystyki(){
     ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
   <section class="panel"><h2>Umiejętności <span class="num">${fmt(um())}</span></h2><div class="in">
     <div class="skg">${Object.keys(SK).map(k=>{const b=bonus(k);return kv(SK[k],fmt(S.sk[k])+(b?' <span class="note">+'+fmt(b)+'</span>':''),w[k]?'key':'')}).join('')}</div>
-    <div class="trio"><div><span class="note">Potencjał</span><br><b class="num">${fmt(potential())}</b></div><div><span class="note">Talent</span><br><b class="num">${fmt(S.pot)} pkt</b></div><div><span class="note">Idealny rozwój</span><br><b class="num">${Math.round(devPct()*100)}%</b></div></div>
+    <div class="trio"><div><span class="note">Potencjał</span><br><b class="num">${fmt(potential())}</b></div><div><span class="note">Talent</span><br><b class="num">${fmt(S.pot)} pkt</b><br><span class="note">każdy trening ×${f2(potMult())}</span></div><div><span class="note">Idealny rozwój</span><br><b class="num">${Math.round(devPct()*100)}%</b></div></div>
     <div class="skg">${kv('Mnożnik treningu','×'+f2(potMult()))}${kv('Maks. energia',enMax())}${kv('Bonus ze sprzętu','+'+fmt(itemSum())+' um')}</div>
-    <p class="note">Na zielono umiejętności, które liczą się w meczu na Twojej pozycji. Każda decyduje o innym rodzaju akcji, więc zaniedbana będzie kosztować drużynę gole. Potencjał to Twoja siła na boisku, tak samo jak u każdego zawodnika w składzie: przy idealnym rozwoju wynosi dwukrotność um, a spada, gdy um są rozłożone źle pod pozycję. Idealny rozwój 100% oznacza um rozłożone dokładnie według wag zielonych umiejętności. Talent to osobna pula punktów, która przyspiesza trening.</p></div></section>
+    <p class="note">Talent to mnożnik całego rozwoju: im więcej punktów, tym więcej um daje każdy trening, ośrodek, trik, karta i zadanie (teraz ×${f2(potMult())}). Rośnie o 1 za każdy trening, a szybciej za ośrodek, mecze, pojedynki, prezenty i obóz talentów. Wartość rynkowa to 150 € za każdy punkt um i 400 € za każdy punkt talentu, teraz ${fmt(value())} €.</p><p class="note">Na zielono umiejętności, które liczą się w meczu na Twojej pozycji. Każda decyduje o innym rodzaju akcji, więc zaniedbana będzie kosztować drużynę gole. Potencjał to Twoja siła na boisku, tak samo jak u każdego zawodnika w składzie: przy idealnym rozwoju wynosi dwukrotność um, a spada, gdy um są rozłożone źle pod pozycję. Idealny rozwój 100% oznacza um rozłożone dokładnie według wag zielonych umiejętności. Talent to osobna pula punktów, która przyspiesza trening.</p></div></section>
   <section class="panel span"><h2>Sezon i kariera</h2><div class="in"><div class="skg">
     ${kv('Minut w sezonie',fmt((C?C.sm:0)*90))}${kv('Goli w sezonie',C?C.sg:0)}${kv('Asyst w sezonie',C?C.sa:0)}${kv('Minut w karierze',fmt(cs('m')*90))}${kv('Goli w karierze',cs('g'))}${kv('Asyst w karierze',cs('a'))}
     ${kv('Interwencji w sezonie',C?C.sok||0:0)}${kv('Puszczone gole w sezonie',C?C.sconc||0:0)}${kv('Mecze bez straty gola',cs('cs'))}${kv('Interwencji w karierze',cs('ok'))}${kv('Puszczone gole w karierze',cs('ga'))}${kv('Nota za ostatni mecz',S.lastNote?f1(S.lastNote):'brak')}</div>
@@ -598,7 +613,7 @@ function sponsorView(){
   <p class="lead">Podpisując kontrakt, grasz pod szyldem wybranego sponsora przez ${PSP_DAYS} dni. W zamian od razu dostajesz całą wartość kontraktu, którą możesz przeznaczyć na treningi. Sponsora zmienisz dopiero, gdy obecny kontrakt wygaśnie. Im więcej umiejętności, tym więcej firm chce podpisać z Tobą kontrakt.</p>
   <div class="spnow ${sp?'on':''}">${sp?`${spLogo(PSP[sp.i]||{n:sp.n,c:'#2f3a46'})}<div><span class="note">Twój sponsor</span><b>${esc(sp.n)}</b><span class="note">kontrakt za ${fmt(sp.val)} € · do ${day(sp.until)} · zostało ${d?pl(d,['dzień','dni','dni'])+' ':''}${h} godz.</span></div>`:`<div><span class="note">Twój sponsor</span><b>Brak</b>${S.psp?`<span class="note">ostatni kontrakt: ${esc(S.psp.n)}, wygasł ${day(S.psp.until)}</span>`:''}</div>`}</div>
   <h3 class="sec">Dostępni sponsorzy <span>masz ${fmt(U)} um z treningu</span></h3>
-  <div class="splist">${PSP.slice().reverse().map(o=>{const lock=U<o.req;return `<div class="sprow ${lock?'lock':''}">${spLogo(o)}<div class="grow"><b>${esc(o.n)}</b><span class="note">${lock?'podpisuje od '+fmt(o.req)+' um · brakuje '+fmt(o.req-U):'podpisuje od '+fmt(o.req)+' um'}</span></div><div class="sc"><span class="note">Wartość</span><b class="num">${fmt(pspVal(o.i))} €</b></div>${lock?'<span class="tag">Za mało um</span>':sp?`<span class="tag">${sp.i===o.i?'Twój sponsor':'Masz kontrakt'}</span>`:`<button class="btn" data-act="pspSign" data-id="${o.i}">Podpisz</button>`}</div>`}).join('')}</div>
+  <div class="splist">${PSP.slice().sort((a,b)=>b.req-a.req).map(o=>{const lock=U<o.req;return `<div class="sprow ${lock?'lock':''}">${spLogo(o)}<div class="grow"><b>${esc(o.n)}</b><span class="note">${lock?'podpisuje od '+fmt(o.req)+' um · brakuje '+fmt(o.req-U):'podpisuje od '+fmt(o.req)+' um'}</span></div><div class="sc"><span class="note">Wartość</span><b class="num">${fmt(pspVal(o.i))} €</b></div>${lock?'<span class="tag">Za mało um</span>':sp?`<span class="tag">${sp.i===o.i?'Twój sponsor':'Masz kontrakt'}</span>`:`<button class="btn" data-act="pspSign" data-id="${o.i}">Podpisz</button>`}</div>`}).join('')}</div>
   <p class="note">Wartość kontraktu rośnie razem z Twoimi zarobkami w najlepszej dostępnej pracy, więc te same firmy płacą więcej, gdy się rozwijasz. Kwota jest ustalana w chwili podpisania i wpływa od razu w całości. Kontraktu nie da się zerwać przed czasem.</p></div></section>`;
 }
 function vKariera(){
@@ -876,7 +891,7 @@ function cityStatus(id){
   if(id==='bank')return fmt(bankBal())+' € na lokacie';
   if(id==='fabryka'){const P=S.pt,f=P?P.list.filter(p=>!p.on).length:0;return (P&&P.cur?'szyje się łatka':f?'wolne łatki: '+f:'łatki do sprzętu')+' · '+fmt(fabStock())+' € do odbioru'}
   if(id==='pojedynek')return 'z graczami: '+Math.max(0,PVP_DAY-(S.day.pvp||0))+' z '+PVP_DAY+' · sparing: '+Math.max(0,DUELS-(S.day.duels||0))+' z '+DUELS;
-  if(id==='kasyno')return (CAS_MAX-(S.day.cas||0))+' gier na dziś';
+  if(id==='karne')return Math.max(0,PEN_MAX-(S.day.pen||0))+' strzałów na dziś';
   if(id==='karty')return 'masz: '+cardCount()+(S.draws?' · '+pl(S.draws,LOS):'');
   return '';
 }
@@ -895,11 +910,11 @@ function vMiasto(){
     <div class="kvs"><div class="kv"><span>Obecnie masz w banku</span><b class="num">${fmt(b)} €</b></div><div class="kv"><span>Obecnie zarabiasz</span><b class="num">${b&&!d?'odsetki wstrzymane':fmt(d)+' € dziennie'}</b></div><div class="kv"><span>Z tego odsetki</span><b class="num">${fmt(b-S.bank.amt)} €</b></div></div>
     <form class="form" id="bankform"><label class="field">Chcę zdeponować (€)<input id="f-bank" type="number" min="1" step="1" inputmode="numeric" placeholder="np. 5000"></label><button class="btn" type="submit">Załóż lokatę</button><button class="btn ghost" type="button" data-act="bankAll">Wpłać wszystko</button></form>
     <form class="form" id="boutform"><label class="field">Chcę wycofać (€)<input id="f-bout" type="number" min="1" step="1" inputmode="numeric" placeholder="${b?'do '+fmt(b):'lokata jest pusta'}"></label><button class="btn" type="submit" ${b?'':'disabled'}>Wyjmij pieniądze</button><button class="btn ghost" type="button" data-act="bankOut" ${b?'':'disabled'}>Wypłać wszystko</button></form>
-    <p class="note">Odsetki naliczają się najwyżej przez ${BANK_DAYS} dni od ostatniej wpłaty lub wypłaty. Każda operacja dolicza narosłe odsetki do lokaty i liczy ${BANK_DAYS} dni od nowa, więc wystarczy zajrzeć do banku raz w tygodniu.</p></div></section></div>`;
+    <p class="note">Lokata mieści najwyżej ${fmt(bankMax())} €. Limit rośnie razem z Twoją stawką w pracy.</p><p class="note">Odsetki naliczają się najwyżej przez ${BANK_DAYS} dni od ostatniej wpłaty lub wypłaty. Każda operacja dolicza narosłe odsetki do lokaty i liczy ${BANK_DAYS} dni od nowa, więc wystarczy zajrzeć do banku raz w tygodniu.</p></div></section></div>`;
   }
   if(cityTab==='fabryka')return fabView(back);
   if(cityTab==='pojedynek')return pvpView(back);
-  if(cityTab==='kasyno')return casView(back);
+  if(cityTab==='karne'||cityTab==='kasyno')return penView(back);
   if(cityTab==='karty'){
     const sel=CARDS.find(c=>c.id===cardSel)||CARDS[0],n=S.cards[sel.id]||0,co=COLS[sel.col];
     const szt=pl(n,['sztuka','sztuki','sztuk']),dr=S.draws||0;
@@ -1861,7 +1876,7 @@ function render(){
   $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
 }
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
-function route(){askLeave=askReset=false;cityTab=null;casRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
+function route(){askLeave=askReset=false;cityTab=null;casRes=null;penRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
 // ===== Konto gracza i połączenie z serwerem =====
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
@@ -1900,7 +1915,7 @@ function applyState(r,quiet){
   if(r.data&&r.data.found){const f=r.data.found;if(POS[f.pos]){if(!TOP)TOP={rows:[]};f.avl=1;const o=TOP.rows.find(x=>x.n===f.n);if(o)Object.assign(o,f);else TOP.rows.push(f);topSel=f.n;if(tab!=='toplisty')goTab('toplisty')}}
   if(r.data&&r.data.mail){PID=+r.data.pid||PID;MAIL=r.data.mail;ME=r.data.me||null;SQUAD=r.data.squad||[];REPORTS=r.data.reports||null;mailAt=Date.now()}
   if(fx.ld)lastDraw=fx.ld.map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
-  if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;
+  if(fx.cardSel)cardSel=fx.cardSel;if(fx.casRes)casRes=fx.casRes;if(fx.penRes)penRes=fx.penRes;
   if(fx.kLast){kLast=fx.kLast.map(x=>({c:KCARDS.find(c=>c.no===x.c),isNew:!!x.n})).filter(x=>x.c);kSel=fx.kSel}
   ensureTrain();ensureClub();
   if(quiet)syncWait=due()?Math.min(30000,syncWait*2):2500;else syncWait=2500;
@@ -2056,7 +2071,7 @@ const REMOTE={train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>['tx',id],fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
   match:()=>['match'],mskip:()=>['mskip'],xisave:()=>{const q=xiPick;xiPick=null;lgAt=Date.now()-280000;return q&&q.length?['lineup',q.slice(0,11)]:['lineup',null]},xiauto:()=>{xiPick=null;lgAt=Date.now()-280000;return ['lineup',null]},cup:()=>['cup'],eu:()=>['eu'],stars:id=>['stars',+id],typ:id=>{const q=id.split(':');return ['typ',+q[0],+q[1],q[2]]},
-  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],lgJoin:id=>['lgJoin',+id],clubname:id=>{clubGo=true;return ['api','clubfind',{name:id,lg:lgSel}]},kooffer:id=>{const el=[...document.querySelectorAll('[data-ko]')].find(x=>x.dataset.ko===id);mailTry=0;mailAt=0;return ['api','offer',{name:id,club:Math.floor(+(el&&el.value)||0),lg:lgSel}]},lgapi:id=>{const q=id.split('|');mailTry=0;mailAt=0;return ['api',q[0],{club:+q[1]||0,name:q[2]||'',lg:lgSel}]},pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],car:id=>['car',+id],plane:id=>['plane',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
+  wear:id=>['wear',id],unwear:id=>['unwear',id],buy:id=>['buy',id,shopSk()],ptSew:id=>['ptSew',+id],pvp:id=>['pvp',id],pen:id=>['pen',+id],lgJoin:id=>['lgJoin',+id],clubname:id=>{clubGo=true;return ['api','clubfind',{name:id,lg:lgSel}]},kooffer:id=>{const el=[...document.querySelectorAll('[data-ko]')].find(x=>x.dataset.ko===id);mailTry=0;mailAt=0;return ['api','offer',{name:id,club:Math.floor(+(el&&el.value)||0),lg:lgSel}]},lgapi:id=>{const q=id.split('|');mailTry=0;mailAt=0;return ['api',q[0],{club:+q[1]||0,name:q[2]||'',lg:lgSel}]},pvpClaim:()=>['pvpClaim'],pspSign:id=>['pspSign',+id],ptOff:id=>['ptOff',+id],ptOn:id=>{const el=$('#f-pt-'+id);return el&&el.value?['ptOn',+id,el.value]:null},buyNici:()=>['buyNici'],house:id=>['house',+id],car:id=>['car',+id],plane:id=>['plane',+id],rest:()=>['rest'],workAll:()=>['workAll',jobNow()],camp:()=>['camp'],
   signSp:id=>['signSp',+id],stUp:()=>['stUp'],zgTrain:()=>['zgTrain'],squad:()=>['squad'],bld:id=>['bld',id],hue:id=>['hue',+id],fboost:()=>['fboost'],ccamp:()=>['ccamp'],spt:id=>['spt',id],
   tcbuy:id=>['tcbuy',id],tcon:id=>['tcon',id],kdraw:id=>['kdraw',+id],kbuy:id=>['kbuy',+id],ksx:id=>['ksx',id],
   gift:id=>['gift',+id],stard:id=>['stard',+id],quest:id=>['quest',id],login:()=>['login'],star:id=>['star',id,($('#f-stark')||{}).value||''],wk:id=>['wk',+id,($('#f-wk')||{}).value||''],

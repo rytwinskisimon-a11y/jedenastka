@@ -2,9 +2,9 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=29;
+const CORE_V=30;
 const EN_MS=90000;
-let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,trPick=[],kLast=[],kSel=1;
+let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
 let clockFix=0,clockAt=null;
 function now(){return clockAt!=null?clockAt:Date.now()+clockFix}
@@ -404,7 +404,7 @@ const BUY_MAX=5,CARD={um:.5,pot:1,en:30,eur:50,los:.6,one:{um:.25,en:10,eur:20},
 function wage(){return jobRate(JOBS[bestJob()])}
 // Sponsor zawodnika: kontrakt na 7 dni, cała kwota od razu. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
 // Kwota to równowartość określonej liczby energii przepracowanej w najlepszej dostępnej pracy, więc rośnie razem z graczem.
-const PSP=[['Warzywniak Burak',250,200,'#8a2346'],['Myjnia Bąbel',2000,240,'#2a7fb8'],['Meble Sęk',10000,280,'#8a5a2b'],['Radio Trybuna',50000,330,'#c7462e'],['Napoje Źródło',200000,380,'#1f8a70'],['Bank Skarbonka',1000000,430,'#b8860b'],['Linie Bocian',3000000,480,'#3d4fb8']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3]})),PSP_DAYS=7;
+const PSP=[['Warzywniak Burak',250,200,'#8a2346'],['Myjnia Bąbel',2000,240,'#2a7fb8'],['Meble Sęk',10000,280,'#8a5a2b'],['Radio Trybuna',50000,330,'#c7462e'],['Napoje Źródło',200000,380,'#1f8a70'],['Bank Skarbonka',1000000,430,'#b8860b'],['Linie Bocian',3000000,480,'#3d4fb8'],['Piekarnia Kłos',800,215,'#b07a2a'],['Wulkanizacja Bieżnik',5000,260,'#4a4f57'],['Drukarnia Czcionka',25000,305,'#6b3fa0'],['Mleczarnia Łaciata',100000,355,'#2f6fb0'],['Hurtownia Paleta',500000,405,'#a0522d'],['Telefonia Zasięg',2000000,455,'#0f7d8c']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3]})),PSP_DAYS=7;
 function pspVal(i){return Math.round(PSP[i].k*wage()/100)*100}
 function pspOn(){return S.psp&&now()<S.psp.until?S.psp:null}
 function pspSign(i){
@@ -512,6 +512,18 @@ function casEnd(g,x,m,o){const d=Math.round(x*m)-x,C=S.cas||(S.cas={n:0,net:0,be
 function spin(){if(!casBet||(casBet[0]!=='n'&&!BETN[casBet]))return toast('Najpierw wybierz pole na stole.');const x=casStakeOk();if(!x)return;const n=Math.floor(Math.random()*37);casEnd('r',x,rWin(casBet,n),{n,bet:casBet})}
 function dice(){const x=casStakeOk();if(!x)return;const r=()=>1+Math.floor(Math.random()*6),a=[r(),r()],b=[r(),r()],sa=a[0]+a[1],sb=b[0]+b[1];casEnd('d',x,sa>sb?CAS_PAY:sa===sb?1:0,{a,b})}
 function coin(side){const x=casStakeOk();if(!x)return;const res=Math.random()<.5?'o':'r';casEnd('c',x,res===side?CAS_PAY:0,{res,side})}
+const PEN_MAX=5;
+function penPrize(){return Math.round(4*wage()/10)*10}
+// Pola bramki: 0-2 góra (lewy, środek, prawy), 3-5 dół. Bramkarz rzuca się w jedną z trzech stron; górny strzał trudniej obronić, ale może polecieć nad poprzeczką
+function penShot(z){
+  ensureTrain();if((S.day.pen||0)>=PEN_MAX)return toast('Na dziś koniec strzałów. Wróć jutro.');
+  const col=z%3,top=z<3,kc=Math.floor(Math.random()*3),miss=top&&Math.random()<.15,saved=!miss&&kc===col&&(!top||Math.random()<.5),goal=!miss&&!saved,P=S.pen||(S.pen={n:0,g:0,s5:0});
+  S.day.pen=(S.day.pen||0)+1;P.n++;let e=0,card=0;
+  if(goal){P.g++;S.day.penG=(S.day.penG||0)+1;e=penPrize();S.eur+=e;S.day.penE=(S.day.penE||0)+e}
+  if(S.day.pen===PEN_MAX&&(S.day.penG||0)===PEN_MAX){addDraw(1);card=1;P.s5++}
+  penRes={z,kc,goal:goal?1:0,miss:miss?1:0,e,card};(S.penLog=S.penLog||[]).unshift({z,g:goal?1:0,m:miss?1:0,t:now()});if(S.penLog.length>10)S.penLog.length=10;
+  toast(goal?'Gol! +'+fmt(e)+' €'+(card?'. Komplet pięciu goli: losowanie karty':''):miss?'Nad poprzeczką.':'Bramkarz obronił.');
+}
 function posCost(){return Math.round((2000+um()*2)/100)*100}
 function changePos(pos){
   ensureTrain();if(!POS[pos]||pos===S.pos)return toast('Wybierz inną pozycję.');if(S.match&&!S.match.done)return toast('Nie możesz zmienić pozycji w trakcie meczu.');
@@ -686,7 +698,7 @@ function tcBuy(id){ensureTrain();const c=TCARDS.find(x=>x.id===id);if(!c)return;
 function tcToggle(id){const c=TCARDS.find(x=>x.id===id);if(!c)return;if(S.tcOn===id){S.tcOn=null;return toast(c.n+': karta odłożona')}if(tcN(id)<1)return toast('Nie masz tej karty.');S.tcOn=id;toast(c.n+': zagra w najbliższym meczu')}
 function useTc(){const id=S.tcOn;S.tcOn=null;if(id&&tcN(id)>0){S.tc[id]--;return id}return null}
 // Budynki klubowe. Każdy ma 10 poziomów, a koszt liczy się w stawkach z najlepszej pracy, więc rośnie razem z graczem.
-const BLD={a:{n:'Ośrodek treningowy',d:'+2% siły drużyny za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'+3% do potencjału zawodników komputera za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:2},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
+const BLD={a:{n:'Ośrodek treningowy',d:'+2% siły drużyny za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'+3% do potencjału zawodników AI za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:2},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
 function bld(k){return (S&&S.club&&S.club.bld&&S.club.bld[k])||0}
 function bldCost(k){return Math.round(40*(bld(k)+1)*(bld(k)+1)*BLD[k].k*wage()/100)*100}
 function bldUp(k){buildStart(k)}
@@ -984,7 +996,7 @@ function profData(ci,i){
   let tot=0;for(const k in SK){if(k!=='produkcja'){sk[k]=w[k]?.8+r()*.4:k==='kondycja'?.5+r()*.4:.05+r()*.2;tot+=sk[k]}}
   const pot=Math.max(1,Math.round(p.r)),u0=pot/(2*(.72+r()*.26));for(const k in sk)sk[k]=Math.max(1,Math.round(sk[k]/tot*u0));
   const um=Object.values(sk).reduce((a,b)=>a+b,0);
-  return {p,club:c.n,ci,sk,um,pot,age:18+Math.floor(r()*16),nat:r()<.7?'PL':keys[Math.floor(r()*keys.length)],val:Math.round((um*150+pot*400)/100)*100,goals:(S.lg.sc||{})[ci+':'+p.n]||0,sp:(o=>o&&r()<.75?o.i:-1)(PSP.filter(o=>um>=o.req).pop())};
+  return {p,club:c.n,ci,sk,um,pot,age:18+Math.floor(r()*16),nat:r()<.7?'PL':keys[Math.floor(r()*keys.length)],val:Math.round((um*150+pot*400)/100)*100,goals:(S.lg.sc||{})[ci+':'+p.n]||0,sp:(o=>o&&r()<.75?o.i:-1)(PSP.filter(o=>um>=o.req).sort((a,b)=>a.req-b.req).pop())};
 }
 const CUP=[{n:'1/8 finału',club:'Wicher Zarzecze',f:.7},{n:'Ćwierćfinał',club:'Metalik Brzeźno',f:1},{n:'Półfinał',club:'Korona Dąbrówka',f:1.5},{n:'Finał',club:'Olimp Stołeczny',f:2.2}],SPAR_MAX=1;
 function lgAvg(){const t=S.lg.t;let s=0;for(let i=1;i<t.length;i++)s+=t[i].s;return s/(t.length-1)}
@@ -1157,9 +1169,10 @@ const ACT={
   trade:{v:a=>isInt(a[0],0,9),f:a=>trade(a[0])},
   exchange:{v:a=>byId(SETS,a[0]),f:a=>exchange(a[0])},
   cx:{v:a=>byId(CARDS,a[0])&&(a[1]==='eur'||a[1]==='en'||skT(a[1])),f:a=>exchangeOne(a[0],a[1])},
-  spin:{v:a=>typeof a[0]==='string'&&(own(BETN,a[0])||/^n([0-9]|[12][0-9]|3[0-6])$/.test(a[0]))&&isNum(a[1]),f:a=>{casBet=a[0];casStake=a[1];spin()}},
-  dice:{v:a=>isNum(a[0]),f:a=>{casStake=a[0];dice()}},
-  coin:{v:a=>(a[0]==='o'||a[0]==='r')&&isNum(a[1]),f:a=>{casStake=a[1];coin(a[0])}},
+  spin:{v:a=>typeof a[0]==='string'&&(own(BETN,a[0])||/^n([0-9]|[12][0-9]|3[0-6])$/.test(a[0]))&&isNum(a[1]),f:a=>toast('Kasyno jest zamknięte. W Mieście czeka Konkurs rzutów karnych.')},
+  dice:{v:a=>isNum(a[0]),f:a=>toast('Kasyno jest zamknięte. W Mieście czeka Konkurs rzutów karnych.')},
+  coin:{v:a=>(a[0]==='o'||a[0]==='r')&&isNum(a[1]),f:a=>toast('Kasyno jest zamknięte. W Mieście czeka Konkurs rzutów karnych.')},
+  pen:{v:a=>isInt(a[0],0,5),f:a=>penShot(a[0])},
   tcbuy:{v:a=>byId(TCARDS,a[0]),f:a=>tcBuy(a[0])},
   tcon:{v:a=>byId(TCARDS,a[0]),f:a=>tcToggle(a[0])},
   mspd:{f:()=>toast('Każdy mecz trwa 15 minut.')},
@@ -1221,7 +1234,7 @@ function sane(){
 // Jedno żądanie gracza. state to zapis z bazy (albo null, gdy gracz nie ma jeszcze piłkarza), t to czas serwera.
 // Zwraca nowy zapis do bazy (state), wersję dla przeglądarki (view), komunikaty i informację, czy trzeba zapisać.
 function serve(state,act,args,t){
-  clockAt=t;OUT.toasts=[];OUT.nav=null;cardSel=null;casRes=null;kLast=null;kSel=null;lastDraw=[];
+  clockAt=t;OUT.toasts=[];OUT.nav=null;cardSel=null;casRes=null;penRes=null;kLast=null;kSel=null;lastDraw=[];
   const fail=m=>({ok:false,err:m});
   if(typeof act!=='string'||!Array.isArray(args)||args.length>4)return fail('Nieprawidłowe żądanie.');
   if(act==='create'){
@@ -1244,7 +1257,7 @@ function serve(state,act,args,t){
     if(A.ld)S.ld=lastDraw.slice(-25).map(x=>({c:x.c.id,n:x.isNew?1:0}));
   }
   if(!sane())return fail('Akcja dała nieprawidłowy stan gry i została cofnięta.');
-  const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
+  const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(penRes)fx.penRes=penRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
   if(act==='draw'||act==='reroll')fx.ld=S.ld||[];
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:OUT.nav,fx,changed:!!ch};
 }
