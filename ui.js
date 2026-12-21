@@ -1929,7 +1929,7 @@ function render(){
   $('#view').innerHTML=VIEWS[tab]();tidyNotes();drawSky();tick();
 }
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
-function route(){askLeave=askReset=false;cityTab=null;casRes=null;penRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
+function route(){if(!S){if(pubOn&&!recovering){const o=pubTab;pubFromHash(true);if(pubTab!==o){renderAuth();scrollTo(0,0)}}return}askLeave=askReset=false;cityTab=null;casRes=null;penRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);tab=VIEWS[h]?h:ALIAS[h]||'statystyki';sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
 // ===== Konto gracza i połączenie z serwerem =====
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game',HOME=location.origin+location.pathname;
@@ -2027,7 +2027,7 @@ function authErr(e){
   if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
   return 'Nie udało się. Spróbuj ponownie.';
 }
-function showAuth(msg){S=null;MAIL=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;renderAuth()}
+function showAuth(msg){S=null;MAIL=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 const PUB_URL=SB_URL+'/functions/v1/public',PUB_MIN=20,VER='0.71';
@@ -2066,7 +2066,10 @@ function pwScore(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-ząć�
 function pwMeter(){const m=$('#pwm'),p=$('#f-pass');if(!m||!p)return;const s=pwScore(p.value),L=['za krótkie','słabe','średnie','dobre','mocne','bardzo mocne'];m.dataset.s=s;m.firstElementChild.style.width=(p.value?Math.max(8,s*20):0)+'%';const n=$('#pwn');if(n)n.textContent=p.value?'Siła hasła: '+L[s]+'. Wymagane co najmniej 8 znaków.':'Co najmniej 8 znaków. Dłuższe hasło z cyfrą i znakiem specjalnym jest mocniejsze.'}
 function galHtml(){if(galI<0)return '';const g=GAL[galI];return `<div class="gal" role="dialog" aria-modal="true" aria-label="Zrzuty z gry"><button class="galx" type="button" data-gal="x" aria-label="Zamknij">×</button><button class="galn" type="button" data-gal="-1" aria-label="Poprzedni">‹</button><figure><img src="img/gra/${g[0]}.webp" alt="${g[1]}" width="1440" height="900"><figcaption><b>${g[1]}</b><span>${galI+1} z ${GAL.length}</span></figcaption></figure><button class="galn" type="button" data-gal="1" aria-label="Następny">›</button></div>`}
 function galGo(k){if(k==='x')galI=-1;else if(k==='open')galI=0;else if(k[0]==='o')galI=+k.slice(1)||0;else galI=(galI+ +k+GAL.length)%GAL.length;let g=$('#galbox');if(!g){g=document.createElement('div');g.id='galbox';document.body.appendChild(g)}g.innerHTML=galHtml()}
-function pubGo(id){const m=$('#f-mail');if(m)authMail=m.value.trim();pubTab=id;authMsg='';renderAuth();scrollTo(0,0)}
+// Strony publiczne mają własne adresy (na przykład #regulamin), żeby dało się podać bezpośredni link
+const PUBHASH={reg:'regulamin',priv:'prywatnosc',o:'o-grze',guide:'poradnik',news:'aktualnosci',rank:'ranking-graczy'};
+function pubFromHash(reset){const h=location.hash.slice(1),id=Object.keys(PUBHASH).find(k=>PUBHASH[k]===h);if(id)pubTab=id;else if(reset&&!/[=&]/.test(h))pubTab='home'}
+function pubGo(id){const m=$('#f-mail');if(m)authMail=m.value.trim();pubTab=id;authMsg='';try{history.replaceState(null,'',PUBHASH[id]?'#'+PUBHASH[id]:location.pathname+location.search)}catch(e){}renderAuth();scrollTo(0,0)}
 function authPanel(){
   const t=authTab,mail=`<label class="field fmail">E-mail<input id="f-mail" type="email" autocomplete="username" required maxlength="120" value="${esc(authMail)}"></label>`,pass=(l,ac)=>`<label class="field fpass">${l}<span class="pwrap"><input id="f-pass" type="password" autocomplete="${ac}" minlength="${ac==='new-password'?8:1}" maxlength="72" required><button type="button" class="eye" data-eye aria-label="Pokaż hasło" aria-pressed="false">${PI.eye}</button></span></label>`,meter='<div class="pwm" id="pwm" data-s="0"><i></i></div><p class="note" id="pwn">Co najmniej 8 znaków. Dłuższe hasło z cyfrą i znakiem specjalnym jest mocniejsze.</p>';
   const msg=authMsg?`<p class="amsg" role="alert">${esc(authMsg)}</p>`:'',tabs=`<div class="seg" role="group" aria-label="Konto"><button class="btn ghost" type="button" data-auth="in" aria-pressed="${t==='in'}">Logowanie</button><button class="btn ghost" type="button" data-auth="up" aria-pressed="${t==='up'}">Rejestracja</button></div>`,srv='<p class="srv" id="pub-srv"></p>';
