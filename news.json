@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Wynik meczu z golami, kartkami i zmianami, uporządkowane menu klubu",
+  "x": "Pod nazwą każdej drużyny w meczu widać jej siłę oraz na bieżąco gole z asystami, kartki i zmiany. Nazwiska w relacji są pogrubione. Menu klubu ma cztery krótkie grupy zamiast jednej długiej listy. Na profilu każdego klubu jest pasek z siłą drużyny, a przy zawodnikach wystarczą um i potencjał. Siła drużyny liczy się tylko z pierwszej jedenastki. Klub na profilu zawodnika można kliknąć."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Kadra 18, mecze na żywo w jednym miejscu, relacja z napięciem",
   "x": "Każdy klub ma od razu 18 zawodników: jedenastkę i 7 rezerwowych. Gracz, który dołącza, zastępuje najsłabszego zawodnika komputera ze swojej formacji, a płatne powiększanie kadry zniknęło. Nowa zakładka Na żywo pokazuje wszystkie trwające mecze ligi, pucharu i sparingi; każdy można oglądać. Relacja odsłania akcję etapami, więc do końca nie wiadomo, czy padnie gol. W panelu klubu są trzy najbliższe mecze z klikalnym rywalem."
  },
