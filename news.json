@@ -2,6 +2,12 @@
  {
   "d": "21.12.2026",
   "k": "new",
+  "t": "Konto pod kontrolą gracza, mocniejsze zabezpieczenia, pełniejszy regulamin",
+  "x": "W zakładce Statystyki jest panel „Konto i dane”: pobierzesz tam kopię wszystkich swoich danych i samodzielnie usuniesz konto. Przy logowaniu i rejestracji działa weryfikacja „nie jestem botem”, nowe hasła muszą mieć co najmniej 8 znaków, a strona ładuje kod tylko z zaufanych adresów. Wpisy na czacie znikają po 30 dniach, wiadomości prywatne po 180. W wiadomościach prywatnych, tak jak na czacie, nie działają linki. Regulamin dostał wymagania techniczne, reklamacje, zasady kar i prawa autorskie, a polityka prywatności mówi dokładnie, co jest widoczne publicznie i jak długo trzymamy dane. Przy rejestracji są dwie osobne zgody."
+ },
+ {
+  "d": "21.12.2026",
+  "k": "new",
   "t": "Zaproszenia na sparing, kluby AI rozwijają się codziennie, finanse w profilu klubu",
   "x": "Sparing nic nie kosztuje. Z klubem AI grasz od razu, a klub prowadzony przez gracza trzeba zaprosić: właściciel przyjmuje albo odrzuca zaproszenie w zakładce Klub, Sparingi, po przyjęciu mecz zaczyna się od razu i obaj prowadzą swoje drużyny. Bilety na sparing są tańsze: gospodarz dostaje ćwierć wpływów z meczu ligowego, gość dziesiątą część swoich. Kluby AI nie kopiują już siły właściciela: rozwijają się każdego dnia w tempie przeciętnie aktywnego gracza o tym samym stażu. Kto rozwija zawodnika i klub szybciej, wyprzedza kolejne kluby w tabeli, kto wolniej, spada. Profil każdego klubu pokazuje kibiców, dochód z ostatniego meczu i sponsora. Serwer ma limit zapytań na konto."
  },
