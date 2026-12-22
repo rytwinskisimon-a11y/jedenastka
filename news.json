@@ -2,6 +2,12 @@
  {
   "d": "22.12.2026",
   "k": "new",
+  "t": "Rozwój drużyny: trening kadry i nowy poziom ligi",
+  "x": "W klubie jest nowa zakładka „Rozwój drużyny”. Pokazuje, jaką część Twojego potencjału mają zawodnicy komputera w Twojej drużynie i co ją podnosi: ogranie w meczach (nowość: zawodnicy komputera rozwijają się sami po wygranych i remisach, do 10%), trening kadry (nowość, 10 poziomów po 1,5%, z budżetu klubu, raz na 20 godzin), Ośrodek treningowy, Akademia młodzieży i obóz szkoleniowy. Właściciel klubu dostaje też krótki samouczek. Zmienił się poziom ligi: najmocniejsze kluby komputera gonią teraz najlepszego gracza w lidze, a najsłabsze zostają przy nowych graczach. Klubów się już nie zakłada: od 100 um przejmujesz klub bez właściciela, za darmo, i od razu nim kierujesz. Każdy gracz prowadzi jeden własny klub, a do klubów innych graczy nie da się już dołączać."
+ },
+ {
+  "d": "22.12.2026",
+  "k": "new",
   "t": "Kluby bez właściciela rozwijają się każdy po swojemu",
   "x": "Kluby prowadzone przez komputer nie są już równą drabinką. Każdy ma swój rozwój w sezonie (jedne rosną, inne słabną, do 7% na sezon) i formę dnia (do 3% w górę albo w dół na kolejkę), więc tabela siły zmienia się z kolejki na kolejkę. Ich ogólny poziom nadal rośnie razem z klubami graczy w lidze."
  },

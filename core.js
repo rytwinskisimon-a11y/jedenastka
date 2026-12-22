@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=45;
+const CORE_V=46;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -249,7 +249,27 @@ function ensureClub(){
 }
 function clubLog(k,m){const L=S.club.log;L.unshift({t:now(),k,m});if(L.length>40)L.length=40}
 function zoneK(){return S.lg.t.length>=16?3:2}
-function aiShare(){const K=S.club;return .30+.012*bld('a')+.012*bld('d')+Math.max(0,Math.min(.06,((K.q||220)/220-1)*.1))}
+// Zawodnicy komputera w drużynie gracza mają część potencjału właściciela. Składa się na nią: stała podstawa 30%,
+// Ośrodek treningowy i Akademia młodzieży (po 1,2% za poziom), poziom kadry (do 6%, rośnie z obozów i kart klubowych)
+// trening kadry (1,5% za poziom, 10 poziomów, płatny z budżetu klubu, najwyżej raz na 20 godzin)
+// oraz ogranie w meczach (do 10%, rośnie samo po wygranych i remisach).
+const SQT_MAX=10,SQT_STEP=.015,SQT_CD=20*36e5;
+// Ogranie kadry: zawodnicy komputera rozwijają się też sami, przez mecze o stawkę. Wygrana daje 3 punkty ogrania, remis 1.
+// Każdy punkt to +0,04% potencjału właściciela, najwyżej 10% (250 punktów, czyli około 6 tygodni samych wygranych).
+const SQX_WIN=3,SQX_DRAW=1,SQX_MAX=250,SQX_STEP=.0004;
+function sqx(){return Math.max(0,Math.min(SQX_MAX,Math.floor((S.club&&+S.club.xp)||0)))}
+function sqt(){return Math.max(0,Math.min(SQT_MAX,Math.floor((S.club&&+S.club.sqt)||0)))}
+function sqtCost(){const l=sqt();return Math.round(30*(l+1)*(l+1)*wage()/100)*100}
+function sqtWait(){return Math.max(0,((S.club&&+S.club.sqtAt)||0)+SQT_CD-now())}
+function sqtUp(){
+  ensureClub();const K=S.club;if(sqt()>=SQT_MAX)return toast('Kadra jest już wyszkolona na najwyższym poziomie.');
+  if(sqtWait()>0)return toast('Zawodnicy odpoczywają po ostatnim treningu kadry. Następny za '+wkDur(sqtWait())+'.');
+  const c=sqtCost();if(K.budget<c)return toast('Trening kadry kosztuje '+fmt(c)+' € z budżetu klubu.');
+  K.budget-=c;K.sqt=sqt()+1;K.sqtAt=now();clubLog('info','Trening kadry: poziom '+K.sqt+'. Zawodnicy komputera mają teraz '+Math.round(aiShare()*1000)/10+'% potencjału właściciela.');
+  toast('Trening kadry: poziom '+K.sqt+' z '+SQT_MAX+'. Zawodnicy komputera mocniejsi o '+(SQT_STEP*100).toLocaleString('pl-PL')+'% Twojego potencjału.');
+}
+function aiParts(){const K=S.club;return {base:.30,a:.012*bld('a'),d:.012*bld('d'),q:Math.max(0,Math.min(.06,((K.q||220)/220-1)*.1)),t:SQT_STEP*sqt(),x:SQX_STEP*sqx()}}
+function aiShare(){const p=aiParts();return p.base+p.a+p.d+p.q+p.t+p.x}
 function aiQ(){const K=S.club;return Math.max((K.q||220)*(1+.03*bld('d')),potential()*aiShare())}
 function strength(){return (4*potential()+10*aiQ())/14}
 const PU=10;
@@ -941,7 +961,7 @@ function inboxApply(rows){
         const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=shopInc();let mat=win?12:draw?5:2;
         if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);mat+=Math.max(0,Math.min(500,Math.round(+K.sponsor.mat||0)));if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
         const up=1+.25*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);matAdd(matMix(mat));K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
-        K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(1)}club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+'.'}}
+        const xg=win?SQX_WIN:draw?SQX_DRAW:0;K.xp=Math.min(SQX_MAX,sqx()+xg);K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(1)}club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+(xg?', ogranie kadry +'+xg:'')+'.'}}
     // sparing: bilety są tańsze niż na meczu o stawkę. Gospodarz dostaje ćwierć zwykłych wpływów z biletów, gość dziesiątą część swoich
     if(d.sp&&S.club&&!d.st){ensureClub();const tk=Math.round(homeInc()*(+d.sp===1?.25:.1)/10)*10;if(tk>0){S.club.budget+=tk;club+=' Bilety ze sparingu: budżet klubu +'+fmt(tk)+' €.'}}
     if(typeof d.tc==='string'){const c=TCARDS.find(x=>x.id===d.tc);if(c){if(tcN(c.id)>0)S.tc[c.id]--;if(S.tcOn===c.id)S.tcOn=null;club+=' Zagrana karta taktyczna: '+c.n+'.'}}
@@ -1287,6 +1307,7 @@ const ACT={
   hue:{c:1,v:a=>HUES.includes(a[0]),f:a=>{S.club.hue=a[0]}},
   fboost:{c:1,f:()=>formBoost()},
   ccamp:{c:1,f:()=>clubCamp()},
+  sqtUp:{c:1,f:()=>sqtUp()},
   spt:{c:1,v:a=>byId(SPT,a[0]),f:a=>sptClaim(a[0])},
   ren:{c:1,v:a=>cleanName(a[0],3)!==null,f:a=>clubRename(cleanName(a[0],3))},
   leave:{c:1,f:()=>leave()}
