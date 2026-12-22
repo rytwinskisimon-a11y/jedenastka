@@ -2,6 +2,12 @@
  {
   "d": "22.12.2026",
   "k": "new",
+  "t": "Kluby bez właściciela rozwijają się każdy po swojemu",
+  "x": "Kluby prowadzone przez komputer nie są już równą drabinką. Każdy ma swój rozwój w sezonie (jedne rosną, inne słabną, do 7% na sezon) i formę dnia (do 3% w górę albo w dół na kolejkę), więc tabela siły zmienia się z kolejki na kolejkę. Ich ogólny poziom nadal rośnie razem z klubami graczy w lidze."
+ },
+ {
+  "d": "22.12.2026",
+  "k": "new",
   "t": "Karty: cztery rzadkości, gwarancja i awans kart",
   "x": "Karty mają teraz cztery rzadkości: zwykłą, rzadką, epicką i legendarną. Im rzadsza karta, tym trudniej ją wylosować i tym więcej jest warta w wymianach, zestawach i treningu z legendą. Najpóźniej co dziesiąte losowanie daje kartę co najmniej rzadką. W nowej zakładce „Awans kart” cztery powtórki jednej rzadkości zamienisz na jedną losową kartę o klasę rzadszą. Na giełdzie kolekcjonerzy wymieniają karty tej samej rzadkości, a ponowne losowanie działa raz na każdą wylosowaną kartę. Twoje dotychczasowe karty zostają, część z nich zyskała wyższą rzadkość. Doszły też cztery nowe zadania: za pokonane gwiazdy, wygrane z graczami w pojedynkach na triki, karty legendarne i awanse kart. Zebranie wszystkich 50 kart daje teraz 25 losowań. Wymiany na um mocniej nagradzają rzadkie karty: w zestawach i przy wymianie pojedynczej karta legendarna liczy się jak 40 zwykłych, epicka jak 10, rzadka jak 3."
  },
