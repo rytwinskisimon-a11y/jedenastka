@@ -423,7 +423,7 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 
 
 </div>
-<footer class="foot"><span>© 2026 Jedenastka · wersja 0.71 beta · za darmo, bez mikropłatności</span><span class="flinks" id="foot-links" hidden><button class="lnk" type="button" data-pub="o">O grze</button><button class="lnk" type="button" data-pub="guide">Poradnik</button><button class="lnk" type="button" data-pub="rank">Ranking</button><button class="lnk" type="button" data-pub="news">Aktualności</button><button class="lnk" type="button" data-pub="reg">Regulamin</button><button class="lnk" type="button" data-pub="priv">Polityka prywatności</button></span></footer>
+<footer class="foot"><span>© 2026 Jedenastka · wersja 0.71 beta · za darmo, bez mikropłatności</span><span class="flinks" id="foot-links" hidden><button class="lnk" type="button" data-pub="o">O grze</button><button class="lnk" type="button" data-pub="guide">Poradnik</button><button class="lnk" type="button" data-pub="rank">Ranking</button><button class="lnk" type="button" data-pub="news">Aktualności</button><button class="lnk" type="button" data-pub="reg">Regulamin</button><button class="lnk" type="button" data-pub="priv">Polityka prywatności</button></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i><b class="num">1</b> online</span></footer>
 <nav class="tabbar" id="tabbar" aria-label="Skróty menu" hidden><a href="#statystyki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 20v-7h3v7zM10.5 20V9h3v11zM17 20V4h3v16z"/></svg><span>Zawodnik</span></a><a href="#trening"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 9h3v6H2zM19 9h3v6h-3zM5 6h3v12H5zM16 6h3v12h-3zM8 11h8v2H8z"/></svg><span>Trening</span></a><a href="#miasto"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 21V10l6-4v15zM11 21V3h10v18zm3-15v2h2V6zm0 4v2h2v-2zm0 4v2h2v-2z" fill-rule="evenodd"/></svg><span>Miasto</span></a><a href="#klub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg><span>Klub</span></a><a href="#liga"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5h16v3H4zM4 10.5h16v3H4zM4 16h16v3H4z"/></svg><span>Liga</span></a><button type="button" id="navmore" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span><i id="navdot" hidden></i></button></nav>
 <div id="toast" role="status"></div>
 </div>
@@ -1026,7 +1026,7 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .pubpage{max-width:980px;margin:3vh auto 0;display:grid;gap:14px}.pubpage .howto{max-width:none}.pubpage .howto p{font-size:15px;color:var(--ink)}
 .pcta{display:flex;justify-content:center;padding:6px 0 12px}
 .steps{margin:0;padding-left:24px;display:grid;gap:10px;font-size:15px;line-height:1.5}.steps li::marker{font:800 18px var(--display);color:var(--accent)}.steps b{color:#fff}
-.foot{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}.flinks{display:flex;gap:16px;flex-wrap:wrap}.flinks .lnk{font-size:12.5px}
+.foot{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}.flinks{display:flex;gap:16px;flex-wrap:wrap}.flinks .lnk{font-size:12.5px}.onl{display:inline-flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}.onl[hidden]{display:none}.onl i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(147,217,125,.16)}.onl b{font-weight:600;color:var(--muted)}
 .gal{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;gap:8px;padding:24px 12px;background:rgba(3,8,5,.9)}
 .gal figure{margin:0 auto;max-width:min(1440px,100%)}.gal img{display:block;width:100%;height:auto;border:1px solid rgba(233,239,228,.3)}
 .gal figcaption{display:flex;justify-content:space-between;padding:10px 2px;color:var(--ink)}.gal figcaption b{font:800 22px var(--display);letter-spacing:.05em;text-transform:uppercase}.gal figcaption span{color:var(--muted)}
@@ -1237,6 +1237,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=44"></script>
-<script src="ui.js?v=122"></script>
+<script src="ui.js?v=123"></script>
 </body>
 </html>

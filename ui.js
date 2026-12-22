@@ -1629,7 +1629,7 @@ const RULES=['Szanuj innych graczy. Bez obrażania, gróźb, nękania i mowy nie
 // Regulamin i polityka prywatności. Ta sama treść jest na stronie głównej (przed logowaniem) i w grze
 // Wersja regulaminu i polityki prywatności. Zapisuje się przy koncie w chwili rejestracji, więc po KAŻDEJ zmianie treści któregoś z tych dokumentów
 // trzeba ją podbić (data zmiany i kolejny numer). Treść każdej wersji jest w historii repozytorium.
-const REG_V='2026-12-22-v5',REG_VT=(m=>m?m[3]+'.'+m[2]+'.'+m[1]+(m[4]?', wydanie '+m[4]:''):REG_V)(REG_V.match(/^(\d{4})-(\d\d)-(\d\d)(?:-v(\d+))?$/));
+const REG_V='2026-12-22-v6',REG_VT=(m=>m?m[3]+'.'+m[2]+'.'+m[1]+(m[4]?', wydanie '+m[4]:''):REG_V)(REG_V.match(/^(\d{4})-(\d\d)-(\d\d)(?:-v(\d+))?$/));
 function adminLine(){return (ADMIN_NAME?esc(ADMIN_NAME):'właściciel gry Jedenastka')+(ADMIN_MAIL?', kontakt: <a class="lnk" href="mailto:'+esc(ADMIN_MAIL)+'">'+esc(ADMIN_MAIL)+'</a>':'')}
 function regHtml(){
   const sec=(t,a)=>`<h3 class="sec">${t}</h3><ol class="reg">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
@@ -1652,7 +1652,7 @@ function privHtml(){
   return `<section class="panel legal"><h2>Polityka prywatności <span class="num">wersja beta z ${REG_VT}</span></h2><div class="in">
   <p class="lead">Krótko: do gry potrzebujemy tylko adresu e-mail. Nie ma reklam, nie śledzimy Cię i nikomu nie sprzedajemy danych.</p>
   ${sec('1. Kto odpowiada za Twoje dane',`<p>Administratorem danych osobowych jest ${adminLine()}.</p>`)}
-  ${sec('2. Jakie dane przechowujemy',ul(['Adres e-mail konta i hasło. Za logowanie odpowiada Supabase Auth. Hasła są przechowywane w postaci jednokierunkowych skrótów kryptograficznych, a administrator gry nie ma dostępu do haseł w postaci jawnej.','Datę i wersję regulaminu zaakceptowanego przy rejestracji.','Nazwę piłkarza, pozycję, reprezentację i cały stan gry: umiejętności, majątek, klub, wyniki meczów.','To, co sam dodasz: avatar, herb i opis klubu, wpisy na czacie, wiadomości do innych graczy, zgłoszenia.','Dane techniczne potrzebne do działania serwera: adres IP i czas żądań w dziennikach dostawców usług.']))}
+  ${sec('2. Jakie dane przechowujemy',ul(['Adres e-mail konta i hasło. Za logowanie odpowiada Supabase Auth. Hasła są przechowywane w postaci jednokierunkowych skrótów kryptograficznych, a administrator gry nie ma dostępu do haseł w postaci jawnej.','Datę i wersję regulaminu zaakceptowanego przy rejestracji.','Nazwę piłkarza, pozycję, reprezentację i cały stan gry: umiejętności, majątek, klub, wyniki meczów.','To, co sam dodasz: avatar, herb i opis klubu, wpisy na czacie, wiadomości do innych graczy, zgłoszenia.','Czas ostatniej aktywności w grze, potrzebny do licznika osób online w stopce. Licznik pokazuje samą liczbę, bez nazw graczy, a wpis znika po 15 minutach od ostatniej aktywności.','Dane techniczne potrzebne do działania serwera: adres IP i czas żądań w dziennikach dostawców usług.']))}
   ${sec('3. Czy musisz podawać dane',`<p>Podanie adresu e-mail jest dobrowolne, ale niezbędne do założenia konta i korzystania z gry. Bez adresu e-mail nie da się zarejestrować. Dodanie avatara, herbu i opisu klubu jest dobrowolne.</p>`)}
   ${sec('4. Po co i na jakiej podstawie',ul(['Prowadzenie konta i gry: wykonanie umowy, którą jest regulamin (art. 6 ust. 1 lit. b RODO).','Tabele, rankingi i profile zawodników oraz klubów: rywalizacja między graczami jest istotą gry, więc pokazywanie nazwy piłkarza, klubu i wyników innym graczom jest częścią usługi opisanej w regulaminie (art. 6 ust. 1 lit. b RODO). Ranking najlepszych graczy jest widoczny także bez logowania, żeby dało się zobaczyć grę przed założeniem konta. Podstawą jest tu prawnie uzasadniony interes administratora, czyli prezentacja gry (art. 6 ust. 1 lit. f RODO).','Bezpieczeństwo, moderacja czatu i zapobieganie nadużyciom: prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO).','Wiadomości systemowe na adres e-mail: potwierdzenie konta, link do nowego hasła i powiadomienie o zmianie hasła. Nie wysyłamy reklam ani newslettera.']))}
   ${sec('5. Co widzą inni',`<p>Nazwa piłkarza, nazwa klubu, liczba punktów umiejętności i miejsce w rankingu są widoczne publicznie, także dla osób bez konta. Zalogowani gracze widzą też statystyki, avatar, herb i opis klubu oraz to, co napiszesz na czacie. Dlatego zalecamy pseudonim zamiast prawdziwego imienia i nazwiska. Adres e-mail nie jest udostępniany innym graczom.</p><p>Wiadomości prywatne są dostępne dla nadawcy i odbiorcy. Administrator może uzyskać dostęp do ich treści tylko w zakresie niezbędnym do rozpatrzenia zgłoszenia naruszenia regulaminu, zapewnienia bezpieczeństwa albo wykonania obowiązku prawnego.</p>`)}
@@ -2247,9 +2247,18 @@ function capReset(){capTok='';try{if(self.turnstile&&capId!=null)self.turnstile.
 const GAL=[['mecz','Mecz na żywo'],['trening','Trening'],['statystyki','Twój zawodnik'],['liga','Tabela ligowa'],['miasto','Miasto'],['szatnia','Szatnia i sprzęt'],['triki','Triki']];
 const CHV=d=>'<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>',CHL=CHV('M15 5l-7 7 7 7'),CHR=CHV('M9 5l7 7-7 7');
 const PI={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM1 21q0-7 8-7t8 7zM17 11a3.500 3.500 0 1 0-1-6.800M17 14q6 0 6 7h-3"/>',shield:'<path d="M12 2 20 5v6c0 6-3.500 9-8 11-4.500-2-8-5-8-11V5z"/>',ball:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.500 3.300-1.700 5.200H9.200L7.500 10.300z"/>'};
+// Licznik osób online w stopce. Zalogowana gra co 2 minuty zgłasza obecność, a liczbę (bez nazw) baza podaje w tym samym wierszu co liczby na stronę główną
+let onlN=null,onlAt=0,onlPing=0;
+function onlShow(){const e=$('#onl');if(!e)return;const n=Math.max(S?1:0,onlN||0);e.hidden=n<1;if(n<1)return;const b=e.querySelector('b');if(b)b.textContent=fmt(n);e.title='Graczy online: '+fmt(n)}
+function onlTick(){
+  if(document.hidden)return;const t=Date.now();
+  if(S&&sb&&sb.rpc&&t-onlPing>110000){onlPing=t;try{sb.rpc('presence_ping').then(()=>{},()=>{})}catch(e){}}
+  if(t-onlAt>110000){onlAt=t;fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;if(d&&d.ok)onlN=+d.online||0}).catch(()=>{}).then(onlShow)}
+  else onlShow();
+}
 function loadPublic(){
   if(Date.now()-pubLoaded<60000)return;pubLoaded=Date.now();
-  fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;srvOk=!!(d&&d.ok);if(srvOk)PUB=d}).catch(()=>{srvOk=false}).then(()=>fillPublic());
+  fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;srvOk=!!(d&&d.ok);if(srvOk){PUB=d;onlN=+d.online||0;onlAt=Date.now();onlShow()}}).catch(()=>{srvOk=false}).then(()=>fillPublic());
   if(!NEWS)fetch('news.json?v='+VER+'-'+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(d=>{NEWS=Array.isArray(d)?d:[]}).catch(()=>{NEWS=[]}).then(()=>fillPublic());
 }
 function newsRow(n){return `<div class="nrow ${n.k==='fix'?'fix':n.k==='info'?'info':'new'}"><time>${esc(n.d||'')}</time><div><b>${esc(n.t||'')}</b>${n.x?`<span>${esc(n.x)}</span>`:''}</div></div>`}
@@ -2470,7 +2479,7 @@ addEventListener('hashchange',route);addEventListener('hashchange',navClose);
 // Tabela szersza niż ekran dostaje podpowiedź, że da się ją przesunąć w bok
 {let tq=0;const mark=()=>{tq=0;document.querySelectorAll('#view .tbl').forEach(t=>t.classList.toggle('ovf',t.scrollWidth>t.clientWidth+4))},ask=()=>{if(!tq)tq=requestAnimationFrame(mark)};addEventListener('DOMContentLoaded',()=>{const v=$('#view');if(v&&self.MutationObserver)new MutationObserver(ask).observe(v,{childList:true,subtree:true})});addEventListener('resize',ask)}
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#navmore');if(m){const on=document.body.classList.toggle('navopen');m.setAttribute('aria-expanded',on);if(on){const s=$('#side');if(s)s.scrollTop=0}return}if(document.body.classList.contains('navopen')&&e.target.closest&&e.target.closest('#side a,#tabbar a,#side button'))navClose()},true);addEventListener('keydown',e=>{if(e.key==='Escape')navClose()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)forceSync=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)forceSync=true;if(!document.hidden)onlTick()});
 async function start(){
   if(!self.supabase||!self.supabase.createClient){$('#view').innerHTML=box('Jedenastka','<p class="amsg" role="status">Nie udało się wczytać gry. Odśwież stronę.</p>');return}
   const h=location.hash;
@@ -2480,7 +2489,7 @@ async function start(){
     if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{authTab='newpass';showAuth('Ustaw nowe hasło do swojego konta.')},0)}
     else if(ev==='SIGNED_OUT'&&S)setTimeout(()=>{if(S)showAuth('Sesja wygasła. Zaloguj się ponownie.')},0);
   });
-  setInterval(tick,1000);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
