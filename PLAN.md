@@ -25,3 +25,17 @@ Ustalone 22.12.2026.
 - Czy nowi gracze od sezonu 2 zaczynają w drugiej lidze, czy dalej mogą przejąć wolny klub pierwszej ligi.
 - Ile klubów ma druga liga (16 jak pierwsza?).
 - Od którego sezonu wchodzą spadki i awanse i ile klubów zmienia ligę.
+
+## Puchar Mistrzów i Puchar Europejski
+
+Ustalone 22.12.2026.
+
+- Międzynarodowe rozgrywki nazywają się **Puchar Mistrzów** i **Puchar Europejski**. Nie używamy nazw prawdziwych rozgrywek.
+- Pierwsza edycja po sezonie 1, czyli w trakcie sezonu 2.
+- W zasadach gry (core.js) starszy puchar ma jeszcze nazwę „Puchar Europy”. Ekran pokazuje już „Puchar Europejski”; samą nazwę w zasadach zmienić przy najbliższym wydaniu zasad.
+
+### Do ustalenia
+
+- Format: sam system pucharowy od 1/8 finału (jak puchar kraju) albo faza grupowa i potem półfinały.
+- Kto gra: dziś ekran zapowiada po 16 klubów (Puchar Mistrzów: miejsca 1–2 z każdej ligi i cztery najlepsze trzecie; Puchar Europejski: miejsca 4–5, dwa pozostałe trzecie i dwa najlepsze szóste). Do decyzji, czy zdobywca pucharu kraju dostaje miejsce w Pucharze Europejskim.
+- Godziny meczów (wolne okno między kolejkami ligi: 16:00–17:30) i nagrody.

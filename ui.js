@@ -1409,7 +1409,7 @@ function vPuchar(){
   if(lgStale())lgFetch();else lgWarm();
   if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>Puchary</h2><div class="in"><p class="note">Wczytuję puchary.</p></div></section></div><div class="cols"><section class="panel span"><h2>Puchar kraju</h2><div class="in"><p class="empty">Wczytuję drabinkę z serwera.</p></div></section></div></div>`;
   const t=now(),C={};LG.clubs.forEach(c=>C[c.id]=c);const K=LG.cup||[],RN=['1/8 finału','Ćwierćfinały','Półfinały','Finał'];
-  const menu=`<section class="panel"><h2>Puchary</h2>${lgPick()}<nav class="vmenu" aria-label="Puchary">${[['k','Puchar kraju',LGC[LG.lg]||''],['lm','Liga Mistrzów','od sezonu 2'],['le','Liga Europy','od sezonu 2']].map(b=>`<button type="button" data-act="cuptab" data-id="${b[0]}" aria-pressed="${cupTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav></section>`;
+  const menu=`<section class="panel"><h2>Puchary</h2>${lgPick()}<nav class="vmenu" aria-label="Puchary">${[['k','Puchar kraju',LGC[LG.lg]||''],['lm','Puchar Mistrzów','od sezonu 2'],['le','Puchar Europejski','od sezonu 2']].map(b=>`<button type="button" data-act="cuptab" data-id="${b[0]}" aria-pressed="${cupTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav></section>`;
   let body;
   if(cupTab==='k'){
     const line=(x,id,g)=>`<div class="bk-t${x[7]&&x[7]===id?' w':''}${LG.my&&id===LG.my?' me':''}"><span>${id&&C[id]?lgLink(C[id]):'zwycięzca wcześniejszej rundy'}</span><b class="num">${g==null?'':g}</b></div>`;
@@ -1422,11 +1422,11 @@ function vPuchar(){
     <p class="note">Mecze pucharu gra serwer o 10:00, kolejny co 15 minut, w dni podane nad rundami. Wynik pojawia się 20 minut po rozpoczęciu. Twój klub jest zaznaczony na złoto. Nagrody dla właściciela: awans z kolejnych rund 60, 80 i 100 stawek oraz talent +2, wygrany finał 400 stawek, talent +10 i 5 losowań kart, odpadnięcie 10 stawek.</p></div></section>`;
   }else{
     const lm=cupTab==='lm',T=lgTable(),pick=lm?[T[0],T[1]]:[T[3],T[4]];
-    body=`<section class="panel span"><h2>${lm?'Liga Mistrzów':'Liga Europy'} <span class="num">pierwsza edycja po sezonie 1</span></h2><div class="in">
-    <p class="lead">${lm?'16 klubów: po dwa najlepsze z każdej z sześciu lig oraz cztery najlepsze drużyny z trzecich miejsc.':'16 klubów: miejsca 4 i 5 z każdej z sześciu lig, dwie drużyny z trzecich miejsc, które nie zmieściły się w Lidze Mistrzów, oraz dwie najlepsze z szóstych miejsc.'}</p>
+    body=`<section class="panel span"><h2>${lm?'Puchar Mistrzów':'Puchar Europejski'} <span class="num">pierwsza edycja po sezonie 1</span></h2><div class="in">
+    <p class="lead">${lm?'16 klubów: po dwa najlepsze z każdej z sześciu lig oraz cztery najlepsze drużyny z trzecich miejsc.':'16 klubów: miejsca 4 i 5 z każdej z sześciu lig, dwie drużyny z trzecich miejsc, które nie zmieściły się w Pucharze Mistrzów, oraz dwie najlepsze z szóstych miejsc.'}</p>
     <div class="rewg"><div class="kv"><span>System</span><b>pucharowy od 1/8 finału</b></div><div class="kv"><span>Kiedy</span><b>w trakcie następnego sezonu</b></div><div class="kv"><span>Awans z ligi</span><b>${lm?'miejsca 1–2 i najlepsze 3.':'miejsca 4–5, słabsze 3. i najlepsze 6.'}</b></div></div>
     <h3 class="sec">${LGN[LG.lg]}: kto awansowałby dziś</h3>
-    <div class="evt">${pick.filter(Boolean).map((r,i)=>`<div class="ev info"><time>${(lm?1:4)+i}. miejsce</time><span><b>${esc(r.c.n)}</b>${r.c.o?' · '+esc(r.c.o):''} · ${r.p} pkt</span></div>`).join('')}${T[2]?`<div class="ev draw"><time>3. miejsce</time><span><b>${esc(T[2].c.n)}</b> · ${T[2].p} pkt · ${lm?'awansuje, jeśli będzie wśród czterech najlepszych trzecich drużyn':'trafi tu, jeśli nie zmieści się w Lidze Mistrzów'}</span></div>`:''}</div>
+    <div class="evt">${pick.filter(Boolean).map((r,i)=>`<div class="ev info"><time>${(lm?1:4)+i}. miejsce</time><span><b>${esc(r.c.n)}</b>${r.c.o?' · '+esc(r.c.o):''} · ${r.p} pkt</span></div>`).join('')}${T[2]?`<div class="ev draw"><time>3. miejsce</time><span><b>${esc(T[2].c.n)}</b> · ${T[2].p} pkt · ${lm?'awansuje, jeśli będzie wśród czterech najlepszych trzecich drużyn':'trafi tu, jeśli nie zmieści się w Pucharze Mistrzów'}</span></div>`:''}</div>
     <p class="note">Przed startem sezonu kolejność w tabeli jest alfabetyczna, więc ta lista nabierze sensu po pierwszych kolejkach. O miejscu w tabeli decydują punkty, potem różnica bramek.</p></div></section>`;
   }
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
@@ -2109,7 +2109,7 @@ function trophy(c){return `<svg viewBox="0 0 84 104" aria-hidden="true"><path d=
 function euView(){
   const E=S.eu,live=S.match&&!S.match.done,a=lgAvg();
   return Object.keys(ECUP).map(id=>{const D=ECUP[id],me=!!E&&E.id===id,open=me&&!E.out&&!E.won;
-    return `<section class="panel"><h2>${D.n} <span>${me?(E.won?'zdobyty':E.out?'odpadłeś':CUP[E.r].n):'bez kwalifikacji'}</span></h2><div class="in"><div class="cupc">${trophy(D.c)}<div class="grow"><div class="rounds">${CUP.map((rd,i)=>`<span class="${me?(i<E.r?'ok':i>E.r?'':E.out?'out':'now'):''}">${rd.n}</span>`).join('')}</div>
+    return `<section class="panel"><h2>${id==='m'?'Puchar Mistrzów':'Puchar Europejski'} <span>${me?(E.won?'zdobyty':E.out?'odpadłeś':CUP[E.r].n):'bez kwalifikacji'}</span></h2><div class="in"><div class="cupc">${trophy(D.c)}<div class="grow"><div class="rounds">${CUP.map((rd,i)=>`<span class="${me?(i<E.r?'ok':i>E.r?'':E.out?'out':'now'):''}">${rd.n}</span>`).join('')}</div>
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }

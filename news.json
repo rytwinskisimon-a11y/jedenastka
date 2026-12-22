@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Puchar Mistrzów i Puchar Europejski",
+  "x": "Międzynarodowe rozgrywki klubów mają własne nazwy: Puchar Mistrzów i Puchar Europejski. Pierwsza edycja ruszy po zakończeniu sezonu 1.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Stadion w profilu każdego klubu",
   "x": "W podglądzie klubu jest nowa zakładka Stadion: poziom, pojemność, kibice, zapełnienie trybun i budynki klubowe. Kluby prowadzone przez komputer też mają stadiony: im mocniejszy klub, tym większy, a co dwa sezony rośnie o poziom, najwyżej do dziesiątego. Liczba kibiców klubu komputera bierze się teraz z jego stadionu.",
   "k": "new"
@@ -225,7 +231,7 @@
   "d": "20.12.2026",
   "k": "new",
   "t": "Sześć lig i puchary krajowe",
-  "x": "Doszły ligi angielska, hiszpańska, włoska, niemiecka i francuska, każda z 16 klubami do przejęcia. W każdym kraju jest rozlosowana drabinka pucharu. Liga Mistrzów i Liga Europy ruszą po pierwszym sezonie."
+  "x": "Doszły ligi angielska, hiszpańska, włoska, niemiecka i francuska, każda z 16 klubami do przejęcia. W każdym kraju jest rozlosowana drabinka pucharu. Puchar Mistrzów i Puchar Europejski ruszą po pierwszym sezonie."
  },
  {
   "d": "20.12.2026",
