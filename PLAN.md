@@ -52,7 +52,7 @@ Ustalone 22.12.2026.
 ## Ekonomia klubu: wynik przeglądu z 22 grudnia 2026
 
 - Wszystkie ceny klubu liczą się w stawkach gracza (euro za punkt energii z najlepszej pracy), więc rosną razem z nim.
-- Pełna rozbudowa (stadion 15, siedem budynków po 10 poziomów) kosztuje około 213 tys. stawek i około 26 tys. materiałów.
+- Pełna rozbudowa (stadion 15, siedem budynków po 10 poziomów) kosztuje około 211 tys. stawek i około 26 tys. materiałów.
 - Symulacja przy 40% wygranych: z samych dochodów klubu około 290 dni, z wpłatami właściciela 200 stawek dziennie około 230 dni, z 500 stawek około 190 dni.
 - Najrzadszym materiałem jest stal: 25% zapotrzebowania przy 15% w mieszance z meczów i składu. To celowe, stal się dokupuje.
 - Zmiana w rdzeniu 48: mnożnik kosztu Sklepu kibica 1 → 1,5, Loży biznesowych 2 → 1,25 (zwrot ze sklepu był około 31 dni, z lóż około 147).
