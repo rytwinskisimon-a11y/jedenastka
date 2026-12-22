@@ -1,0 +1,4 @@
+-- Profil gracza pokazuje karierę. W player_api_pf (akcja find) do danych profilu dochodzi lista kar: po jednym wpisie na klub,
+-- w kolejności od pierwszego: c nazwa klubu, f od kiedy, t do kiedy (puste, gdy gra tam nadal), m mecze, w/d/l bilans,
+-- g gole, a asysty, cs mecze bez straty gola, sz zakończone sezony, ti mistrzostwa, cu puchary.
+-- Pełna treść podmiany jest w migracji profil_gracza_kariera w bazie.

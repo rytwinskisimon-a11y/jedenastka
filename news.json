@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Kariera w profilu gracza",
+  "x": "W profilu zawodnika zamiast zakładki Sponsor jest teraz Kariera: wszystkie kluby, w których grał, od kiedy do kiedy, ile sezonów i meczów, bilans, gole i asysty. Sponsora dalej widać w głównych informacjach profilu.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Gra otwiera się szybciej",
   "x": "Po odświeżeniu strony gra od razu pokazuje ostatni ekran, na przykład klub z gwiazdkami, a świeże dane z serwera podmieniają go chwilę później. Start gry wysyła teraz jedno zapytanie zamiast dwóch, a ranking klubów serwer liczy raz na trzy minuty zamiast przy każdym wejściu.",
   "k": "new"
