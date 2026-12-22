@@ -1,7 +1,8 @@
 -- 2026-12-22: silnik meczu i kluby komputera
 -- Stan funkcji po migracjach: silnik_szybkosc_styl_ai_reakcje_trenera, silnik_pozycje_i_statystyki_pucharu,
 -- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli,
--- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow, silnik_taktyka_mocniej_ai_pod_rywala_kartki (23 grudnia).
+-- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow, silnik_taktyka_mocniej_ai_pod_rywala_kartki,
+-- silnik_zolte_kartki_bez_serii (23 grudnia).
 --
 -- Co się zmieniło:
 --  * Szybkość (k.v) liczy się w meczu: pojedynki, wyjścia sam na sam, odbiór piłki, bramkarz w sytuacjach sam na sam.
@@ -21,7 +22,8 @@
 --    Spłaszczenie dużej przewagi nie obejmuje mnożników taktyki, więc ustawienie działa w pełni także ze znacznie mocniejszym rywalem.
 --  * Komputer wybiera nastawienie i pressing z pojedynków linii z konkretnym rywalem (la, ld, lm). Lustro w kliencie: aiTx.
 --  * Kartki: bezpośrednia czerwona 0,004 / 0,010 / 0,02; zawodnik z żółtą kartką dostaje drugą z mnożnikiem 0,45.
---    Pomiar: 2,1 żółtej i 0,13 czerwonej na mecz, czerwona w 12,5% meczów.
+--    Po trzeciej żółtej kartce drużyny kolejna pada o połowę rzadziej, po piątej cztery razy rzadziej (licznik yt).
+--    Pomiar: 2,0 żółtej i 0,12 czerwonej na mecz; najwyżej 5 żółtych jednej drużyny w 2880 próbach.
 -- Pomiar po zmianach (wszystkie pary w ligach, 1326 meczów komputer z komputerem): 2,87 gola na mecz,
 -- remisy 18%, 0:0 6%, mecze z 6+ golami 6,6%; mecze wyrównane 2,6 gola, przy dużej różnicy sił 3,3.
 -- Uprawnienia: wszystkie funkcje tylko dla service_role.
@@ -55,7 +57,7 @@ declare vs numeric; vd numeric; p2 numeric; pl0 numeric; sr numeric := 1; xr num
   mi int; sd int; od int; ph numeric; sc int[] := array[0, 0]; ev jsonb := '[]'::jsonb; tl jsonb := '[]'::jsonb; sh int[] := array[0, 0]; ont int[] := array[0, 0]; tk int[] := array[1, 1];
   sl int; dl int; asl int; nd int; n1 int; n2 int; w numeric[] := array_fill(0::numeric, array[11]); tot numeric; x numeric; i int; j int; cnt jsonb; done boolean[] := array_fill(false, array[22]);
   P jsonb; Dp jsonb; G jsonb; lf double precision; tmf double precision; la numeric; ld numeric; lm numeric; pint numeric; pacc numeric; pg numeric; fin numeric; rs numeric; trap boolean; x_e jsonb; qs int[] := array_fill(0, array[22]);
-  off boolean[] := array_fill(false, array[22]); yl int[] := array_fill(0, array[22]); reds int[] := array[0, 0]; pf numeric[] := array[1, 1]; d1 int[] := array[4, 4]; d2 int[] := array[4, 4];
+  off boolean[] := array_fill(false, array[22]); yl int[] := array_fill(0, array[22]); reds int[] := array[0, 0]; yt int[] := array[0, 0]; pf numeric[] := array[1, 1]; d1 int[] := array[4, 4]; d2 int[] := array[4, 4];
   zn text := ''; pp text := ''; fo int; vi int; s1 int; s2 int; rt int; role int; fk int; pyl numeric; prd numeric; fs int; bs int := 1; bh int := 2; p0 int; rc int; ic int; q numeric; ex numeric; ps text := ''; pe text := ''; lo int; hi int; ub int[] := '{}'; px0 jsonb; tcd text[] := array[null::text, null::text]; abc constant text := '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; cq numeric := 1; kq int := 1;
 begin
   -- doliczony czas gry: sędzia dolicza 1-3 minuty do pierwszej połowy i 2-6 do drugiej. Losuje się raz, na początku meczu, i zostaje przy przeliczeniach
@@ -136,7 +138,7 @@ begin
             from jsonb_array_elements(coalesce(T[i]->'bench', '[]'::jsonb)) b where b->>'b' = '1' and (b->>'q')::int = (x_e->>4)::int limit 1), (T[i]->'xi'->(fo - 1)) || jsonb_build_object('q', (x_e->>4)::int)));
         end if;
       elsif x_e->>2 = 'j' then inj[i] := coalesce(fo, 0);
-      elsif x_e->>2 = 'y' and fo is not null then yl[(i - 1) * 11 + fo] := yl[(i - 1) * 11 + fo] + 1;
+      elsif x_e->>2 = 'y' and fo is not null then yl[(i - 1) * 11 + fo] := yl[(i - 1) * 11 + fo] + 1; yt[i] := yt[i] + 1;
       elsif x_e->>2 = 'r' and fo is not null then
         off[(i - 1) * 11 + fo] := true; reds[i] := reds[i] + 1; role := case when fo - 1 <= d1[i] then 1 when fo - 1 <= d1[i] + d2[i] then 2 else 3 end;
         av[i] := av[i] * (case role when 1 then 0.90 when 2 then 0.88 else 0.80 end); dv[i] := dv[i] * (case role when 1 then 0.80 when 2 then 0.88 else 0.94 end);
@@ -310,7 +312,7 @@ begin
         tl := tl || jsonb_build_array(jsonb_build_array(mi, sd - 1, 'j', qs[(sd - 1) * 11 + vi], sev));
       end if;
       if tcd[od] = 'sedzia' then pyl := 0; prd := 0; elsif tcd[sd] = 'prowokator' then pyl := pyl * 1.25; prd := prd * 1.25; end if;
-      x := random(); i := (od - 1) * 11 + fo;
+      pyl := pyl * (case when yt[od] >= 5 then 0.25 when yt[od] >= 3 then 0.5 else 1 end); x := random(); i := (od - 1) * 11 + fo;
       if reds[od] < 2 and (x < prd or (x < prd + pyl * 0.45 and yl[i] >= 1)) then
         off[i] := true; reds[od] := reds[od] + 1; role := case when fo - 1 <= d1[od] then 1 when fo - 1 <= d1[od] + d2[od] then 2 else 3 end;
         tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'r', qs[i], case when x < prd then 1 else 2 end));
@@ -324,7 +326,7 @@ begin
         end if;
         if fk is not null then dl := public.pick_on(off, (od - 1) * 11, 2, 1 + nd); end if;
       elsif x < prd + pyl and yl[i] < 1 then
-        yl[i] := yl[i] + 1; tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'y', qs[i]));
+        yl[i] := yl[i] + 1; yt[od] := yt[od] + 1; tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'y', qs[i]));
       end if;
       continue when fk is null;
     end if;
