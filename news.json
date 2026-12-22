@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Skład i taktyka po nowemu",
+  "x": "Zakładka Klub, Skład i taktyka ma teraz dwa widoki: Skład (kto gra) i Taktyka (jak gramy). W Taktyce widać najbliższego rywala, jego ustawienie i siłę, prognozę posiadania piłki oraz pojedynki linii liczone tak jak w meczu. Po kliknięciu innej opcji paski od razu pokazują różnicę. Każda opcja ma opis z liczbami, na przykład ofensywne nastawienie to atak +12% i obrona −10%. Przy klubie komputera gra podpowiada, jak rywal się ustawi. Pułapka ofsajdowa jest teraz bardziej ryzykowna: gdy zawiedzie, strzał rywala jest o 30% groźniejszy (było 10%).",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Start sezonu 26 grudnia",
   "x": "Sezon 1 ruszy w sobotę 26 grudnia o 12:00, trzy dni później niż planowaliśmy, żeby więcej graczy zdążyło przejąć klub przed pierwszą kolejką. Cały terminarz ligi i pucharu kraju przesunął się o trzy dni, godziny meczów zostały te same. Ostatnia kolejka będzie 9 stycznia. Do startu można trenować, grać sparingi i układać skład.",
   "k": "new"
