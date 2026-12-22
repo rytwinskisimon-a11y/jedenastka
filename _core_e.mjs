@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=43;
+const CORE_V=44;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -74,6 +74,9 @@ const BANK_RATE=.01,BANK_DAYS=7,DUELS=5,DUEL_EN=10;
 const RIVALS=[['Kuba z podwórka',[['kiwka',1],['pietka',1],['wslizg',1]]],['Oskar Technik',[['pietka',2],['przerzut',2],['kiwka',2]]],['Szybki Leon',[['start',3],['nozyce',3],['bark',3]]],['Bruno Freestyle',[['rabona',4],['przewrotka',4],['pietka',5]]],['Mistrz osiedla',[['wslizg',6],['bark',6],['wolej',5]]],['Żongler z rynku',[['podcinka',7],['rabona',7],['robinsonada',6]]],['Legenda ulicy',[['nozyce',9],['przewrotka',8],['piastkowanie',8]]],['Król freestyle\'u',[['przewrotka',10],['rabona',10],['wslizg',10]]]].map(r=>{const set=r[1].map(x=>({id:x[0],l:x[1]})),pow=set.reduce((s,x)=>s+x.l,0);return {n:r[0],set,pow,lv:Math.round(pow/3)}});
 const COLS={sn:{n:'Snajperzy',c:'#d9523f',p:'Napastnik'},rz:{n:'Rozgrywający',c:'#4a9be0',p:'Pomocnik'},df:{n:'Żelazna defensywa',c:'#a3a9b3',p:'Obrońca'},br:{n:'Ludzie z bramki',c:'#e0a11b',p:'Bramkarz'}};
 // Karty legend: prawdziwe legendy piłki z celowo zmienionymi imionami i nazwiskami. Liczby to występy i gole w reprezentacji.
+// Rzadkość: w każdej piątce kart trzy są zwykłe, czwarta rzadka, piąta epicka, a cztery największe nazwiska są legendarne.
+// RAR_W to waga w losowaniu (zwykła 1, każda kolejna klasa kilka razy rzadsza), RAR_V to wartość karty w nagrodach i wymianach.
+const CARD_LEG=[10,25,45,50],RAR_N=['zwykła','rzadka','epicka','legendarna'],RAR_G=['zwykłych','rzadkich','epickich','legendarnych'],RAR_W=[1,.45,.15,.05],RAR_V=[1,2,4,10],PITY=10,UP_N=4;
 const CARDS=[['sn','Włodzimir Lubawski','atak',0,75,48],['sn','Gerhard Cieślok','strzaly',0,45,27],['sn','Ernst Wilimoski','skutecznosc',0,22,21],['sn','Gregor Latko','szybkosc',0,100,45],['sn','Zbyszko Boniak','celnosc',1,80,24],
   ['rz','Hendryk Kasperczuk','podania',0,61,5],['rz','Rupert Gadoch','dosrodkowania',0,62,16],['rz','Jędrzej Bunkol','celnosc',0,51,6],['rz','Waldomir Matysek','kondycja',0,55,0],['rz','Kazimir Dejna','podania',1,97,41],
   ['df','Jurand Gorgan','obrona',0,55,6],['df','Stanimir Oślizgło','obrona',0,57,1],['df','Antonin Szymanoski','szybkosc',0,82,1],['df','Adan Musioł','kondycja',0,34,0],['df','Włodysław Żmudka','obrona',1,91,2],
@@ -83,7 +86,7 @@ const CARDS=[['sn','Włodzimir Lubawski','atak',0,75,48],['sn','Gerhard Cieślok
   ['rz','Chavi Hernando','podania',0,133,13],['rz','Pako Jento','dosrodkowania',0,43,5],['sn','Emilo Butragón','celnosc',0,69,26],['df','Fernan Fierro','obrona',0,89,29],['rz','Andrez Iniesto','podania',1,131,13],
   ['br','Zepp Majer','bronienie',0,95,0],['df','Frantz Bekenbauer','obrona',0,103,14],['rz','Lotar Matteus','kondycja',0,150,23],['sn','Gert Miller','strzaly',0,62,68],['br','Olivier Kahne','bronienie',1,86,0],
   ['sn','Gabrielo Batistuda','atak',0,78,56],['rz','Osvaldino Ardilez','dosrodkowania',0,53,8],['df','Danilo Pasarela','obrona',0,70,22],['br','Ubaldino Filiol','bronienie',0,58,0],['sn','Diogo Maradoni','skutecznosc',1,91,34],
-  ['rz','Mishel Platiny','podania',0,72,41],['sn','Tierry Anri','szybkosc',0,123,51],['df','Marcelin Desaly','obrona',0,116,3],['br','Fabian Bartez','bronienie',0,87,0],['rz','Zinedin Zidan','celnosc',1,108,31]].map((c,i)=>({id:'k'+(i+1),no:i+1,col:c[0],n:c[1],sk:c[2],r:c[3],m:c[4],g:c[5],nat:i<20?'PL':['BR','IT','ES','DE','AR','FR'][Math.floor((i-20)/5)],club:i%5}));
+  ['rz','Mishel Platiny','podania',0,72,41],['sn','Tierry Anri','szybkosc',0,123,51],['df','Marcelin Desaly','obrona',0,116,3],['br','Fabian Bartez','bronienie',0,87,0],['rz','Zinedin Zidan','celnosc',1,108,31]].map((c,i)=>({id:'k'+(i+1),no:i+1,col:c[0],n:c[1],sk:c[2],r:CARD_LEG.includes(i+1)?3:i%5===4?2:i%5===3?1:0,m:c[4],g:c[5],nat:i<20?'PL':['BR','IT','ES','DE','AR','FR'][Math.floor((i-20)/5)],club:i%5}));
 const NATG={PL:'Polski',BR:'Brazylii',IT:'Włoch',ES:'Hiszpanii',DE:'Niemiec',AR:'Argentyny',FR:'Francji'};
 const LCLUB=['Gwiazda Północy','Błękitna Fala','Czerwone Lwy','Złote Orły','Stalowe Miasto'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -412,10 +415,22 @@ function processTrick(){
   else toast(bad<l?t[1]+': pomyłka już przy liczbie poziomu '+(bad+1)+'. Sprawdź swoje zapiski.':t[1]+': liczba '+c.seq[l]+' dla poziomu '+(l+1)+' jest zła. Skreśl ją i spróbuj innej.');
   return 1;
 }
+// Losowanie: karta losuje się według wag rzadkości. Co dziesiąte losowanie bez lepszej karty daje kartę co najmniej rzadką.
+function rarOdds(){const t=CARDS.reduce((s,c)=>s+RAR_W[c.r],0);return RAR_W.map((w,r)=>CARDS.filter(c=>c.r===r).length*w/t)}
+function pityLeft(){return Math.max(1,PITY-(S.pity||0))}
 function giveCard(){
-  ensureTrain();let x=Math.random()*CARDS.reduce((s,c)=>s+(c.r?.3:1),0),pick=CARDS[0];
-  for(const c of CARDS){x-=c.r?.3:1;if(x<=0){pick=c;break}}
-  S.cards[pick.id]=(S.cards[pick.id]||0)+1;return pick;
+  ensureTrain();const pool=(S.pity||0)>=PITY-1?CARDS.filter(c=>c.r>=1):CARDS;let x=Math.random()*pool.reduce((s,c)=>s+RAR_W[c.r],0),pick=pool[0];
+  for(const c of pool){x-=RAR_W[c.r];if(x<=0){pick=c;break}}
+  S.pity=pick.r>=1?0:(S.pity||0)+1;S.cards[pick.id]=(S.cards[pick.id]||0)+1;return pick;
+}
+// Awans kart: cztery powtórki jednej klasy rzadkości dają jedną losową kartę klasy wyższej. Idą tylko powtórki, ostatnia sztuka karty zostaje w kolekcji.
+function spareCount(r){let n=0;for(const c of CARDS)if(c.r===r)n+=Math.max(0,(S.cards[c.id]||0)-1);return n}
+function cardUp(r){
+  ensureTrain();r=+r;if(!(r>=0&&r<=2))return;
+  if(spareCount(r)<UP_N)return toast('Potrzebujesz '+UP_N+' powtórek kart '+RAR_G[r]+'. Masz '+spareCount(r)+'.');
+  for(let i=0;i<UP_N;i++){const own=CARDS.filter(c=>c.r===r&&S.cards[c.id]>1).sort((a,b)=>S.cards[b.id]-S.cards[a.id]||a.no-b.no);useCard(own[0].id)}
+  const pool=CARDS.filter(c=>c.r===r+1),n=pool[Math.floor(Math.random()*pool.length)],isNew=!S.cards[n.id];S.cards[n.id]=(S.cards[n.id]||0)+1;S.upN=(S.upN||0)+1;
+  lastDraw=[{c:n,isNew,rr:1}];cardSel=n.id;toast('Awans kart: karta '+RAR_N[r+1]+' nr '+n.no+' ('+n.n+')'+(isNew?', nowa w kolekcji.':', powtórka.'));
 }
 const pl=(n,f)=>n+' '+(n===1?f[0]:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?f[1]:f[2]),LOS=['losowanie','losowania','losowań'];
 function addDraw(n){ensureTrain();S.draws=(S.draws||0)+n}
@@ -426,10 +441,12 @@ function drawCards(n){
 }
 function rerollCost(){return Math.round(drawPrice(1)/2/100)*100}
 function reroll(){
-  const last=lastDraw[lastDraw.length-1];if(!last||!S.cards[last.c.id])return toast('Nie ma karty do ponownego losowania.');const c=rerollCost();if(S.eur<c)return toast('Ponowne losowanie kosztuje '+fmt(c)+' €.');
-  S.eur-=c;useCard(last.c.id);const before=cardCount(),n=giveCard();lastDraw[lastDraw.length-1]={c:n,isNew:S.cards[n.id]===1};cardSel=n.id;toast('Nowa karta: nr '+n.no+' ('+n.n+')');
+  const last=lastDraw[lastDraw.length-1];if(!last||!S.cards[last.c.id])return toast('Nie ma karty do ponownego losowania.');if(last.rr)return toast('Tę kartę już raz wymieniłeś. Ponowne losowanie działa raz na każdą wylosowaną kartę.');const c=rerollCost();if(S.eur<c)return toast('Ponowne losowanie kosztuje '+fmt(c)+' €.');
+  S.eur-=c;useCard(last.c.id);const n=giveCard();lastDraw[lastDraw.length-1]={c:n,isNew:S.cards[n.id]===1,rr:1};cardSel=n.id;toast('Nowa karta: nr '+n.no+' ('+n.n+', '+RAR_N[n.r]+')');
 }
-const BUY_MAX=5,CARD={um:.5,pot:1,en:30,eur:50,los:.6,one:{um:.25,en:10,eur:20},star:3,starPot:2,draw:80};
+// Nagrody za karty są ustawione tak, żeby kupowanie losowań tylko po to, by wymieniać karty na euro albo energię, wychodziło najwyżej na zero:
+// losowanie kosztuje 72–80 stawek z pracy, a średnia karta oddana w zestawach jest warta około 72 stawek albo 33 energii.
+const BUY_MAX=5,CARD={um:.5,pot:1,en:20,eur:40,los:.5,one:{um:.25,en:10,eur:20},star:3,starPot:2,draw:80};
 function wage(){return jobRate(JOBS[bestJob()])}
 // Sponsor zawodnika: kontrakt na 7 dni, cała kwota od razu. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
 // Kwota to równowartość określonej liczby energii przepracowanej w najlepszej dostępnej pracy, więc rośnie razem z graczem.
@@ -446,7 +463,7 @@ function drawPrice(n){return Math.round(CARD.draw*wage()*(n>=5?4.5:1)/100)*100}
 function buyMax(){return BUY_MAX+(evToday('cards')?3:0)}
 function buyLeft(){ensureTrain();return Math.max(0,buyMax()-(S.day.buy||0))}
 function buyDraws(n){n=+n;if(!(n===1||n===5))return;if(n>buyLeft())return toast(buyLeft()?'Dziś możesz kupić jeszcze tylko '+pl(buyLeft(),LOS)+'.':'Dzienny limit kupionych losowań jest wykorzystany. Wróć jutro.');const c=drawPrice(n);if(S.eur<c)return toast('Za mało euro. Potrzebujesz '+fmt(c)+' €.');S.eur-=c;S.day.buy=(S.day.buy||0)+n;addDraw(n);toast('Kupiono: '+pl(n,LOS))}
-const cardW=c=>c.r?3:1;
+const cardW=c=>RAR_V[c.r]||1;
 function cardCount(){return Object.values(S.cards).reduce((a,b)=>a+b,0)}
 const SETS=[
   {id:'all',g:'Sety',n:'Wszystkie karty',f:c=>true,r:['um'],it:'lg_op'},
@@ -457,7 +474,7 @@ const SETS=[
   {id:'p_rz',g:'Pozycje',n:'Wszyscy pomocnicy',f:c=>c.col==='rz',r:['um'],it:'lg_ko'},
   {id:'p_sn',g:'Pozycje',n:'Wszyscy napastnicy',f:c=>c.col==='sn',r:['um'],it:'lg_kr'},
   ...[0,1,2,3,4].map(i=>({id:'r'+i,g:'Numery',n:'Karty od '+(i*10+1)+' do '+(i*10+10),f:c=>c.no>i*10&&c.no<=i*10+10,r:['en']})),
-  {id:'rare',g:'Numery',n:'Unikatowa kolekcja',d:'wszystkie karty rzadkie',f:c=>c.r,r:['en']},
+  {id:'rare',g:'Numery',n:'Unikatowa kolekcja',d:'wszystkie karty epickie i legendarne',f:c=>c.r>=2,r:['en']},
   ...[0,1,2,3,4].map(i=>({id:'c'+i,g:'Serie kart',n:'Seria „'+LCLUB[i]+'”',d:'karty z numerami '+(i+1)+', '+(i+6)+', '+(i+11)+' i dalej co pięć',f:c=>c.club===i,r:['eur']})),
   {id:'n_PL',g:'Legendy krajów',n:'Legendy Polski',f:c=>c.nat==='PL',r:['pot']},
   ...[['BR','Brazylii'],['IT','Włoch'],['ES','Hiszpanii'],['DE','Niemiec'],['AR','Argentyny'],['FR','Francji']].map(x=>({id:'n_'+x[0],g:'Legendy krajów',n:'Legendy '+x[1],f:c=>c.nat===x[0],r:['pot']})),
@@ -468,7 +485,7 @@ const SETS=[
 function setCards(s){return CARDS.filter(s.f)}
 function setMissing(s){return setCards(s).filter(c=>!(S.cards[c.id]>0))}
 function setW(s){const a=setCards(s),n=a.length;return a.reduce((x,c)=>x+cardW(c),0)*(n>=50?2:n>=20?1.5:n>=10?1.25:1)}
-function setAmt(s){const w=setW(s),t=s.r[0];return t==='eur'?Math.round(w*CARD.eur*wage()/100)*100:t==='en'?Math.round(w*CARD.en/10)*10:t==='pot'?Math.round(w*CARD.pot):t==='los'?Math.round(setCards(s).length*CARD.los):Math.round(w*CARD.um)*trainGain()}
+function setAmt(s){const w=setW(s),t=s.r[0];return t==='eur'?Math.round(w*CARD.eur*wage()/100)*100:t==='en'?Math.round(w*CARD.en/10)*10:t==='pot'?Math.round(w*CARD.pot):t==='los'?Math.round(w*CARD.los):Math.round(w*CARD.um)*trainGain()}
 function setItem(s){return s.it&&!S.inv.includes(s.it)?ITEM[s.it]:null}
 function rewText(s){const r=s.r,a=setAmt(s),it=setItem(s);if(it)return SK[topKey()]+' +'+fmt(a)+' um, a za pierwszym razem także '+it.n;return r[0]==='eur'?'+'+fmt(a)+' €':r[0]==='en'?'+'+a+' energii':r[0]==='pot'?'+'+a+' talentu':r[0]==='los'?'+'+pl(a,LOS)+' kart':SK[topKey()]+' +'+fmt(a)+' um'}
 function useCard(id){S.cards[id]--;if(S.cards[id]<=0)delete S.cards[id]}
@@ -480,12 +497,13 @@ function exchange(id){
   S.setsDone=(S.setsDone||0)+1;toast('Wymieniono: '+s.n+'. Nagroda: '+txt);
 }
 const NPC=['Antoni z giełdy','Kolekcjoner Wiesław','Pani Halina','Młody Franek','Stary Zbieracz'];
-function cardLabel(c){return 'nr '+c.no+' · '+COLS[c.col].n+(c.r?' · rzadka':'')}
+function cardLabel(c){return 'nr '+c.no+' · '+COLS[c.col].n+(c.r?' · '+RAR_N[c.r]:'')}
 function offers(){
   let s=7;for(const ch of today())s=(s*31+ch.charCodeAt(0))>>>0;
-  const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},com=CARDS.filter(c=>!c.r),rar=CARDS.filter(c=>c.r),pick=a=>a[Math.floor(r()*a.length)],out=[];
+  const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},T=[0,1,2,3].map(k=>CARDS.filter(c=>c.r===k)),pick=a=>a[Math.floor(r()*a.length)],two=a=>{const g=pick(a);let w;do{w=pick(a)}while(w===g);return [g,w]},out=[];
   for(let i=0;i<10;i++){let g,w,fee=0;
-    if(i<7){g=pick(com);do{w=pick(com)}while(w===g)}else if(i<8){g=pick(rar);do{w=pick(rar)}while(w===g)}else{g=pick(rar);w=pick(com);fee=1}
+    // 5 ofert zwykła za zwykłą, rzadka za zwykłą z dopłatą, rzadka za rzadką, epicka za rzadką z dużą dopłatą, epicka za epicką, legendarna za legendarną
+    if(i<5)[g,w]=two(T[0]);else if(i===5){g=pick(T[1]);w=pick(T[0]);fee=1}else if(i===6)[g,w]=two(T[1]);else if(i===7){g=pick(T[2]);w=pick(T[1]);fee=4}else if(i===8)[g,w]=two(T[2]);else [g,w]=two(T[3]);
     out.push({i,g,w,fee,who:NPC[i%NPC.length]})}
   return out;
 }
@@ -494,8 +512,8 @@ function trade(i){
   ensureTrain();const o=offers()[i];if(!o)return;const done=S.day.trades||[];
   if(done.includes(i))return toast('Ta oferta jest już wykorzystana.');
   if(!(S.cards[o.w.id]>0))return toast('Nie masz karty nr '+o.w.no+', której chce kolekcjoner.');
-  if(o.fee&&S.eur<tradeFee())return toast('Dopłata wynosi '+fmt(tradeFee())+' €.');
-  if(o.fee)S.eur-=tradeFee();useCard(o.w.id);S.cards[o.g.id]=(S.cards[o.g.id]||0)+1;S.day.trades=[...done,i];cardSel=o.g.id;toast('Wymiana udana: masz kartę nr '+o.g.no+' ('+o.g.n+')');
+  if(o.fee&&S.eur<tradeFee()*o.fee)return toast('Dopłata wynosi '+fmt(tradeFee()*o.fee)+' €.');
+  if(o.fee)S.eur-=tradeFee()*o.fee;useCard(o.w.id);S.cards[o.g.id]=(S.cards[o.g.id]||0)+1;S.day.trades=[...done,i];cardSel=o.g.id;toast('Wymiana udana: masz kartę nr '+o.g.no+' ('+o.g.n+')');
 }
 const CX_MAX=10;
 function cxAmt(c,rw){const w=c?cardW(c):1;return rw==='eur'?Math.round(CARD.one.eur*wage()/10)*10*w:rw==='en'?CARD.one.en*w:Math.max(1,Math.round(CARD.one.um*trainGain()))*w}
@@ -1231,6 +1249,7 @@ const ACT={
   stard:{v:a=>isInt(a[0],0,STARS_N-1),f:a=>starDuel(a[0])},
   draw:{v:a=>isInt(a[0],1,100000),f:a=>drawCards(a[0]),ld:1},
   reroll:{f:()=>reroll(),ld:1},
+  cardUp:{v:a=>isInt(a[0],0,2),f:a=>cardUp(a[0]),ld:1},
   buyDraw:{v:a=>a[0]===1||a[0]===5,f:a=>buyDraws(a[0])},
   trade:{v:a=>isInt(a[0],0,9),f:a=>trade(a[0])},
   exchange:{v:a=>byId(SETS,a[0]),f:a=>exchange(a[0])},
@@ -1318,9 +1337,9 @@ function serve(state,act,args,t){
     const A=ACT[act];
     if(A.c&&!(S.club&&S.lg))return fail('Najpierw załóż klub.');
     if(A.v&&!A.v(args))return fail('Nieprawidłowe dane akcji.');
-    if(A.ld)lastDraw=(S.ld||[]).map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n})).filter(x=>x.c);
+    if(A.ld)lastDraw=(S.ld||[]).map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n,rr:x.r?1:0})).filter(x=>x.c);
     A.f(args);ch=1;advance();
-    if(A.ld)S.ld=lastDraw.slice(-25).map(x=>({c:x.c.id,n:x.isNew?1:0}));
+    if(A.ld)S.ld=lastDraw.slice(-25).map(x=>({c:x.c.id,n:x.isNew?1:0,...(x.rr?{r:1}:{})}));
   }
   if(!sane())return fail('Akcja dała nieprawidłowy stan gry i została cofnięta.');
   const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(penRes)fx.penRes=penRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
