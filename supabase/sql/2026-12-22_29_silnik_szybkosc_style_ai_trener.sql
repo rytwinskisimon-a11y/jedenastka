@@ -1,6 +1,7 @@
 -- 2026-12-22: silnik meczu i kluby komputera
 -- Stan funkcji po migracjach: silnik_szybkosc_styl_ai_reakcje_trenera, silnik_pozycje_i_statystyki_pucharu,
--- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli.
+-- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli,
+-- silnik_czerwona_kartka_mocniejszy_skutek.
 --
 -- Co się zmieniło:
 --  * Szybkość (k.v) liczy się w meczu: pojedynki, wyjścia sam na sam, odbiór piłki, bramkarz w sytuacjach sam na sam.
@@ -11,6 +12,9 @@
 --  * Strzały z dystansu zależą od profilu strzelca; boczny obrońca prowadzi 35% ataków skrzydłem; bramkarz: szybkość (sam na sam), obrona (stałe fragmenty).
 --  * Drużyna prowadząca dwoma golami strzela nieco rzadziej (x0,90), trzema i więcej wyraźnie rzadziej (x0,72).
 --  * cup_stats: strzelcy i asysty pucharu kraju, razem z zawodnikami komputera; league_info zwraca je w polu cstats.
+--  * Czerwona kartka: mocniejsze osłabienie linii (obrońca: atak x0,90, obrona x0,80, pomoc x0,95; pomocnik: 0,88/0,88/0,86;
+--    napastnik: 0,80/0,94/0,94) oraz mnożnik gry w przewadze 0,85 do potęgi różnicy czerwonych kartek.
+--    Pomiar (2652 mecze): drużyna po czerwonej kartce strzela 0,75 tego co zwykle, rywal 1,27.
 -- Pomiar po zmianach (wszystkie pary w ligach, 1326 meczów komputer z komputerem): 2,87 gola na mecz,
 -- remisy 18%, 0:0 6%, mecze z 6+ golami 6,6%; mecze wyrównane 2,6 gola, przy dużej różnicy sił 3,3.
 -- Uprawnienia: wszystkie funkcje tylko dla service_role.
@@ -126,8 +130,8 @@ begin
       elsif x_e->>2 = 'y' and fo is not null then yl[(i - 1) * 11 + fo] := yl[(i - 1) * 11 + fo] + 1;
       elsif x_e->>2 = 'r' and fo is not null then
         off[(i - 1) * 11 + fo] := true; reds[i] := reds[i] + 1; role := case when fo - 1 <= d1[i] then 1 when fo - 1 <= d1[i] + d2[i] then 2 else 3 end;
-        av[i] := av[i] * (case role when 1 then 0.97 when 2 then 0.95 else 0.85 end); dv[i] := dv[i] * (case role when 1 then 0.86 when 2 then 0.95 else 0.99 end);
-        mv[i] := mv[i] * (case role when 1 then 0.98 when 2 then 0.92 else 0.97 end);
+        av[i] := av[i] * (case role when 1 then 0.90 when 2 then 0.88 else 0.80 end); dv[i] := dv[i] * (case role when 1 then 0.80 when 2 then 0.88 else 0.94 end);
+        mv[i] := mv[i] * (case role when 1 then 0.95 when 2 then 0.86 else 0.94 end);
       elsif x_e->>2 = 't' and (x_e->>0)::int > 1 and not coalesce((T[i]->>'own')::boolean, false) then
         if tac[i] = 'o' then av[i] := av[i] / 1.12; dv[i] := dv[i] / 0.90; elsif tac[i] = 'd' then av[i] := av[i] / 0.88; dv[i] := dv[i] / 1.12; end if;
         tac[i] := x_e->>3;
@@ -301,8 +305,8 @@ begin
       if reds[od] < 2 and (x < prd or (x < prd + pyl and yl[i] >= 1)) then
         off[i] := true; reds[od] := reds[od] + 1; role := case when fo - 1 <= d1[od] then 1 when fo - 1 <= d1[od] + d2[od] then 2 else 3 end;
         tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'r', qs[i], case when x < prd then 1 else 2 end));
-        av[od] := av[od] * (case role when 1 then 0.97 when 2 then 0.95 else 0.85 end); dv[od] := dv[od] * (case role when 1 then 0.86 when 2 then 0.95 else 0.99 end);
-        mv[od] := mv[od] * (case role when 1 then 0.98 when 2 then 0.92 else 0.97 end); ph := mv[1] / (mv[1] + mv[2]);
+        av[od] := av[od] * (case role when 1 then 0.90 when 2 then 0.88 else 0.80 end); dv[od] := dv[od] * (case role when 1 then 0.80 when 2 then 0.88 else 0.94 end);
+        mv[od] := mv[od] * (case role when 1 then 0.95 when 2 then 0.86 else 0.94 end); ph := mv[1] / (mv[1] + mv[2]);
         if tk[od] = fo then
           x := -1;
           for j in 2..11 loop
@@ -315,7 +319,7 @@ begin
       end if;
       continue when fk is null;
     end if;
-    lf := power(greatest(1, av[sd])::double precision / greatest(1, dv[od])::double precision, 0.5);
+    lf := power(greatest(1, av[sd])::double precision / greatest(1, dv[od])::double precision, 0.5) * power(0.85::double precision, (reds[sd] - reds[od])::double precision);
     Dp := T[od]->'xi'->(dl - 1)->'k'; G := T[od]->'xi'->0->'k';
     if fk = 2 then
       -- rzut karny: strzela najlepszy wykonawca w drużynie (skuteczność i strzały) przeciw bronieniu bramkarza

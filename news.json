@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Mecz na żywo w menu i mocniejsza czerwona kartka",
+  "x": "Karta „Najbliższy mecz” w menu bocznym pokazuje teraz także sparing: najpierw odliczanie do startu, a w trakcie meczu wynik, minutę i przycisk „Zobacz mecz”. Tak samo działa dla meczów ligowych i pucharowych. W Treningu postęp dnia i nagroda za pełny trening są na górze, nad Radą trenera. W silniku meczu czerwona kartka waży więcej: drużyna w osłabieniu strzela wyraźnie mniej goli, a rywal więcej, tak jak w prawdziwej piłce.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Mądrzejsze kluby komputera i szybkość w meczu",
   "x": "Kluby komputera mają teraz własny styl gry: wysoki pressing, grę z kontry, grę na posiadanie piłki, grę skrzydłami albo styl zrównoważony. Styl widać w profilu klubu i w zakładce Skład i taktyka przy najbliższym rywalu. Trener komputera reaguje w trakcie meczu: goni wynik, broni prowadzenia w końcówce, a przy wysokim prowadzeniu oszczędza siły. Szybkość liczy się w meczu na każdej pozycji: w pojedynkach, wyjściach sam na sam i przy odbiorze piłki. W Treningu jest nowy panel „Co liczy się na pozycji”: pokazuje wagę każdej umiejętności w procentach, Twój obecny podział i to, co dana umiejętność daje w meczu. Relacja z meczu ma więcej tekstów i wyróżnia zawodników z wyraźnie wytrenowaną umiejętnością. Na stronie Pucharu kraju są listy strzelców i asyst, razem z zawodnikami komputera.",
   "k": "new"

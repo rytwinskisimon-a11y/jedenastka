@@ -69,3 +69,5 @@ Ustalone 22.12.2026.
 - Pomiar po zmianach, wszystkie pary w sześciu ligach (1326 meczów komputera): 2,87 gola na mecz, remisy 18%, 0:0 6%, 6+ goli w 6,6% meczów. Mecze z klubem gracza: 3,4 gola (próba 114).
 - Statystyki: liga liczyła zawodników komputera już wcześniej; puchar kraju ma `cup_stats` i pole `cstats` w `league_info`.
 - SQL: `supabase/sql/2026-12-22_29_silnik_szybkosc_style_ai_trener.sql` (pełne definicje funkcji po zmianach).
+- Czerwona kartka (22 grudnia wieczorem): mocniejsze osłabienie linii i mnożnik gry w przewadze 0,85 na każdą kartkę różnicy. Pomiar z 2652 meczów: drużyna po czerwonej strzela 0,75 zwykłej liczby goli, rywal 1,27 (wcześniej 0,82 i 1,13). Czerwoną kartkę ma około 22% meczów, dwie około 3%; do rozważenia, czy to nie za często.
+- Karta „Najbliższy mecz” (`nextCard`, `liveSc`, `nextGo`): mecz ligowy na żywo, sparing na żywo, sparing w przygotowaniu, potem termin. Odświeża się co sekundę w `tick`.
