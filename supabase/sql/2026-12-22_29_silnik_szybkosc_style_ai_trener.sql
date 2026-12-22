@@ -3,7 +3,7 @@
 -- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli,
 -- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow, silnik_taktyka_mocniej_ai_pod_rywala_kartki,
 -- silnik_zolte_kartki_bez_serii, silnik_wiecej_rzutow_roznych,
--- silnik_ai_faworyt_nie_otwiera_gry_bez_pokrycia (23 grudnia).
+-- silnik_ai_faworyt_nie_otwiera_gry_bez_pokrycia, silnik_bez_kart_taktycznych (23 grudnia).
 --
 -- Co się zmieniło:
 --  * Szybkość (k.v) liczy się w meczu: pojedynki, wyjścia sam na sam, odbiór piłki, bramkarz w sytuacjach sam na sam.
@@ -29,6 +29,8 @@
 --    Faul przed polem karnym 0,09*pf, rzut karny 0,009*pf, faul w środku pola 0,115*pf. Pomiar (1302 mecze): 9,95 rożnego, 3,3 wolnego,
 --    0,36 karnego, 9,8 faula, 2,72 gola na mecz.
 --  * Lekki faworyt (siła 1,1 do 1,4 raza) gra ofensywnie tylko gdy ld >= 0,97, wysokim pressingiem gdy ld >= 1, szybko gdy ld >= 1,05.
+--  * Karty taktyczne wyłączone: nowy mecz nie ma karty ani u gracza, ani u komputera (wcześniej komputer zagrywał kartę w 20% meczów).
+--    Mecz z kartą w zapisie liczy się z nią do końca. Przy okazji: update players set pub = pub - 'tc'.
 -- Pomiar po zmianach (wszystkie pary w ligach, 1326 meczów komputer z komputerem): 2,87 gola na mecz,
 -- remisy 18%, 0:0 6%, mecze z 6+ golami 6,6%; mecze wyrównane 2,6 gola, przy dużej różnicy sił 3,3.
 -- Uprawnienia: wszystkie funkcje tylko dla service_role.
@@ -107,8 +109,8 @@ begin
   -- karty taktyczne: właściciel wybiera kartę przed meczem, klub AI zagrywa losową w co piątym meczu
   for i in 1..2 loop
     tcd[i] := case when p_prev is not null then p_prev->'tc'->>(i - 1)
-                   when coalesce((T[i]->>'own')::boolean, false) then T[i]->>'tc'
-                   when random() < 0.2 then (array['sedzia', 'prowokator', 'taran', 'rakieta', 'strzelec'])[1 + floor(random() * 5)::int] end;
+                   when false then null
+                   end;
     if tcd[i] is not null and not (tcd[i] = any(array['sedzia', 'prowokator', 'stalowe', 'taran', 'sauna', 'rakieta', 'strzelec', 'snajper'])) then tcd[i] := null; end if;
   end loop;
   for i in 1..2 loop

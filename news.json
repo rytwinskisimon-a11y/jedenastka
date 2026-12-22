@@ -1,6 +1,12 @@
 [
  {
   "d": "23.12.2026",
+  "t": "Karty taktyczne usunięte, 10 rzutów rożnych na mecz",
+  "x": "Karty taktyczne zniknęły z gry: nie zagrywa ich już ani gracz, ani komputer, a o wyniku decydują umiejętności, skład i taktyka. Nikt nie miał kupionych kart, więc nikt nic nie stracił. Rzutów rożnych jest teraz około 10 na mecz, tak jak w prawdziwej piłce, a w statystykach meczu rożne i wolne są osobno. Sędzia nie rozdaje też żółtych kartek seriami jednej drużynie.",
+  "k": "new"
+ },
+ {
+  "d": "23.12.2026",
   "t": "Taktyka waży więcej, mniej czerwonych kartek",
   "x": "Nastawienie i tempo mocniej wpływają na mecz. Gra defensywna to teraz atak −15% i obrona +18%, ofensywna atak +15% i obrona −13%, a tempo zmienia liczbę akcji o 9%. Ze znacznie mocniejszym rywalem defensywne ustawienie z niskim pressingiem i wolnym tempem wyraźnie zmniejsza rozmiar porażki i prawie podwaja szansę na remis. Kluby komputera przed każdym meczem porównują swoje linie z liniami rywala i pod niego wybierają nastawienie i pressing. Czerwone kartki padają o połowę rzadziej: zawodnik z żółtą kartką gra ostrożniej.",
   "k": "new"
