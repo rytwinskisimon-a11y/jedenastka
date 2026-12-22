@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=35;
+const CORE_V=36;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -169,6 +169,10 @@ function enMax(){return Math.min(600,100+Math.floor(eff('kondycja')/15))+plane()
 function energy(){const mx=enMax();if(S.en>=mx){S.enAt=now();return S.en}const g=Math.floor((now()-S.enAt)/EN_MS);if(g>0){S.en=Math.min(mx,S.en+g);S.enAt+=g*EN_MS}return S.en}
 function value(){return Math.round((um()*150+S.pot*400)/100)*100}
 function trainGain(){return Math.round(T_EN*potMult())}
+// Cena zwykłego treningu: T_EUR i pół euro za każdy punkt trenowanej umiejętności. Lepszy dom obniża ją o połowę tego, o ile skraca trening
+function tCut(){return house().cut/2}
+function tEur(k){return Math.max(T_EUR,Math.round((T_EUR+.5*Math.max(0,S.sk[k]||0))*(1-tCut())/5)*5)}
+function qCost(){if(!Array.isArray(S.qc)||S.qc.length!==S.q.length)S.qc=S.q.map(()=>T_EUR);return S.qc}
 let evDay=null;
 const WEEK={1:{id:'rest',n:'Dzień odnowy',d:'Odpoczynek w domu oddaje o połowę więcej energii.',w:'Miasto, Dom'},3:{id:'coach',n:'Szkółka treningowa',d:'Trening w Ośrodku szkoleniowym daje o 25% więcej um.',w:'Trening, Ośrodek szkoleniowy'},5:{id:'pay',n:'Dzień wypłaty',d:'Każda praca płaci o 25% więcej.',w:'Miasto, Praca'},6:{id:'cards',n:'Dzień kolekcjonera',d:'Możesz kupić 8 losowań kart zamiast 5. Trwa też trening weekendowy.',w:'Miasto, Karty'},0:{id:'match',n:'Dzień meczowy',d:'Premia za mecz ligowy jest o 25% wyższa. Trwa też trening weekendowy.',w:'Klub i liga'}};
 function evToday(id){const e=WEEK[evNow()];return !!e&&e.id===id}
@@ -200,7 +204,7 @@ function buyCar(i){buyProp(CARS,'car',i,X=>'Trenerzy i trening ekspresowy tańsz
 function buyPlane(i){buyProp(PLANES,'plane',i,X=>'Szycie łatek krótsze o '+Math.round(X.cut*100)+'%, zapas energii +'+X.en+'.')}
 function buyHouse(i){
   const H=HOUSES[i];if(!H||i<=(S.house||0))return;if(um()<H.req)return toast('Ten dom wymaga '+fmt(H.req)+' um łącznie.');if(S.eur<H.eur)return toast('Za mało euro. '+H.n+' kosztuje '+fmt(H.eur)+' €.');
-  S.eur-=H.eur;S.house=i;toast('Kupiono: '+H.n+'. Trening krótszy o '+Math.round(H.cut*100)+'%.');
+  S.eur-=H.eur;S.house=i;toast('Kupiono: '+H.n+'. Zwykły trening krótszy o '+Math.round(H.cut*100)+'% i tańszy o '+Math.round(H.cut*50)+'%.');
 }
 function rest(){
   ensureTrain();if((S.day.rest||0)>=REST_MAX)return toast('Na dziś koniec odpoczynku. Wróć jutro.');if(S.eur<REST_EUR)return toast('Odpoczynek kosztuje '+REST_EUR+' €.');
@@ -326,16 +330,16 @@ function train(k){
   if(S.q.length>=Q_MAX)return toast('Kolejka jest pełna. Mieści '+Q_MAX+' treningów.');
   if(S.day.used+T_EN>DAY_CAP)return toast('Dzienny limit treningu wykorzystany. Wraca o północy.');
   if(energy()<T_EN)return toast('Za mało energii. Trening kosztuje '+T_EN+'.');
-  if(S.eur<T_EUR)return toast('Za mało euro. Zarobisz w Mieście.');
-  S.en-=T_EN;S.eur-=T_EUR;S.day.used+=T_EN;if(!S.q.length)S.qAt=now();S.q.push(k);
+  const c=tEur(k);if(S.eur<c)return toast('Za mało euro. Ten trening kosztuje '+fmt(c)+' €. Zarobisz w Mieście.');
+  qCost();S.en-=T_EN;S.eur-=c;S.day.used+=T_EN;if(!S.q.length)S.qAt=now();S.q.push(k);S.qc.push(c);
 }
 function cancelTrain(i){
   ensureTrain();if(!(i>=0&&i<S.q.length))return;
-  energy();S.q.splice(i,1);if(i===0)S.qAt=now();S.en+=T_EN;S.eur+=T_EUR;S.day.used=Math.max(0,S.day.used-T_EN);toast('Trening anulowany. Energia i euro wróciły.');
+  energy();const back=qCost()[i]||T_EUR;S.q.splice(i,1);S.qc.splice(i,1);if(i===0)S.qAt=now();S.en+=T_EN;S.eur+=back;S.day.used=Math.max(0,S.day.used-T_EN);toast('Trening anulowany. Energia i euro wróciły.');
 }
 function processQueue(){
   ensureTrain();let n=0,last='',card=null;
-  while(S.q.length&&now()>=S.qAt+tMs()){const k=S.q.shift(),g=trainGain();S.sk[k]+=g;S.pot+=1;S.day.done+=T_EN;S.qAt+=tMs();n++;last=SK[k]+' +'+g+' um';if(Math.random()<.02){addDraw(1);card=1}}
+  qCost();while(S.q.length&&now()>=S.qAt+tMs()){const k=S.q.shift(),g=trainGain();S.qc.shift();S.sk[k]+=g;S.pot+=1;S.day.done+=T_EN;S.qAt+=tMs();n++;last=SK[k]+' +'+g+' um';if(Math.random()<.02){addDraw(1);card=1}}
   if(n)toast((n===1?'Trening ukończony: '+last:'Ukończone treningi: '+n)+(card?'. Zdobyto losowanie karty':''));
   return n;
 }
@@ -825,9 +829,12 @@ function pvpServe(op,state,data,t){
 }
 function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosztuje '+fmt(c)+' €.');S.eur-=c;S.camps++;S.pot+=25;toast('Talent +25')}
 // Praca ma dzienny limit energii, tak jak trening. Bez limitu zarobek z pracy zalewał resztę ekonomii: gracz kupował wszystko i zostawały mu miliony
-const WORK_CAP=300;
+// Praca trwa: WORK_MS za każdy punkt energii. Energia schodzi od razu, a wypłata i Produkcja przychodzą po zakończeniu zmiany
+const WORK_CAP=300,WORK_MS=6000;
+function wkDur(ms){const m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' godz.'+(m%60?' '+m%60+' min':''):m+' min'}
 function workLeft(){ensureTrain();return Math.max(0,WORK_CAP-(S.day.wkE||0))}
-function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;{const left=workLeft();if(left<=0)return toast('Dzienny limit pracy ('+WORK_CAP+' energii) jest wykorzystany. Wróć jutro.');if(n>left)n=left}if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));const pr=Math.floor((n+(S.wkR||0))/2);S.wkR=(n+(S.wkR||0))%2;S.en-=n;S.eur+=p;S.sk.produkcja+=pr;S.day.wk=(S.day.wk||0)+p;S.day.wkE=(S.day.wkE||0)+n;S.earned=(S.earned||0)+p;toast(j.n+': wypłata '+fmt(p)+' €'+(pr?', Produkcja +'+pr:''))}
+function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(S.shift)return toast('Jesteś teraz w pracy. Zmiana kończy się za '+wkDur(S.shift.end-now())+'.');{const left=workLeft();if(left<=0)return toast('Dzienny limit pracy ('+WORK_CAP+' energii) jest wykorzystany. Wróć jutro.');if(n>left)n=left}if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));const pr=Math.floor((n+(S.wkR||0))/2);S.wkR=(n+(S.wkR||0))%2;S.en-=n;S.day.wkE=(S.day.wkE||0)+n;S.shift={i,n,pay:p,pr,at:now(),end:now()+n*WORK_MS};toast(j.n+': zmiana potrwa '+wkDur(n*WORK_MS)+'. Wypłata '+fmt(p)+' € po jej zakończeniu.')}
+function processWork(){const w=S.shift;if(!w||now()<w.end)return 0;ensureTrain();const p=Math.max(0,Math.floor(+w.pay||0)),pr=Math.max(0,Math.floor(+w.pr||0));S.eur+=p;S.sk.produkcja+=pr;S.day.wk=(S.day.wk||0)+p;S.earned=(S.earned||0)+p;S.shift=null;toast((JOBS[w.i]?JOBS[w.i].n:'Praca')+': koniec zmiany, wypłata '+fmt(p)+' €'+(pr?', Produkcja +'+pr:''));return 1}
 function collect(){fixJob()}
 // Sprzęt kupuje się za karty legend, nie za euro. Im wyższa klasa przedmiotu, tym więcej kart, a kolekcja zależy od rodzaju i klasy,
 // więc na komplet stroju jednej klasy potrzeba kart z różnych kolekcji
@@ -1217,7 +1224,7 @@ const ACT={
 };
 // To, co dzieje się samo z upływem czasu: kolejka treningów, nauka triku, koniec meczu, osiągnięcia
 function advance(){
-  let n=0;if(S.q.length)n+=processQueue();n+=processTrick();n+=processPatch();
+  let n=0;if(S.q.length)n+=processQueue();n+=processWork();n+=processTrick();n+=processPatch();
   if(matchLive()&&matchMin()>90){settleMatch();n++}
   if(S.club)n+=clubTick();
   if(S.form==null){form();n++}
