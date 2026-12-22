@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Nowy samouczek",
+  "x": "Samouczek dla nowych graczy pokazuje teraz także ligę z miejscami pucharowymi, przejmowanie klubu i mecze na żywo. Samouczek właściciela klubu zaczyna od Składu i Taktyki. Oba możesz włączyć ponownie w Ustawieniach konta.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Skład i taktyka po nowemu",
   "x": "Zakładka Klub, Skład i taktyka ma teraz dwa widoki: Skład (kto gra) i Taktyka (jak gramy). W Taktyce widać najbliższego rywala, jego ustawienie i siłę, prognozę posiadania piłki oraz pojedynki linii liczone tak jak w meczu. Po kliknięciu innej opcji paski od razu pokazują różnicę. Każda opcja ma opis z liczbami, na przykład ofensywne nastawienie to atak +12% i obrona −10%. Przy klubie komputera gra podpowiada, jak rywal się ustawi. Pułapka ofsajdowa jest teraz bardziej ryzykowna: gdy zawiedzie, strzał rywala jest o 30% groźniejszy (było 10%).",
   "k": "new"

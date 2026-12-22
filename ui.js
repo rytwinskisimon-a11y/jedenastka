@@ -2190,25 +2190,29 @@ function sideInfo(){
 }
 // ===== Samouczek: mały dymek, który przechodzi po kilku miejscach gry. Da się go pominąć w każdej chwili, a wrócić do niego można w Ustawieniach konta =====
 const TUT=[
-  {t:'Krótki samouczek',b:n=>'Cześć, '+n+'! Pokażę Ci krótko, od czego zacząć. Zajmie to niecałą minutę.'},
+  {t:'Krótki samouczek',b:n=>'Cześć, '+n+'! Pokażę Ci krótko, od czego zacząć. Zajmie to około minuty.'},
   {t:'Twoje liczby',a:'#status',b:()=>'Um to suma umiejętności, a potencjał to Twoja siła w meczu. Energia odnawia się sama. Wydajesz ją na trening i pracę.'},
-  {t:'Trening',go:'trening',a:'#view [data-act=train]',b:()=>'Kliknij „Trenuj” przy umiejętności. Trening kosztuje energię i euro, tym więcej, im wyższa umiejętność. W kolejce czeka do '+Q_MAX+' treningów, także wtedy, gdy nie grasz. Zacznij od umiejętności z oznaczeniem „polecane”.'},
-  {t:'Miasto',go:'miasto',a:'#view [data-act=city]',b:()=>'Praca zamienia energię na euro. W mieście są też dom, sklep, fabryka, pojedynki i codzienne rzuty karne.'},
+  {t:'Trening',go:'trening',a:'#view [data-act=train]',b:()=>'Kliknij „Trenuj” przy umiejętności. Trening kosztuje energię i euro, tym więcej, im wyższa umiejętność. W kolejce czeka do '+Q_MAX+' treningów, także wtedy, gdy nie grasz, a dziennie wytrenujesz do '+DAY_CAP+' energii. Zacznij od umiejętności z oznaczeniem „polecane”.'},
+  {t:'Miasto',go:'miasto',a:'#view [data-act=city]',b:()=>'Praca zamienia energię na euro. W mieście są też dom, sklep, fabryka, karty legend, pojedynki i codzienne rzuty karne.'},
   {t:'Zadania',go:'osiagniecia',a:'#view .panel>h2',b:()=>'Zadania podpowiadają kolejne cele i dają nagrody. Zajrzyj tu, gdy nie wiesz, co robić dalej.'},
-  {t:'Klub i liga',go:'klub',a:'#view .panel>h2',b:()=>'Od 100 um przejmiesz klub bez właściciela, za darmo i bez zakładania. Grasz w nim Ty i zawodnicy komputera. Z klubem grasz w lidze: dwa mecze dziennie, oglądane na żywo.'},
+  {t:'Liga',go:'liga',a:'#view .lgleg',b:()=>'Sześć lig krajowych po 16 klubów. Sezon to 30 kolejek, po dwie dziennie. Miejsca 1–4 dają awans do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego. Jest też puchar kraju.'},
+  {t:'Twój klub',go:'liga',a:'#view [data-act=lgtab][data-id=k]',b:()=>'Od 100 um przejmiesz klub bez właściciela: za darmo, tutaj, w zakładce Kluby. Grasz w nim Ty i dziesięciu zawodników komputera, których rozwijasz. Kluby czołówki zostają dla komputera.'},
+  {t:'Mecze na żywo',go:'nazywo',a:'#view .panel>h2',b:()=>'Każdy mecz trwa 15 minut i wszyscy oglądają go w tym samym czasie, minuta po minucie. Mecz swojego klubu prowadzisz sam: masz trzy zmiany taktyki i trzy zmiany zawodników.'},
   {t:'To wszystko',b:()=>'Zacznij od pierwszego treningu. Samouczek włączysz ponownie w Ustawieniach konta.'}];
 // Samouczek właściciela klubu: osobna, krótka lista kroków. Startuje sam przy pierwszym wejściu właściciela do zakładki Klub.
 const TUTK=[
-  {t:'Twój klub',b:n=>n+', prowadzisz własny klub. Oprócz Ciebie gra w nim 10 zawodników komputera. Pokażę, jak ich wzmocnić, żeby drużyna wygrywała w lidze.'},
+  {t:'Twój klub',b:n=>n+', prowadzisz własny klub. Oprócz Ciebie gra w nim 10 zawodników komputera. Pokażę, jak ustawić drużynę i jak ją wzmocnić, żeby wygrywała w lidze.'},
+  {t:'Skład',go:'klub',ct:'sk',sk:'s',a:'#view .sksw',b:()=>'Zakładka Skład i taktyka ma dwa widoki. W Składzie zamieniasz zawodników dwoma kliknięciami: jeden z boiska, drugi z ławki, z tej samej pozycji. Patrz na formę, bo zmęczony gra słabiej. Zawodnik z kontuzją albo po kartkach pauzuje.'},
+  {t:'Taktyka',go:'klub',ct:'sk',sk:'t',a:'#view .sksw',b:()=>'W Taktyce widzisz najbliższego rywala i pojedynki linii liczone tak jak w meczu. Kliknij inną opcję, a paski od razu pokażą różnicę. Każde ustawienie z tej strony działa w meczu.'},
   {t:'Rozwój drużyny',go:'klub',ct:'rz',a:'#view .aidev',b:()=>'Zawodnicy komputera mają część Twojego potencjału, na start 30%. Im więcej trenujesz sam, tym są mocniejsi. Tu widzisz, z czego ten procent się składa.'},
   {t:'Mecze i trening kadry',go:'klub',ct:'rz',a:'#view .devrow',b:()=>'Zawodnicy komputera rozwijają się sami po wygranych i remisach. Możesz im pomóc treningiem kadry: płacisz z budżetu klubu, a każdy poziom dodaje im 1,5% Twojego potencjału. Trening jest raz na 20 godzin.'},
   {t:'Budynki i obóz',go:'klub',ct:'bd',a:'#view .panel>h2',b:()=>'Ośrodek treningowy i Akademia młodzieży wzmacniają zawodników komputera na stałe. Raz na sezon możesz też wysłać drużynę na obóz szkoleniowy.'},
-  {t:'Liga nie czeka',go:'klub',ct:'rz',a:'#view .panel>h2',b:()=>'Najmocniejsze kluby komputera gonią najlepszego gracza w lidze, więc sama gra nie wystarczy. Wygrywaj mecze, trenuj kadrę i rozbudowuj klub, a Twoi zawodnicy będą mocniejsi od rywali.'}];
+  {t:'Liga nie czeka',go:'klub',ct:'rz',a:'#view .panel>h2',b:()=>'Najmocniejsze kluby komputera gonią najlepszego gracza w lidze, więc sama gra nie wystarczy. Wygrywaj mecze, trenuj kadrę i rozbudowuj klub. Osiem najlepszych klubów ligi awansuje do pucharów: miejsca 1–4 do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego.'}];
 let tutI=-1,tutNew=false,tutChk=false,tutScroll=false,tutL=TUT,tutKey='jd-tut';
 function tutSave(v){try{localStorage.setItem(tutKey,v)}catch(e){}}
 function tutClub(){if(!S||!S.club||!S.lg)return;tutHide();tutL=TUTK;tutKey='jd-tutk';tutGo(0)}
 function tutHide(){tutI=-1;['#tut','#tutring'].forEach(q=>{const e=$(q);if(e)e.remove()})}
-function tutEnd(){tutHide();tutSave('x');tutL=TUT;tutKey='jd-tut'}
+function tutEnd(){tutHide();tutSave('x');tutL=TUT;tutKey='jd-tut';skTab='s'}
 function tutGo(i){
   if(!S)return;if(i>=tutL.length)return tutEnd();tutI=Math.max(0,i);tutSave(String(tutI));const st=tutL[tutI],last=tutI===tutL.length-1,club=tutL===TUTK;
   let el=$('#tut'),ring=$('#tutring');
@@ -2216,7 +2220,7 @@ function tutGo(i){
     el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;if(k==='skip')tutEnd();else if(k==='prev')tutGo(tutI-1);else if(tutI===tutL.length-1){const k=tutL===TUTK;tutEnd();if(!k&&tab!=='trening')location.hash='trening'}else tutGo(tutI+1)})}
   if(!ring){ring=document.createElement('div');ring.id='tutring';ring.className='tutring';ring.hidden=true;document.body.appendChild(ring)}
   el.innerHTML=`<i class="tutarr"></i><div class="tuth"><b>${st.t}</b><span>${tutI+1}/${tutL.length}</span></div><div class="tutbar"><i style="width:${Math.round((tutI+1)/tutL.length*100)}%"></i></div><p>${esc(st.b(S.name.split(/\s+/)[0]))}</p><div class="tutf">${last?'':'<button type="button" class="lnk" data-t="skip">Pomiń samouczek</button>'}<span></span>${tutI>0?'<button type="button" class="btn ghost" data-t="prev">Wstecz</button>':''}<button type="button" class="btn" data-t="next">${last?(club?'Rozumiem':'Zaczynam trening'):tutI?'Dalej':'Zaczynamy'}</button></div>`;
-  tutScroll=true;navClose();const ctc=st.ct&&clubTab!==st.ct;if(st.ct)clubTab=st.ct;if(st.go&&tab!==st.go)location.hash=st.go;else if(ctc)render();else tutPlace();
+  tutScroll=true;navClose();const ctc=(st.ct&&clubTab!==st.ct)||(st.sk&&skTab!==st.sk);if(st.ct)clubTab=st.ct;if(st.sk)skTab=st.sk;if(st.go&&tab!==st.go)location.hash=st.go;else if(ctc)render();else tutPlace();
 }
 // Ustawia dymek przy wskazanym elemencie: pod nim, a gdy brak miejsca, nad nim. Bez elementu dymek staje na środku
 function tutPlace(){
