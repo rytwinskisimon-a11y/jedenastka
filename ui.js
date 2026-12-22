@@ -1880,9 +1880,21 @@ function playerProfile(pr,rows){
   if(!pr)return `<section class="panel" style="max-width:680px"><h2>Profil zawodnika</h2><div class="in"><p class="empty">Nie ma takiego zawodnika.</p>${back}</div></section>`;
   const av=typeof pr.av==='string'&&IMG_RE.test(pr.av),ini=pr.n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),sk=pr.sk&&typeof pr.sk==='object'?pr.sk:null;
   const place=f=>rows.slice().sort((a,b)=>num(f(b))-num(f(a))).findIndex(r=>r.n===pr.n)+1,row=(a,b)=>`<div class="pfr"><span>${a}</span><b>${b}</b></div>`;
-  const menu=`<section class="panel"><h2>Menu</h2><nav class="vmenu" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['sz','Szatnia'],['k','Kariera'],['pb','Poza boiskiem']].map(b=>`<button type="button" data-act="prtab" data-id="${b[0]}" aria-pressed="${prTab===b[0]}"><span>${b[1]}</span></button>`).join('')}</nav></section>
+  const menu=`<section class="panel"><h2>Menu</h2><nav class="vmenu" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['k','Kariera'],['pb','Poza boiskiem']].map(b=>`<button type="button" data-act="prtab" data-id="${b[0]}" aria-pressed="${prTab===b[0]}"><span>${b[1]}</span></button>`).join('')}</nav></section>
   <section class="panel"><div class="in pside">${pr.me?'<p class="note">To Twój profil. Tak widzą go inni gracze.</p>':`<button class="btn" type="button" data-act="mailto" data-id="${esc(pr.n)}">Wyślij wiadomość</button>`}${back}</div></section>`;
+  // Szatnia zawodnika: stoi w zakładce Profil pod umiejętnościami
+  const lockSec=()=>{
+    // Sprzęt innego gracza: z serwera przychodzą tylko identyfikatory przedmiotów, a nazwy, wygląd i premie bierzemy z własnej listy przedmiotów
+    const IT={},PT={},ISK=pr.isk&&typeof pr.isk==='object'?pr.isk:{};if(pr.it&&typeof pr.it==='object')for(const sl of SLOT){const id=pr.it[sl];if(typeof id==='string'&&ITEM[id]&&ITEM[id].slot===sl)IT[sl]=id}
+    for(const p of Array.isArray(pr.pt)?pr.pt:[])if(Array.isArray(p)&&typeof p[0]==='string'&&Number.isInteger(p[1])&&ITEM['ko_'+p[1]])PT[p[0]]=p[1];
+    const worn=SLOT.map(sl=>ITEM[IT[sl]]).filter(Boolean),skOf=it=>{const k=!it.x&&typeof ISK[it.id]==='string'&&(SK[ISK[it.id]]||ISK[it.id]==='key'||ISK[it.id]==='top')?ISK[it.id]:it.sk;return k==='key'?'kluczowe um':k==='top'?'najlepsza umiejętność':SK[k]||''},
+      amt=it=>it.pu?'+'+it.pu+'% um':'+'+fmt(it.b+(PT[it.id]!=null?ptB(PT[it.id]):0));
+    return `<section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock">
+    <div class="lock-scene">${sceneSvg(IT,'Piłkarz '+pr.n+' w założonym sprzęcie')}<div class="lock-bonus"><b>Sprzęt dodaje</b>${worn.length?worn.map(it=>`<div><span class="num">${amt(it)}</span> ${skOf(it)} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(num(pr.ui))} um</span></div>`:'<div>Ten zawodnik nie ma na sobie żadnego sprzętu.</div>'}</div></div>
+    <div class="lock-slots">${SLOT.map(sl=>{const it=ITEM[IT[sl]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${sl}</span><b>${it?esc(it.n):'Puste miejsce'}</b>${it?`<span class="note">${amt(it)} · ${skOf(it)}${PT[it.id]!=null?' · łatka klasy '+esc(TNAME[PT[it.id]]):''}</span>`:''}</div></div>`}).join('')}</div>
+    </div></section>`};
   let body;
+  if(prTab==='sz')prTab='i';
   if(prTab==='s'){
     // forma z serwera to [wartość, chwila pomiaru, ile milisekund trwa powrót o 1%]; liczę, ile jest teraz
     const F=Array.isArray(pr.f)?pr.f:null,fnow=F?Math.max(0,Math.min(100,Math.round(num(F[0])+(num(F[2])>0?Math.floor(Math.max(0,now()-num(F[1]))/num(F[2])):0)))):null,M=num(pr.m),
@@ -1898,16 +1910,6 @@ function playerProfile(pr,rows){
     body=`<section class="panel span"><h2>Poza boiskiem <span class="num">${esc(pr.n)}</span></h2><div class="in">${pr.hs==null?'<p class="empty">Brak danych o majątku tego zawodnika.</p>':`<div class="trio pbt">${tile('Dom',esc(H.n),lv(num(pr.hs),HOUSES))}${tile('Pojazd',esc(C.n),lv(num(pr.cr),CARS))}${tile('Samolot',esc(P.n),lv(num(pr.pn),PLANES))}</div>
     <h3 class="sec">Triki</h3><div class="pfl">${row('Poznane triki',tn?tn+' z '+TRICKS.length:'jeszcze żadnego')}${row('Suma poziomów trików',fmt(num(pr.trk)))}</div>
     <p class="note">Dom skraca treningi, pojazd obniża ceny trenerów, samolot skraca szycie łatek i powiększa zapas energii. Trików używa się w pojedynkach z innymi graczami.</p>`}</div></section>`}
-  else if(prTab==='sz'){
-    // Sprzęt innego gracza: z serwera przychodzą tylko identyfikatory przedmiotów, a nazwy, wygląd i premie bierzemy z własnej listy przedmiotów
-    const IT={},PT={},ISK=pr.isk&&typeof pr.isk==='object'?pr.isk:{};if(pr.it&&typeof pr.it==='object')for(const sl of SLOT){const id=pr.it[sl];if(typeof id==='string'&&ITEM[id]&&ITEM[id].slot===sl)IT[sl]=id}
-    for(const p of Array.isArray(pr.pt)?pr.pt:[])if(Array.isArray(p)&&typeof p[0]==='string'&&Number.isInteger(p[1])&&ITEM['ko_'+p[1]])PT[p[0]]=p[1];
-    const worn=SLOT.map(sl=>ITEM[IT[sl]]).filter(Boolean),skOf=it=>{const k=!it.x&&typeof ISK[it.id]==='string'&&(SK[ISK[it.id]]||ISK[it.id]==='key'||ISK[it.id]==='top')?ISK[it.id]:it.sk;return k==='key'?'kluczowe um':k==='top'?'najlepsza umiejętność':SK[k]||''},
-      amt=it=>it.pu?'+'+it.pu+'% um':'+'+fmt(it.b+(PT[it.id]!=null?ptB(PT[it.id]):0));
-    body=`<section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock">
-    <div class="lock-scene">${sceneSvg(IT,'Piłkarz '+pr.n+' w założonym sprzęcie')}<div class="lock-bonus"><b>Sprzęt dodaje</b>${worn.length?worn.map(it=>`<div><span class="num">${amt(it)}</span> ${skOf(it)} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(num(pr.ui))} um</span></div>`:'<div>Ten zawodnik nie ma na sobie żadnego sprzętu.</div>'}</div></div>
-    <div class="lock-slots">${SLOT.map(sl=>{const it=ITEM[IT[sl]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${sl}</span><b>${it?esc(it.n):'Puste miejsce'}</b>${it?`<span class="note">${amt(it)} · ${skOf(it)}${PT[it.id]!=null?' · łatka klasy '+esc(TNAME[PT[it.id]]):''}</span>`:''}</div></div>`}).join('')}</div>
-    </div></section>`}
   else if(prTab==='k'){
     // Kariera innego gracza: kluby po kolei, od najnowszego. Z serwera przychodzą nazwy klubów, daty i liczby; wszystko jest tu czyszczone przed pokazaniem
     const H=(Array.isArray(pr.kar)?pr.kar:[]).filter(e=>e&&typeof e==='object'&&typeof e.c==='string'),day=t=>typeof t==='number'&&t>0?new Date(t).toLocaleDateString('pl-PL'):'—',sum=k=>H.reduce((a,e)=>a+num(e[k]),0),tile=(n,v)=>`<div><span class="note">${n}</span><br><b class="num">${v}</b></div>`;
@@ -1919,7 +1921,7 @@ function playerProfile(pr,rows){
   else body=`<section class="panel span"><h2>Informacje główne <span class="num">${pr.pid?'ID '+pr.pid:''}</span></h2><div class="in"><div class="pfm"><div class="pfa">${av?`<img class="crestimg av" src="${pr.av}" alt="Avatar">`:`<span class="crestimg av ini">${esc(ini)}</span>`}<b>${POS[pr.pos].n}</b></div>
     <div class="pfl">${row('Imię',esc(pr.n))}${row('Narodowość',(NAT[pr.nat]?flag(pr.nat)+' '+NAT[pr.nat][0]:'brak'))}${row('Klub',pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Brak')}${row('Wiek zawodnika',pr.age?num(pr.age)+' lat':'brak danych')}${row('Wartość',short(num(pr.val))+' €')}${row('Sponsor',pr.sp?esc(pr.sp):'Brak')}${num(pr.since)>0?row('W grze od',new Date(num(pr.since)).toLocaleDateString('pl-PL')):''}</div></div></div></section>
     <section class="panel span"><h2>Umiejętności: ${fmt(num(pr.um))}</h2><div class="in"><div class="pfs">${Object.keys(SK).map(k=>row(SK[k],sk&&sk[k]!=null?fmt(num(sk[k])):'…')).join('')}</div>
-    <div class="pft"><div>Ranking: <b>${place(r=>r.um)}</b> miejsce</div><div>Talent: <b>${fmt(num(pr.tal))}</b> pkt</div><div>Potencjał: <b>${fmt(num(pr.pot))}</b> pkt</div></div></div></section>`;
+    <div class="pft"><div>Ranking: <b>${place(r=>r.um)}</b> miejsce</div><div>Talent: <b>${fmt(num(pr.tal))}</b> pkt</div><div>Potencjał: <b>${fmt(num(pr.pot))}</b> pkt</div></div></div></section>${lockSec()}`;
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
 function vToplisty(){
