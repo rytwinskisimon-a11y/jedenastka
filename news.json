@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Zgranie na start: 40%",
+  "x": "Nowy klub zaczyna teraz ze zgraniem 40% zamiast 20%, żeby pierwsze mecze z klubami komputera były bardziej wyrównane. Kluby przejęte wcześniej dostają brakujące 20 punktów zgrania przy najbliższym wejściu do gry.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Doliczony czas gry i mądrzejsze zmiany",
   "x": "Sędzia dolicza teraz czas: od jednej do trzech minut w pierwszej połowie i od dwóch do sześciu w drugiej. W doliczonym czasie gra toczy się normalnie i mogą paść gole, a zegar pokazuje 45+1 albo 90+3. Mecz dalej trwa 15 minut. Zawodnicy komputera mają formę, więc przy zmianach z boiska schodzi teraz najbardziej zmęczony. Pasek „Gra w strefach boiska” ma nowy, spokojniejszy wygląd.",
   "k": "new"

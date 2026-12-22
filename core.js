@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=46;
+const CORE_V=47;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -243,7 +243,9 @@ const TAC={n:{l:'Gra normalna',d:'bez zmian',f:1,a:1},o:{l:'Gra ofensywna',d:'wi
 const FN=['Adam','Bartek','Cezary','Damian','Eryk','Filip','Grzegorz','Hubert','Igor','Jakub','Kamil','Marcin','Norbert','Oskar','Rafał','Szymon','Tomasz','Wojtek'],LN=['Zając','Wrona','Kruk','Bąk','Gil','Kos','Słowik','Dzięcioł','Borsuk','Jeleń','Sarna','Ryś','Żbik','Kuna','Bóbr','Sowa','Czapla','Jastrząb'];
 function ensureClub(){
   const K=S.club;if(!K)return;
-  if(K.budget==null){K.budget=0;K.fans=400;K.st=1;K.zg=20;K.tac='n';K.log=[];K.sponsor=null;K.lastInc=0}
+  if(K.budget==null){K.budget=0;K.fans=400;K.st=1;K.zg=40;K.zgb=1;K.tac='n';K.log=[];K.sponsor=null;K.lastInc=0}
+  // zgranie na start to 40 (było 20): kluby przejęte wcześniej dostają brakujące 20 jeden raz
+  if(!K.zgb){K.zg=Math.min(100,(+K.zg||0)+20);K.zgb=1}
   if(!K.mats){K.mats=K.mat!=null?matMix(K.mat):{c:12,m:8,s:4,d:6};delete K.mat;if(K.build===undefined)K.build=null;if(K.stage==null)K.stage=clubStage()}
   if(S.lg&&!S.lg.res)S.lg.res=[];
 }

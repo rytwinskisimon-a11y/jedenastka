@@ -1940,7 +1940,7 @@ function vKlub(){
     <div class="evt">${evs.length?evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${evLink(e)}</span></div>`).join(''):`<p class="empty">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}</div>
     ${myNext3()}
     <h3 class="sec">Zgranie drużyny <span>${K.zg}%</span></h3><div class="bar"><i style="width:${K.zg}%"></i></div>
-    <p class="note">Zgranie rośnie tylko przez granie: po każdym meczu ligi, pucharu i po sparingu o 1. Przy zerowym drużyna gra na 80% siły, przy pełnym na 100%. Siła zawodników AI rośnie z akademią młodzieży. Budżet klubu zasilisz w zakładce Finanse.</p>
+    <p class="note">Zgranie rośnie tylko przez granie: po każdym meczu ligi, pucharu i po sparingu o 1. Nowy klub zaczyna od 40%. Przy zerowym drużyna gra na 80% siły, przy pełnym na 100%. Siła zawodników AI rośnie z akademią młodzieży. Budżet klubu zasilisz w zakładce Finanse.</p>
     <h3 class="sec">Odejście z klubu</h3>
     ${askLeave?`<div class="row"><div class="grow"><b>Na pewno odejść?</b><div class="note">Klub zostanie rozwiązany razem z budżetem. Jego historia zostanie w Karierze.</div></div><span class="seg"><button class="btn ghost" data-act="leaveNo">Zostaję</button><button class="btn" data-act="leaveYes">Odchodzę</button></span></div>`:`<div class="row"><div class="grow"><span class="note">Po odejściu możesz przejąć inny klub bez właściciela.</span></div><button class="btn ghost" data-act="leaveAsk">Odejdź z klubu</button></div>`}</div></section>`;
   }
