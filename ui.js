@@ -606,18 +606,19 @@ function vStatystyki(){
 // Ustawienia konta: osobna zakładka otwierana z karty piłkarza (avatar albo link pod nazwą)
 function vKonto(){
   const ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar),ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
-  return `<div class="cols acc">
-  <section class="panel"><h2>Konto</h2><div class="in"><div class="kvl"><div class="kv"><span>Adres e-mail</span><b>${esc(userMail||'')}</b></div><div class="kv"><span>Nazwa piłkarza</span><b>${esc(S.name)}</b></div></div>
-    <div class="seg"><button class="btn ghost" type="button" data-act="tutgo">Pokaż samouczek</button><button class="btn ghost" type="button" data-act="acclogout">Wyloguj</button></div>
-    <p class="note">Adres e-mail służy tylko do logowania i odzyskiwania hasła. Inni gracze go nie widzą.</p></div></section>
-  <section class="panel"><h2>Avatar</h2><div class="in"><div class="accav"><span class="badge big">${ok?`<img src="${S.avatar}" alt="">`:esc(ini)}</span><div class="seg"><button class="btn ghost" type="button" data-act="avpick">${ok?'Zmień avatar':'Dodaj avatar'}</button>${ok?'<button class="btn ghost" type="button" data-act="avdel">Usuń avatar</button>':''}</div></div>
-    <p class="note">Zdjęcie albo grafika z Twojego urządzenia. Gra przycina je do kwadratu i zmniejsza. Avatar widzą inni gracze.</p></div></section>
-  <section class="panel"><h2>Hasło</h2><div class="in"><form class="form" id="passform"><label class="field fpass">Nowe hasło<span class="pwrap"><input id="f-npass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" class="eye" data-eye aria-label="Pokaż hasło" aria-pressed="false">${PI.eye}</button></span></label><button class="btn" type="submit">Zmień hasło</button></form>
-    <p class="note">Co najmniej 8 znaków. Po zmianie zostajesz zalogowany na tym urządzeniu.</p></div></section>
-  <section class="panel"><h2>Twoje dane</h2><div class="in"><div class="seg"><button class="btn ghost" type="button" data-act="lgapi" data-id="mydata||">Pobierz moje dane</button><a class="btn ghost" href="#regulamin">Regulamin i polityka prywatności</a></div>
-    <p class="note">Plik z danymi zawiera wszystko, co gra przechowuje o Twoim koncie: adres e-mail, stan gry, wiadomości i wpisy na czacie.</p></div></section>
-  <section class="panel span"><h2>Usunięcie konta</h2><div class="in"><p class="note">Usunięcie konta jest nieodwracalne. Znikną piłkarz, cały postęp, wiadomości i wpisy na czacie. Jeśli prowadzisz klub, wróci on do AI.</p>
-    <div class="seg"><button class="btn ghost" type="button" data-act="accask">${accAsk?'Anuluj usuwanie':'Usuń konto'}</button></div>
+  return `<div class="acc">
+  <section class="panel"><h2>Konto</h2><div class="in"><div class="accid"><span class="badge big">${ok?`<img src="${S.avatar}" alt="">`:esc(ini)}</span><div class="kvl"><div class="kv"><span>Adres e-mail</span><b>${esc(userMail||'')}</b></div><div class="kv"><span>Nazwa piłkarza</span><b>${esc(S.name)}</b></div></div></div>
+    <p class="note">Adres e-mail służy tylko do logowania i odzyskiwania hasła, inni gracze go nie widzą. Avatar widzą wszyscy, gra przycina go do kwadratu.</p>
+    <div class="seg acta"><button class="btn ghost" type="button" data-act="avpick">${ok?'Zmień avatar':'Dodaj avatar'}</button>${ok?'<button class="btn ghost" type="button" data-act="avdel">Usuń avatar</button>':''}<button class="btn ghost" type="button" data-act="acclogout">Wyloguj</button></div></div></section>
+  <section class="panel"><h2>Hasło</h2><div class="in"><form class="form accpw" id="passform"><label class="field fpass">Nowe hasło<span class="pwrap"><input id="f-npass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" class="eye" data-eye aria-label="Pokaż hasło" aria-pressed="false">${PI.eye}</button></span></label>
+    <p class="note">Co najmniej 8 znaków. Po zmianie zostajesz zalogowany na tym urządzeniu.</p>
+    <div class="seg acta"><button class="btn" type="submit">Zmień hasło</button></div></form></div></section>
+  <section class="panel"><h2>Twoje dane</h2><div class="in"><p class="note">Plik z danymi zawiera wszystko, co gra przechowuje o Twoim koncie: adres e-mail, stan gry, wiadomości i wpisy na czacie.</p>
+    <div class="seg acta"><button class="btn ghost" type="button" data-act="lgapi" data-id="mydata||">Pobierz moje dane</button></div></div></section>
+  <section class="panel"><h2>Pomoc i zasady</h2><div class="in"><p class="note">Samouczek jeszcze raz pokaże najważniejsze zakładki. W regulaminie i polityce prywatności są zasady gry i informacje o Twoich danych.</p>
+    <div class="seg acta"><button class="btn ghost" type="button" data-act="tutgo">Pokaż samouczek</button><a class="btn ghost" href="#regulamin">Regulamin i polityka prywatności</a></div></div></section>
+  <section class="panel span accdz"><h2>Usunięcie konta</h2><div class="in"><div class="accdr"><p class="note">Usunięcie konta jest nieodwracalne. Znikną piłkarz, cały postęp, wiadomości i wpisy na czacie. Jeśli prowadzisz klub, wróci on do AI.</p>
+    <button class="btn ghost dng" type="button" data-act="accask">${accAsk?'Anuluj usuwanie':'Usuń konto'}</button></div>
     ${accAsk?`<form class="form accdel" id="delform"><label class="field">Żeby potwierdzić, wpisz nazwę swojego piłkarza<input id="f-del" type="text" maxlength="40" autocomplete="off" required></label><button class="btn" type="submit">Usuń konto na zawsze</button></form>`:''}</div></section>
   </div>`;
 }
