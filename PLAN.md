@@ -57,3 +57,15 @@ Ustalone 22.12.2026.
 - Najrzadszym materiałem jest stal: 25% zapotrzebowania przy 15% w mieszance z meczów i składu. To celowe, stal się dokupuje.
 - Zmiana w rdzeniu 48: mnożnik kosztu Sklepu kibica 1 → 1,5, Loży biznesowych 2 → 1,25 (zwrot ze sklepu był około 31 dni, z lóż około 147).
 - Nieużywane: trening zgrania (zgTrain) nie ma przycisku, a jego cena nie rośnie ze stawką. Gdyby wrócił, cenę trzeba przeliczyć na stawki.
+
+
+## Silnik meczu i kluby komputera: stan z 22 grudnia 2026
+
+- Wagi umiejętności (core `POS`, bez zmian): napastnik atak 30, skuteczność 25, strzały 20, celność 15, szybkość 10; pomocnik podania 30, dośrodkowania 20, atak 15, obrona 15, celność 10, szybkość 10; obrońca obrona 45, szybkość 20, podania 20, dośrodkowania 15; bramkarz bronienie 60, podania 15, szybkość 15, obrona 10. Trening pokazuje je w panelu „Co liczy się na pozycji” (`posGuide`, opisy w `SKDO`).
+- Szybkość (`k.v`) jest wysyłana do silnika i liczy się w pojedynkach, sytuacjach sam na sam i przy odbiorze. Kondycja nie trafia do silnika.
+- Kluby komputera: styl `(id*7+3)%5` (zrównoważony, wysoki pressing, kontra, posiadanie, skrzydła). Lustro w kliencie: `aiStyle`, `aiTx`. Zmiana wzoru po stronie serwera wymaga tej samej zmiany w kliencie.
+- Trener komputera decyduje w 46., 60., 70. i 80. minucie. Z rywalem słabszym ponad 1,4 raza nie gra ofensywnie od pierwszej minuty.
+- Drużyna prowadząca dwoma golami strzela z mnożnikiem 0,90, trzema i więcej 0,72 (dotyczy też klubów graczy).
+- Pomiar po zmianach, wszystkie pary w sześciu ligach (1326 meczów komputera): 2,87 gola na mecz, remisy 18%, 0:0 6%, 6+ goli w 6,6% meczów. Mecze z klubem gracza: 3,4 gola (próba 114).
+- Statystyki: liga liczyła zawodników komputera już wcześniej; puchar kraju ma `cup_stats` i pole `cstats` w `league_info`.
+- SQL: `supabase/sql/2026-12-22_29_silnik_szybkosc_style_ai_trener.sql` (pełne definicje funkcji po zmianach).

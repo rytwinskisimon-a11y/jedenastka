@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=47;
+const CORE_V=48;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -279,7 +279,7 @@ function ensurePot(){if(!S||S.pv)return;if(S.club)S.club.q=Math.round(S.club.q*P
 function strength0(){let s=0,w=0;for(const p of matchTeam()){const k=p.me?4:1;s+=k*p.r;w+=k}return s/w}
 function stCap(lv){return Math.round(800*Math.pow(lv||S.club.st,1.5)/100)*100}
 function stCost(){return Math.round(60*S.club.st*S.club.st*wage()/100)*100}
-// Wpływ z biletów za jeden mecz u siebie: 0,015 stawki od widza, plus 5% za każdy poziom działu marketingu
+// Wpływ z biletów za jeden mecz u siebie: 0,015 stawki od widza. Dział marketingu nie zmienia ceny biletu, tylko przyspiesza przyrost kibiców
 function homeInc(lv){const K=S.club;return Math.round(Math.min(stCap(lv||K.st),K.fans)*.015*wage()/10)*10}
 function ticketPrice(){return Math.round(10*prizeMult())}
 function zgCost(){return Math.round(2000*prizeMult()/10)*10}
@@ -778,7 +778,7 @@ function tcBuy(id){ensureTrain();const c=TCARDS.find(x=>x.id===id);if(!c)return;
 function tcToggle(id){const c=TCARDS.find(x=>x.id===id);if(!c)return;if(S.tcOn===id){S.tcOn=null;return toast(c.n+': karta odłożona')}if(tcN(id)<1)return toast('Nie masz tej karty.');S.tcOn=id;toast(c.n+': zagra w najbliższym meczu')}
 function useTc(){const id=S.tcOn;S.tcOn=null;if(id&&tcN(id)>0){S.tc[id]--;return id}return null}
 // Budynki klubowe. Każdy ma 10 poziomów, a koszt liczy się w stawkach z najlepszej pracy, więc rośnie razem z graczem.
-const BLD={a:{n:'Ośrodek treningowy',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:2},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
+const BLD={a:{n:'Ośrodek treningowy',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1.5},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:1.25},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
 function bld(k){return (S&&S.club&&S.club.bld&&S.club.bld[k])||0}
 function bldCost(k){return Math.round(40*(bld(k)+1)*(bld(k)+1)*BLD[k].k*wage()/100)*100}
 function bldUp(k){buildStart(k)}
@@ -1202,7 +1202,7 @@ function settleMatch(){
   toast(msg);
 }
 function zonePct(M,cur){const z=M.st&&M.st.zn;if(!z)return null;const s=z.slice(0,Math.max(1,Math.min(90,cur))),c=[0,0,0,0,0];for(const ch of s)c[+ch]++;const p=c.map(x=>Math.round(x/s.length*100)),big=p.indexOf(Math.max(...p));p[big]+=100-p.reduce((a,b)=>a+b,0);return p}
-const ECUP={m:{n:'Puchar Mistrzów',f:[1.2,1.6,2.1,2.8],e:8000,d:5,c:'#d9a521',q:'mistrzostwo 1. ligi w poprzednim sezonie'},e:{n:'Puchar Europy',f:[.9,1.2,1.6,2.1],e:5000,d:3,c:'#8d99a6',q:'2. albo 3. miejsce w 1. lidze lub zdobyty Puchar Krajowy'}};
+const ECUP={m:{n:'Puchar Mistrzów',f:[1.2,1.6,2.1,2.8],e:8000,d:5,c:'#d9a521',q:'mistrzostwo 1. ligi w poprzednim sezonie'},e:{n:'Puchar Europejski',f:[.9,1.2,1.6,2.1],e:5000,d:3,c:'#8d99a6',q:'2. albo 3. miejsce w 1. lidze lub zdobyty Puchar Krajowy'}};
 function euRival(id,r){return KCARDS[(S.lg.season*7+r*13+(id==='m'?0:29))%KCARDS.length].n}
 function euPrize(D,r){return Math.round(D.e*prizeMult()*(r+1)/100)*100}
 function playEu(){

@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Mądrzejsze kluby komputera i szybkość w meczu",
+  "x": "Kluby komputera mają teraz własny styl gry: wysoki pressing, grę z kontry, grę na posiadanie piłki, grę skrzydłami albo styl zrównoważony. Styl widać w profilu klubu i w zakładce Skład i taktyka przy najbliższym rywalu. Trener komputera reaguje w trakcie meczu: goni wynik, broni prowadzenia w końcówce, a przy wysokim prowadzeniu oszczędza siły. Szybkość liczy się w meczu na każdej pozycji: w pojedynkach, wyjściach sam na sam i przy odbiorze piłki. W Treningu jest nowy panel „Co liczy się na pozycji”: pokazuje wagę każdej umiejętności w procentach, Twój obecny podział i to, co dana umiejętność daje w meczu. Relacja z meczu ma więcej tekstów i wyróżnia zawodników z wyraźnie wytrenowaną umiejętnością. Na stronie Pucharu kraju są listy strzelców i asyst, razem z zawodnikami komputera.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Więcej w profilach",
   "x": "Profil zawodnika pokazuje teraz, od kiedy gra, jaki ma dom, pojazd i samolot oraz ile zna trików. W Statystykach doszły asysty, odbiory albo obrony, gole na mecz, aktualna forma, kartki w sezonie i informacja, czy zawodnik pauzuje. Profil klubu pokazuje, od kiedy ma właściciela, a w podsumowaniu sezonu gole na mecz, mecze bez straty gola, punkty u siebie i na wyjeździe, najwyższą wygraną i najlepszego strzelca. Taktyki rywala nie da się już podejrzeć: widać tylko jego ustawienie i nastawienie.",
   "k": "new"
