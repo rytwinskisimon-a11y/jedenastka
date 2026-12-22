@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=39;
+const CORE_V=40;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -524,10 +524,12 @@ function dice(){const x=casStakeOk();if(!x)return;const r=()=>1+Math.floor(Math.
 function coin(side){const x=casStakeOk();if(!x)return;const res=Math.random()<.5?'o':'r';casEnd('c',x,res===side?CAS_PAY:0,{res,side})}
 const PEN_MAX=5;
 function penPrize(){return Math.round(4*wage()/10)*10}
-// Pola bramki: 0-2 góra (lewy, środek, prawy), 3-5 dół. Bramkarz rzuca się w jedną z trzech stron; górny strzał trudniej obronić, ale może polecieć nad poprzeczką
+// Pola bramki: 0-2 góra (lewy, środek, prawy), 3-5 dół. Bramkarz rzuca się w jedną z trzech stron; górny strzał trudniej obronić, ale może polecieć nad poprzeczką.
+// Bramkarz pamięta dzisiejsze strzały gracza: każda strona ma wagę 2 plus liczbę strzałów, które już w nią poszły, więc powtarzanie tego samego rogu jest coraz bardziej ryzykowne
 function penShot(z){
   ensureTrain();if((S.day.pen||0)>=PEN_MAX)return toast('Na dziś koniec strzałów. Wróć jutro.');
-  const col=z%3,top=z<3,kc=Math.floor(Math.random()*3),miss=top&&Math.random()<.15,saved=!miss&&kc===col&&(!top||Math.random()<.5),goal=!miss&&!saved,P=S.pen||(S.pen={n:0,g:0,s5:0});
+  const col=z%3,top=z<3,C=S.day.penC=Array.isArray(S.day.penC)&&S.day.penC.length===3?S.day.penC:[0,0,0];let kr=Math.random()*(6+C[0]+C[1]+C[2]),kc=0;for(;kc<2;kc++){kr-=2+(+C[kc]||0);if(kr<0)break}C[col]=(+C[col]||0)+1;
+  const miss=top&&Math.random()<.15,saved=!miss&&kc===col&&(!top||Math.random()<.5),goal=!miss&&!saved,P=S.pen||(S.pen={n:0,g:0,s5:0});
   S.day.pen=(S.day.pen||0)+1;P.n++;let e=0,card=0;
   if(goal){P.g++;S.day.penG=(S.day.penG||0)+1;e=penPrize();S.eur+=e;S.day.penE=(S.day.penE||0)+e}
   if(S.day.pen===PEN_MAX&&(S.day.penG||0)===PEN_MAX){addDraw(1);card=1;P.s5++}
