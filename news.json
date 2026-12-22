@@ -1,6 +1,12 @@
 [
  {
   "d": "23.12.2026",
+  "t": "Taktyka waży więcej, mniej czerwonych kartek",
+  "x": "Nastawienie i tempo mocniej wpływają na mecz. Gra defensywna to teraz atak −15% i obrona +18%, ofensywna atak +15% i obrona −13%, a tempo zmienia liczbę akcji o 9%. Ze znacznie mocniejszym rywalem defensywne ustawienie z niskim pressingiem i wolnym tempem wyraźnie zmniejsza rozmiar porażki i prawie podwaja szansę na remis. Kluby komputera przed każdym meczem porównują swoje linie z liniami rywala i pod niego wybierają nastawienie i pressing. Czerwone kartki padają o połowę rzadziej: zawodnik z żółtą kartką gra ostrożniej.",
+  "k": "new"
+ },
+ {
+  "d": "23.12.2026",
   "t": "Koniec z hokejowymi wynikami",
   "x": "Umiejętności nadal decydują o tym, kto wygrywa: drużyna dwa razy mocniejsza wygrywa około 84% meczów, a trzy razy mocniejsza około 94%. Zmieniło się to, jak przewaga zamienia się w gole. Im wyższe prowadzenie, tym spokojniej gra prowadzący, więc nawet przy ogromnej różnicy sił mecz kończy się wynikiem piłkarskim, zwykle 3:0, 4:0 albo 5:0, a nie 12:0.",
   "k": "new"

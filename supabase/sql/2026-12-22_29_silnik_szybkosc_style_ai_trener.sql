@@ -1,7 +1,7 @@
 -- 2026-12-22: silnik meczu i kluby komputera
 -- Stan funkcji po migracjach: silnik_szybkosc_styl_ai_reakcje_trenera, silnik_pozycje_i_statystyki_pucharu,
 -- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli,
--- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow (23 grudnia).
+-- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow, silnik_taktyka_mocniej_ai_pod_rywala_kartki (23 grudnia).
 --
 -- Co się zmieniło:
 --  * Szybkość (k.v) liczy się w meczu: pojedynki, wyjścia sam na sam, odbiór piłki, bramkarz w sytuacjach sam na sam.
@@ -17,6 +17,11 @@
 --  * Czerwona kartka: mocniejsze osłabienie linii (obrońca: atak x0,90, obrona x0,80, pomoc x0,95; pomocnik: 0,88/0,88/0,86;
 --    napastnik: 0,80/0,94/0,94) oraz mnożnik gry w przewadze 0,85 do potęgi różnicy czerwonych kartek.
 --    Pomiar (2652 mecze): drużyna po czerwonej kartce strzela 0,75 tego co zwykle, rywal 1,27.
+--  * Taktyka (23 grudnia): nastawienie ofensywne atak x1,15 i obrona x0,87, defensywne atak x0,85 i obrona x1,18; tempo zmienia liczbę akcji o 9%.
+--    Spłaszczenie dużej przewagi nie obejmuje mnożników taktyki, więc ustawienie działa w pełni także ze znacznie mocniejszym rywalem.
+--  * Komputer wybiera nastawienie i pressing z pojedynków linii z konkretnym rywalem (la, ld, lm). Lustro w kliencie: aiTx.
+--  * Kartki: bezpośrednia czerwona 0,004 / 0,010 / 0,02; zawodnik z żółtą kartką dostaje drugą z mnożnikiem 0,45.
+--    Pomiar: 2,1 żółtej i 0,13 czerwonej na mecz, czerwona w 12,5% meczów.
 -- Pomiar po zmianach (wszystkie pary w ligach, 1326 meczów komputer z komputerem): 2,87 gola na mecz,
 -- remisy 18%, 0:0 6%, mecze z 6+ golami 6,6%; mecze wyrównane 2,6 gola, przy dużej różnicy sił 3,3.
 -- Uprawnienia: wszystkie funkcje tylko dla service_role.
@@ -49,7 +54,7 @@ AS $function$
 declare vs numeric; vd numeric; p2 numeric; pl0 numeric; sr numeric := 1; xr numeric[] := array[1, 1]; st int; dg int; ntac text; T jsonb[] := array[h, a]; av numeric[] := array[0, 0]; dv numeric[] := array[0, 0]; mv numeric[] := array[0, 0]; tac text[] := array['n', 'n']; tx text; opp jsonb; rate numeric; tempo numeric := 0; ad1 int := 0; inj int[] := array[0, 0]; sev int; ad2 int := 0; nt int := 90;
   mi int; sd int; od int; ph numeric; sc int[] := array[0, 0]; ev jsonb := '[]'::jsonb; tl jsonb := '[]'::jsonb; sh int[] := array[0, 0]; ont int[] := array[0, 0]; tk int[] := array[1, 1];
   sl int; dl int; asl int; nd int; n1 int; n2 int; w numeric[] := array_fill(0::numeric, array[11]); tot numeric; x numeric; i int; j int; cnt jsonb; done boolean[] := array_fill(false, array[22]);
-  P jsonb; Dp jsonb; G jsonb; lf double precision; pint numeric; pacc numeric; pg numeric; fin numeric; rs numeric; trap boolean; x_e jsonb; qs int[] := array_fill(0, array[22]);
+  P jsonb; Dp jsonb; G jsonb; lf double precision; tmf double precision; la numeric; ld numeric; lm numeric; pint numeric; pacc numeric; pg numeric; fin numeric; rs numeric; trap boolean; x_e jsonb; qs int[] := array_fill(0, array[22]);
   off boolean[] := array_fill(false, array[22]); yl int[] := array_fill(0, array[22]); reds int[] := array[0, 0]; pf numeric[] := array[1, 1]; d1 int[] := array[4, 4]; d2 int[] := array[4, 4];
   zn text := ''; pp text := ''; fo int; vi int; s1 int; s2 int; rt int; role int; fk int; pyl numeric; prd numeric; fs int; bs int := 1; bh int := 2; p0 int; rc int; ic int; q numeric; ex numeric; ps text := ''; pe text := ''; lo int; hi int; ub int[] := '{}'; px0 jsonb; tcd text[] := array[null::text, null::text]; abc constant text := '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; cq numeric := 1; kq int := 1;
 begin
@@ -64,20 +69,22 @@ begin
       x := ((T[i]->>'A')::numeric + (T[i]->>'D')::numeric + (T[i]->>'M')::numeric) / greatest(1, (opp->>'A')::numeric + (opp->>'D')::numeric + (opp->>'M')::numeric);
       -- styl: 0 zrównoważony, 1 wysoki pressing, 2 gra z kontry, 3 gra na posiadanie, 4 gra skrzydłami
       st := case when (T[i]->>'id') ~ '^[0-9]+$' then ((T[i]->>'id')::int * 7 + 3) % 5 else 0 end;
+      -- pojedynki linii z tym konkretnym rywalem: mój atak na jego obronę, moja obrona na jego atak, pomoc na pomoc
+      la := (T[i]->>'A')::numeric / greatest(1, (opp->>'D')::numeric); ld := (T[i]->>'D')::numeric / greatest(1, (opp->>'A')::numeric); lm := (T[i]->>'M')::numeric / greatest(1, (opp->>'M')::numeric);
       T[i] := T[i] || jsonb_build_object('tx',
-        (case when x < 0.9 then 'd' when x > 1.4 then 'n' when x > 1.1 then 'o' else 'n' end)
-        || (case when st = 2 then 'n' when st = 1 and x >= 0.9 then 'w' when x < 0.9 then 'n' when x > 1.1 then 'w' else 's' end)
+        (case when x < 0.9 then 'd' when x > 1.4 then 'n' when x > 1.1 then 'o' when ld < 0.92 and la < 1.05 then 'd' when la > 1.08 and ld >= 0.97 then 'o' else 'n' end)
+        || (case when st = 2 then 'n' when st = 1 and x >= 0.9 then 'w' when x < 0.9 then 'n' when x > 1.1 then 'w' when ld < 0.9 then 'n' when lm >= 1 and ld >= 1 then 'w' else 's' end)
         || (case when st = 2 then 's' when st = 3 then 'w' when x < 0.9 then 'w' when x > 1.4 then 'n' when x > 1.1 then 's' else 'n' end)
         || (case when st = 3 and (opp->'c'->>1)::int < 5 then 'c' when st = 4 and (opp->'c'->>0)::int < 5 then 's' when (opp->'c'->>0)::int <= 3 then 's' when (opp->'c'->>1)::int <= 3 then 'c' else 'm' end)
         || (case when (T[i]->>'D')::numeric > 1.15 * (opp->>'A')::numeric then '1' else '0' end));
-      if x < 0.9 or (x > 1.1 and x <= 1.4) then tl := tl || jsonb_build_array(jsonb_build_array(1, i - 1, 't', case when x < 0.9 then 'd' else 'o' end)); end if;
+      if substr(T[i]->>'tx', 1, 1) <> 'n' then tl := tl || jsonb_build_array(jsonb_build_array(1, i - 1, 't', substr(T[i]->>'tx', 1, 1))); end if;
     end if;
   end loop;
   for i in 1..2 loop
     tx := T[i]->>'tx'; opp := T[3 - i]; tac[i] := substr(tx, 1, 1); d1[i] := (T[i]->'c'->>0)::int; d2[i] := (T[i]->'c'->>1)::int;
-    av[i] := (T[i]->>'A')::numeric * (case tac[i] when 'o' then 1.12 when 'd' then 0.88 else 1 end) * (case when i = 1 then 1.08 else 1 end)
+    av[i] := (T[i]->>'A')::numeric * (case tac[i] when 'o' then 1.15 when 'd' then 0.85 else 1 end) * (case when i = 1 then 1.08 else 1 end)
            * (case substr(tx, 4, 1) when 's' then 1 + 0.03 * (4 - (opp->'c'->>0)::int) when 'c' then 1 + 0.03 * (4 - (opp->'c'->>1)::int) else 1 end);
-    dv[i] := (T[i]->>'D')::numeric * (case tac[i] when 'o' then 0.90 when 'd' then 1.12 else 1 end) * (case substr(tx, 2, 1) when 'w' then 0.93 when 'n' then 1.06 else 1 end);
+    dv[i] := (T[i]->>'D')::numeric * (case tac[i] when 'o' then 0.87 when 'd' then 1.18 else 1 end) * (case substr(tx, 2, 1) when 'w' then 0.93 when 'n' then 1.06 else 1 end);
     mv[i] := power(greatest(1, (T[i]->>'M')::numeric * (case substr(tx, 2, 1) when 'w' then 1.10 when 'n' then 0.92 else 1 end) * (case when i = 1 then 1.08 else 1 end))::double precision, 0.6)::numeric;
     tempo := tempo + (case substr(tx, 3, 1) when 's' then 1 when 'w' then -1 else 0 end);
     -- wysoki pressing to więcej fauli, niski mniej
@@ -135,9 +142,9 @@ begin
         av[i] := av[i] * (case role when 1 then 0.90 when 2 then 0.88 else 0.80 end); dv[i] := dv[i] * (case role when 1 then 0.80 when 2 then 0.88 else 0.94 end);
         mv[i] := mv[i] * (case role when 1 then 0.95 when 2 then 0.86 else 0.94 end);
       elsif x_e->>2 = 't' and (x_e->>0)::int > 1 and not coalesce((T[i]->>'own')::boolean, false) then
-        if tac[i] = 'o' then av[i] := av[i] / 1.12; dv[i] := dv[i] / 0.90; elsif tac[i] = 'd' then av[i] := av[i] / 0.88; dv[i] := dv[i] / 1.12; end if;
+        if tac[i] = 'o' then av[i] := av[i] / 1.15; dv[i] := dv[i] / 0.87; elsif tac[i] = 'd' then av[i] := av[i] / 0.85; dv[i] := dv[i] / 1.18; end if;
         tac[i] := x_e->>3;
-        if tac[i] = 'o' then av[i] := av[i] * 1.12; dv[i] := dv[i] * 0.90; elsif tac[i] = 'd' then av[i] := av[i] * 0.88; dv[i] := dv[i] * 1.12; end if;
+        if tac[i] = 'o' then av[i] := av[i] * 1.15; dv[i] := dv[i] * 0.87; elsif tac[i] = 'd' then av[i] := av[i] * 0.85; dv[i] := dv[i] * 1.18; end if;
       end if;
     end loop;
     for i in 1..2 loop
@@ -152,7 +159,7 @@ begin
   for i in 1..2 loop
     xr[i] := ((T[i]->>'A')::numeric + (T[i]->>'D')::numeric + (T[i]->>'M')::numeric) / greatest(1, (T[3 - i]->>'A')::numeric + (T[3 - i]->>'D')::numeric + (T[3 - i]->>'M')::numeric);
   end loop;
-  ph := mv[1] / (mv[1] + mv[2]); rate := 0.36 * (1 + 0.06 * tempo);
+  ph := mv[1] / (mv[1] + mv[2]); rate := 0.36 * (1 + 0.09 * tempo);
   -- po przeliczeniu od środka meczu piłkę ma ten, kto miał ją w tej minucie
   if p_prev is not null and p_from >= 1 and length(coalesce(p_prev->>'pe', '')) >= 2 * p_from then
     bs := (substr(pe, 2 * p_from - 1, 1) = '1')::int + 1; bh := null;
@@ -213,9 +220,9 @@ begin
             when dg >= 2 and tac[i] = 'o' then 'n'
             else tac[i] end;
           if ntac <> tac[i] then
-            if tac[i] = 'o' then av[i] := av[i] / 1.12; dv[i] := dv[i] / 0.90; elsif tac[i] = 'd' then av[i] := av[i] / 0.88; dv[i] := dv[i] / 1.12; end if;
+            if tac[i] = 'o' then av[i] := av[i] / 1.15; dv[i] := dv[i] / 0.87; elsif tac[i] = 'd' then av[i] := av[i] / 0.85; dv[i] := dv[i] / 1.18; end if;
             tac[i] := ntac;
-            if tac[i] = 'o' then av[i] := av[i] * 1.12; dv[i] := dv[i] * 0.90; elsif tac[i] = 'd' then av[i] := av[i] * 0.88; dv[i] := dv[i] * 1.12; end if;
+            if tac[i] = 'o' then av[i] := av[i] * 1.15; dv[i] := dv[i] * 0.87; elsif tac[i] = 'd' then av[i] := av[i] * 0.85; dv[i] := dv[i] * 1.18; end if;
             tl := tl || jsonb_build_array(jsonb_build_array(mi, i - 1, 't', ntac));
           end if;
         end if;
@@ -259,7 +266,7 @@ begin
       zn := zn || (case when p0 = 1 then fs else 4 - fs end)::text;
       continue when random() >= 0.10 * pf[od];
       -- faul w środku pola
-      fo := public.pick_on(off, (od - 1) * 11, 2, 1 + d1[od] + d2[od]); vi := bh; pyl := 0.20; prd := 0.006;
+      fo := public.pick_on(off, (od - 1) * 11, 2, 1 + d1[od] + d2[od]); vi := bh; pyl := 0.20; prd := 0.004;
       tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'u', qs[(od - 1) * 11 + fo], qs[(sd - 1) * 11 + vi], 0));
     else
       trap := substr(T[od]->>'tx', 5, 1) = '1';
@@ -286,12 +293,12 @@ begin
       x := random();
       if x < 0.11 * pf[od] then
         -- faul przed polem karnym: rzut wolny
-        fk := 1; fo := dl; vi := public.pick_on(off, (sd - 1) * 11, 2 + n1, 11); pyl := 0.30; prd := 0.015;
+        fk := 1; fo := dl; vi := public.pick_on(off, (sd - 1) * 11, 2 + n1, 11); pyl := 0.30; prd := 0.010;
         tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'u', qs[(od - 1) * 11 + fo], qs[(sd - 1) * 11 + vi], 1));
       elsif x < 0.11 * pf[od] + 0.11 then fk := 0;
       elsif x < 0.11 * pf[od] + 0.11 + 0.011 * pf[od] then
         -- faul w polu karnym: rzut karny
-        fk := 2; fo := dl; vi := public.pick_on(off, (sd - 1) * 11, 2 + n1, 11); pyl := 0.35; prd := 0.03;
+        fk := 2; fo := dl; vi := public.pick_on(off, (sd - 1) * 11, 2 + n1, 11); pyl := 0.35; prd := 0.02;
         tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'u', qs[(od - 1) * 11 + fo], qs[(sd - 1) * 11 + vi], 2));
       end if;
     end if;
@@ -304,7 +311,7 @@ begin
       end if;
       if tcd[od] = 'sedzia' then pyl := 0; prd := 0; elsif tcd[sd] = 'prowokator' then pyl := pyl * 1.25; prd := prd * 1.25; end if;
       x := random(); i := (od - 1) * 11 + fo;
-      if reds[od] < 2 and (x < prd or (x < prd + pyl and yl[i] >= 1)) then
+      if reds[od] < 2 and (x < prd or (x < prd + pyl * 0.45 and yl[i] >= 1)) then
         off[i] := true; reds[od] := reds[od] + 1; role := case when fo - 1 <= d1[od] then 1 when fo - 1 <= d1[od] + d2[od] then 2 else 3 end;
         tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'r', qs[i], case when x < prd then 1 else 2 end));
         av[od] := av[od] * (case role when 1 then 0.90 when 2 then 0.88 else 0.80 end); dv[od] := dv[od] * (case role when 1 then 0.80 when 2 then 0.88 else 0.94 end);
@@ -316,12 +323,12 @@ begin
           end loop;
         end if;
         if fk is not null then dl := public.pick_on(off, (od - 1) * 11, 2, 1 + nd); end if;
-      elsif x < prd + pyl then
+      elsif x < prd + pyl and yl[i] < 1 then
         yl[i] := yl[i] + 1; tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'y', qs[i]));
       end if;
       continue when fk is null;
     end if;
-    lf := power(greatest(1, av[sd])::double precision / greatest(1, dv[od])::double precision, 0.5) * power(0.85::double precision, (reds[sd] - reds[od])::double precision); if lf > 1.25 then lf := 1.25 * power(lf / 1.25, 0.35); end if;
+    lf := power(greatest(1, av[sd])::double precision / greatest(1, dv[od])::double precision, 0.5) * power(0.85::double precision, (reds[sd] - reds[od])::double precision); tmf := sqrt(((case tac[sd] when 'o' then 1.15 when 'd' then 0.85 else 1 end) / ((case tac[od] when 'o' then 0.87 when 'd' then 1.18 else 1 end) * (case substr(T[od]->>'tx', 2, 1) when 'w' then 0.93 when 'n' then 1.06 else 1 end)))::double precision); lf := lf / tmf; if lf > 1.25 then lf := 1.25 * power(lf / 1.25, 0.35); end if; lf := lf * tmf;
     Dp := T[od]->'xi'->(dl - 1)->'k'; G := T[od]->'xi'->0->'k';
     if fk = 2 then
       -- rzut karny: strzela najlepszy wykonawca w drużynie (skuteczność i strzały) przeciw bronieniu bramkarza
