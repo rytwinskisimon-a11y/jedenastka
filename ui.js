@@ -2219,6 +2219,7 @@ function applyState(r,quiet){
   // Odświeżenie w tle nie przerysowuje ekranu, gdy gracz coś wpisuje albo ogląda mecz na żywo
   if(!had)route();else if(quiet&&(typing()||(tab==='mecz'&&wasLive&&S.match&&!S.match.done)))tick();else render();
   if(r.toasts&&r.toasts.length)showToast(r.toasts[r.toasts.length-1]);
+  snapSoon();
 }
 // Kiedy trzeba zapytać serwer bez kliknięcia gracza: skończył się trening, nauka triku albo mecz, czeka osiągnięcie, mecz na żywo potrzebuje kolejnych minut
 function due(){
@@ -2268,7 +2269,7 @@ function authErr(e){
   if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
   return 'Nie udało się. Spróbuj ponownie.';
 }
-function showAuth(msg){{const n0=$('#nextm');if(n0){n0._h='';n0.hidden=true}}S=null;MAIL=null;PM=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
+function showAuth(msg){snapDrop();{const n0=$('#nextm');if(n0){n0._h='';n0.hidden=true}}S=null;MAIL=null;PM=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
@@ -2436,11 +2437,35 @@ function showCreate(){
   document.querySelectorAll('.mkz').forEach(g=>g.addEventListener('click',()=>{const r=f.querySelector('input[name=pos][value='+g.dataset.pos+']');if(r){r.checked=true;sync()}}));sync();
 }
 // Po zalogowaniu: pobiera stan gry z serwera. Konto bez piłkarza trafia na ekran tworzenia
+// Migawka ostatniego ekranu. Po odświeżeniu strony gra pokazuje od razu to, co było na ekranie ostatnio (stan gracza, jego ligę, ranking klubów),
+// a świeże dane z serwera podmieniają je chwilę później. Migawka jest przypisana do konta i znika przy wylogowaniu.
+const SNAP_KEY='jd-snap';let snapUid='',snapAt=0,snapT=null;
+function snapSave(){
+  snapT=null;if(!S||!snapUid)return;snapAt=Date.now();
+  try{const my=LG&&LG.mine,lg=LG&&(!my||LG.lg===my.lg)?LG:my&&LGMEM[my.lg]?LGMEM[my.lg].d:null,cx=my&&CLUBX[my.id]&&CLUBX[my.id].at?CLUBX[my.id]:null;
+    const o={u:snapUid,v:CORE_V,at:snapAt,cf:clockFix,S,LG:lg,lgAt:lg?(lg===LG?lgAt:(LGMEM[lg.lg]||{}).at||0):0,CRK,crkAt,CX:cx};
+    let t=JSON.stringify(o);if(t.length>1500000){o.LG=null;t=JSON.stringify(o)}localStorage.setItem(SNAP_KEY,t)}
+  catch(e){try{localStorage.removeItem(SNAP_KEY)}catch(_){}}
+}
+function snapSoon(){if(!snapT)snapT=setTimeout(snapSave,Date.now()-snapAt>20000?1500:20000)}
+function snapDrop(){snapUid='';if(snapT){clearTimeout(snapT);snapT=null}try{localStorage.removeItem(SNAP_KEY)}catch(e){}}
+function snapLoad(uid){
+  try{const o=JSON.parse(localStorage.getItem(SNAP_KEY)||'null');
+    if(!o||o.u!==uid||o.v!==CORE_V||!o.S||typeof o.S!=='object'||!o.S.name||Date.now()-o.at>6*36e5)return false;
+    S=o.S;if(typeof o.cf==='number'&&Math.abs(o.cf)<864e5)clockFix=o.cf;
+    if(o.LG&&Array.isArray(o.LG.clubs)&&Array.isArray(o.LG.m)){lgTake(o.LG);lgAt=+o.lgAt||0;LGMEM[o.LG.lg].at=lgAt}
+    if(Array.isArray(o.CRK)){CRK=o.CRK;crkAt=+o.crkAt||0}
+    if(o.CX&&o.CX.id)CLUBX[o.CX.id]=o.CX;
+    ensureTrain();ensureClub();route();return !!S}
+  catch(e){S=null;LG=null;MYN=null;CRK=null;lgAt=0;try{localStorage.removeItem(SNAP_KEY)}catch(_){}return false}
+}
 async function enter(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return showAuth();
   userMail=(session.user&&session.user.email)||'';try{localStorage.setItem('jd-was','1')}catch(e){}S=null;shell(false);
-  $('#view').innerHTML=box('Jedenastka','<p class="note">Wczytuję grę…</p>');
-  const ok=await srv('sync');
+  snapUid=(session.user&&session.user.id)||'';
+  // najpierw to, co było na ekranie ostatnio; jedno zapytanie przynosi potem świeży stan gracza razem z jego ligą
+  if(!snapLoad(snapUid)){S=null;shell(false);$('#view').innerHTML=box('Jedenastka','<p class="note">Wczytuję grę…</p>')}
+  const ok=await srv('lgInfo');
   if(!ok&&!S&&sb&&$('#view').querySelector('.auth')&&!$('#authform'))$('#view').innerHTML=box('Jedenastka','<p class="amsg" role="status">Nie udało się połączyć z serwerem gry.</p><div class="seg"><button class="btn" type="button" data-auth="retry">Spróbuj ponownie</button><button class="btn ghost" type="button" data-auth="logout">Wyloguj</button></div>');
 }
 // ===== Kliknięcia i formularze =====
@@ -2535,6 +2560,7 @@ async function start(){
     if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{authTab='newpass';showAuth('Ustaw nowe hasło do swojego konta.')},0)}
     else if(ev==='SIGNED_OUT'&&S)setTimeout(()=>{if(S)showAuth('Sesja wygasła. Zaloguj się ponownie.')},0);
   });
+  addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
   setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);

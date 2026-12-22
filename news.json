@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Gra otwiera się szybciej",
+  "x": "Po odświeżeniu strony gra od razu pokazuje ostatni ekran, na przykład klub z gwiazdkami, a świeże dane z serwera podmieniają go chwilę później. Start gry wysyła teraz jedno zapytanie zamiast dwóch, a ranking klubów serwer liczy raz na trzy minuty zamiast przy każdym wejściu.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Szatnia w profilu gracza",
   "x": "W profilu każdego zawodnika jest nowa zakładka Szatnia. Widać w niej piłkarza w założonym sprzęcie, wszystkie sześć miejsc na przedmioty i to, ile um dodaje każdy z nich, razem z łatkami.",
   "k": "new"
