@@ -2237,7 +2237,7 @@ function txLines(T,tx,home,oc){const A=+T.A||0,M=+T.M||0,D=+T.D||0,t=tx[0],p=tx[
 const AIST=['zrównoważony','wysoki pressing','gra z kontry','gra na posiadanie piłki','gra skrzydłami'];
 function aiStyle(id){id=+id;return Number.isInteger(id)&&id>0?(id*7+3)%5:0}
 function aiTx(aiT,meT,meC,id){const sm=o=>(+o.A||0)+(+o.D||0)+(+o.M||0),x=sm(aiT)/Math.max(1,sm(meT)),st=aiStyle(id),la=(+aiT.A||0)/Math.max(1,+meT.D||0),ld=(+aiT.D||0)/Math.max(1,+meT.A||0),lm=(+aiT.M||0)/Math.max(1,+meT.M||0);
-  return (x<.9?'d':x>1.4?'n':x>1.1?'o':ld<.92&&la<1.05?'d':la>1.08&&ld>=.97?'o':'n')+(st===2?'n':st===1&&x>=.9?'w':x<.9?'n':x>1.1?'w':ld<.9?'n':lm>=1&&ld>=1?'w':'s')+(st===2?'s':st===3?'w':x<.9?'w':x>1.4?'n':x>1.1?'s':'n')+(st===3&&meC[1]<5?'c':st===4&&meC[0]<5?'s':meC[0]<=3?'s':meC[1]<=3?'c':'m')+((+aiT.D||0)>1.15*(+meT.A||0)?'1':'0')}
+  return (x<.9?'d':x>1.4?'n':x>1.1?(ld>=.97?'o':'n'):ld<.92&&la<1.05?'d':la>1.08&&ld>=.97?'o':'n')+(st===2?'n':st===1&&x>=.9?'w':x<.9?'n':x>1.1?(ld>=1?'w':'s'):ld<.9?'n':lm>=1&&ld>=1?'w':'s')+(st===2?'s':st===3?'w':x<.9?'w':x>1.4?'n':x>1.1?(ld>=1.05?'s':'n'):'n')+(st===3&&meC[1]<5?'c':st===4&&meC[0]<5?'s':meC[0]<=3?'s':meC[1]<=3?'c':'m')+((+aiT.D||0)>1.15*(+meT.A||0)?'1':'0')}
 const avg3=o=>((+o.A||0)+(+o.M||0)+(+o.D||0))/3;
 function myTx(){const K=S.club||{};return (TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0)}
 function tacLive(){

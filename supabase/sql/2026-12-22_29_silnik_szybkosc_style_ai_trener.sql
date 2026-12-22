@@ -2,7 +2,8 @@
 -- Stan funkcji po migracjach: silnik_szybkosc_styl_ai_reakcje_trenera, silnik_pozycje_i_statystyki_pucharu,
 -- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli,
 -- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow, silnik_taktyka_mocniej_ai_pod_rywala_kartki,
--- silnik_zolte_kartki_bez_serii, silnik_wiecej_rzutow_roznych (23 grudnia).
+-- silnik_zolte_kartki_bez_serii, silnik_wiecej_rzutow_roznych,
+-- silnik_ai_faworyt_nie_otwiera_gry_bez_pokrycia (23 grudnia).
 --
 -- Co się zmieniło:
 --  * Szybkość (k.v) liczy się w meczu: pojedynki, wyjścia sam na sam, odbiór piłki, bramkarz w sytuacjach sam na sam.
@@ -27,6 +28,7 @@
 --  * Rzuty rożne: co czwarta akcja pod bramką kończy się rożnym (było 0,11), akcji jest więcej (rate 0,44), gol po rożnym pada z mnożnikiem 0,36.
 --    Faul przed polem karnym 0,09*pf, rzut karny 0,009*pf, faul w środku pola 0,115*pf. Pomiar (1302 mecze): 9,95 rożnego, 3,3 wolnego,
 --    0,36 karnego, 9,8 faula, 2,72 gola na mecz.
+--  * Lekki faworyt (siła 1,1 do 1,4 raza) gra ofensywnie tylko gdy ld >= 0,97, wysokim pressingiem gdy ld >= 1, szybko gdy ld >= 1,05.
 -- Pomiar po zmianach (wszystkie pary w ligach, 1326 meczów komputer z komputerem): 2,87 gola na mecz,
 -- remisy 18%, 0:0 6%, mecze z 6+ golami 6,6%; mecze wyrównane 2,6 gola, przy dużej różnicy sił 3,3.
 -- Uprawnienia: wszystkie funkcje tylko dla service_role.
@@ -77,9 +79,9 @@ begin
       -- pojedynki linii z tym konkretnym rywalem: mój atak na jego obronę, moja obrona na jego atak, pomoc na pomoc
       la := (T[i]->>'A')::numeric / greatest(1, (opp->>'D')::numeric); ld := (T[i]->>'D')::numeric / greatest(1, (opp->>'A')::numeric); lm := (T[i]->>'M')::numeric / greatest(1, (opp->>'M')::numeric);
       T[i] := T[i] || jsonb_build_object('tx',
-        (case when x < 0.9 then 'd' when x > 1.4 then 'n' when x > 1.1 then 'o' when ld < 0.92 and la < 1.05 then 'd' when la > 1.08 and ld >= 0.97 then 'o' else 'n' end)
-        || (case when st = 2 then 'n' when st = 1 and x >= 0.9 then 'w' when x < 0.9 then 'n' when x > 1.1 then 'w' when ld < 0.9 then 'n' when lm >= 1 and ld >= 1 then 'w' else 's' end)
-        || (case when st = 2 then 's' when st = 3 then 'w' when x < 0.9 then 'w' when x > 1.4 then 'n' when x > 1.1 then 's' else 'n' end)
+        (case when x < 0.9 then 'd' when x > 1.4 then 'n' when x > 1.1 then (case when ld >= 0.97 then 'o' else 'n' end) when ld < 0.92 and la < 1.05 then 'd' when la > 1.08 and ld >= 0.97 then 'o' else 'n' end)
+        || (case when st = 2 then 'n' when st = 1 and x >= 0.9 then 'w' when x < 0.9 then 'n' when x > 1.1 then (case when ld >= 1 then 'w' else 's' end) when ld < 0.9 then 'n' when lm >= 1 and ld >= 1 then 'w' else 's' end)
+        || (case when st = 2 then 's' when st = 3 then 'w' when x < 0.9 then 'w' when x > 1.4 then 'n' when x > 1.1 then (case when ld >= 1.05 then 's' else 'n' end) else 'n' end)
         || (case when st = 3 and (opp->'c'->>1)::int < 5 then 'c' when st = 4 and (opp->'c'->>0)::int < 5 then 's' when (opp->'c'->>0)::int <= 3 then 's' when (opp->'c'->>1)::int <= 3 then 'c' else 'm' end)
         || (case when (T[i]->>'D')::numeric > 1.15 * (opp->>'A')::numeric then '1' else '0' end));
       if substr(T[i]->>'tx', 1, 1) <> 'n' then tl := tl || jsonb_build_array(jsonb_build_array(1, i - 1, 't', substr(T[i]->>'tx', 1, 1))); end if;
