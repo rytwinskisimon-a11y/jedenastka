@@ -35,9 +35,9 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), {
 });
 
 // Pojedynki na triki między graczami. Dane rywala (nazwę, poziomy trików, zestaw) serwer czyta sam z bazy;
-// przeglądarka podaje tylko identyfikator gracza, którego wyzywa.
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const DUEL_FIELDS = "user_id,name,pos:state->>pos,lv:state->tr->lv,dset:state->dset";
+// przeglądarka podaje tylko publiczny numer gracza, którego wyzywa. Identyfikatory kont nie wychodzą poza serwer.
+const PID = /^[0-9]{1,15}$/;
+const DUEL_FIELDS = "user_id,pid,name,pos:state->>pos,lv:state->tr->lv,dset:state->dset";
 async function pvpInfo(uid: string, now: number): Promise<any> {
   const W = G.pvp("weeks", null, null, now);
   const [pl, rk, prev, hs] = await Promise.all([
@@ -47,19 +47,20 @@ async function pvpInfo(uid: string, now: number): Promise<any> {
     admin.from("duels").select("a,d,a_name,d_name,win,pts_a,pts_d,rounds,at").or(`a.eq.${uid},d.eq.${uid}`).order("at", { ascending: false }).limit(20),
   ]);
   for (const x of [pl, rk, prev, hs]) if (x.error) throw x.error;
-  const rank = (rk.data ?? []).map((r: any, i: number) => ({ id: r.user_id, n: r.name, pts: Number(r.pts), w: Number(r.wins), f: Number(r.fights), r: i + 1 }));
+  const mi = (rk.data ?? []).findIndex((r: any) => r.user_id === uid);
+  const rank = (rk.data ?? []).map((r: any, i: number) => ({ id: String(r.pid), n: r.name, pts: Number(r.pts), w: Number(r.wins), f: Number(r.fights), r: i + 1 }));
   const pi = (prev.data ?? []).findIndex((r: any) => r.user_id === uid);
   return {
     wk: W.wk, prevWk: W.prev,
-    players: (pl.data ?? []).map((p: any) => ({ id: p.user_id, n: p.name, pos: p.pos, ...G.pvp("pub", null, p, now) })),
-    rank: rank.slice(0, 50), me: rank.find((r: any) => r.id === uid) ?? null,
+    players: (pl.data ?? []).map((p: any) => ({ id: String(p.pid), n: p.name, pos: p.pos, ...G.pvp("pub", null, p, now) })),
+    rank: rank.slice(0, 50), me: mi < 0 ? null : rank[mi],
     prev: pi < 0 ? null : { rank: pi + 1, pts: Number(prev.data![pi].pts) },
     hist: (hs.data ?? []).map((h: any) => ({ mine: h.a === uid, n: h.a === uid ? h.d_name : h.a_name, win: h.win, pa: h.pts_a, pd: h.pts_d, rounds: h.rounds, at: h.at })),
   };
 }
 // Ranking graczy. Czyta wizytówki (kolumna pub), a nie całe stany gry. Wynik trzyma w pamięci przez pół minuty.
 // Starszym kontom, które nie mają jeszcze wizytówki, dopisuje ją przy okazji.
-let topCache: { at: number; rows: any[] } | null = null;
+let topCache: { at: number; rows: { u: string; row: any }[] } | null = null;
 async function topInfo(uid: string, now: number): Promise<any> {
   if (!topCache || Date.now() - topCache.at > 30_000) {
     const { data: old, error: e0 } = await admin.from("players").select("user_id,state").is("pub", null).limit(20);
@@ -70,9 +71,9 @@ async function topInfo(uid: string, now: number): Promise<any> {
     }
     const { data, error } = await admin.rpc("top_players", { p_limit: 300 });
     if (error) throw error;
-    topCache = { at: Date.now(), rows: (data ?? []).map((p: any) => ({ id: p.user_id, n: p.name, ...(p.pub ?? {}) })) };
+    topCache = { at: Date.now(), rows: (data ?? []).map((p: any) => ({ u: p.user_id, row: { n: p.name, ...(p.pub ?? {}) } })) };
   }
-  return { rows: topCache.rows.map((r: any) => (r.id === uid ? { ...r, me: 1 } : r)), at: topCache.at };
+  return { rows: topCache.rows.map((x) => (x.u === uid ? { ...x.row, me: 1 } : x.row)), at: topCache.at };
 }
 // Wspólna liga. Tabelę, terminarz i kluby trzyma baza; mecze rozgrywa funkcja league_tick (co kilka minut i przy każdym odczycie).
 // Odczyt jest wspólny dla wszystkich, więc trzymamy go w pamięci przez 20 sekund.
@@ -171,12 +172,13 @@ async function saveRow(uid: string, row: { rev: number }, state: unknown, now: n
 async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any> {
   let opp: any = null;
   if (act === "pvp") {
-    const target = args[0];
-    if (typeof target !== "string" || !UUID.test(target) || target === uid) return { ok: false, err: "Wybierz rywala z listy graczy." };
-    const { data, error } = await admin.from("players").select(DUEL_FIELDS).eq("user_id", target).maybeSingle();
+    const target = typeof args[0] === "number" ? String(args[0]) : args[0];
+    if (typeof target !== "string" || !PID.test(target)) return { ok: false, err: "Wybierz rywala z listy graczy." };
+    const { data, error } = await admin.from("players").select(DUEL_FIELDS).eq("pid", Number(target)).maybeSingle();
     if (error) throw error;
     if (!data) return { ok: false, err: "Nie ma takiego gracza." };
-    opp = { id: data.user_id, name: data.name, lv: data.lv, dset: data.dset };
+    if (data.user_id === uid) return { ok: false, err: "Wybierz rywala z listy graczy." };
+    opp = { id: String(data.pid), uid: data.user_id, name: data.name, lv: data.lv, dset: data.dset };
   }
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data: row, error } = await admin.from("players").select("state, rev, name").eq("user_id", uid).maybeSingle();
@@ -195,7 +197,7 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
     if (!r.ok) return { ok: false, err: r.err, now };
     if (!(await saveRow(uid, row, r.state, now, r.card))) continue;
     if (act === "pvp") {
-      const { error: e3 } = await admin.from("duels").insert({ wk: r.rec.wk, a: uid, d: opp.id, a_name: row.name, d_name: opp.name, win: r.rec.win, pts_a: r.rec.pa, pts_d: r.rec.pd, rounds: r.rec.rounds });
+      const { error: e3 } = await admin.from("duels").insert({ wk: r.rec.wk, a: uid, d: opp.uid, a_name: row.name, d_name: opp.name, win: r.rec.win, pts_a: r.rec.pa, pts_d: r.rec.pd, rounds: r.rec.rounds });
       if (e3) console.error("duels insert", e3);
     }
     return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, pvp: await pvpInfo(uid, now) };
