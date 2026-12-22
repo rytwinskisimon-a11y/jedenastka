@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=44;
+const CORE_V=45;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -76,7 +76,8 @@ const COLS={sn:{n:'Snajperzy',c:'#d9523f',p:'Napastnik'},rz:{n:'Rozgrywający',c
 // Karty legend: prawdziwe legendy piłki z celowo zmienionymi imionami i nazwiskami. Liczby to występy i gole w reprezentacji.
 // Rzadkość: w każdej piątce kart trzy są zwykłe, czwarta rzadka, piąta epicka, a cztery największe nazwiska są legendarne.
 // RAR_W to waga w losowaniu (zwykła 1, każda kolejna klasa kilka razy rzadsza), RAR_V to wartość karty w nagrodach i wymianach.
-const CARD_LEG=[10,25,45,50],RAR_N=['zwykła','rzadka','epicka','legendarna'],RAR_G=['zwykłych','rzadkich','epickich','legendarnych'],RAR_W=[1,.45,.15,.05],RAR_V=[1,2,4,10],PITY=10,UP_N=4;
+// RAR_U to wartość karty w nagrodach w um: tu rzadkie karty liczą się mocniej, bo um nie da się zamienić z powrotem na euro.
+const CARD_LEG=[10,25,45,50],RAR_N=['zwykła','rzadka','epicka','legendarna'],RAR_G=['zwykłych','rzadkich','epickich','legendarnych'],RAR_W=[1,.45,.15,.05],RAR_V=[1,2,4,10],RAR_U=[1,3,10,40],PITY=10,UP_N=4;
 const CARDS=[['sn','Włodzimir Lubawski','atak',0,75,48],['sn','Gerhard Cieślok','strzaly',0,45,27],['sn','Ernst Wilimoski','skutecznosc',0,22,21],['sn','Gregor Latko','szybkosc',0,100,45],['sn','Zbyszko Boniak','celnosc',1,80,24],
   ['rz','Hendryk Kasperczuk','podania',0,61,5],['rz','Rupert Gadoch','dosrodkowania',0,62,16],['rz','Jędrzej Bunkol','celnosc',0,51,6],['rz','Waldomir Matysek','kondycja',0,55,0],['rz','Kazimir Dejna','podania',1,97,41],
   ['df','Jurand Gorgan','obrona',0,55,6],['df','Stanimir Oślizgło','obrona',0,57,1],['df','Antonin Szymanoski','szybkosc',0,82,1],['df','Adan Musioł','kondycja',0,34,0],['df','Włodysław Żmudka','obrona',1,91,2],
@@ -484,8 +485,8 @@ const SETS=[
   {id:'br',g:'Polska według pozycji',n:'Polscy ludzie z bramki',d:'karty 16–20',f:c=>c.col==='br'&&c.nat==='PL',r:['los']}];
 function setCards(s){return CARDS.filter(s.f)}
 function setMissing(s){return setCards(s).filter(c=>!(S.cards[c.id]>0))}
-function setW(s){const a=setCards(s),n=a.length;return a.reduce((x,c)=>x+cardW(c),0)*(n>=50?2:n>=20?1.5:n>=10?1.25:1)}
-function setAmt(s){const w=setW(s),t=s.r[0];return t==='eur'?Math.round(w*CARD.eur*wage()/100)*100:t==='en'?Math.round(w*CARD.en/10)*10:t==='pot'?Math.round(w*CARD.pot):t==='los'?Math.round(w*CARD.los):Math.round(w*CARD.um)*trainGain()}
+function setW(s,um){const a=setCards(s),n=a.length;return a.reduce((x,c)=>x+(um?RAR_U[c.r]:cardW(c)),0)*(n>=50?2:n>=20?1.5:n>=10?1.25:1)}
+function setAmt(s){const w=setW(s),t=s.r[0];return t==='eur'?Math.round(w*CARD.eur*wage()/100)*100:t==='en'?Math.round(w*CARD.en/10)*10:t==='pot'?Math.round(w*CARD.pot):t==='los'?Math.round(w*CARD.los):Math.round(setW(s,1)*CARD.um)*trainGain()}
 function setItem(s){return s.it&&!S.inv.includes(s.it)?ITEM[s.it]:null}
 function rewText(s){const r=s.r,a=setAmt(s),it=setItem(s);if(it)return SK[topKey()]+' +'+fmt(a)+' um, a za pierwszym razem także '+it.n;return r[0]==='eur'?'+'+fmt(a)+' €':r[0]==='en'?'+'+a+' energii':r[0]==='pot'?'+'+a+' talentu':r[0]==='los'?'+'+pl(a,LOS)+' kart':SK[topKey()]+' +'+fmt(a)+' um'}
 function useCard(id){S.cards[id]--;if(S.cards[id]<=0)delete S.cards[id]}
@@ -516,7 +517,7 @@ function trade(i){
   if(o.fee)S.eur-=tradeFee()*o.fee;useCard(o.w.id);S.cards[o.g.id]=(S.cards[o.g.id]||0)+1;S.day.trades=[...done,i];cardSel=o.g.id;toast('Wymiana udana: masz kartę nr '+o.g.no+' ('+o.g.n+')');
 }
 const CX_MAX=10;
-function cxAmt(c,rw){const w=c?cardW(c):1;return rw==='eur'?Math.round(CARD.one.eur*wage()/10)*10*w:rw==='en'?CARD.one.en*w:Math.max(1,Math.round(CARD.one.um*trainGain()))*w}
+function cxAmt(c,rw){const w=c?cardW(c):1;return rw==='eur'?Math.round(CARD.one.eur*wage()/10)*10*w:rw==='en'?CARD.one.en*w:Math.max(1,Math.round(CARD.one.um*trainGain()))*(c?RAR_U[c.r]:1)}
 function cxText(c,rw){const a=cxAmt(c,rw);return rw==='eur'?'+'+fmt(a)+' €':rw==='en'?'+'+a+' energii':SK[rw]?SK[rw]+' +'+fmt(a)+' um':''}
 function exchangeOne(id,rw){
   ensureTrain();const c=CARDS.find(x=>x.id===id);if(!c||!S.cards[id])return toast('Wybierz kartę, którą masz.');
@@ -607,16 +608,20 @@ const QUESTS=[
   {id:'kibice',g:'mecz',n:'Ulubieniec trybun',d:t=>'Zbierz '+fmt(t)+' kibiców swojego klubu',v:()=>S.club?S.club.fans||0:0,t:[1000,10000,40000],r:['pot',[20,80,250]]},
   {id:'val',g:'maj',n:'Hit transferowy',d:t=>'Osiągnij wartość '+fmt(t)+' €',v:()=>value(),t:[100000,1000000,10000000,50000000,150000000],r:['eur',[5000,40000,300000,1200000,3000000]]},
   {id:'prod',g:'maj',n:'Pracuś',d:t=>'Rozwiń Produkcję do '+fmt(t),v:()=>S.sk.produkcja,t:[500,5000,20000,50000,100000],r:['w',[50,100,200,400,800]]},
-  {id:'dom',g:'maj',n:'Na swoim',d:t=>'Zamieszkaj w domu poziomu '+t+' lub wyższego',v:()=>S.house||0,t:[1,3,5,7,9],r:['eur',[1000,10000,100000,1500000,25000000]]},
+  {id:'dom',g:'maj',n:'Na swoim',d:t=>'Zamieszkaj w domu poziomu '+t+' lub wyższego',v:()=>S.house||0,t:[1,3,5,7,9],r:['eur',[1000,10000,100000,2000000,45000000]]},
   {id:'fab',g:'maj',n:'Przemysłowiec',d:t=>'Rozbuduj fabrykę do poziomu '+t,v:()=>S.fab.lv,t:[3,6,10],r:['nici',[50,150,400]]},
   {id:'spons',g:'maj',n:'Twarz reklamy',d:t=>'Podpisz '+QN(t,'kontrakt','kontrakty','kontraktów')+' ze sponsorem',v:()=>S.pspN||0,t:[1,4,12,26],r:['los',[1,2,4,8]]},
   {id:'sprzet',g:'kol',n:'Dobrze ubrany',d:t=>'Załóż 6 przedmiotów co najmniej klasy '+t,v:()=>Math.min(...SLOT.map(s=>{const it=ITEM[S.items[s]];return it?(it.x?99:it.t+1):0})),t:[1,5,10,15,20],r:['pot',[10,40,100,250,600]]},
   {id:'latki',g:'kol',n:'Krawiec',d:t=>'Noś '+QN(t,'przedmiot','przedmioty','przedmiotów')+' z przyszytą łatką',v:()=>SLOT.filter(s=>S.items[s]&&ptOf(S.items[s])).length,t:[1,3,6],r:['nici',[30,80,200]]},
-  {id:'karty',g:'kol',n:'Kolekcjoner',d:t=>'Miej naraz '+t+' różnych kart',v:()=>Object.keys(S.cards).filter(k=>S.cards[k]>0).length,t:[5,15,30,50],r:['los',[1,2,4,8]]},
+  {id:'karty',g:'kol',n:'Kolekcjoner',d:t=>t>=CARDS.length?'Miej naraz wszystkie '+t+' kart, także legendarne':'Miej naraz '+t+' różnych kart',v:()=>Object.keys(S.cards).filter(k=>S.cards[k]>0).length,t:[5,15,30,50],r:['los',[1,2,5,25]]},
+  {id:'legk',g:'kol',n:'Skarbiec legend',d:t=>t===1?'Miej kartę legendarną':'Miej naraz '+t+' różne karty legendarne',v:()=>CARDS.filter(c=>c.r===3&&S.cards[c.id]>0).length,t:[1,2,4],r:['pot',[30,80,250]]},
+  {id:'kawans',g:'kol',n:'Alchemik kart',d:t=>'Zrób '+QN(t,'awans','awanse','awansów')+' kart z powtórek',v:()=>S.upN||0,t:[1,10,40],r:['los',[1,3,8]]},
   {id:'sety',g:'kol',n:'Handlarz kolekcji',d:t=>'Wymień '+QN(t,'zestaw','zestawy','zestawów')+' kart',v:()=>S.setsDone||0,t:[1,5,20],r:['los',[2,5,12]]},
   {id:'leg',g:'kol',n:'Uczeń legend',d:t=>'Odbądź '+QN(t,'trening','treningi','treningów')+' z legendą',v:()=>S.starN||0,t:[1,10,30,90],r:['um',[3,8,20,40]]},
   {id:'trik',g:'kol',n:'Trikmistrz',d:t=>'Zdobądź '+t+' poziomów trików',v:()=>Object.values(S.tr.lv).reduce((a,b)=>a+b,0),t:[5,25,70,140],r:['w',[60,200,600,1500]]},
-  {id:'duel',g:'kol',n:'Król podwórka',d:t=>'Wygraj '+t+' pojedynków na triki',v:()=>S.duelWins||0,t:[5,25,100,300],r:['los',[2,4,8,15]]},
+  {id:'duel',g:'kol',n:'Król podwórka',d:t=>'Wygraj '+t+' pojedynków na triki (sparingi i gracze)',v:()=>S.duelWins||0,t:[5,25,100,300],r:['los',[2,4,8,15]]},
+  {id:'pvpw',g:'kol',n:'Postrach graczy',d:t=>'Wygraj '+t+' pojedynków na triki z graczami',v:()=>(S.pvp&&S.pvp.w)||0,t:[5,25,100,300],r:['pot',[10,30,80,200]]},
+  {id:'gw',g:'kol',n:'Pogromca gwiazd',d:t=>t>=STARS_N?'Pokonaj wszystkie '+t+' gwiazd':'Pokonaj '+t+' gwiazd w pojedynkach',v:()=>Object.keys(S.stars||{}).length,t:[10,25,50,75,100],r:['pot',[20,50,120,250,600]]},
   {id:'kolek',g:'kol',n:'Łowca zadań',d:t=>'Wykonaj '+t+' poziomów zadań',v:()=>questDone(),t:[10,25,50,100,150],r:['pot',[20,50,120,300,600]]}];
 const ACH_PTS=10,QTOT=QUESTS.reduce((s,q)=>s+q.t.length,0);
 function qRew(q,l){const x=q.r[1][l],k=q.r[0];return k==='eur'?fmt(x)+' €':k==='w'?fmt(Math.round(x*wage()/100)*100)+' €':k==='pot'?'+'+x+' talentu':k==='los'?pl(x,LOS)+(x===1?' karty':' kart'):k==='nici'?x+' nici':SK[topKey()]+' +'+fmt(x*trainGain())+' um'}
