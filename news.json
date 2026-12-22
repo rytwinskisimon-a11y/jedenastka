@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Stadion w profilu każdego klubu",
+  "x": "W podglądzie klubu jest nowa zakładka Stadion: poziom, pojemność, kibice, zapełnienie trybun i budynki klubowe. Kluby prowadzone przez komputer też mają stadiony: im mocniejszy klub, tym większy, a co dwa sezony rośnie o poziom, najwyżej do dziesiątego. Liczba kibiców klubu komputera bierze się teraz z jego stadionu.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Kariera w profilu gracza",
   "x": "W profilu zawodnika zamiast zakładki Sponsor jest teraz Kariera: wszystkie kluby, w których grał, od kiedy do kiedy, ile sezonów i meczów, bilans, gole i asysty. Sponsora dalej widać w głównych informacjach profilu.",
   "k": "new"
