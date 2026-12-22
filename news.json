@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Mniej goli, jak w prawdziwej piłce",
+  "x": "Mecze kończyły się zbyt wysokimi wynikami: średnio 3,6 gola na mecz, a w meczach klubów graczy ponad 4. Teraz średnia to około 2,7, tak jak na prawdziwych boiskach. Strzałów jest tyle samo, ale bramkarze bronią więcej, a nawet najlepszy napastnik nie trafia w bramkę każdym strzałem. Częściej zdarzają się remisy i mecze 1:0. Wyniki pojedynków, drabinki gwiazd i konkursu rzutów karnych się nie zmieniły.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Nowy samouczek",
   "x": "Samouczek dla nowych graczy pokazuje teraz także ligę z miejscami pucharowymi, przejmowanie klubu i mecze na żywo. Samouczek właściciela klubu zaczyna od Składu i Taktyki. Oba możesz włączyć ponownie w Ustawieniach konta.",
   "k": "new"
