@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cigvdsnchpjxofxmbxim.supabase.co wss://cigvdsnchpjxofxmbxim.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Jedenastka: przeglądarkowa gra o karierze piłkarza</title>
-<meta name="description" content="Stwórz własnego piłkarza, rozwijaj umiejętności, załóż klub i rywalizuj z innymi graczami. Darmowa gra piłkarska w przeglądarce.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="Jedenastka to przeglądarkowa gra piłkarska online. Tworzysz jednego piłkarza, trenujesz, pracujesz w mieście, zakładasz klub i awansujesz przez kolejne ligi.">
+<meta name="description" content="Jedenastka to przeglądarkowa gra piłkarska online. Tworzysz jednego piłkarza, trenujesz, pracujesz w mieście, przejmujesz klub i grasz w lidze z innymi graczami. Za darmo, bez mikropłatności.">
 <style id="fonts">
 @font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/big-shoulders-display-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/big-shoulders-display-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -1181,7 +1180,8 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 .why{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px}.why li{padding-left:14px;border-left:2px solid var(--accent);font-size:15px;line-height:1.5;color:var(--muted)}.why b{display:block;margin-bottom:2px;font-size:16px;color:var(--ink)}@media(max-width:1100px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.why{grid-template-columns:minmax(0,1fr)}}.mechs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 20px}.mcard h3{margin:12px 0 5px;font:700 19px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#fff}.mcard p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
 .start3{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.start3 li{counter-increment:st;position:relative;padding:2px 0 2px 46px;font-size:15px;line-height:1.5;color:var(--muted)}.start3 li::before{content:counter(st);position:absolute;left:0;top:0;width:34px;height:34px;display:grid;place-items:center;font:800 20px var(--display);color:#17231c;background:var(--accent)}.start3 b{display:block;color:var(--ink)}
 .startb{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px}.startb .note{margin:0}
-@media(max-width:1100px){.showg{grid-template-columns:minmax(0,1fr)}.mechs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.showg.showr{grid-template-columns:minmax(280px,1fr) minmax(0,1.55fr)}
+@media(max-width:1100px){.showg,.showg.showr{grid-template-columns:minmax(0,1fr)}.showg.showr .shot{order:-1}.mechs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.mechs,.start3{grid-template-columns:minmax(0,1fr)}.hbtn .btn{flex:1 1 100%}.startb .btn{width:100%}}
 
 /* Telefon i tablet w pionie: dolny pasek skrótów, pełne menu w wysuwanym arkuszu, zwarty nagłówek */
@@ -1237,6 +1237,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=55"></script>
-<script src="ui.js?v=140"></script>
+<script src="ui.js?v=141"></script>
 </body>
 </html>
