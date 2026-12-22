@@ -1279,7 +1279,7 @@ function lgPick(){return LG&&LG.leagues?`<div class="lgpick" role="group" aria-l
 const LGMEM={};let lgBg=null,lgBgT=0;
 function lgWarm(){
   clearTimeout(lgBgT);if(!S||!LG||!LG.leagues||lgBg)return;const nx=LG.leagues.map(l=>l.lg).find(x=>!LGMEM[x]);if(!nx)return;
-  lgBgT=setTimeout(()=>{if(lgBg||!S||(tab!=='liga'&&tab!=='rozgrywki'))return;if(busy||pending.length||document.hidden)return lgWarm();lgBg=nx;srv('lgInfo',nx).then(()=>{lgBg=null;lgWarm()})},2500);
+  lgBgT=setTimeout(()=>{if(lgBg||!S||(tab!=='liga'&&tab!=='rozgrywki'&&tab!=='europa'))return;if(busy||pending.length||document.hidden)return lgWarm();lgBg=nx;srv('lgInfo',nx).then(()=>{lgBg=null;lgWarm()})},2500);
 }
 function lgTake(d){
   LG=d;lgAt=Date.now();lgSel=d.lg;LGMEM[d.lg]={d,at:lgAt};
@@ -1402,15 +1402,36 @@ function vLiga(){
     body=`<section class="panel span"><h2>${LN} <span class="num">sezon ${LG.season}, kolejka ${Math.min(30,nextR)} z 30</span></h2><div class="in">${banner}${noClub}
     <div class="tbl"><table class="t1 tt trt lgt lgst"><thead><tr><th>Nr</th><th>Klub</th><th><span class="tlg">Mecze</span><span class="tsm">M</span></th><th>W</th><th>R</th><th>P</th><th>Bramki</th><th><span class="tlg">Punkty</span><span class="tsm">Pkt</span></th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${i<4?'q1':i<8?'q3':''}${i===3||i===7?' qe':''}${my&&r.c.id===my.id?' rec':''}"><td class="num" title="${i<4?'Miejsce daje awans do Pucharu Mistrzów':i<8?'Miejsce daje awans do Pucharu Europejskiego':'Miejsce bez awansu do pucharów'}">${i+1}.</td><td>${crS(r.c)}<b>${lgLink(r.c)}</b>${r.c.o?` <span class="note">${esc(r.c.o)}</span>`:''}</td><td class="num">${r.m}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table></div>
     <div class="lgleg"><span><i class="q1"></i>Miejsca 1–4: awans do <b>Pucharu Mistrzów</b></span><span><i class="q3"></i>Miejsca 5–8: awans do <b>Pucharu Europejskiego</b></span><span><i></i>Miejsca 9–16: bez pucharów</span></div>
-    <p class="note">Każdy klub gra z każdym dwa razy, sezon trwa 15 dni, a po nim od razu zaczyna się następny. Przy nazwie klubu widać właściciela, kluby bez podpisu prowadzi AI. O awansie do pucharów decyduje tylko miejsce w tabeli na koniec sezonu: pierwsza czwórka gra w następnym sezonie w Pucharze Mistrzów, miejsca od piątego do ósmego w Pucharze Europejskim.</p></div></section>`;
+    <p class="note">Każdy klub gra z każdym dwa razy, sezon trwa 15 dni, a po nim od razu zaczyna się następny. Przy nazwie klubu widać właściciela, kluby bez podpisu prowadzi AI. O awansie do pucharów decyduje tylko miejsce w tabeli na koniec sezonu: pierwsza czwórka gra w następnym sezonie w Pucharze Mistrzów, miejsca od piątego do ósmego w Pucharze Europejskim.</p>
+    <h3 class="sec">Historia mistrzów <span class="num">${esc(LGN[LG.lg]||'')}</span></h3>${honTable('L',['Mistrz','Wicemistrz','Trzecie miejsce'],'sezon trwa, mistrza poznamy po ostatniej kolejce')}</div></section>`;
   }
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
+// Historia zwycięzców rozgrywek. Serwer zapisuje ją na koniec każdego sezonu: [rozgrywki, sezon, miejsce, klub, właściciel, punkty].
+// Pierwszy wiersz to sezon, który trwa; pod nim zakończone sezony od najnowszego.
+function honTable(comp,heads,now1){
+  const H=(LG&&Array.isArray(LG.hist)?LG.hist:[]).filter(h=>Array.isArray(h)&&h[0]===comp&&Number.isFinite(+h[1])),BY={};for(const h of H)(BY[+h[1]]=BY[+h[1]]||{})[+h[2]]=h;
+  const ss=Object.keys(BY).map(Number).sort((a,b)=>b-a),cell=h=>h?`<b>${esc(String(h[3]||''))}</b>${h[4]?` <span class="note">${esc(String(h[4]))}</span>`:''}${comp==='L'&&h[5]!=null?` <span class="note num">${fmt(+h[5]||0)} pkt</span>`:''}`:'<span class="note">—</span>';
+  return `<div class="tbl"><table class="t1 tt trt hont"><thead><tr><th>Sezon</th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${now1&&LG&&!BY[+LG.season]?`<tr class="rec"><td class="num">${+LG.season||1}</td><td colspan="${heads.length}"><span class="note">${now1}</span></td></tr>`:''}${ss.map(s=>`<tr><td class="num">${s}</td>${heads.map((_,i)=>`<td>${cell(BY[s][i+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+// Szablon fazy grupowej Pucharu Mistrzów i Pucharu Europejskiego: sześć grup po cztery kluby, po jednym z każdego z czterech miejsc w tabeli,
+// każdy z innego kraju. Miejsca są puste do końca sezonu; przy miejscu z oglądanej ligi widać, kto zajmuje je dziś.
+function euGroups(lm){
+  const LS=['PL','EN','ES','IT','DE','FR'],GEN={PL:'Polski',EN:'Anglii',ES:'Hiszpanii',IT:'Włoch',DE:'Niemiec',FR:'Francji'},NM=lm?['Mistrz','Wicemistrz','3. drużyna','4. drużyna']:['5. drużyna','6. drużyna','7. drużyna','8. drużyna'];
+  const played=LG&&(LG.m||[]).some(x=>x[5]!=null),T=played?lgTable():[];
+  return `<div class="grps">${'ABCDEF'.split('').map((g,gi)=>`<div class="grp"><h4>Grupa ${g}</h4><table class="gtab"><thead><tr><th>Nr</th><th>Klub</th><th>M</th><th>Pkt</th></tr></thead><tbody>${[0,1,2,3].map(p=>{const l=LS[(gi+p)%6],r=l===LG.lg?T[(lm?0:4)+p]:null;
+    return `<tr class="${r&&LG.my&&r.c.id===LG.my?'rec':''}"><td class="num">${p+1}.</td><td><span class="gslot">${flag(l)}<span>${NM[p]} ${GEN[l]}</span></span>${r?`<small>dziś: ${esc(r.c.n)}</small>`:''}</td><td class="num">–</td><td class="num">–</td></tr>`}).join('')}</tbody></table></div>`).join('')}</div>
+  <div class="kost">${['Faza grupowa','1/8 finału','Ćwierćfinały','Półfinały','Finał'].map((x,i)=>`<span class="${i?'':'on'}">${x}</span>`).join('<i></i>')}</div>`;
+}
 function vPuchar(){
   if(lgStale())lgFetch();else lgWarm();
-  if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>Puchary</h2><div class="in"><p class="note">Wczytuję puchary.</p></div></section></div><div class="cols"><section class="panel span"><h2>Puchar kraju</h2><div class="in"><p class="empty">Wczytuję drabinkę z serwera.</p></div></section></div></div>`;
+  const eu=tab==='europa';if(eu){if(cupTab!=='lm'&&cupTab!=='le')cupTab='lm'}else cupTab='k';
+  if(!LG)return `<div class="trn"><div class="trside"><section class="panel"><h2>${eu?'Puchary europejskie':'Puchar kraju'}</h2><div class="in"><p class="note">Wczytuję puchary.</p></div></section></div><div class="cols"><section class="panel span"><h2>${eu?'Puchary europejskie':'Puchar kraju'}</h2><div class="in"><p class="empty">Wczytuję dane z serwera.</p></div></section></div></div>`;
   const t=now(),C={};LG.clubs.forEach(c=>C[c.id]=c);const K=LG.cup||[],RN=['1/8 finału','Ćwierćfinały','Półfinały','Finał'];
-  const menu=`<section class="panel"><h2>Puchary</h2>${lgPick()}<nav class="vmenu" aria-label="Puchary">${[['k','Puchar kraju',LGC[LG.lg]||''],['lm','Puchar Mistrzów','od sezonu 2'],['le','Puchar Europejski','od sezonu 2']].map(b=>`<button type="button" data-act="cuptab" data-id="${b[0]}" aria-pressed="${cupTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav></section>`;
+  const menu=eu?`<section class="panel"><h2>Puchary europejskie</h2><nav class="vmenu" aria-label="Puchary europejskie">${[['lm','Puchar Mistrzów','miejsca 1–4'],['le','Puchar Europejski','miejsca 5–8']].map(b=>`<button type="button" data-act="cuptab" data-id="${b[0]}" aria-pressed="${cupTab===b[0]}"><span>${b[1]}</span><small>${b[2]}</small></button>`).join('')}</nav>${lgPick()}</section>
+  <section class="panel"><div class="in pside"><p class="note">Pierwsza edycja ruszy po sezonie 1. O awansie decyduje miejsce w tabeli ligi.</p><a class="btn ghost" href="#liga">Zobacz tabelę ligi</a></div></section>`
+  :`<section class="panel"><h2>Puchar kraju</h2>${lgPick()}</section>
+  <section class="panel"><div class="in pside"><p class="note">${esc(LGC[LG.lg]||'Puchar kraju')}: 16 klubów, cztery rundy. Gra się o nagrody.</p><a class="btn ghost" href="#europa">Puchary europejskie</a></div></section>`;
   let body;
   if(cupTab==='k'){
     const line=(x,id,g)=>`<div class="bk-t${x[7]&&x[7]===id?' w':''}${LG.my&&id===LG.my?' me':''}"><span>${id&&C[id]?lgLink(C[id]):'zwycięzca wcześniejszej rundy'}</span><b class="num">${g==null?'':g}</b></div>`;
@@ -1420,15 +1441,19 @@ function vPuchar(){
     body=`<section class="panel span"><h2>${LGC[LG.lg]||'Puchar kraju'} <span class="num">sezon ${LG.season}</span></h2><div class="in">
     ${champ&&C[champ[7]]?`<div class="casres win"><b>Zdobywca pucharu: ${esc(C[champ[7]].n)}</b></div>`:''}<p class="lead">Gra wszystkie 16 klubów ligi. Jeden mecz, przegrany odpada, przy remisie rozstrzygają rzuty karne. Drabinka jest już rozlosowana. Puchar kraju gra się o nagrody; do Pucharu Mistrzów i Pucharu Europejskiego awansuje się tylko z tabeli ligi.</p>
     ${K.length?`<div class="bk">${[1,2,3,4].map(col).join('')}</div>`:'<p class="empty">Drabinka pojawi się po losowaniu.</p>'}
-    <p class="note">Mecze pucharu gra serwer o 10:00, kolejny co 15 minut, w dni podane nad rundami. Wynik pojawia się 20 minut po rozpoczęciu. Twój klub jest zaznaczony na złoto. Nagrody dla właściciela: awans z kolejnych rund 60, 80 i 100 stawek oraz talent +2, wygrany finał 400 stawek, talent +10 i 5 losowań kart, odpadnięcie 10 stawek.</p></div></section>`;
+    <p class="note">Mecze pucharu gra serwer o 10:00, kolejny co 15 minut, w dni podane nad rundami. Wynik pojawia się 20 minut po rozpoczęciu. Twój klub jest zaznaczony na złoto. Nagrody dla właściciela: awans z kolejnych rund 60, 80 i 100 stawek oraz talent +2, wygrany finał 400 stawek, talent +10 i 5 losowań kart, odpadnięcie 10 stawek.</p>
+    <h3 class="sec">Zdobywcy pucharu <span class="num">${esc(LGC[LG.lg]||'Puchar kraju')}</span></h3>${honTable('C',['Zdobywca','Finalista'],'puchar trwa, zdobywcę poznamy po finale')}</div></section>`;
   }else{
     const lm=cupTab==='lm',T=lgTable(),pick=lm?T.slice(0,4):T.slice(4,8);
     body=`<section class="panel span"><h2>${lm?'Puchar Mistrzów':'Puchar Europejski'} <span class="num">pierwsza edycja po sezonie 1</span></h2><div class="in">
     <p class="lead">${lm?'24 kluby: cztery najlepsze z każdej z sześciu lig. Miejsce w pierwszej czwórce tabeli to pewny awans.':'24 kluby: miejsca od piątego do ósmego z każdej z sześciu lig. Każde z tych miejsc to pewny awans.'} Najpierw faza grupowa, potem mecze pucharowe aż do finału.</p>
     <div class="rewg"><div class="kv"><span>System</span><b>grupy, potem pucharowy</b></div><div class="kv"><span>Kiedy</span><b>w trakcie następnego sezonu</b></div><div class="kv"><span>Awans z ligi</span><b>${lm?'miejsca 1–4':'miejsca 5–8'}</b></div></div>
+    <h3 class="sec">Faza grupowa <span class="num">6 grup po 4 kluby</span></h3>${euGroups(lm)}
+    <p class="note">W każdej grupie jest po jednym klubie z każdego z czterech miejsc w tabeli, każdy z innego kraju. W grupie każdy gra z każdym raz. Dalej przechodzą dwa najlepsze kluby z każdej grupy i cztery najlepsze z trzecich miejsc, a od 1/8 finału gra się jeden mecz o awans. Miejsca w grupach zapełnią się po ostatniej kolejce sezonu.</p>
     <h3 class="sec">${LGN[LG.lg]}: kto awansowałby dziś</h3>
     <div class="evt">${pick.filter(Boolean).map((r,i)=>`<div class="ev info"><time>${(lm?1:5)+i}. miejsce</time><span><b>${esc(r.c.n)}</b>${r.c.o?' · '+esc(r.c.o):''} · ${r.p} pkt</span></div>`).join('')}</div>
-    <p class="note">Przed startem sezonu kolejność w tabeli jest alfabetyczna, więc ta lista nabierze sensu po pierwszych kolejkach. O miejscu w tabeli decydują punkty, potem różnica bramek. Puchar kraju daje nagrody, ale nie daje miejsca w pucharach międzynarodowych: awansuje się tylko z tabeli ligi.</p></div></section>`;
+    <p class="note">Przed startem sezonu kolejność w tabeli jest alfabetyczna, więc ta lista nabierze sensu po pierwszych kolejkach. O miejscu w tabeli decydują punkty, potem różnica bramek. Puchar kraju daje nagrody, ale nie daje miejsca w pucharach międzynarodowych: awansuje się tylko z tabeli ligi.</p>
+    <h3 class="sec">Zwycięzcy <span class="num">${lm?'Puchar Mistrzów':'Puchar Europejski'}</span></h3>${honTable(lm?'M':'E',['Zwycięzca','Finalista'],(+LG.season||1)<2?'pierwsza edycja ruszy w sezonie 2':'edycja trwa, zwycięzcę poznamy po finale')}</div></section>`;
   }
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
@@ -1987,7 +2012,7 @@ const CLUBNAV={klub:{t:[['g','Przegląd'],['s','Stadion'],['bd','Budynki klubowe
   mecz:{t:[['m','Mecz']]},
   liga:{t:[['l','Tabela'],['t','Terminarz'],['pir','Ligi polskie'],['k','Kluby'],['f','Szukaj zawodnika']],x:['c','p']},
   rozgrywki:{t:[['r','Puchar Krajowy i sparingi'],['eu','Puchary europejskie']]}};
-function goClub(id){for(const g in CLUBNAV)if(CLUBNAV[g].t.some(x=>x[0]===id)||(CLUBNAV[g].x||[]).includes(id)){if(g==='liga'){lgOld=['c','p','f'].includes(id);if(tab!=='liga')viaClub=true;if(id==='l')lgTab='t';if(id==='t')lgTab='m'}if(id==='r')cupTab='k';if(id==='eu')cupTab='lm';clubTab=id;goTab(g);return}}
+function goClub(id){for(const g in CLUBNAV)if(CLUBNAV[g].t.some(x=>x[0]===id)||(CLUBNAV[g].x||[]).includes(id)){if(g==='liga'){lgOld=['c','p','f'].includes(id);if(tab!=='liga')viaClub=true;if(id==='l')lgTab='t';if(id==='t')lgTab='m'}if(id==='r')cupTab='k';if(id==='eu')cupTab='lm';clubTab=id;goTab(id==='eu'?'europa':g);return}}
 function tidyNotes(){
   if(!document.querySelectorAll)return;
   document.querySelectorAll('#view .in>p.note').forEach(p=>{if(p.textContent.length<150)return;const pv=p.previousElementSibling;if(pv&&pv.tagName==='DETAILS'&&pv.dataset.tidy){pv.appendChild(p);return}const d=document.createElement('details'),s=document.createElement('summary');d.className='hint';d.dataset.tidy='1';s.textContent='Jak to działa';p.parentNode.insertBefore(d,p);d.appendChild(s);d.appendChild(p)});
@@ -2114,7 +2139,7 @@ function euView(){
     <p class="note" style="margin-top:10px">${open?'Rywal: '+esc(euRival(id,E.r))+' · siła '+fmt(a*D.f[E.r])+' · premia za awans '+fmt(euPrize(D,E.r))+' €':'Kwalifikacja: '+D.q+'.'}</p><p class="note">Zdobyte: ${(S.euT||{})[id]||0}</p></div></div>
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
-const VIEWS={konto:vKonto,regulamin:vRegulamin,czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,nazywo:vLive,liga:vLigaRoute,rozgrywki:vPuchar,ranking:vRanking},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+const VIEWS={konto:vKonto,regulamin:vRegulamin,czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,nazywo:vLive,liga:vLigaRoute,rozgrywki:vPuchar,europa:vPuchar,ranking:vRanking},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
@@ -2594,7 +2619,7 @@ start();
 document.addEventListener('click',e=>{
   const a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a||!S||a.closest('#view'))return;
   const h=a.getAttribute('href').slice(1);if(!VIEWS[h])return;
-  if(h==='klub')clubTab='g';else if(h==='poczta'){mailBox='in';mailTo=''}else if(h==='liga'){lgTab='t';lgOld=false}else if(h==='rozgrywki')cupTab='k';else if(h==='toplisty'){topSel='';topTab='um'}else if(h==='miasto')cityTab=null;else if(h==='mecz'){sparShow=false;spView=false}else if(h==='nazywo'){lvSel=null;LVM=null}
+  if(h==='klub')clubTab='g';else if(h==='poczta'){mailBox='in';mailTo=''}else if(h==='liga'){lgTab='t';lgOld=false}else if(h==='rozgrywki')cupTab='k';else if(h==='europa')cupTab='lm';else if(h==='toplisty'){topSel='';topTab='um'}else if(h==='miasto')cityTab=null;else if(h==='mecz'){sparShow=false;spView=false}else if(h==='nazywo'){lvSel=null;LVM=null}
   if(location.hash.slice(1)===h){e.preventDefault();render();window.scrollTo(0,0)}
 });
 // Zmiana podstrony w bocznym menu sekcji (na przykład Przegląd, Stadion, Zarząd), wejście w kafel Miasta i powrót z niego też wracają na górę ekranu

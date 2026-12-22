@@ -1,6 +1,18 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Puchary w menu i grupy pucharów",
+  "x": "W menu po lewej, pod Ligą, są teraz dwie osobne pozycje: Puchar kraju i Puchary europejskie. Na stronach Pucharu Mistrzów i Pucharu Europejskiego widać już fazę grupową: sześć grup po cztery kluby, z miejscami opisanymi według tabeli, na przykład Mistrz Polski albo 5. drużyna Anglii. Kluby trafią do grup po zakończeniu sezonu 1.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
+  "t": "Historia zwycięzców",
+  "x": "Każde rozgrywki mają teraz historię zwycięzców, sezon po sezonie: pod tabelą ligi mistrz, wicemistrz i trzecie miejsce, w pucharze kraju zdobywca i finalista, a w Pucharze Mistrzów i Pucharze Europejskim zwycięzca i finalista. Zapis powstaje na koniec sezonu i zostaje na stałe, razem z nazwą klubu i właściciela z tamtego dnia.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Puchar Mistrzów i Puchar Europejski",
   "x": "Międzynarodowe rozgrywki klubów mają własne nazwy: Puchar Mistrzów i Puchar Europejski. O awansie decyduje tylko tabela ligi: miejsca 1–4 grają w Pucharze Mistrzów, miejsca 5–8 w Pucharze Europejskim. Oba puchary będą miały fazę grupową. Tabela ligi zaznacza te miejsca kolorem. Puchar kraju gra się o nagrody. Pierwsza edycja ruszy po zakończeniu sezonu 1.",
   "k": "new"
