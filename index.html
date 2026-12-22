@@ -408,7 +408,7 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .pscene b{font:900 34px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
 .pscene span{font:500 14.5px/1.35 var(--body);color:var(--ink)}
 @media(max-width:700px){.pscene{min-height:118px;padding:11px 12px}.pscene b{font-size:26px}.pscene span{font-size:13.5px}}
-.trz .trfacts{margin-top:0}
+.trz .trfacts{margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){.trz .trfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.trz .trfacts>div:last-child{grid-column:1/-1}}
 .skn{display:flex;align-items:center;gap:11px;min-width:0}
 .skt{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:2px;color:var(--c,var(--muted));background:rgba(233,239,228,.07)}
 @supports(background:color-mix(in srgb,red 10%,transparent)){.skt{background:color-mix(in srgb,var(--c,#8a9985) 16%,transparent)}}
@@ -958,7 +958,7 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .proplist{display:grid;gap:2px}
 .proprow{display:grid;grid-template-columns:180px minmax(0,1fr) 230px;gap:18px;align-items:center;padding:8px 10px;background:rgba(233,239,228,.045)}
 .proprow:nth-child(even){background:rgba(8,16,11,.5)}
-.trn2 .btn .tpr{display:block;margin-top:1px;font-size:11.5px;font-weight:500;line-height:1.15;opacity:.88;white-space:nowrap}.wkon{display:flex;flex-direction:column;gap:10px}.wkon .wkout{grid-template-columns:repeat(4,minmax(0,1fr))}.wkon .wkout b{font-size:21px}.wkon #wk-end{color:var(--gold)}.ppic{display:block;width:180px;height:120px;border:1px solid rgba(0,0,0,.5);border-radius:3px;object-fit:cover;background:#0b130d}
+.trn2 .btn .tpr{display:block;margin-top:1px;font-size:11.5px;font-weight:500;line-height:1.15;opacity:.88;white-space:nowrap}.trn2 .btn .tpr i{font-style:normal}@media(max-width:700px){.trn2 .btn .tpr i{display:none}.trn2 .btn .tpr span{display:block}}.wkon{display:flex;flex-direction:column;gap:10px}.wkon .wkout{grid-template-columns:repeat(4,minmax(0,1fr))}.wkon .wkout b{font-size:21px}.wkon #wk-end{color:var(--gold)}.ppic{display:block;width:180px;height:120px;border:1px solid rgba(0,0,0,.5);border-radius:3px;object-fit:cover;background:#0b130d}
 .proprow .grow{display:flex;flex-direction:column;gap:4px}
 .proprow .grow>b{font:800 22px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
 .proprow .grow span{font-size:14px;color:var(--muted)}.proprow .grow span b{color:var(--ink)}
@@ -1237,6 +1237,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=45"></script>
-<script src="ui.js?v=127"></script>
+<script src="ui.js?v=128"></script>
 </body>
 </html>
