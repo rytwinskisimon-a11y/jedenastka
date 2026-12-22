@@ -429,11 +429,12 @@ function drawSky(){
 }
 function plink(ci,i,n,me){return me?esc(n):`<button class="lnk" data-act="prof" data-id="${ci}:${i}">${esc(n)}</button>`}
 function zonesSvg(p){
-  const X=[0,140,380,620,860,1000];
-  return `<svg class="zones" viewBox="0 0 1000 220" role="img" aria-label="Posiadanie piłki w pięciu strefach boiska, od pola karnego gospodarzy: ${p.join('%, ')}%"><rect width="1000" height="220" fill="#1f5c1b"/>${[0,1,2,3,4].map(i=>`<rect x="${i*200+100}" width="100" height="220" fill="#000" fill-opacity=".1"/>`).join('')}
-  ${[0,1,2,3,4].map(i=>`<rect x="${X[i]}" width="${X[i+1]-X[i]}" height="220" fill="${i%4?'#f0b93a':'#c8521a'}" fill-opacity="${i===2?0:i%4?Math.min(.4,.05+p[i]/160):Math.min(.75,.3+p[i]/40)}"/>`).join('')}
-  <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"><rect x="4" y="4" width="992" height="212"/><path d="M500 4v212M4 40h136v140H4M996 40H860v140h136M4 82h46v56H4M996 82h-46v56h46"/><circle cx="500" cy="110" r="62"/></g><circle cx="500" cy="110" r="5" fill="#fff"/>
-  ${[0,1,2,3,4].map(i=>`<text x="${(X[i]+X[i+1])/2}" y="${i%4?128:124}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="${i%4?54:38}" fill="#fff" stroke="#0b1505" stroke-width="6" paint-order="stroke">${p[i]}%</text>`).join('')}</svg>`;
+  // Pasek boiska w jednym odcieniu: im jaśniejsza strefa, tym dłużej była w niej piłka. Liczby stoją pod boiskiem, w tych samych szerokościach co strefy
+  const X=[0,140,380,620,860,1000],mx=Math.max(1,...p),top=p.indexOf(Math.max(...p)),ZL=['pole karne','połowa gospodarzy','środek pola','połowa gości','pole karne'];
+  return `<div class="znw"><svg class="zones" viewBox="0 0 1000 170" role="img" aria-label="Gra w pięciu strefach boiska, od pola karnego gospodarzy: ${p.join('%, ')}%"><rect width="1000" height="170" fill="#10301a"/>
+  ${[0,1,2,3,4].map(i=>`<rect x="${X[i]}" width="${X[i+1]-X[i]}" height="170" fill="#d9ecc4" fill-opacity="${(.03+.42*p[i]/mx).toFixed(3)}"/>`).join('')}
+  <g fill="none" stroke="#eef4e8" stroke-opacity=".5" stroke-width="1.5"><rect x="1" y="1" width="998" height="168"/><path d="M500 1v168M1 30h139v110H1M999 30H860v110h139M1 60h46v50H1M999 60h-46v50h46"/><circle cx="500" cy="85" r="44"/></g><g fill="#eef4e8" fill-opacity=".6"><circle cx="500" cy="85" r="3"/><circle cx="96" cy="85" r="2.5"/><circle cx="904" cy="85" r="2.5"/></g></svg>
+  <div class="znr">${[0,1,2,3,4].map(i=>`<div${i===top?' class="top"':''}><b class="num">${p[i]}%</b><span>${ZL[i]}</span></div>`).join('')}</div></div>`;
 }
 const PW=1000,PH=560,RM=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 let TL=null,PST=null,animOff=false;
@@ -1045,7 +1046,13 @@ function lgSquad(c){
 // Mecz z nowego silnika: szczegóły (ustawienia, składy, przebieg minuta po minucie) są ostatnim elementem wiersza meczu
 let lgMx=null,lgPaint=0,mLg=null,SP=null,spAt=0,spTry=0,spView=false,spWas=false;
 function mDet(x){const d=x[x.length-1];return d&&typeof d==='object'&&!Array.isArray(d)?d:null}
-function mMin(x){return Math.max(0,Math.min(90,Math.floor((now()-x[2]*1000)/10000)))}
+// Doliczony czas gry: D.at = [minuty doliczone w 1. połowie, w 2. połowie]. W zapisie meczu minuty idą po kolei (1..90+doliczone),
+// a mecz zawsze trwa 15 minut, więc jedna minuta meczu trwa 900 s podzielone przez liczbę wszystkich minut
+function mAt(D){const a=D&&Array.isArray(D.at)?D.at:[0,0];return [+a[0]||0,+a[1]||0]}
+function mN(D){const a=mAt(D);return 90+a[0]+a[1]}
+function mLab(D,t){const a=mAt(D);t=Math.max(1,+t||0);if(t<=45)return ''+t;if(t<=45+a[0])return '45+'+(t-45);const u=t-a[0];return u<=90?''+u:'90+'+(u-90)}
+const MINPL=['','jedną minutę','dwie minuty','trzy minuty','cztery minuty','pięć minut','sześć minut'];
+function mMin(x){const N=mN(mDet(x));return Math.max(0,Math.min(N,Math.floor((now()-x[2]*1000)*N/900000)))}
 // Nazwisko zawodnika z protokołu meczu. Zawodnik AI, który wszedł z ławki w miejsce innego, dostaje własne nazwisko
 function mName(D,k,club,sl,mn){const p=D&&D.lu&&D.lu[k]&&D.lu[k][sl];if(p&&p.n)return p.n;const sw=mn!=null&&((D&&D.tl)||[]).some(e=>e[2]==='c'&&e[4]==null&&e[1]===k&&e[3]===sl&&e[0]<=mn);return lgBot(mLg||(LG&&LG.lg)||'PL',club.id,sw?sl+60:sl)}
 function lgLiveAny(){const t=now();return !!LG&&(LG.m||[]).concat(LG.cup||[]).some(x=>x[5]==null&&x[3]&&x[4]&&x[2]*1000<=t&&t-x[2]*1000<17*60000)}
@@ -1064,6 +1071,7 @@ const ZNAME=['pole karne gospodarzy','połowa gospodarzy','środek pola','połow
 function mStory(D,H,A,mn,seed,fin,myK,phase){
   const C=[H,A],zn=D.zn||'',pp=D.pp||'',cn=[0,1].map(k=>(D.fm[k]||'4-4-2').split('-').map(Number)),on=[0,1].map(k=>Array.from({length:11},(_,i)=>{const p=(D.lu[k]||[])[i];return p&&p.q!=null?p.q:i})),off=[{},{}],sc=[0,0],by={},rows=[],last={},ABC='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for(const e of D.tl||[])if(e[0]<=mn){const m=Math.max(1,e[0]);(by[m]=by[m]||[]).push(e)}
+  const AT=mAt(D),NT=mN(D),H1=45+AT[0];
   const tn=k=>esc(C[k].n),TM=['gospodarze','goście'],TMG=['gospodarzy','gości'],cap=s=>s[0].toUpperCase()+s.slice(1),TXT={o:'gra ofensywna',d:'gra defensywna',n:'gra normalna'},RANK={info:0,yel:1,red:2,loss:3,win:3};
   let bk=null,bp=null,pe='',hk=null,hp=null,vsc=[0,0],ycN=0,stK=null,stN=0;const gcnt={};
   const sn=f=>'<b>'+String(f).replace(/<\/?b>/g,'').split(' ').pop()+'</b>';
@@ -1078,7 +1086,7 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
         :a<b?(a+2===b?`Gol kontaktowy, ${TM[s]} wracają do gry.`:`${cap(TM[s])} odrabiają część strat.`)
         :a+1-b>=3?one('gc3',['Robi się wysoko.',`${cap(TM[1-s])} są dziś bezradni.`,`${cap(TM[s])} nie zwalniają tempa.`]):one('gc2',[`${cap(TM[s])} podwyższają prowadzenie.`,`${cap(TM[s])} mają już dwa gole zapasu.`,`${cap(TM[s])} powiększają przewagę.`]);
       if(n===2)t+=' To jego drugi gol w tym meczu.';else if(n===3)t+=' Hat-trick!';else if(n>3)t+=` To już jego ${n}. gol dzisiaj.`;
-      if(m>=85&&a<=b)t+=' Gol w samej końcówce!';return ' '+t};
+      if(m-AT[0]>=85&&a<=b)t+=m>90+AT[0]?' Gol w doliczonym czasie gry!':' Gol w samej końcówce!';return ' '+t};
     const line=(k,li)=>{const a=cn[k],lo=li===0?0:li===1?1:li===2?1+a[0]:1+a[0]+a[1],hi=li===0?1:li===1?1+a[0]:li===2?1+a[0]+a[1]:11;return on[k].slice(lo,hi).filter(q=>!off[k][q])};
     const pick=(k,lis,not)=>{let c=[];for(const li of lis)c=c.concat(line(k,li));c=c.filter(q=>q!==not);if(!c.length)c=on[k].slice(1).filter(q=>!off[k][q]&&q!==not);return c.length?c[Math.floor(r()*c.length)]:on[k][1]};
     const ok=(k,q)=>q!=null&&q>=0&&on[k].includes(q)&&!off[k][q],gkOf=k=>on[k][0];
@@ -1090,9 +1098,9 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
     const quiet=!E.some(e=>'bofmsgiu'.includes(e[2])),isAct=E.some(e=>e[2]==='b'||e[2]==='o'),hasB=!!(D.ps&&D.ps.length>=3*m&&(D.ps[3*m-1]==='k'||D.ps[3*m-1]==='x')&&(D.ps.length%3===0||D.ps.length>=270));
     let p0,from,to,turn,h,named=false,fNamed=false,pre='',passDone=false;const hn=()=>{const f=nm(k,h);if(!named)return f;named=false;return sn(f)};
     if(hasB){turn=D.ps[3*m-1]==='x';p0=turn?o:k;from=ABC.indexOf(D.ps[3*m-3]);to=ABC.indexOf(D.ps[3*m-2]);if(!ok(p0,from))from=pick(p0,[2]);if(!ok(k,to))to=pick(k,[2],turn?-1:from)}
-    else{const st0=m===1||m===46||bk==null;p0=st0?k:bk;from=st0?pick(k,[3]):bp;turn=p0!==k;to=turn?pick(k,[2,1]):quiet?pick(k,rel===1?(r()<.2?[0]:[1]):rel===2?[2]:[3,2],from):from}
+    else{const st0=m===1||m===H1+1||bk==null;p0=st0?k:bk;from=st0?pick(k,[3]):bp;turn=p0!==k;to=turn?pick(k,[2,1]):quiet?pick(k,rel===1?(r()<.2?[0]:[1]):rel===2?[2]:[3,2],from):from}
     let F=nm(p0,from);
-    if(m===1||m===46||bk==null){say((m===1?'Pierwszy gwizdek. ':m===46?'Początek drugiej połowy. ':'')+`Od środka zaczynają ${TM[p0]}, piłkę ma ${F}.`);F=sn(F);fNamed=true}
+    if(m===1||m===H1+1||bk==null){say((m===1?'Pierwszy gwizdek. ':m===H1+1?'Początek drugiej połowy. ':'')+`Od środka zaczynają ${TM[p0]}, piłkę ma ${F}.`);F=sn(F);fNamed=true}
     else if(pe==='g'){say(one('ko',[`${cap(TM[p0])} wznawiają grę od środka, piłkę ma ${F}.`,`Piłka wraca na środek boiska. Zaczynają ${TM[p0]}, przy piłce ${F}.`,`Po golu grę od środka wznawia ${F}.`]));F=sn(F);fNamed=true}
     else pre=pe==='m'?one('pm',['wznawia grę od bramki','ustawia piłkę na piątym metrze i wznawia grę','wybija piłkę od bramki']):pe==='s'?one('ps',['po udanej interwencji wprowadza piłkę do gry','wyrzuca piłkę ręką po swojej obronie','uspokaja grę i podaje nogą']):pe==='u'?one('pu',['wznawia grę z rzutu wolnego','szybko rozgrywa rzut wolny','ustawia piłkę i wznawia grę']):pe==='o'?'wznawia grę z rzutu wolnego po spalonym rywala':'';
     if(turn){const N=nm(k,to);
@@ -1161,27 +1169,27 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
     {const att=E.some(e=>e[2]==='b'||e[2]==='f'),gol=E.some(e=>e[2]==='g');
       if(att){if(stK===k)stN++;else{stK=k;stN=1}if(stN===3&&!gol)say(one('mo',[`${G} nie wypuszczają rywala z jego połowy, to już trzecia akcja z rzędu.`,`${G} wyraźnie przyspieszyli. ${cap(TM[o])} bronią się całą drużyną.`,`Napór ${TMG[k]} rośnie, kolejna akcja pod bramką rywala.`]))}
       else if(stK!==k){stK=null;stN=0}
-      if(m===30||m===60||m===75){const a=[0,0];for(let q=1;q<=m;q++){const F=[0,0];for(const e of by[q]||[]){if(e[2]==='f'){a[e[1]]++;F[e[1]]=1}else if(e[2]==='m'||e[2]==='s')a[e[1]]++;else if(e[2]==='g'&&!F[e[1]])a[e[1]]++}}
+      if(m===30||m-AT[0]===60||m-AT[0]===75){const a=[0,0];for(let q=1;q<=m;q++){const F=[0,0];for(const e of by[q]||[]){if(e[2]==='f'){a[e[1]]++;F[e[1]]=1}else if(e[2]==='m'||e[2]==='s')a[e[1]]++;else if(e[2]==='g'&&!F[e[1]])a[e[1]]++}}
         const ps=pp.slice(0,m),p=ps.length?Math.round(100*(ps.split('0').length-1)/ps.length):50;
-        say(`Po ${m} minutach: strzały ${a[0]}:${a[1]}, posiadanie piłki ${p}% do ${100-p}%.`+(Math.abs(a[0]-a[1])>=4?` ${cap(TM[a[0]>a[1]?0:1])} mają wyraźnie więcej sytuacji.`:''))}
-      if(m===80){const d=sc[0]-sc[1];say(d===0?'Ostatnie dziesięć minut i wciąż remis. Jeden błąd może rozstrzygnąć mecz.':Math.abs(d)===1?`Ostatnie dziesięć minut. ${cap(TM[d>0?1:0])} muszą zaryzykować, żeby gonić wynik.`:`Ostatnie dziesięć minut. ${cap(TM[d>0?0:1])} spokojnie kontrolują wynik.`)}}
-    if(m===45)say(`Sędzia kończy pierwszą połowę. Do przerwy ${sc[0]}:${sc[1]}.`);else if(m===90&&fin)say(`Koniec meczu. ${tn(0)} ${sc[0]}:${sc[1]} ${tn(1)}.`);
+        say(`Po ${m<=45?m:m-AT[0]} minutach: strzały ${a[0]}:${a[1]}, posiadanie piłki ${p}% do ${100-p}%.`+(Math.abs(a[0]-a[1])>=4?` ${cap(TM[a[0]>a[1]?0:1])} mają wyraźnie więcej sytuacji.`:''))}
+      if(m-AT[0]===80){const d=sc[0]-sc[1];say(d===0?'Ostatnie dziesięć minut i wciąż remis. Jeden błąd może rozstrzygnąć mecz.':Math.abs(d)===1?`Ostatnie dziesięć minut. ${cap(TM[d>0?1:0])} muszą zaryzykować, żeby gonić wynik.`:`Ostatnie dziesięć minut. ${cap(TM[d>0?0:1])} spokojnie kontrolują wynik.`)}}
+    if(m===45&&AT[0])say(`Sędzia dolicza ${MINPL[AT[0]]||AT[0]+' min'} do pierwszej połowy.`);if(m===H1)say(`Sędzia kończy pierwszą połowę. Do przerwy ${sc[0]}:${sc[1]}.`);else if(m===90+AT[0]&&AT[1])say(`Koniec regulaminowego czasu. Sędzia dolicza ${MINPL[AT[1]]||AT[1]+' min'}.`);if(m===NT&&fin)say(`Koniec meczu. ${tn(0)} ${sc[0]}:${sc[1]} ${tn(1)}.`);
     const vis=out.filter(x=>x[0]<=lim),more=out.some(x=>x[0]>lim);let cls='info';for(const x of vis)if(RANK[x[2]]>RANK[cls])cls=x[2];
     if(m===mn){if(more){hk=k;hp=h}else{hk=bk;hp=bp}vsc=more?[sc[0]-E.filter(e=>e[2]==='g'&&e[1]===0).length,sc[1]-E.filter(e=>e[2]==='g'&&e[1]===1).length]:sc.slice();
       if(more&&out.some(x=>x[0]<=lim&&x[0]===3)){/* gol z rzutu rożnego jest już widoczny */}}
-    rows.push(`<div class="ev ${cls}"><time>${m}'${z!=null?`<small>${ZNAME[more&&(z===0||z===4)&&lim<2?(z?3:1):z]}</small>`:''}</time><span>${vis.map(x=>x[1]).join(' ')}${more?' <em class="dots" aria-label="akcja trwa">· · ·</em>':''}</span></div>`);
+    rows.push(`<div class="ev ${cls}${(m>45&&m<=H1)||m>90+AT[0]?' addt':''}"><time>${mLab(D,m)}'${z!=null?`<small>${ZNAME[more&&(z===0||z===4)&&lim<2?(z?3:1):z]}</small>`:''}</time><span>${vis.map(x=>x[1]).join(' ')}${more?' <em class="dots" aria-label="akcja trwa">· · ·</em>':''}</span></div>`);
   }
   return {html:rows.reverse().join(''),bk:hk,bp:hp,sc:vsc,more:mn>=1&&phase&&phase<3};
 }
 // Zamiast boiska z kółkami: pasek boiska ze strzałką. Podświetlona strefa to miejsce, w którym jest piłka, strzałka pokazuje, w którą stronę idzie atak
 function mZone(D,H,A,mn,B,lim){
   const zn=D.zn||'',pp=D.pp||'';if(!zn.length)return '';
-  const i=Math.min(zn.length,Math.max(1,mn))-1,z0=+zn[i],z=lim&&lim<2&&(z0===0||z0===4)?(z0?3:1):z0,k=pp[i]!=null?+pp[i]:0,X=[0,84,228,372,516,600],dir=k?-1:1,col=k?'#2f6fb8':'#2f9e3f',cx=Math.max(74,Math.min(526,(X[z]+X[z+1])/2)),rel=k?4-z:z,T=k?A:H;
+  const i=Math.min(zn.length,Math.max(1,mn))-1,z0=+zn[i],z=lim&&lim<2&&(z0===0||z0===4)?(z0?3:1):z0,k=pp[i]!=null?+pp[i]:0,X=[0,84,228,372,516,600],dir=k?-1:1,col=k?'#3b7fc4':'#4caf50',cx=Math.max(74,Math.min(526,(X[z]+X[z+1])/2)),rel=k?4-z:z,T=k?A:H;
   const RN=['we własnym polu karnym','w tercji obronnej','w tercji środkowej','w tercji ataku','w polu karnym rywala'],hold=B&&B.bk!=null&&B.bp!=null?mName(D,B.bk,B.bk?A:H,B.bp,mn):'';
-  return `<svg class="mzone" viewBox="0 0 600 190" role="img" aria-label="Piłka: ${ZNAME[z]}. Atakują ${k?'goście':'gospodarze'}."><rect width="600" height="190" fill="#1f5c1b"/>${[0,1,2,3,4,5].map(j=>`<rect x="${j*100}" width="50" height="190" fill="#000" fill-opacity=".09"/>`).join('')}
-  <rect x="${X[z]}" width="${X[z+1]-X[z]}" height="190" fill="${col}" fill-opacity=".55"/>
-  <g fill="none" stroke="#e9efe4" stroke-opacity=".6" stroke-width="2"><rect x="4" y="4" width="592" height="182"/><path d="M300 4v182M228 4v182M372 4v182" stroke-dasharray="6 6" stroke-opacity=".35"/><path d="M300 4v182"/><circle cx="300" cy="95" r="34"/><rect x="4" y="40" width="80" height="110"/><rect x="516" y="40" width="80" height="110"/></g>
-  <path d="M${cx-dir*50} 95H${cx+dir*24}" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M${cx+dir*18} 68L${cx+dir*56} 95L${cx+dir*18} 122Z" fill="#fff"/>
+  return `<svg class="mzone" viewBox="0 0 600 190" role="img" aria-label="Piłka: ${ZNAME[z]}. Atakują ${k?'goście':'gospodarze'}."><rect width="600" height="190" fill="#10301a"/>
+  <rect x="${X[z]}" width="${X[z+1]-X[z]}" height="190" fill="${col}" fill-opacity=".5"/>
+  <g fill="none" stroke="#eef4e8" stroke-opacity=".5" stroke-width="1.5"><rect x="1" y="1" width="598" height="188"/><path d="M228 1v188M372 1v188" stroke-dasharray="4 7" stroke-opacity=".3"/><path d="M300 1v188M1 36h83v118H1M599 36h-83v118h83M1 68h28v54H1M599 68h-28v54h28"/><circle cx="300" cy="95" r="34"/></g>
+  <path d="M${cx-dir*44} 95H${cx+dir*40}M${cx+dir*24} 79L${cx+dir*42} 95L${cx+dir*24} 111" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="12" y="180" font-size="12" fill="#e9efe4" fill-opacity=".8">${esc(H.n)}</text><text x="588" y="180" font-size="12" text-anchor="end" fill="#e9efe4" fill-opacity=".8">${esc(A.n)}</text></svg>
   <div class="mzinfo"><b>${cap1(ZNAME[z])}</b><span>${esc(T.n)} ${RN[rel]}</span>${hold?`<span>przy piłce: <b>${esc(hold)}</b></span>`:''}</div>`;
 }
@@ -1196,7 +1204,7 @@ function mLineups(D,H,A,mn){
 }
 function lgMatchPage(x,C,opt){
   const W=!!(opt&&opt.watch),SPR=W||!!(opt&&opt.spar);mLg=SPR?opt.lg:LG.lg;
-  const D0=mDet(x),H=C[x[3]],A=C[x[4]],live=x[5]==null,mn=live?mMin(x):90,off=now()-x[2]*1000-mn*10000,ph=live&&mn>=1?(off<3500?1:off<7000?2:3):0;
+  const D0=mDet(x),H=C[x[3]],A=C[x[4]],live=x[5]==null,NT=mN(D0),TK=900000/NT,mn=live?mMin(x):NT,off=now()-x[2]*1000-mn*TK,ph=live&&mn>=1?(off<.35*TK?1:off<.7*TK?2:3):0;
   // w trwającej minucie wynik akcji (gol, strzał, blok, kartka) pojawia się dopiero na końcu, razem z relacją
   const D=ph&&ph<3?{...D0,tl:(D0.tl||[]).filter(e=>e[0]!==mn||!('gsmi'.includes(e[2])||(ph<2&&'yru'.includes(e[2]))))}:D0,cup=!SPR&&x.length>=10,tl=(D.tl||[]).filter(e=>e[0]<=mn),cnt=(k,ty)=>tl.filter(e=>e[1]===k&&ty.includes(e[2])).length,nm=(k,sl)=>esc(mName(D,k,k?A:H,sl,mn)),st=mState(D,mn);
   const PS=(()=>{const pp=(D.pp||'').slice(0,Math.max(1,mn)),ps=D.ps||'',o={po:null,k:[0,0],x:[0,0]};if(pp.length){const h0=pp.split('0').length-1;o.po=[Math.round(h0/pp.length*100),100-Math.round(h0/pp.length*100)]}for(let g=1;g<=pp.length&&3*g<=ps.length;g++){const sd=+pp[g-1];if(ps[3*g-1]==='x')o.x[sd]++;else if(ps[3*g-1]==='k')o.k[sd]++}o.has=ps.length>=3;return o})(),P=PS.po||(live?D.p:(D.st&&D.st.p)),duel=(t,a,b)=>{const sum=(+a||0)+(+b||0)||1;return `<div class="dl2"><b class="num">${fmt(Math.round(a))}</b><span>${t}</span><b class="num">${fmt(Math.round(b))}</b><div class="bar two"><i style="width:${a/sum*100}%"></i></div></div>`};
@@ -1216,22 +1224,22 @@ function lgMatchPage(x,C,opt){
       else if(t==='r')L.push([m,'<i class="rcd" role="img" aria-label="czerwona kartka"></i>'+n(e[3],m)+(e[4]===2?' <small>druga żółta</small>':'')]);
       else if(t==='z'||t==='c')L.push([m,SUB('sbin','wchodzi','M5 1 9 6H6.4v3H3.6V6H1z')+(e[4]!=null?n(e[4],m):n(e[3],m))+' '+SUB('sbout','schodzi','M5 9 1 4h2.6V1h2.8v3H9z')+'<small>'+(e[4]!=null?n(e[3],m):n(e[3],m-1))+'</small>'])}
     const tc=TCARDS.find(x=>x.id===(D.tc||[])[k]);
-    return `${Array.isArray(v)&&v.length>=3?`<span class="tstr">Siła drużyny <i class="num">${f1((+v[0]+ +v[1]+ +v[2])/3)}</i>${tc?' · karta: '+esc(tc.n):''}</span>`:''}${L.length?`<ul class="tev">${L.map(x=>`<li><time>${x[0]}'</time><span>${x[1]}</span></li>`).join('')}</ul>`:''}`};
-  const head=`<div class="score"><div class="tm">${clubCrest(H)}<div class="tmi"><b>${link(H)}</b>${under(0)}</div></div><div class="sc"><b class="num">${cnt(0,'g')}–${cnt(1,'g')}</b><span>${live?Math.max(1,mn)+' min':'koniec'}</span></div><div class="tm r">${clubCrest(A)}<div class="tmi"><b>${link(A)}</b>${under(1)}</div></div></div><div class="bar"><i style="width:${mn/90*100}%"></i></div>`;
-  return `<div class="trn"><div class="trside"><section class="panel"><h2>${W?'Na żywo':SPR?'Sparing':'Mecz'}</h2><div class="in pside"><p class="note">${SPR?esc(LBL):cup?'Puchar kraju':'Liga, kolejka '+x[0]} · ${LGD.format(x[2]*1000)}, ${LGT.format(x[2]*1000)}</p><p class="note">${live?'Mecz trwa 15 minut. Przebieg odsłania się sam, minuta po minucie.':'Mecz zakończony.'}</p>${W?'<button class="btn ghost" type="button" data-act="lvback">Wróć do listy meczów</button>':SPR?'<button class="btn ghost" type="button" data-act="sparback">Wróć do listy rywali</button>':cup?'<a class="btn ghost" href="#rozgrywki">Wróć do pucharu</a>':'<button class="btn ghost" type="button" data-act="lgtab" data-id="m">Wróć do terminarza</button>'}</div></section></div>
-  <div class="cols"><section class="panel span"${live?` data-mlive="${x[2]}" data-key="${mn*3+ph}"`:''}><h2>${live?'Mecz na żywo':'Przebieg meczu'} <span class="num">${esc(D.fm[0])} kontra ${esc(D.fm[1])}</span></h2><div class="in">${head}
+    return `${Array.isArray(v)&&v.length>=3?`<span class="tstr">Siła drużyny <i class="num">${f1((+v[0]+ +v[1]+ +v[2])/3)}</i>${tc?' · karta: '+esc(tc.n):''}</span>`:''}${L.length?`<ul class="tev">${L.map(x=>`<li><time>${mLab(D,x[0])}'</time><span>${x[1]}</span></li>`).join('')}</ul>`:''}`};
+  const head=`<div class="score"><div class="tm">${clubCrest(H)}<div class="tmi"><b>${link(H)}</b>${under(0)}</div></div><div class="sc"><b class="num">${cnt(0,'g')}–${cnt(1,'g')}</b><span>${live?mLab(D0,mn)+"'":'koniec'}</span></div><div class="tm r">${clubCrest(A)}<div class="tmi"><b>${link(A)}</b>${under(1)}</div></div></div><div class="bar"><i style="width:${mn/NT*100}%"></i></div>`;
+  return `<div class="trn"><div class="trside"><section class="panel"><h2>${W?'Na żywo':SPR?'Sparing':'Mecz'}</h2><div class="in pside"><p class="note">${SPR?esc(LBL):cup?'Puchar kraju':'Liga, kolejka '+x[0]} · ${LGD.format(x[2]*1000)}, ${LGT.format(x[2]*1000)}</p><p class="note">${live?'Mecz trwa 15 minut razem z czasem doliczonym przez sędziego. Przebieg odsłania się sam, minuta po minucie.':'Mecz zakończony.'}</p>${W?'<button class="btn ghost" type="button" data-act="lvback">Wróć do listy meczów</button>':SPR?'<button class="btn ghost" type="button" data-act="sparback">Wróć do listy rywali</button>':cup?'<a class="btn ghost" href="#rozgrywki">Wróć do pucharu</a>':'<button class="btn ghost" type="button" data-act="lgtab" data-id="m">Wróć do terminarza</button>'}</div></section></div>
+  <div class="cols"><section class="panel span"${live?` data-mlive="${x[2]}" data-nt="${NT}" data-key="${mn*3+ph}"`:''}><h2>${live?'Mecz na żywo':'Przebieg meczu'} <span class="num">${esc(D.fm[0])} kontra ${esc(D.fm[1])}</span></h2><div class="in">${head}
   <div class="mgrid2"><div>${live&&mn>=1?'<div class="mgz">'+mZone(D,H,A,mn,ST,ph||3)+'<p class="note">Podświetlona strefa to miejsce, w którym jest piłka: na zielono, gdy mają ją gospodarze, na niebiesko, gdy goście. Strzałka pokazuje kierunek ataku.</p></div>':''}
   <h3 class="sec">Składy <span class="num">${esc(D.fm[0])} kontra ${esc(D.fm[1])}</span></h3>${mLineups(D,H,A,mn)}<p class="note">Na złoto gracze, pozostali to zawodnicy AI. Przy nazwisku widać kartkę, wykluczony jest przekreślony.</p>
   <h3 class="sec">Siła formacji</h3>${duel('atak',D.ln[0][0],D.ln[1][0])}${duel('pomoc',D.ln[0][2],D.ln[1][2])}${duel('obrona',D.ln[0][1],D.ln[1][1])}
   <p class="note">Siła zawodnika to jego potencjał razy forma. Z nich i z ustawienia powstają atak, pomoc i obrona, pomnożone przez zgranie (${fmt(D.zg[0])}% i ${fmt(D.zg[1])}%). Nastawienie: ${TXN[(D.tx[0]||'n')[0]]} i ${TXN[(D.tx[1]||'n')[0]]}.</p>
   ${zp?`<h3 class="sec">Gra w strefach boiska</h3>${zonesSvg(zp)}<p class="note">Ile minut meczu piłka spędziła w każdej strefie. Po lewej pole karne gospodarzy, po prawej pole karne gości.</p>`:''}</div>
-  <div>${ctl}<h3 class="sec">Relacja <span class="num">${live?Math.max(1,mn)+'. minuta':'90 minut'}</span></h3><div class="evt mrel">${ST?ST.html:'<p class="empty">Drużyny wychodzą na boisko. Za chwilę pierwszy gwizdek.</p>'}</div>
+  <div>${ctl}<h3 class="sec">Relacja <span class="num">${live?mLab(D0,mn)+'. minuta':'90 minut'+(NT>90?' + '+(NT-90)+' min doliczonego czasu':'')}</span></h3><div class="evt mrel">${ST?ST.html:'<p class="empty">Drużyny wychodzą na boisko. Za chwilę pierwszy gwizdek.</p>'}</div>
   <h3 class="sec">Statystyki</h3>${P?duel('posiadanie piłki, %',P[0],P[1]):''}${duel('strzały',cnt(0,'gsm'),cnt(1,'gsm'))}${duel('strzały celne',cnt(0,'gs'),cnt(1,'gs'))}${duel('odbiory',cnt(0,'i'),cnt(1,'i'))}${duel('stałe fragmenty',cnt(0,'f'),cnt(1,'f'))}${PS.has?duel('celne podania',PS.k[0],PS.k[1])+duel('przechwyty',PS.x[0],PS.x[1]):''}${duel('faule',cnt(0,'u'),cnt(1,'u'))}${duel('żółte kartki',cnt(0,'y'),cnt(1,'y'))}${duel('czerwone kartki',cnt(0,'r'),cnt(1,'r'))}
   <p class="note">Stałe fragmenty wykonuje zawodnik z najlepszymi dośrodkowaniami w jedenastce${D.tk?': '+nm(0,D.tk[0])+' i '+nm(1,D.tk[1]):''}. Piłka: w każdej minucie zawodnik z piłką podaje albo ją traci. Im lepsze ma Podania i im słabszą Obronę ma rywal, który go naciska, tym rzadziej strata; o piłkę częściej walczy ten rywal z danej strefy, który ma najlepszą Obronę, więc jeden dobry odbierający w pomocy robi różnicę. Kto dobrze podaje, częściej też zawiązuje akcję pod bramką. Kartki: za faul sędzia może pokazać żółtą, druga żółta tego samego zawodnika to czerwona, a za brutalny faul czerwona od razu. Drużyna z czerwoną kartką gra do końca w osłabieniu. Wysoki pressing to więcej fauli, niski mniej.${SPR?'':' W lidze czerwona kartka i co czwarta żółta w sezonie oznaczają pauzę gracza do najbliższego meczu ligowego klubu.'}</p></div></div></div></section></div></div>`;
 }
 function lgEvents(x,C){
   const ev=Array.isArray(x[8])?x[8]:Array.isArray(x[7])?x[7]:null;if(!ev||!ev.length||!C[x[3]]||!C[x[4]])return '';
-  const D=mDet(x),S2=D?null:[lgSquad(C[x[3]]).sq,lgSquad(C[x[4]]).sq],side=k=>ev.filter(e=>e[1]===k).map(e=>e[0]+"' "+esc(D?mName(D,k,C[x[k?4:3]],e[2],e[0]):(S2[k][e[2]]||{}).n||'')).join(', ');
+  const D=mDet(x),S2=D?null:[lgSquad(C[x[3]]).sq,lgSquad(C[x[4]]).sq],side=k=>ev.filter(e=>e[1]===k).map(e=>(e[3]!=null?e[3]:D?mLab(D,e[0]):e[0])+"' "+esc(D?mName(D,k,C[x[k?4:3]],e[2],e[0]):(S2[k][e[2]]||{}).n||'')).join(', ');
   return `<div class="lge"><span></span><span class="h">${side(0)}</span><span></span><span class="a">${side(1)}</span></div>`;
 }
 // Ranking najsilniejszych klubów na serwerze: wszystkie ligi, także kluby AI. Siła to pierwsza jedenastka, tak jak w meczu
@@ -1289,7 +1297,7 @@ function lgTable(){
 }
 function lgRow(x,C,t,withDay){
   const ko=x[2]*1000,D=mDet(x),live=x[5]==null&&D&&D.live,mn=live?mMin(x):0,g=k=>D.tl.filter(e=>e[2]==='g'&&e[1]===k&&e[0]<=mn).length;
-  const st=x[5]!=null?`<b class="num">${x[5]}:${x[6]}</b>`:live?`<b class="num livesc">${g(0)}:${g(1)}<small>${mn}'</small></b>`:t>=ko?'<span class="tag on">trwa</span>':'<span class="tag">zaplanowany</span>',me=LG.my&&(x[3]===LG.my||x[4]===LG.my);
+  const st=x[5]!=null?`<b class="num">${x[5]}:${x[6]}</b>`:live?`<b class="num livesc">${g(0)}:${g(1)}<small>${mLab(D,mn)}'</small></b>`:t>=ko?'<span class="tag on">trwa</span>':'<span class="tag">zaplanowany</span>',me=LG.my&&(x[3]===LG.my||x[4]===LG.my);
   return `<div class="lgm${me?' me':''}${D?' clk':''}"${D?` data-act="lgmatch" data-id="${x.length>=10?'c':'l'}|${x[0]}|${x[1]}" role="button" tabindex="0" title="Zobacz przebieg meczu"`:''}><span class="num">${withDay?LGD.format(ko)+', ':''}${LGT.format(ko)}</span><span class="h">${lgLink(C[x[3]])}${crS(C[x[3]])}</span>${st}<span class="a">${crS(C[x[4]])}${lgLink(C[x[4]])}</span></div>${lgEvents(x,C)}`;
 }
 // Profil klubu w układzie profilu zawodnika: menu z boku (Profil, Kadra, Mecze, Tytuły), informacje główne, trzy najbliższe mecze i kafle sezonu
@@ -1721,7 +1729,7 @@ function vLive(){
   const t=now(),L=(LV||[]).filter(o=>t-o.ko*1000<16*60000),cnt=k=>L.filter(o=>o.k===k).length;
   return `<div class="trn"><div class="trside"><section class="panel"><h2>Na żywo</h2><div class="in pside"><div class="kvl"><div class="kv"><span>Trwa meczów</span><b class="num">${LV?L.length:'…'}</b></div><div class="kv"><span>Liga</span><b class="num">${cnt('l')}</b></div><div class="kv"><span>Puchar</span><b class="num">${cnt('c')}</b></div><div class="kv"><span>Sparingi</span><b class="num">${cnt('s')}</b></div></div>
   <p class="note">Tu widać wszystkie mecze, które trwają w tej chwili: ligowe ze wszystkich krajów, pucharowe i sparingi. Każdy możesz oglądać minuta po minucie. Lista odświeża się sama.</p></div></section></div>
-  <div class="cols"><section class="panel span"><h2>Mecze na żywo <span class="num">${LV?L.length:'wczytuję'}</span></h2><div class="in">${!LV?'<p class="empty">Wczytuję listę meczów z serwera.</p>':L.length?`<div class="tbl"><table class="t1 tt trt lvt"><thead><tr><th>Rozgrywki</th><th>Gospodarze</th><th>Wynik</th><th>Goście</th><th>Minuta</th><th></th></tr></thead><tbody>${L.map(o=>{const mn=Math.max(0,Math.min(90,Math.floor((t-o.ko*1000)/10000)));return `<tr><td>${esc(lvWhat(o))}</td><td><b>${esc(o.hn)}</b></td><td class="num"><b class="livesc">${+o.sc[0]||0}–${+o.sc[1]||0}</b></td><td><b>${esc(o.an)}</b></td><td class="num">${mn<1?'początek':mn>=90?'końcówka':mn+"'"}</td><td><button class="btn ghost" type="button" data-act="lvopen" data-id="${esc(lvKey(o))}">Oglądaj</button></td></tr>`}).join('')}</tbody></table></div><p class="note">Wynik na liście pokazuje gole z zakończonych minut, żeby nie zdradzać akcji, która właśnie trwa.</p>`:'<p class="empty">W tej chwili nikt nie gra. Mecze ligi i pucharu zaczynają się o stałych godzinach, a sparing może umówić właściciel klubu w dowolnym momencie.</p>'}</div></section></div></div>`;
+  <div class="cols"><section class="panel span"><h2>Mecze na żywo <span class="num">${LV?L.length:'wczytuję'}</span></h2><div class="in">${!LV?'<p class="empty">Wczytuję listę meczów z serwera.</p>':L.length?`<div class="tbl"><table class="t1 tt trt lvt"><thead><tr><th>Rozgrywki</th><th>Gospodarze</th><th>Wynik</th><th>Goście</th><th>Minuta</th><th></th></tr></thead><tbody>${L.map(o=>{const N=mN(o),mn=Math.max(0,Math.min(N,Math.floor((t-o.ko*1000)*N/900000)));return `<tr><td>${esc(lvWhat(o))}</td><td><b>${esc(o.hn)}</b></td><td class="num"><b class="livesc">${+o.sc[0]||0}–${+o.sc[1]||0}</b></td><td><b>${esc(o.an)}</b></td><td class="num">${mn<1?'początek':mn>=N?'końcówka':mLab(o,mn)+"'"}</td><td><button class="btn ghost" type="button" data-act="lvopen" data-id="${esc(lvKey(o))}">Oglądaj</button></td></tr>`}).join('')}</tbody></table></div><p class="note">Wynik na liście pokazuje gole z zakończonych minut, żeby nie zdradzać akcji, która właśnie trwa.</p>`:'<p class="empty">W tej chwili nikt nie gra. Mecze ligi i pucharu zaczynają się o stałych godzinach, a sparing może umówić właściciel klubu w dowolnym momencie.</p>'}</div></section></div></div>`;
 }
 function spFetch(){if(Date.now()-spTry<8000)return;spTry=Date.now();setTimeout(()=>srv('api','sparinfo',{lg:lgSel}),0)}
 function spInv(){const I=(SP&&SP.inv)||{};return {in:Array.isArray(I.in)?I.in:[],out:Array.isArray(I.out)?I.out:[]}}
@@ -2210,7 +2218,7 @@ function repaint(){const a=$('.mrel'),y=a?a.scrollTop:0;render();const b=$('.mre
 function tick(){
   if(!S)return;ensureTrain();
   if(!busy&&(forceSync||(due()&&Date.now()-syncAt>syncWait))){forceSync=false;syncAt=Date.now();srv('sync')}
-  {const ml=$('[data-mlive]');if(ml&&!typing()){const el=now()-(+ml.dataset.mlive)*1000,mn=Math.max(0,Math.min(90,Math.floor(el/10000))),of=el-mn*10000;if(mn*3+(mn>=1?(of<3500?1:of<7000?2:3):0)!==+ml.dataset.key){lgPaint=Date.now();repaint()}}}
+  {const ml=$('[data-mlive]');if(ml&&!typing()){const el=now()-(+ml.dataset.mlive)*1000,N=+ml.dataset.nt||90,TK=900000/N,mn=Math.max(0,Math.min(N,Math.floor(el/TK))),of=el-mn*TK;if(mn*3+(mn>=1?(of<.35*TK?1:of<.7*TK?2:3):0)!==+ml.dataset.key){lgPaint=Date.now();repaint()}}}
   if(tab==='nazywo'&&!busy&&!typing()){if(lvSel?(LVM&&LVM.row[5]==null&&Date.now()-lvmAt>20000):Date.now()-lvAt>20000)lvFetch();if(!lvSel&&Date.now()-lgPaint>10000){lgPaint=Date.now();render()}}
   if(S&&S.club&&!busy&&Date.now()-Math.max(spAt,spTry)>300000)spFetch();
   if(SP&&SP.m&&SP.m[5]==null){const over=now()-SP.m[2]*1000>903000;if(tab==='mecz'||over){if(!busy&&Date.now()-spAt>(over?6000:20000))spFetch();if(tab==='mecz'&&Date.now()-lgPaint>5000&&!typing()){lgPaint=Date.now();repaint()}}spWas=true}else if(spWas&&!busy){spWas=false;srv('lgInfo',lgSel)}

@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Doliczony czas gry i mądrzejsze zmiany",
+  "x": "Sędzia dolicza teraz czas: od jednej do trzech minut w pierwszej połowie i od dwóch do sześciu w drugiej. W doliczonym czasie gra toczy się normalnie i mogą paść gole, a zegar pokazuje 45+1 albo 90+3. Mecz dalej trwa 15 minut. Zawodnicy komputera mają formę, więc przy zmianach z boiska schodzi teraz najbardziej zmęczony. Pasek „Gra w strefach boiska” ma nowy, spokojniejszy wygląd.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Kluby czołówki prowadzi komputer",
   "x": "Czterech najmocniejszych klubów każdej ligi nie można już przejąć. Zostają jako rywale do dogonienia, a do wyboru jest dwanaście pozostałych klubów w każdej lidze. Kluby przejęte wcześniej zostają u swoich właścicieli.",
   "k": "new"
