@@ -2688,3 +2688,13 @@ const SOCIAL=[['fb','Facebook','','<path d="M13.600 21v-7.200h2.500l.400-3h-2.90
 function socHtml(lab){return SOCIAL.filter(x=>/^https:\/\//.test(x[2])).map(x=>`<a class="soc-a soc-${x[0]}" href="${esc(x[2])}" target="_blank" rel="noopener" title="${x[1]}: społeczność gry" aria-label="${x[1]}: społeczność gry, otwiera się w nowej karcie"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${x[3]}</svg>${lab?`<span>${x[1]}</span>`:''}</a>`).join('')}
 function socMount(){const el=$('#soc');if(!el)return;const h=socHtml(false);el.innerHTML=h?'<span class="soc-l">Społeczność</span>'+h:'';el.hidden=!h}
 try{socMount()}catch(e){}
+// Nick administratora gry jest czerwony wszędzie, gdzie stoi sam: ranking, czat, profil, tabele, kulka na boisku.
+// Nazwa ADMIN (i podobne) jest zastrzeżona na serwerze, więc żaden inny gracz jej nie dostanie.
+function admMark(){
+  document.querySelectorAll('.admn').forEach(e=>{if(e.textContent.trim()!=='ADMIN')e.classList.remove('admn')});
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()==='ADMIN'&&n.parentElement&&!n.parentElement.closest('script,style,textarea,select,option,.admn')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}),L=[];
+  while(w.nextNode())L.push(w.currentNode);
+  for(const n of L){const p=n.parentElement;if(p.childNodes.length===1)p.classList.add('admn');else{const sp=document.createElement('span');sp.className='admn';sp.textContent=n.nodeValue;p.replaceChild(sp,n)}}
+}
+let admT=0;
+try{new MutationObserver(()=>{if(!admT)admT=requestAnimationFrame(()=>{admT=0;try{admMark()}catch(e){}})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
