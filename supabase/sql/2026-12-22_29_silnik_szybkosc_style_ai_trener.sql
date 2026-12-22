@@ -2,7 +2,7 @@
 -- Stan funkcji po migracjach: silnik_szybkosc_styl_ai_reakcje_trenera, silnik_pozycje_i_statystyki_pucharu,
 -- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli,
 -- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow, silnik_taktyka_mocniej_ai_pod_rywala_kartki,
--- silnik_zolte_kartki_bez_serii (23 grudnia).
+-- silnik_zolte_kartki_bez_serii, silnik_wiecej_rzutow_roznych (23 grudnia).
 --
 -- Co się zmieniło:
 --  * Szybkość (k.v) liczy się w meczu: pojedynki, wyjścia sam na sam, odbiór piłki, bramkarz w sytuacjach sam na sam.
@@ -24,6 +24,9 @@
 --  * Kartki: bezpośrednia czerwona 0,004 / 0,010 / 0,02; zawodnik z żółtą kartką dostaje drugą z mnożnikiem 0,45.
 --    Po trzeciej żółtej kartce drużyny kolejna pada o połowę rzadziej, po piątej cztery razy rzadziej (licznik yt).
 --    Pomiar: 2,0 żółtej i 0,12 czerwonej na mecz; najwyżej 5 żółtych jednej drużyny w 2880 próbach.
+--  * Rzuty rożne: co czwarta akcja pod bramką kończy się rożnym (było 0,11), akcji jest więcej (rate 0,44), gol po rożnym pada z mnożnikiem 0,36.
+--    Faul przed polem karnym 0,09*pf, rzut karny 0,009*pf, faul w środku pola 0,115*pf. Pomiar (1302 mecze): 9,95 rożnego, 3,3 wolnego,
+--    0,36 karnego, 9,8 faula, 2,72 gola na mecz.
 -- Pomiar po zmianach (wszystkie pary w ligach, 1326 meczów komputer z komputerem): 2,87 gola na mecz,
 -- remisy 18%, 0:0 6%, mecze z 6+ golami 6,6%; mecze wyrównane 2,6 gola, przy dużej różnicy sił 3,3.
 -- Uprawnienia: wszystkie funkcje tylko dla service_role.
@@ -161,7 +164,7 @@ begin
   for i in 1..2 loop
     xr[i] := ((T[i]->>'A')::numeric + (T[i]->>'D')::numeric + (T[i]->>'M')::numeric) / greatest(1, (T[3 - i]->>'A')::numeric + (T[3 - i]->>'D')::numeric + (T[3 - i]->>'M')::numeric);
   end loop;
-  ph := mv[1] / (mv[1] + mv[2]); rate := 0.36 * (1 + 0.09 * tempo);
+  ph := mv[1] / (mv[1] + mv[2]); rate := 0.44 * (1 + 0.09 * tempo);
   -- po przeliczeniu od środka meczu piłkę ma ten, kto miał ją w tej minucie
   if p_prev is not null and p_from >= 1 and length(coalesce(p_prev->>'pe', '')) >= 2 * p_from then
     bs := (substr(pe, 2 * p_from - 1, 1) = '1')::int + 1; bh := null;
@@ -266,7 +269,7 @@ begin
     n1 := d1[sd]; n2 := d2[sd]; nd := d1[od]; fo := null; fk := null;
     if random() >= rate * q then
       zn := zn || (case when p0 = 1 then fs else 4 - fs end)::text;
-      continue when random() >= 0.10 * pf[od];
+      continue when random() >= 0.115 * pf[od];
       -- faul w środku pola
       fo := public.pick_on(off, (od - 1) * 11, 2, 1 + d1[od] + d2[od]); vi := bh; pyl := 0.20; prd := 0.004;
       tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'u', qs[(od - 1) * 11 + fo], qs[(sd - 1) * 11 + vi], 0));
@@ -293,12 +296,12 @@ begin
       end loop;
       if x > 0 then cq := cq / least(1.25, greatest(0.8, power(((tot + 1) / (x + 1))::double precision, 0.35)::numeric)); end if;
       x := random();
-      if x < 0.11 * pf[od] then
+      if x < 0.09 * pf[od] then
         -- faul przed polem karnym: rzut wolny
         fk := 1; fo := dl; vi := public.pick_on(off, (sd - 1) * 11, 2 + n1, 11); pyl := 0.30; prd := 0.010;
         tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'u', qs[(od - 1) * 11 + fo], qs[(sd - 1) * 11 + vi], 1));
-      elsif x < 0.11 * pf[od] + 0.11 then fk := 0;
-      elsif x < 0.11 * pf[od] + 0.11 + 0.011 * pf[od] then
+      elsif x < 0.09 * pf[od] + 0.25 then fk := 0;
+      elsif x < 0.09 * pf[od] + 0.25 + 0.009 * pf[od] then
         -- faul w polu karnym: rzut karny
         fk := 2; fo := dl; vi := public.pick_on(off, (sd - 1) * 11, 2 + n1, 11); pyl := 0.35; prd := 0.02;
         tl := tl || jsonb_build_array(jsonb_build_array(mi, od - 1, 'u', qs[(od - 1) * 11 + fo], qs[(sd - 1) * 11 + vi], 2));
@@ -356,8 +359,11 @@ begin
       sl := tk[sd]; P := T[sd]->'xi'->(sl - 1)->'k'; tot := 0;
       for j in 2..nd + 1 loop tot := tot + coalesce((T[od]->'xi'->(j - 1)->'k'->>'o')::numeric, 0); end loop;
       pg := least(0.25, greatest(0.03, 0.10 * power((greatest(1, coalesce((P->>'d')::numeric, 0)) / greatest(1, 0.44 * tot / nd))::double precision, 0.7) * lf * (case when sc[sd] - sc[od] >= 6 then 0.14 when sc[sd] - sc[od] = 5 then 0.24 when sc[sd] - sc[od] = 4 then 0.38 when sc[sd] - sc[od] = 3 then 0.58 when sc[sd] - sc[od] = 2 then 0.84 else 1 end) * least(1.3, greatest(0.75, power(((0.40 * (T[od]->'xi'->0->>'r')::numeric + 1) / (greatest(1, coalesce((G->>'b')::numeric, 0)) + 2 * coalesce((G->>'o')::numeric, 0.05 * (T[od]->'xi'->0->>'r')::numeric) + 1))::double precision, 0.4)))));
-      tl := tl || jsonb_build_array(jsonb_build_array(mi, sd - 1, 'f', qs[(sd - 1) * 11 + sl], fk)); sh[sd] := sh[sd] + 1;
+      tl := tl || jsonb_build_array(jsonb_build_array(mi, sd - 1, 'f', qs[(sd - 1) * 11 + sl], fk));
+      -- rzutów rożnych jest dużo, ale gol pada po nich rzadko; do strzałów liczy się tylko stały fragment zakończony golem
+      if fk = 0 then pg := pg * 0.36; end if;
       if random() < pg then
+        sh[sd] := sh[sd] + 1;
         asl := sl; sl := null;
         for j in 1..12 loop i := 2 + floor(random() * 10)::int; if i <> asl and not off[(sd - 1) * 11 + i] and (i > 1 + n1 + n2 or i <= 1 + n1 or random() < 0.4) then sl := i; exit; end if; end loop;
         if sl is null then sl := public.pick_on(off, (sd - 1) * 11, 2 + n1, 11); end if;
