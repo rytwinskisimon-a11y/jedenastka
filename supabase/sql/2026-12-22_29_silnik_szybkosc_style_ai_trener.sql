@@ -1,7 +1,7 @@
 -- 2026-12-22: silnik meczu i kluby komputera
 -- Stan funkcji po migracjach: silnik_szybkosc_styl_ai_reakcje_trenera, silnik_pozycje_i_statystyki_pucharu,
 -- silnik_boczny_obronca_dosrodkowuje, silnik_trener_ai_wysokie_wyniki, silnik_wysokie_prowadzenie_mniej_goli,
--- silnik_czerwona_kartka_mocniejszy_skutek.
+-- silnik_czerwona_kartka_mocniejszy_skutek, silnik_bez_hokejowych_wynikow (23 grudnia).
 --
 -- Co się zmieniło:
 --  * Szybkość (k.v) liczy się w meczu: pojedynki, wyjścia sam na sam, odbiór piłki, bramkarz w sytuacjach sam na sam.
@@ -10,7 +10,9 @@
 --  * Trener komputera reaguje po przerwie oraz w 60., 70. i 80. minucie: goni wynik, broni prowadzenia,
 --    przy prowadzeniu trzema golami oszczędza siły, przy stracie trzech ogranicza straty; z dużo słabszym rywalem (siła > 1,4x) nie forsuje ataku.
 --  * Strzały z dystansu zależą od profilu strzelca; boczny obrońca prowadzi 35% ataków skrzydłem; bramkarz: szybkość (sam na sam), obrona (stałe fragmenty).
---  * Drużyna prowadząca dwoma golami strzela nieco rzadziej (x0,90), trzema i więcej wyraźnie rzadziej (x0,72).
+--  * Drużyna prowadząca strzela rzadziej: x0,84 przy dwóch golach przewagi, 0,58 przy trzech, 0,38 przy czterech, 0,24 przy pięciu, 0,14 od sześciu.
+--  * Bardzo duża przewaga siły przekłada się na gole coraz słabiej: lf powyżej 1,25 rośnie z potęgą 0,35.
+--    Pomiar: drużyna 2x mocniejsza 2,8:0,5 (84% wygranych), 3x 3,4:0,3 (94%), 5x 4,0:0,2 (99%), 10x 4,7:0,2, najwyżej 8 goli.
 --  * cup_stats: strzelcy i asysty pucharu kraju, razem z zawodnikami komputera; league_info zwraca je w polu cstats.
 --  * Czerwona kartka: mocniejsze osłabienie linii (obrońca: atak x0,90, obrona x0,80, pomoc x0,95; pomocnik: 0,88/0,88/0,86;
 --    napastnik: 0,80/0,94/0,94) oraz mnożnik gry w przewadze 0,85 do potęgi różnicy czerwonych kartek.
@@ -319,7 +321,7 @@ begin
       end if;
       continue when fk is null;
     end if;
-    lf := power(greatest(1, av[sd])::double precision / greatest(1, dv[od])::double precision, 0.5) * power(0.85::double precision, (reds[sd] - reds[od])::double precision);
+    lf := power(greatest(1, av[sd])::double precision / greatest(1, dv[od])::double precision, 0.5) * power(0.85::double precision, (reds[sd] - reds[od])::double precision); if lf > 1.25 then lf := 1.25 * power(lf / 1.25, 0.35); end if;
     Dp := T[od]->'xi'->(dl - 1)->'k'; G := T[od]->'xi'->0->'k';
     if fk = 2 then
       -- rzut karny: strzela najlepszy wykonawca w drużynie (skuteczność i strzały) przeciw bronieniu bramkarza
@@ -344,7 +346,7 @@ begin
       zn := zn || (case when sd = 1 then 4 else 0 end)::text;
       sl := tk[sd]; P := T[sd]->'xi'->(sl - 1)->'k'; tot := 0;
       for j in 2..nd + 1 loop tot := tot + coalesce((T[od]->'xi'->(j - 1)->'k'->>'o')::numeric, 0); end loop;
-      pg := least(0.25, greatest(0.03, 0.10 * power((greatest(1, coalesce((P->>'d')::numeric, 0)) / greatest(1, 0.44 * tot / nd))::double precision, 0.7) * lf * least(1.3, greatest(0.75, power(((0.40 * (T[od]->'xi'->0->>'r')::numeric + 1) / (greatest(1, coalesce((G->>'b')::numeric, 0)) + 2 * coalesce((G->>'o')::numeric, 0.05 * (T[od]->'xi'->0->>'r')::numeric) + 1))::double precision, 0.4)))));
+      pg := least(0.25, greatest(0.03, 0.10 * power((greatest(1, coalesce((P->>'d')::numeric, 0)) / greatest(1, 0.44 * tot / nd))::double precision, 0.7) * lf * (case when sc[sd] - sc[od] >= 6 then 0.14 when sc[sd] - sc[od] = 5 then 0.24 when sc[sd] - sc[od] = 4 then 0.38 when sc[sd] - sc[od] = 3 then 0.58 when sc[sd] - sc[od] = 2 then 0.84 else 1 end) * least(1.3, greatest(0.75, power(((0.40 * (T[od]->'xi'->0->>'r')::numeric + 1) / (greatest(1, coalesce((G->>'b')::numeric, 0)) + 2 * coalesce((G->>'o')::numeric, 0.05 * (T[od]->'xi'->0->>'r')::numeric) + 1))::double precision, 0.4)))));
       tl := tl || jsonb_build_array(jsonb_build_array(mi, sd - 1, 'f', qs[(sd - 1) * 11 + sl], fk)); sh[sd] := sh[sd] + 1;
       if random() < pg then
         asl := sl; sl := null;
@@ -384,7 +386,7 @@ begin
     fin := greatest(coalesce((P->>'f')::numeric, 0) + 0.5 * coalesce((P->>'s')::numeric, 0), 0.06 * rs) / 0.35;
     x := greatest(1, coalesce((G->>'b')::numeric, 0)) / 0.6;
     if kq = 2 then x := x * least(1.25, greatest(0.85, power(((coalesce((G->>'v')::numeric, 0) + 1) / (0.03 * (T[od]->'xi'->0->>'r')::numeric + 1))::double precision, 0.3)::numeric)); end if;
-    pg := least(0.60, greatest(0.06, 0.56 * (case kq when 0 then 0.55 * least(1.45, greatest(0.85, sr)) when 2 then 1.5 else 1 end) * power(fin::double precision, 1.2) / (power(fin::double precision, 1.2) + power(x::double precision, 1.2)) * power(lf, 0.8) * (case when sc[sd] - sc[od] >= 3 then 0.72 when sc[sd] - sc[od] = 2 then 0.90 else 1 end) * (case when trap then 1.30 else 1 end) * (case tcd[sd] when 'strzelec' then 1.05 when 'snajper' then 1.10 else 1 end)));
+    pg := least(0.60, greatest(0.06, 0.56 * (case kq when 0 then 0.55 * least(1.45, greatest(0.85, sr)) when 2 then 1.5 else 1 end) * power(fin::double precision, 1.2) / (power(fin::double precision, 1.2) + power(x::double precision, 1.2)) * power(lf, 0.8) * (case when sc[sd] - sc[od] >= 6 then 0.14 when sc[sd] - sc[od] = 5 then 0.24 when sc[sd] - sc[od] = 4 then 0.38 when sc[sd] - sc[od] = 3 then 0.58 when sc[sd] - sc[od] = 2 then 0.84 else 1 end) * (case when trap then 1.30 else 1 end) * (case tcd[sd] when 'strzelec' then 1.05 when 'snajper' then 1.10 else 1 end)));
     if random() < pg then
       -- asysta: najczęściej pomocnik z dobrymi podaniami
       asl := null;

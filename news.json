@@ -1,5 +1,11 @@
 [
  {
+  "d": "23.12.2026",
+  "t": "Koniec z hokejowymi wynikami",
+  "x": "Umiejętności nadal decydują o tym, kto wygrywa: drużyna dwa razy mocniejsza wygrywa około 84% meczów, a trzy razy mocniejsza około 94%. Zmieniło się to, jak przewaga zamienia się w gole. Im wyższe prowadzenie, tym spokojniej gra prowadzący, więc nawet przy ogromnej różnicy sił mecz kończy się wynikiem piłkarskim, zwykle 3:0, 4:0 albo 5:0, a nie 12:0.",
+  "k": "new"
+ },
+ {
   "d": "22.12.2026",
   "t": "Mecz na żywo w menu i mocniejsza czerwona kartka",
   "x": "Karta „Najbliższy mecz” w menu bocznym pokazuje teraz także sparing: najpierw odliczanie do startu, a w trakcie meczu wynik, minutę i przycisk „Zobacz mecz”. Tak samo działa dla meczów ligowych i pucharowych. W Treningu postęp dnia i nagroda za pełny trening są na górze, nad Radą trenera. W silniku meczu czerwona kartka waży więcej: drużyna w osłabieniu strzela wyraźnie mniej goli, a rywal więcej, tak jak w prawdziwej piłce.",
