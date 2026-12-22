@@ -34,8 +34,17 @@ Ustalone 22.12.2026.
 - Pierwsza edycja po sezonie 1, czyli w trakcie sezonu 2.
 - W zasadach gry (core.js) starszy puchar ma jeszcze nazwę „Puchar Europy”. Ekran pokazuje już „Puchar Europejski”; samą nazwę w zasadach zmienić przy najbliższym wydaniu zasad.
 
-### Do ustalenia
+### Ustalone 22.12.2026 wieczorem
 
-- Format: sam system pucharowy od 1/8 finału (jak puchar kraju) albo faza grupowa i potem półfinały.
-- Kto gra: dziś ekran zapowiada po 16 klubów (Puchar Mistrzów: miejsca 1–2 z każdej ligi i cztery najlepsze trzecie; Puchar Europejski: miejsca 4–5, dwa pozostałe trzecie i dwa najlepsze szóste). Do decyzji, czy zdobywca pucharu kraju dostaje miejsce w Pucharze Europejskim.
-- Godziny meczów (wolne okno między kolejkami ligi: 16:00–17:30) i nagrody.
+- **Awans tylko z tabeli ligi, bez loterii.** Z każdej z sześciu pierwszych lig awansuje osiem klubów: miejsca 1–4 do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego. Razem po 24 kluby w każdym pucharze.
+- **Oba puchary mają fazę grupową**, potem mecze pucharowe do finału.
+- **Puchar kraju daje tylko nagrody.** Nie daje miejsca w pucharach międzynarodowych.
+- Tabela ligi zaznacza te miejsca już teraz (złoty i niebieski pas, legenda pod tabelą).
+
+### Propozycja szczegółów (do potwierdzenia)
+
+- Sześć grup po cztery kluby. W każdej grupie po jednym klubie z miejsc 1, 2, 3 i 4 (w Pucharze Europejskim 5, 6, 7 i 8), każdy z innego kraju.
+- W grupie każdy gra z każdym raz: trzy mecze.
+- Z grupy wychodzą dwa najlepsze kluby (12) i cztery najlepsze z trzecich miejsc: razem 16. Dalej 1/8 finału, ćwierćfinały, półfinały i finał, jeden mecz, przy remisie rzuty karne.
+- Siedem terminów w 15-dniowym sezonie, mniej więcej co drugi dzień, o 16:30 (Puchar Mistrzów) i 17:00 (Puchar Europejski), między kolejkami ligi.
+- Nagrody do ustalenia.
