@@ -1,0 +1,8 @@
+-- Profile: więcej danych (2026-12-22).
+-- Profil gracza (player_api_pf, akcja find) dostał pola: since (od kiedy w grze), hs/cr/pn (dom, pojazd, samolot jako numery z list gry),
+-- trn/trk (liczba trików i suma ich poziomów), yc/rc (żółte i czerwone kartki w bieżącym sezonie), ban (pauza: powód i liczba meczów).
+-- Z profilu zniknęły pola tx, lx i tc (taktyka, skład ręczny, karta taktyczna): nie są potrzebne do profilu, a zdradzały ustawienia rywala.
+-- Tabela ligi (league_info): w danych drużyn zostaje tylko nastawienie; pressing, tempo, kierunek i pułapka nie wychodzą poza właściciela:
+--   'tm', (tm.t - 'u' - 'tc') || jsonb_build_object('tx', left(coalesce(tm.t->>'tx', 'n'), 1) || 'snm0'),
+-- Profil klubu (player_api_club, clubinfo): pole since = od kiedy klub ma obecnego właściciela.
+-- Pełna treść funkcji jest w bazie (migracja profile_wiecej_danych).

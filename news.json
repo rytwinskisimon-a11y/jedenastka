@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Więcej w profilach",
+  "x": "Profil zawodnika pokazuje teraz, od kiedy gra, jaki ma dom, pojazd i samolot oraz ile zna trików. W Statystykach doszły asysty, odbiory albo obrony, gole na mecz, aktualna forma, kartki w sezonie i informacja, czy zawodnik pauzuje. Profil klubu pokazuje, od kiedy ma właściciela, a w podsumowaniu sezonu gole na mecz, mecze bez straty gola, punkty u siebie i na wyjeździe, najwyższą wygraną i najlepszego strzelca. Taktyki rywala nie da się już podejrzeć: widać tylko jego ustawienie i nastawienie.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Budynki klubowe: wyrównane koszty",
   "x": "Sprawdziliśmy, jak stadion, budynki i materiały pasują do siebie. Dwa budynki odstawały: Sklep kibica zwracał się kilka razy szybciej niż reszta, a Loże biznesowe kilka razy wolniej. Kolejne poziomy Sklepu kibica są teraz o połowę droższe, a Loży biznesowych o ponad jedną trzecią tańsze. Poziomy już zbudowane zostają bez zmian. W zakładce Zarząd zamiast szpitala „wkrótce” jest lista kontuzji i pauz, a w zakładce Sparingi lista rozegranych sparingów.",
   "k": "new"
