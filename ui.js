@@ -88,47 +88,9 @@ function pvpView(back){
   }
   return `<div class="trn"><div class="trside">${back}${menu}</div><div class="cols">${body}</div></div>`;
 }
-// Majątek: domy, pojazdy i samoloty. Rysunki są umowne, każdy poziom wygląda inaczej.
+// Majątek: domy, pojazdy i samoloty. Każdy poziom ma własne zdjęcie w img/maj (h = dom, c = pojazd, p = samolot)
 let propTab='h';
-const PSKY='<rect width="150" height="100" fill="#8fc3e6"/><ellipse cx="118" cy="22" rx="16" ry="6" fill="#fff" fill-opacity=".8"/><ellipse cx="36" cy="14" rx="20" ry="6" fill="#fff" fill-opacity=".65"/>';
-function houseSvg(i){
-  const w=34+i*8,fl=1+Math.floor(i/3),h=16+fl*13,x=75-w/2,y=84-h,wall=['#d9c9a8','#e6d6b8','#efe2c6','#f3e9d2','#f6efe0','#f8f4ea','#fbf8f0','#fdfbf5','#fff','#e8e4dc','#f4ecd8'][i],roof=['#7a5a3a','#8a4a32','#a3472f','#b5482c','#9c3b26','#5a6f86','#46607e','#3d5a7a','#c9a227','#56606e','#b8860b'][i];
-  let s=PSKY+(i===8?'<rect y="78" width="150" height="22" fill="#2f8fb8"/><ellipse cx="75" cy="86" rx="68" ry="10" fill="#e3cf8f"/>':'<rect y="80" width="150" height="20" fill="#4f9a45"/>');
-  if(i>=4&&i!==8)s+='<circle cx="16" cy="70" r="11" fill="#2f7a34"/><rect x="14" y="74" width="4" height="12" fill="#6b4a2b"/><circle cx="136" cy="72" r="9" fill="#2f7a34"/><rect x="134.500" y="76" width="3" height="10" fill="#6b4a2b"/>';
-  if(i===8)s+='<path d="M22 84q2-22 4-30" stroke="#6b4a2b" stroke-width="3" fill="none"/><path d="M26 54q-14-4-18 6M26 54q12-8 20 0M26 54q-2-12-12-12M26 54q8-10 16-8" stroke="#2f7a34" stroke-width="3" fill="none"/>';
-  if(i>=9)s+=`<rect x="${x-9}" y="${y-12}" width="12" height="${h+12}" fill="${wall}"/><path d="M${x-11} ${y-12}h16l-8-12z" fill="${roof}"/><rect x="${x+w-3}" y="${y-12}" width="12" height="${h+12}" fill="${wall}"/><path d="M${x+w-5} ${y-12}h16l-8-12z" fill="${roof}"/>`;
-  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}" stroke="rgba(0,0,0,.25)"/><path d="M${x-5} ${y}L75 ${y-10-i*1.200}L${x+w+5} ${y}z" fill="${roof}"/>`;
-  const cols=Math.max(2,Math.round(w/16));
-  for(let f=0;f<fl;f++)for(let c=0;c<cols;c++){const wx=x+(c+.5)*w/cols-3.500,wy=y+5+f*13;if(f===fl-1&&c===Math.floor(cols/2)&&cols%2)continue;s+=`<rect x="${wx.toFixed(1)}" y="${wy}" width="7" height="7" fill="#33526b" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>`}
-  s+=`<rect x="71.500" y="${84-11}" width="7" height="11" fill="#6b4a2b"/>`;
-  if(i>=6&&i<9)for(let c=0;c<4;c++)s+=`<rect x="${(x+4+c*(w-10)/3).toFixed(1)}" y="${y+h-13}" width="2.400" height="13" fill="#fff" fill-opacity=".85"/>`;
-  return s;
-}
-function carSvg(i){
-  const col=['','#9aa3ad','#2f8a57','#7fb5c9','#3b7a3f','#d9523f','#4a5a3a','#c9a227','#1c1c1c','#c7162b'][i],W=(x,r)=>`<circle cx="${x}" cy="${84-r}" r="${r}" fill="#1b1b1b"/><circle cx="${x}" cy="${84-r}" r="${r*.45}" fill="#b9c0c7"/>`;
-  let s=PSKY+'<rect y="80" width="150" height="20" fill="#5d646b"/><path d="M0 90h150" stroke="#fff" stroke-opacity=".5" stroke-dasharray="10 8"/>';
-  if(i===1)s+=W(52,5)+W(98,5)+`<path d="M50 78h50M98 78V44M92 44h12" stroke="${col}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`;
-  else if(i===2)s+=W(46,13)+W(104,13)+`<path d="M46 71 66 46h28l10 25M66 46l10 25 18-25M62 46h8M94 46l-3-8h8" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  else if(i===3)s+=W(48,8)+W(104,8)+`<path d="M40 70q2-10 16-10h18l6-12h14q10 0 12 22l6 4H58q-2-6-10-6-6 0-8 2z" fill="${col}"/><path d="M96 48V36h10" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="58" y="54" width="20" height="5" rx="2" fill="#3a2a1f"/>`;
-  else if(i===4)s+=W(44,12)+W(108,12)+`<path d="M44 72 64 56h30l14 16M60 58l-8-10h22l6 8M94 56l4-12h8" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M58 52h30q10 0 12 10H62z" fill="${col}"/><rect x="50" y="44" width="24" height="5" rx="2" fill="#1b1b1b"/>`;
-  else{const L=[0,0,0,0,0,74,84,92,112,96][i],H=[0,0,0,0,0,30,36,22,26,19][i],x0=75-L/2,top=80-8-H,r=i===6?10:8,sp=i===7||i===9;
-    s+=`<path d="M${x0} 76V${80-8-H*.45}q0-4 5-5l${L*.14} -2 ${L*.16} ${-H*.5}q2-3 6-3h${L*.3}q4 0 7 3l${L*.16} ${H*.5} ${L*.14} 2q5 1 5 5V76z" fill="${col}" stroke="rgba(0,0,0,.3)"/><path d="M${x0+L*.2} ${80-8-H*.5}l${L*.13} ${-H*.4}h${L*.34}l${L*.13} ${H*.4}z" fill="#33526b" fill-opacity=".85"/>`;
-    if(sp)s+=`<path d="M${x0+L-4} ${80-8-H*.5}h8v-5" stroke="${i===9?'#111':'#333'}" stroke-width="2.400" fill="none"/>`;
-    if(i===8)s+=`<path d="M75 ${top+3}v${H*.45}" stroke="rgba(255,255,255,.35)"/>`;
-    s+=W(x0+L*.2,r)+W(x0+L*.8,r)}
-  return s;
-}
-function planeSvg(i){
-  let s=PSKY;
-  if(i===1)s+='<path d="M75 8q-30 0-30 30 0 20 24 38h12q24-18 24-38 0-30-30-30z" fill="#d9523f"/><path d="M75 8q-12 0-12 30 0 20 8 38M75 8q12 0 12 30 0 20-8 38" fill="#f4d35e"/><path d="M75 8v68" stroke="#3b8bd9" stroke-width="7"/><path d="M69 76l2 10M81 76l-2 10" stroke="#6b4a2b"/><rect x="69" y="86" width="12" height="8" fill="#8a5a2b"/>';
-  else if(i===2)s+='<path d="M20 34 75 22l55 12-55 6z" fill="#f4d35e" stroke="#b8860b"/><path d="M75 30v26M62 58h26M75 40 60 58M75 40l15 18" stroke="#333" stroke-width="2" fill="none"/><circle cx="75" cy="52" r="5" fill="#d9523f"/><circle cx="64" cy="62" r="3.500" fill="#1b1b1b"/><circle cx="86" cy="62" r="3.500" fill="#1b1b1b"/><path d="M90 50h10" stroke="#333" stroke-width="4"/>';
-  else if(i===3)s+='<path d="M22 56q0-8 14-8h70l16-16h8l-6 20q-2 10-20 10H38q-16 0-16-6z" fill="#f2f2f2" stroke="rgba(0,0,0,.3)"/><path d="M28 54h92" stroke="#d9523f" stroke-width="3"/><path d="M52 36h46v8H52z" fill="#d9523f"/><path d="M60 44v6M90 44v6" stroke="#333" stroke-width="2"/><rect x="36" y="49" width="14" height="5" fill="#33526b"/><path d="M20 46v20" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="70" r="4" fill="#1b1b1b"/><circle cx="92" cy="70" r="4" fill="#1b1b1b"/><path d="M50 62v6M92 62v6" stroke="#333" stroke-width="2"/>';
-  else if(i===4)s+='<path d="M20 30h96" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M68 30v8" stroke="#333" stroke-width="3"/><path d="M40 52q0-14 22-14h18q20 0 24 14l28-4v6l-28 6q-6 8-18 8H60q-20 0-20-16z" fill="#2a6fb8" stroke="rgba(0,0,0,.3)"/><path d="M46 52q0-9 14-9h8v12H48z" fill="#bfe0f5"/><path d="M128 40v16" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M52 76h44M60 68v8M88 68v8" stroke="#333" stroke-width="2.600" stroke-linecap="round"/>';
-  else if(i===5)s+='<path d="M14 54q4-10 30-10h70l14-18h8l-6 24q-2 12-22 12H40q-22 0-26-8z" fill="#f4f4f4" stroke="rgba(0,0,0,.3)"/><path d="M62 54 44 74h14l28-20zM70 44 58 30h10l22 14z" fill="#c9cfd6"/><path d="M26 50h22" stroke="#33526b" stroke-width="4" stroke-linecap="round"/><path d="M60 49h44" stroke="#33526b" stroke-width="3" stroke-dasharray="4 4"/><rect x="98" y="38" width="16" height="7" rx="3.500" fill="#8a9099"/><path d="M40 60h84" stroke="#c9a227" stroke-width="2"/>';
-  else if(i===6)s+='<path d="M8 54q4-12 26-12h84l12-22h10l-6 30q-2 14-24 14H36q-24 0-28-10z" fill="#fff" stroke="rgba(0,0,0,.3)"/><path d="M70 56 40 84h16l40-28zM74 42 60 22h12l26 20z" fill="#c9cfd6"/><path d="M18 50h16" stroke="#33526b" stroke-width="4" stroke-linecap="round"/><path d="M40 48h76" stroke="#33526b" stroke-width="3" stroke-dasharray="3 3"/><ellipse cx="62" cy="74" rx="8" ry="4" fill="#8a9099"/><ellipse cx="84" cy="64" rx="7" ry="3.500" fill="#8a9099"/><path d="M130 22l-6 20h12z" fill="#c9a227"/><path d="M14 58h108" stroke="#c9a227" stroke-width="2.400"/>';
-  return s;
-}
-function propPic(kind,i){return `<svg class="ppic" viewBox="0 0 150 100" aria-hidden="true">${kind==='h'?houseSvg(i):kind==='c'?carSvg(i):planeSvg(i)}</svg>`}
+function propPic(kind,i){return `<img class="ppic" src="img/maj/${kind}${i}.webp" alt="" width="180" height="120" loading="lazy" decoding="async">`}
 function propFx(kind,x){const p=v=>Math.round(v*100)+'%';return kind==='h'?[`Skraca zwykły trening i naukę trików o <b>${p(x.cut)}</b>`,`Odpoczynek daje <b>+${x.rest} energii</b>`]:kind==='c'?[`Obniża ceny trenerów w ośrodku o <b>${p(x.cut)}</b>`,`Obniża cenę treningu ekspresowego o <b>${p(x.cut)}</b>`]:[`Skraca szycie łatek o <b>${p(x.cut)}</b>`,`Powiększa zapas energii o <b>${x.en}</b>`]}
 function propView(back){
   ensureTrain();const U=um(),rl=REST_MAX-(S.day.rest||0),H=house(),K={h:{l:HOUSES,k:'house',act:'house',n:'Domy',own:'mieszkasz tu'},c:{l:CARS,k:'car',act:'car',n:'Pojazdy',own:'jeździsz tym'},p:{l:PLANES,k:'plane',act:'plane',n:'Samoloty',own:'latasz tym'}};
@@ -2506,5 +2468,5 @@ document.addEventListener('click',e=>{
   if(h==='klub')clubTab='g';else if(h==='poczta'){mailBox='in';mailTo=''}else if(h==='liga'){lgTab='t';lgOld=false}else if(h==='rozgrywki')cupTab='k';else if(h==='toplisty'){topSel='';topTab='um'}else if(h==='miasto')cityTab=null;else if(h==='mecz'){sparShow=false;spView=false}else if(h==='nazywo'){lvSel=null;LVM=null}
   if(location.hash.slice(1)===h){e.preventDefault();render();window.scrollTo(0,0)}
 });
-// Zmiana podstrony w bocznym menu sekcji (na przykład Przegląd, Stadion, Zarząd) też wraca na górę ekranu
-document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('.vmenu button'))setTimeout(()=>{try{window.scrollTo(0,0)}catch(x){}},0)});
+// Zmiana podstrony w bocznym menu sekcji (na przykład Przegląd, Stadion, Zarząd), wejście w kafel Miasta i powrót z niego też wracają na górę ekranu
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('.vmenu button,[data-act=city],[data-act=cityBack]'))setTimeout(()=>{try{window.scrollTo(0,0)}catch(x){}},0)});
