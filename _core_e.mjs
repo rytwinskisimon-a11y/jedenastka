@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=38;
+const CORE_V=39;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -35,7 +35,7 @@ const COACH=[{id:'c1',n:'Marek Zadra',cl:'Klasa okręgowa',x:8,en:40,f:1,pot:3},
 const TRICKS=[['nozyce','Nożyce','atak'],['kiwka','Kiwka','atak'],['przewrotka','Przewrotka','strzaly'],['wolej','Wolej','strzaly'],['podcinka','Podcinka','celnosc'],['szczupak','Główka szczupakiem','skutecznosc'],['pietka','Piętka','podania'],['przerzut','Przerzut na skrzydło','podania'],['rabona','Rabona','dosrodkowania'],['wslizg','Wślizg','obrona'],['bark','Odbiór barkiem','obrona'],['robinsonada','Robinsonada','bronienie'],['piastkowanie','Piąstkowanie','bronienie'],['start','Start z miejsca','szybkosc']];
 const JOBS=[['Roznoszenie ulotek klubu',0,60],['Koszenie murawy',300,80],['Pomoc w sklepie kibica',600,105],['Trening z juniorami',1000,135],['Sędziowanie meczów młodzieży',1500,170],['Występ w lokalnym radiu',2500,220],['Sesja reklamowa sponsora',4000,290],['Szkółka piłkarska dla dzieci',6000,380],['Komentowanie meczów w telewizji',9000,500],['Własny sklep sportowy',14000,680],['Kampania znanej marki',20000,900],['Akademia piłkarska',30000,1250],['Linia odzieży sportowej',45000,1750],['Udziały w sieci klubów fitness',70000,2500],['Własna stacja sportowa',100000,3600],['Sieć szkółek piłkarskich',150000,5200],['Własna marka sportowa',250000,7500],['Agencja menedżerska',400000,10500],['Fundusz sportowy',600000,14500],['Imperium medialne',800000,19000],['Legenda światowego futbolu',1000000,25000],['Globalna akademia',1500000,33000],['Własna liga zawodowa',2500000,45000],['Sieć stadionów',4000000,62000],['Ikona futbolu',6000000,85000]].map((j,i)=>({i,n:j[0],req:j[1],ppm:j[2]}));
 const HOUSES=[{n:'Schronisko młodzieżowe',req:0,eur:0,cut:0,rest:15},{n:'Pokój w akademiku',req:500,eur:25000,cut:.1,rest:25},{n:'Kawalerka',req:2000,eur:75000,cut:.2,rest:35},{n:'Mieszkanie',req:6000,eur:230000,cut:.3,rest:45},{n:'Dom z ogrodem',req:15000,eur:700000,cut:.4,rest:60},{n:'Willa',req:40000,eur:1800000,cut:.5,rest:80},{n:'Rezydencja',req:100000,eur:9000000,cut:.6,rest:100},{n:'Posiadłość nad jeziorem',req:250000,eur:45000000,cut:.65,rest:120},{n:'Prywatna wyspa',req:600000,eur:200000000,cut:.7,rest:150},{n:'Zamek na wzgórzu',req:1500000,eur:1000000000,cut:.74,rest:180},{n:'Pałac legend',req:4000000,eur:5000000000,cut:.78,rest:220}],REST_MAX=3,REST_EUR=300;
-// Majątek poza domem. Pojazd obniża ceny trenerów w ośrodku i treningu ekspresowego, samolot skraca szycie łatek i powiększa zapas energii.
+// Majątek poza domem. Pojazd obniża ceny trenerów w ośrodku, samolot skraca szycie łatek i powiększa zapas energii.
 // Ceny są ustawione pod zarobki gracza na danym etapie: suma cen wszystkiego, co jest odblokowane przy danym um, to mniej więcej tyle, ile sumienny gracz zarobi do tego czasu samą pracą po opłaceniu treningu.
 // Dzięki temu o zakupie decyduje cena, a nie samo wymagane um, i euro nie odkłada się bez celu.
 const CARS=[{n:'Pieszo',req:0,eur:0,cut:0},{n:'Hulajnoga',req:200,eur:15000,cut:.03},{n:'Rower',req:1000,eur:60000,cut:.06},{n:'Skuter',req:3000,eur:150000,cut:.1},{n:'Motocykl',req:8000,eur:300000,cut:.14},{n:'Auto miejskie',req:20000,eur:1250000,cut:.18},{n:'Terenówka',req:50000,eur:5500000,cut:.23},{n:'Auto sportowe',req:120000,eur:22000000,cut:.28},{n:'Limuzyna z kierowcą',req:300000,eur:90000000,cut:.34},{n:'Supersamochód',req:700000,eur:300000000,cut:.4}];
@@ -201,7 +201,7 @@ function buyProp(list,key,i,what){
   const X=list[i];if(!X||i<=(S[key]||0))return;if(um()<X.req)return toast(X.n+': potrzeba '+fmt(X.req)+' um z treningu.');if(S.eur<X.eur)return toast('Za mało euro. '+X.n+' kosztuje '+fmt(X.eur)+' €.');
   S.eur-=X.eur;S[key]=i;toast('Kupiono: '+X.n+'. '+what(X));
 }
-function buyCar(i){buyProp(CARS,'car',i,X=>'Trenerzy i trening ekspresowy tańsze o '+Math.round(X.cut*100)+'%.')}
+function buyCar(i){buyProp(CARS,'car',i,X=>'Trenerzy w ośrodku szkoleniowym tańsi o '+Math.round(X.cut*100)+'%.')}
 function buyPlane(i){buyProp(PLANES,'plane',i,X=>'Szycie łatek krótsze o '+Math.round(X.cut*100)+'%, zapas energii +'+X.en+'.')}
 function buyHouse(i){
   const H=HOUSES[i];if(!H||i<=(S.house||0))return;if(um()<H.req)return toast('Ten dom wymaga '+fmt(H.req)+' um łącznie.');if(S.eur<H.eur)return toast('Za mało euro. '+H.n+' kosztuje '+fmt(H.eur)+' €.');
@@ -1151,7 +1151,8 @@ const ACT={
   train:{v:a=>skT(a[0]),f:a=>train(a[0])},
   cancel:{v:a=>isInt(a[0],0,Q_MAX-1),f:a=>cancelTrain(a[0])},
   claim:{v:a=>own(REW,a[0]),f:a=>claim(a[0])},
-  express:{v:a=>skT(a[0]),f:a=>express(a[0])},
+  // Trening ekspresowy jest wyłączony: rozwój idzie przez zwykły trening w kolejce
+  express:{f:()=>toast('Trening ekspresowy został wyłączony. Trenuj w zwykłej kolejce.')},
   coach:{v:a=>byId(COACH,a[0])&&skT(a[1]),f:a=>coach(a[0],a[1])},
   learn:{v:a=>typeof a[0]==='string'&&TRICKS.some(t=>t[0]===a[0])&&Array.isArray(a[1])&&a[1].length<=TR_MAX&&a[1].every(x=>isInt(x,1,10)),f:a=>learn(a[0],a[1])},
   unlearn:{f:()=>cancelLearn()},
