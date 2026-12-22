@@ -1880,7 +1880,7 @@ function playerProfile(pr,rows){
   if(!pr)return `<section class="panel" style="max-width:680px"><h2>Profil zawodnika</h2><div class="in"><p class="empty">Nie ma takiego zawodnika.</p>${back}</div></section>`;
   const av=typeof pr.av==='string'&&IMG_RE.test(pr.av),ini=pr.n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),sk=pr.sk&&typeof pr.sk==='object'?pr.sk:null;
   const place=f=>rows.slice().sort((a,b)=>num(f(b))-num(f(a))).findIndex(r=>r.n===pr.n)+1,row=(a,b)=>`<div class="pfr"><span>${a}</span><b>${b}</b></div>`;
-  const menu=`<section class="panel"><h2>Menu</h2><nav class="vmenu" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['sz','Szatnia'],['k','Kariera']].map(b=>`<button type="button" data-act="prtab" data-id="${b[0]}" aria-pressed="${prTab===b[0]}"><span>${b[1]}</span></button>`).join('')}</nav></section>
+  const menu=`<section class="panel"><h2>Menu</h2><nav class="vmenu" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['sz','Szatnia'],['k','Kariera'],['pb','Poza boiskiem']].map(b=>`<button type="button" data-act="prtab" data-id="${b[0]}" aria-pressed="${prTab===b[0]}"><span>${b[1]}</span></button>`).join('')}</nav></section>
   <section class="panel"><div class="in pside">${pr.me?'<p class="note">To Twój profil. Tak widzą go inni gracze.</p>':`<button class="btn" type="button" data-act="mailto" data-id="${esc(pr.n)}">Wyślij wiadomość</button>`}${back}</div></section>`;
   let body;
   if(prTab==='s'){
@@ -1892,6 +1892,12 @@ function playerProfile(pr,rows){
     <h3 class="sec">Ten sezon</h3><div class="pfl">${row('Stan',ban)}${row('Żółte kartki',fmt(num(pr.yc)))}${row('Czerwone kartki',fmt(num(pr.rc)))}</div>
     <h3 class="sec">Zawodnik</h3><div class="pfl">${row('Umiejętności łącznie',fmt(num(pr.um)))}${row('W tym ze sprzętu',fmt(num(pr.ui)))}${row('Potencjał',fmt(num(pr.pot)))}${row('Talent',fmt(num(pr.tal)))}${row('Wartość',short(num(pr.val))+' €')}</div>
     <h3 class="sec">Miejsca w rankingach</h3><div class="pfl">${TOPCAT.map(c=>row(c[1],place(c[4])+'. z '+rows.length)).join('')}</div></div></section>`}
+  else if(prTab==='pb'){
+    // Poza boiskiem: majątek i triki. Z serwera przychodzą numery z list gry, nazwy bierzemy z własnych list
+    const H=HOUSES[num(pr.hs)]||HOUSES[0],C=CARS[num(pr.cr)]||CARS[0],P=PLANES[num(pr.pn)]||PLANES[0],lv=(i,L)=>'stopień '+(Math.max(0,Math.min(L.length-1,i))+1)+' z '+L.length,tn=num(pr.trn),tile=(n,v,d)=>`<div><span class="note">${n}</span><br><b>${v}</b><br><span class="note">${d}</span></div>`;
+    body=`<section class="panel span"><h2>Poza boiskiem <span class="num">${esc(pr.n)}</span></h2><div class="in">${pr.hs==null?'<p class="empty">Brak danych o majątku tego zawodnika.</p>':`<div class="trio pbt">${tile('Dom',esc(H.n),lv(num(pr.hs),HOUSES))}${tile('Pojazd',esc(C.n),lv(num(pr.cr),CARS))}${tile('Samolot',esc(P.n),lv(num(pr.pn),PLANES))}</div>
+    <h3 class="sec">Triki</h3><div class="pfl">${row('Poznane triki',tn?tn+' z '+TRICKS.length:'jeszcze żadnego')}${row('Suma poziomów trików',fmt(num(pr.trk)))}</div>
+    <p class="note">Dom skraca treningi, pojazd obniża ceny trenerów, samolot skraca szycie łatek i powiększa zapas energii. Trików używa się w pojedynkach z innymi graczami.</p>`}</div></section>`}
   else if(prTab==='sz'){
     // Sprzęt innego gracza: z serwera przychodzą tylko identyfikatory przedmiotów, a nazwy, wygląd i premie bierzemy z własnej listy przedmiotów
     const IT={},PT={},ISK=pr.isk&&typeof pr.isk==='object'?pr.isk:{};if(pr.it&&typeof pr.it==='object')for(const sl of SLOT){const id=pr.it[sl];if(typeof id==='string'&&ITEM[id]&&ITEM[id].slot===sl)IT[sl]=id}
@@ -1912,7 +1918,6 @@ function playerProfile(pr,rows){
     :`<section class="panel span"><h2>Kariera <span class="num">${esc(pr.n)}</span></h2><div class="in"><p class="empty">Ten zawodnik nie grał jeszcze w żadnym klubie.</p></div></section>`}
   else body=`<section class="panel span"><h2>Informacje główne <span class="num">${pr.pid?'ID '+pr.pid:''}</span></h2><div class="in"><div class="pfm"><div class="pfa">${av?`<img class="crestimg av" src="${pr.av}" alt="Avatar">`:`<span class="crestimg av ini">${esc(ini)}</span>`}<b>${POS[pr.pos].n}</b></div>
     <div class="pfl">${row('Imię',esc(pr.n))}${row('Narodowość',(NAT[pr.nat]?flag(pr.nat)+' '+NAT[pr.nat][0]:'brak'))}${row('Klub',pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Brak')}${row('Wiek zawodnika',pr.age?num(pr.age)+' lat':'brak danych')}${row('Wartość',short(num(pr.val))+' €')}${row('Sponsor',pr.sp?esc(pr.sp):'Brak')}${num(pr.since)>0?row('W grze od',new Date(num(pr.since)).toLocaleDateString('pl-PL')):''}</div></div></div></section>
-    ${pr.hs!=null?`<section class="panel span"><h2>Poza boiskiem</h2><div class="in"><div class="pfl">${row('Dom',esc((HOUSES[num(pr.hs)]||HOUSES[0]).n))}${row('Pojazd',esc((CARS[num(pr.cr)]||CARS[0]).n))}${row('Samolot',esc((PLANES[num(pr.pn)]||PLANES[0]).n))}${row('Triki',num(pr.trn)?num(pr.trn)+(num(pr.trn)===1?' trik':num(pr.trn)<5?' triki':' trików')+', razem '+num(pr.trk)+(num(pr.trk)===1?' poziom':' poz.'):'jeszcze żadnego')}</div></div></section>`:''}
     <section class="panel span"><h2>Umiejętności: ${fmt(num(pr.um))}</h2><div class="in"><div class="pfs">${Object.keys(SK).map(k=>row(SK[k],sk&&sk[k]!=null?fmt(num(sk[k])):'…')).join('')}</div>
     <div class="pft"><div>Ranking: <b>${place(r=>r.um)}</b> miejsce</div><div>Talent: <b>${fmt(num(pr.tal))}</b> pkt</div><div>Potencjał: <b>${fmt(num(pr.pot))}</b> pkt</div></div></div></section>`;
   return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
