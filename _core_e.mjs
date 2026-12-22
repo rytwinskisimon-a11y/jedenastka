@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=39;
+const CORE_V=41;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -524,10 +524,12 @@ function dice(){const x=casStakeOk();if(!x)return;const r=()=>1+Math.floor(Math.
 function coin(side){const x=casStakeOk();if(!x)return;const res=Math.random()<.5?'o':'r';casEnd('c',x,res===side?CAS_PAY:0,{res,side})}
 const PEN_MAX=5;
 function penPrize(){return Math.round(4*wage()/10)*10}
-// Pola bramki: 0-2 góra (lewy, środek, prawy), 3-5 dół. Bramkarz rzuca się w jedną z trzech stron; górny strzał trudniej obronić, ale może polecieć nad poprzeczką
+// Pola bramki: 0-2 góra (lewy, środek, prawy), 3-5 dół. Bramkarz rzuca się w jedną z trzech stron; górny strzał trudniej obronić, ale może polecieć nad poprzeczką.
+// Bramkarz pamięta dzisiejsze strzały gracza: każda strona ma wagę 2 plus liczbę strzałów, które już w nią poszły, więc powtarzanie tego samego rogu jest coraz bardziej ryzykowne
 function penShot(z){
   ensureTrain();if((S.day.pen||0)>=PEN_MAX)return toast('Na dziś koniec strzałów. Wróć jutro.');
-  const col=z%3,top=z<3,kc=Math.floor(Math.random()*3),miss=top&&Math.random()<.15,saved=!miss&&kc===col&&(!top||Math.random()<.5),goal=!miss&&!saved,P=S.pen||(S.pen={n:0,g:0,s5:0});
+  const col=z%3,top=z<3,C=S.day.penC=Array.isArray(S.day.penC)&&S.day.penC.length===3?S.day.penC:[0,0,0];let kr=Math.random()*(6+C[0]+C[1]+C[2]),kc=0;for(;kc<2;kc++){kr-=2+(+C[kc]||0);if(kr<0)break}C[col]=(+C[col]||0)+1;
+  const miss=top&&Math.random()<.15,saved=!miss&&kc===col&&(!top||Math.random()<.5),goal=!miss&&!saved,P=S.pen||(S.pen={n:0,g:0,s5:0});
   S.day.pen=(S.day.pen||0)+1;P.n++;let e=0,card=0;
   if(goal){P.g++;S.day.penG=(S.day.penG||0)+1;e=penPrize();S.eur+=e;S.day.penE=(S.day.penE||0)+e}
   if(S.day.pen===PEN_MAX&&(S.day.penG||0)===PEN_MAX){addDraw(1);card=1;P.s5++}
@@ -727,19 +729,26 @@ function sptClaim(id){ensureTrain();ensureClub();const K=S.club,q=SPT.find(x=>x.
 const GIFTS=[{t:150,n:'+25 energii'},{t:300,n:'1 losowanie karty i +5 talentu'},{t:400,n:'nagroda do wyboru poniżej'}];
 function giftClaim(t){ensureTrain();const g=GIFTS.find(x=>x.t===t),d=S.day.gift||[];if(!g||t>=400||d.includes(t)||S.day.done<t)return;if(t===150){energy();S.en+=25}else{addDraw(1);S.pot+=5}S.day.gift=[...d,t];toast('Prezent za '+t+' energii treningu: '+g.n)}
 const STARS_N=100,STARS_DAY=5,STARS_EN=10;
-function starInfo(i){return {i,n:FN[i%FN.length]+' '+LN[(i*7+Math.floor(i/FN.length)*5)%LN.length],club:KCARDS[(i*13)%KCARDS.length].n,pot:Math.round(500*Math.pow(1.105,i+1)/10)*10,rew:5+Math.floor(i/4)}}
+// Siła gwiazd: 150 + 60 × numer^2,6, zaokrąglona do trzech cyfr znaczących. Pilny gracz kończy drabinkę po około 8 miesiącach.
+function starPot(i){const v=150+60*Math.pow(i+1,2.6),m=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-2));return Math.round(v/m)*m}
+function starInfo(i){return {i,n:FN[i%FN.length]+' '+LN[(i*7+Math.floor(i/FN.length)*5)%LN.length],club:KCARDS[(i*13)%KCARDS.length].n,pot:starPot(i),rew:5+Math.floor(i/4)}}
 function starsWon(){return Object.keys(S.stars||{}).length}
 // Drabinka: w zasięgu są trzy kolejne niepokonane gwiazdy, żeby nie dało się od razu polować na najmocniejsze przy minimalnej szansie.
 const STARS_REACH=3;
 function starNext(){const W=S.stars||{};for(let i=0;i<STARS_N;i++)if(!W[i])return i;return STARS_N}
 function starRew(i){return {pot:1+Math.floor(i/10),eur:Math.round((10+i)*wage()/100)*100,los:(i+1)%10?0:3}}
-function starCh(p){const a=Math.max(potential(),1),b=Math.max(p,1);return Math.max(.01,Math.min(.97,a/(a+b)))}
+// Szansa: potencjał do kwadratu (równi 50%, gwiazda 2× silniejsza 20%, 3× silniejsza 10%).
+// Rozpracowanie rywala: każda porażka z daną gwiazdą podnosi szansę z nią o jedną czwartą wyjściowej, najwyżej trzykrotnie (8 porażek). Po wygranej licznik znika.
+const STARS_STUDY=.25,STARS_STUDY_MAX=8;
+function starMult(i){return 1+STARS_STUDY*starStudy(i)}
+function starStudy(i){return Math.max(0,Math.min(STARS_STUDY_MAX,Math.floor((S.starF&&+S.starF[i])||0)))}
+function starCh(p,i){const q=Math.max(p,1)/Math.max(potential(),1);return Math.max(.01,Math.min(.97,(i==null?1:starMult(i))/(1+q*q)))}
 function starDuel(i){
   ensureTrain();if(!(i>=0&&i<STARS_N))return;const st=starInfo(i);if(S.stars&&S.stars[i])return toast('Tę gwiazdę już pokonałeś.');
   const first=starNext();if(i<first||i>=first+STARS_REACH)return toast('Ta gwiazda jest poza zasięgiem. Najpierw pokonaj wcześniejsze, w zasięgu są trzy kolejne.');
   if((S.day.sd||0)>=STARS_DAY)return toast('Na dziś koniec pojedynków z gwiazdami. Wróć jutro.');if(energy()<STARS_EN)return toast('Za mało energii. Pojedynek kosztuje '+STARS_EN+'.');
-  S.en-=STARS_EN;S.day.sd=(S.day.sd||0)+1;const ch=starCh(st.pot),win=Math.random()<ch,r=starRew(i),txt='talent +'+r.pot+', '+fmt(r.eur)+' €'+(r.los?', '+pl(r.los,LOS)+' kart':'');
-  if(win){(S.stars=S.stars||{})[i]=now();S.pot+=r.pot;S.eur+=r.eur;if(r.los)addDraw(r.los);toast('Wygrana! '+st.n+' pokonany. Nagroda: '+txt+'.')}else toast(st.n+' był dziś lepszy. Szansa wynosiła '+Math.round(ch*100)+'%. Spróbuj jeszcze raz.');
+  S.en-=STARS_EN;S.day.sd=(S.day.sd||0)+1;const ch=starCh(st.pot,i),win=Math.random()<ch,r=starRew(i),txt='talent +'+r.pot+', '+fmt(r.eur)+' €'+(r.los?', '+pl(r.los,LOS)+' kart':'');
+  if(win){(S.stars=S.stars||{})[i]=now();if(S.starF)delete S.starF[i];S.pot+=r.pot;S.eur+=r.eur;if(r.los)addDraw(r.los);toast('Wygrana! '+st.n+' pokonany. Nagroda: '+txt+'.')}else{const n=starStudy(i);(S.starF=S.starF||{})[i]=Math.min(STARS_STUDY_MAX,n+1);toast(st.n+' był dziś lepszy. Szansa wynosiła '+Math.round(ch*100)+'%.'+(n<STARS_STUDY_MAX?' Rozpracowujesz rywala, następnym razem masz '+Math.round(starCh(st.pot,i)*100)+'%.':' Znasz już tego rywala na wylot, większej szansy nie będzie bez wyższego potencjału.'))}
   S.starLast={i,win,ch,r:win?txt:'',t:now()};
 }
 function duelPrize(r){return Math.round((4+r.lv)*wage()/10)*10}
