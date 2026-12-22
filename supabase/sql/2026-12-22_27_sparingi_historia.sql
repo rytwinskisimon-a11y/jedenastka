@@ -1,0 +1,7 @@
+-- Lista rozegranych sparingów klubu w danych sparingowych (2026-12-22): pole hist, ostatnie 30 meczów.
+-- Wiersz: [id, start (epoka), gospodarz, gość, gole gospodarza, gole gościa, czy byłem gospodarzem, czy zapis da się jeszcze obejrzeć (26 godzin)].
+-- W spar_api po 'prep', public.spar_prep(c.id), dopisane:
+--   'hist', (select coalesce(jsonb_agg(jsonb_build_array(z.id, floor(extract(epoch from z.kickoff)), z.hn, z.opp_name, z.hg, z.ag, z.home, z.kickoff > now() - interval '26 hours') order by z.id desc), '[]'::jsonb)
+--              from (select sm.id, sm.kickoff, hc.name as hn, sm.opp_name, sm.hg, sm.ag, (sm.club = c.id) as home
+--                      from public.spar_matches sm join public.clubs hc on hc.id = sm.club
+--                     where (sm.club = c.id or (sm.pvp and sm.opp = c.id)) and sm.hg is not null order by sm.id desc limit 30) z),

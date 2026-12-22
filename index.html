@@ -242,6 +242,10 @@ tr.zdn td{background:rgba(226,118,108,.1)}
 .tacrow .seg .btn small{display:block;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.1}
 .tacrow .seg .btn[aria-pressed="true"] small{color:inherit;opacity:.85}
 .spcd{font:700 26px var(--display);color:var(--gold)}
+.sptiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.sptiles>div{display:grid;gap:2px;padding:10px 12px;background:rgba(0,0,0,.34);border:1px solid rgba(233,239,228,.12);border-radius:4px}.sptiles b{font:700 22px var(--display);color:var(--ink);line-height:1.1}.sptiles span{font-size:12.5px;color:var(--muted)}
+.sphist td{vertical-align:middle}.sphist th:nth-child(2),.sphist td:nth-child(2){text-align:right}.sphist th:nth-child(4),.sphist td:nth-child(4),.sphist th:nth-child(5),.sphist td:nth-child(5){text-align:left}.sphist th:first-child,.sphist td:first-child{text-align:left;white-space:nowrap}.sphist td.sc{text-align:center;font-size:15px}.sphist th:nth-child(3){text-align:center}.sphist td:last-child{text-align:right}.sphist .btn{padding:5px 10px;min-height:0}
+.tag.sp-w{color:#0c1a0c;background:var(--accent);border-color:var(--accent)}.tag.sp-l{color:#ffb4a8;border-color:#7a2e25;background:rgba(190,60,45,.18)}.tag.sp-d{color:var(--ink)}
+@media (max-width:700px){.sptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sphist{display:block;width:100%}.sphist thead{display:none}.sphist tbody{display:block}.sphist tr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--row)}.sphist td{display:block;padding:0;border:0;min-width:0;white-space:normal}.sphist td:first-child{grid-column:1/-1;font-size:12.5px;color:var(--muted)}.sphist td:nth-child(5){grid-column:1/2}.sphist td:last-child{grid-column:2/4;justify-self:end}}
 .admn{color:#ff5a4d!important;font-weight:700}
 .tacfc{margin:10px 0 14px;padding:10px 12px;border-left:3px solid var(--accent-d);background:rgba(0,0,0,.28);font-size:14px;color:var(--muted);max-width:none}.tacfc b{color:var(--ink)}.tacfc.warn{border-left-color:var(--gold)}
 .tacrow{align-items:flex-start}.tacrow .grow{max-width:62ch}
@@ -1268,6 +1272,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=56"></script>
-<script src="ui.js?v=165"></script>
+<script src="ui.js?v=166"></script>
 </body>
 </html>
