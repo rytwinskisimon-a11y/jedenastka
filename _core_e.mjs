@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=41;
+const CORE_V=42;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -736,7 +736,9 @@ function starsWon(){return Object.keys(S.stars||{}).length}
 // Drabinka: w zasięgu są trzy kolejne niepokonane gwiazdy, żeby nie dało się od razu polować na najmocniejsze przy minimalnej szansie.
 const STARS_REACH=3;
 function starNext(){const W=S.stars||{};for(let i=0;i<STARS_N;i++)if(!W[i])return i;return STARS_N}
-function starRew(i){return {pot:1+Math.floor(i/10),eur:Math.round((10+i)*wage()/100)*100,los:(i+1)%10?0:3}}
+// Euro za gwiazdę: 12 × pierwiastek z numeru gwiazdy, w stawkach pracy (gwiazda 1: 12 stawek, 25: 60, 100: 120).
+// Przy typowej liczbie prób daje to około 0,6 tego, co ta sama energia w pracy, więc pojedynki nie zastępują pracy; główną nagrodą jest talent.
+function starRew(i){return {pot:1+Math.floor(i/10),eur:Math.round(12*Math.sqrt(i+1)*wage()/100)*100,los:(i+1)%10?0:3}}
 // Szansa: potencjał do kwadratu (równi 50%, gwiazda 2× silniejsza 20%, 3× silniejsza 10%).
 // Rozpracowanie rywala: każda porażka z daną gwiazdą podnosi szansę z nią o jedną czwartą wyjściowej, najwyżej trzykrotnie (8 porażek). Po wygranej licznik znika.
 const STARS_STUDY=.25,STARS_STUDY_MAX=8;
@@ -748,7 +750,7 @@ function starDuel(i){
   const first=starNext();if(i<first||i>=first+STARS_REACH)return toast('Ta gwiazda jest poza zasięgiem. Najpierw pokonaj wcześniejsze, w zasięgu są trzy kolejne.');
   if((S.day.sd||0)>=STARS_DAY)return toast('Na dziś koniec pojedynków z gwiazdami. Wróć jutro.');if(energy()<STARS_EN)return toast('Za mało energii. Pojedynek kosztuje '+STARS_EN+'.');
   S.en-=STARS_EN;S.day.sd=(S.day.sd||0)+1;const ch=starCh(st.pot,i),win=Math.random()<ch,r=starRew(i),txt='talent +'+r.pot+', '+fmt(r.eur)+' €'+(r.los?', '+pl(r.los,LOS)+' kart':'');
-  if(win){(S.stars=S.stars||{})[i]=now();if(S.starF)delete S.starF[i];S.pot+=r.pot;S.eur+=r.eur;if(r.los)addDraw(r.los);toast('Wygrana! '+st.n+' pokonany. Nagroda: '+txt+'.')}else{const n=starStudy(i);(S.starF=S.starF||{})[i]=Math.min(STARS_STUDY_MAX,n+1);toast(st.n+' był dziś lepszy. Szansa wynosiła '+Math.round(ch*100)+'%.'+(n<STARS_STUDY_MAX?' Rozpracowujesz rywala, następnym razem masz '+Math.round(starCh(st.pot,i)*100)+'%.':' Znasz już tego rywala na wylot, większej szansy nie będzie bez wyższego potencjału.'))}
+  if(win){(S.stars=S.stars||{})[i]=now();if(S.starF)delete S.starF[i];S.pot+=r.pot;S.eur+=r.eur;if(r.los)addDraw(r.los);toast('Wygrana! '+st.n+' pokonany. Nagroda: '+txt+'.')}else{const n=starStudy(i);(S.starF=S.starF||{})[i]=Math.min(STARS_STUDY_MAX,n+1);const nx=Math.round(starCh(st.pot,i)*100);toast(st.n+' był dziś lepszy. Szansa wynosiła '+Math.round(ch*100)+'%.'+(nx>Math.round(ch*100)?' Rozpracowujesz rywala, następnym razem masz '+nx+'%.':nx<=2?' Ta gwiazda jest na razie za mocna, podnieś potencjał treningiem.':' Znasz już tego rywala na wylot, większą szansę da tylko wyższy potencjał.'))}
   S.starLast={i,win,ch,r:win?txt:'',t:now()};
 }
 function duelPrize(r){return Math.round((4+r.lv)*wage()/10)*10}
