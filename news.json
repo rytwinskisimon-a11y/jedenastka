@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Szatnia w profilu gracza",
+  "x": "W profilu każdego zawodnika jest nowa zakładka Szatnia. Widać w niej piłkarza w założonym sprzęcie, wszystkie sześć miejsc na przedmioty i to, ile um dodaje każdy z nich, razem z łatkami.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Rzuty karne i kontuzje",
   "x": "W meczach pojawiły się rzuty karne: faul w polu karnym zdarza się mniej więcej raz na trzy mecze, strzela najlepszy wykonawca drużyny i trafia zwykle trzy razy na cztery. Są też kontuzje: po faulu poszkodowany czasem nie może grać dalej i w następnej minucie zastępuje go zawodnik z ławki. Gracz kontuzjowany w meczu ligowym pauzuje od jednego do trzech najbliższych meczów ligowych klubu. W pucharze i sparingu kontuzja kończy się na zejściu z boiska.",
   "k": "new"

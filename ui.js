@@ -869,8 +869,8 @@ function legendSvg(c){const k=NKIT[c.nat]||NKIT.PL,look=c.col==='br'?{a:'#20262b
   return `<svg class="lgsvg" viewBox="46 6 208 214" aria-hidden="true">${bodyTop('url(#k-skin)')}${drawShirt(null,look)}</svg>`}
 const CLOOK={c1:{l:{a:'#2f3a46',b:'#93d97d',p:7,v:0}},c2:{l:{a:'#7a1f1f',b:'#f2f2f2',p:5,v:0},pre:'<path d="M121 44Q114 104 126 118L174 118Q186 104 179 44Q176 10 150 10Q124 10 121 44Z" fill="#3a2516"/>'},c3:{l:{a:'#101a3a',b:'#f2d16b',p:9,v:1},post:'<path d="M124 48Q121 15 150 14Q179 15 176 48Q172 31 150 28Q128 31 124 48Z" fill="#c2c2b8"/>'}};
 function coachSvg(id){const c=CLOOK[id]||CLOOK.c1;return `<svg class="lgsvg" viewBox="46 6 208 214" aria-hidden="true">${c.pre||''}${bodyTop('url(#k-skin)')}${c.post||''}${drawShirt(null,c.l)}</svg>`}
-function playerSvg(){
-  const g=s=>ITEM[S.items[s]],ko=g('Koszulka'),sp=g('Spodenki'),ge=g('Getry'),kr=g('Korki'),re=g('Opaska'),pi=g('Piłka'),SK1='url(#k-skin)';
+function playerSvg(IT){
+  const g=s=>ITEM[(IT||S.items)[s]],ko=g('Koszulka'),sp=g('Spodenki'),ge=g('Getry'),kr=g('Korki'),re=g('Opaska'),pi=g('Piłka'),SK1='url(#k-skin)';
   return `<g>
   <ellipse cx="150" cy="492" rx="92" ry="11" fill="#000" fill-opacity=".5"/>
   <path d="M112 236Q108 300 118 352L146 352Q152 300 150 240ZM188 236Q192 300 182 352L154 352Q148 300 150 240Z" fill="${SK1}"/>
@@ -881,9 +881,9 @@ function playerSvg(){
   ${sp?'':`<path d="M108 238 L192 238 L195 296 L156 296 L150 268 L144 296 L105 296 Z" fill="#262d29"/>`}
   ${ge?drawSocks(ge):''}${kr?drawBoots(kr):''}${sp?drawShorts(sp):''}${ko?drawShirt(ko):''}${re?drawBand(re):''}${pi?drawBall(pi):''}</g>`;
 }
-function sceneSvg(){
+function sceneSvg(IT,lab){
   const lockers=Array.from({length:7},(_,i)=>{const x=14+i*134;return `<rect x="${x}" y="34" width="128" height="362" fill="url(#k-lock)" stroke="#07140c" stroke-width="3"/><rect x="${x+8}" y="44" width="112" height="118" fill="#000" fill-opacity=".16"/><path d="M${x+38} 62h52M${x+38} 72h52M${x+38} 82h52" stroke="#06110a" stroke-width="4"/><rect x="${x+106}" y="214" width="7" height="30" rx="2" fill="#8c988f"/><rect x="${x+48}" y="118" width="32" height="18" rx="2" fill="#0a1a10" stroke="#3a5a45"/><text x="${x+64}" y="132" text-anchor="middle" font-family="Big Shoulders Display,Arial,sans-serif" font-weight="800" font-size="14" fill="#a8b9a6">${i+5}</text>`}).join('');
-  return `<svg class="scene" viewBox="0 0 960 540" role="img" aria-label="Twój piłkarz w szatni, w założonym sprzęcie">
+  return `<svg class="scene" viewBox="0 0 960 540" role="img" aria-label="${lab?esc(lab):'Twój piłkarz w szatni, w założonym sprzęcie'}">
   <rect width="960" height="540" fill="#0a1610"/><rect width="960" height="34" fill="#050c08"/>${lockers}
   <rect y="396" width="960" height="144" fill="url(#k-floor)"/><rect y="396" width="960" height="7" fill="#000" fill-opacity=".5"/>
   <path d="M0 440h960M0 492h960M120 396 40 540M320 396 280 540M640 396 680 540M840 396 920 540M480 396v144" stroke="#000" stroke-opacity=".22" stroke-width="2"/>
@@ -891,7 +891,7 @@ function sceneSvg(){
   <g><rect x="20" y="404" width="190" height="16" rx="3" fill="url(#k-wood)"/><rect x="20" y="420" width="190" height="5" fill="#2a1c10"/><path d="M48 425v62M182 425v62" stroke="#1b2420" stroke-width="9"/><path d="M32 487h32M166 487h32" stroke="#1b2420" stroke-width="6"/></g>
   <g><path d="M716 404q0-46 70-46t70 46z" fill="#141a17"/><path d="M716 404h140" stroke="#0a0e0c" stroke-width="4"/><path d="M748 362q38-34 76 0" fill="none" stroke="#2c3531" stroke-width="7"/><path d="M736 384h100" stroke="#3b4741" stroke-width="3" stroke-dasharray="5 4"/><rect x="772" y="372" width="28" height="10" rx="2" fill="#e9efe4" fill-opacity=".8"/></g>
   <ellipse cx="480" cy="250" rx="330" ry="290" fill="url(#k-spot)"/>
-  <g transform="translate(330 22)">${playerSvg()}</g></svg>`;
+  <g transform="translate(330 22)">${playerSvg(IT)}</g></svg>`;
 }
 // Wspólne definicje dla rysunków sprzętu: obrysy do przycinania wzorów, cienie i materiały. Wstawiane do strony raz
 function kitDefs(){
@@ -1776,11 +1776,21 @@ function playerProfile(pr,rows){
   if(!pr)return `<section class="panel" style="max-width:680px"><h2>Profil zawodnika</h2><div class="in"><p class="empty">Nie ma takiego zawodnika.</p>${back}</div></section>`;
   const av=typeof pr.av==='string'&&IMG_RE.test(pr.av),ini=pr.n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),sk=pr.sk&&typeof pr.sk==='object'?pr.sk:null;
   const place=f=>rows.slice().sort((a,b)=>num(f(b))-num(f(a))).findIndex(r=>r.n===pr.n)+1,row=(a,b)=>`<div class="pfr"><span>${a}</span><b>${b}</b></div>`;
-  const menu=`<section class="panel"><h2>Menu</h2><nav class="vmenu" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['sp','Sponsor']].map(b=>`<button type="button" data-act="prtab" data-id="${b[0]}" aria-pressed="${prTab===b[0]}"><span>${b[1]}</span></button>`).join('')}</nav></section>
+  const menu=`<section class="panel"><h2>Menu</h2><nav class="vmenu" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['sz','Szatnia'],['sp','Sponsor']].map(b=>`<button type="button" data-act="prtab" data-id="${b[0]}" aria-pressed="${prTab===b[0]}"><span>${b[1]}</span></button>`).join('')}</nav></section>
   <section class="panel"><div class="in pside">${pr.me?'<p class="note">To Twój profil. Tak widzą go inni gracze.</p>':`<button class="btn" type="button" data-act="mailto" data-id="${esc(pr.n)}">Wyślij wiadomość</button>`}${back}</div></section>`;
   let body;
   if(prTab==='s')body=`<section class="panel span"><h2>Statystyki <span class="num">${esc(pr.n)}</span></h2><div class="in"><div class="pfl">${row('Mecze w karierze',fmt(num(pr.m)))}${row('Gole w karierze',fmt(num(pr.g)))}${row('Umiejętności łącznie',fmt(num(pr.um)))}${row('Potencjał',fmt(num(pr.pot)))}${row('Talent',fmt(num(pr.tal)))}${row('Wartość',short(num(pr.val))+' €')}</div>
     <h3 class="sec">Miejsca w rankingach</h3><div class="pfl">${TOPCAT.map(c=>row(c[1],place(c[4])+'. z '+rows.length)).join('')}</div></div></section>`;
+  else if(prTab==='sz'){
+    // Sprzęt innego gracza: z serwera przychodzą tylko identyfikatory przedmiotów, a nazwy, wygląd i premie bierzemy z własnej listy przedmiotów
+    const IT={},PT={},ISK=pr.isk&&typeof pr.isk==='object'?pr.isk:{};if(pr.it&&typeof pr.it==='object')for(const sl of SLOT){const id=pr.it[sl];if(typeof id==='string'&&ITEM[id]&&ITEM[id].slot===sl)IT[sl]=id}
+    for(const p of Array.isArray(pr.pt)?pr.pt:[])if(Array.isArray(p)&&typeof p[0]==='string'&&Number.isInteger(p[1])&&ITEM['ko_'+p[1]])PT[p[0]]=p[1];
+    const worn=SLOT.map(sl=>ITEM[IT[sl]]).filter(Boolean),skOf=it=>{const k=!it.x&&typeof ISK[it.id]==='string'&&(SK[ISK[it.id]]||ISK[it.id]==='key'||ISK[it.id]==='top')?ISK[it.id]:it.sk;return k==='key'?'kluczowe um':k==='top'?'najlepsza umiejętność':SK[k]||''},
+      amt=it=>it.pu?'+'+it.pu+'% um':'+'+fmt(it.b+(PT[it.id]!=null?ptB(PT[it.id]):0));
+    body=`<section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock">
+    <div class="lock-scene">${sceneSvg(IT,'Piłkarz '+pr.n+' w założonym sprzęcie')}<div class="lock-bonus"><b>Sprzęt dodaje</b>${worn.length?worn.map(it=>`<div><span class="num">${amt(it)}</span> ${skOf(it)} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(num(pr.ui))} um</span></div>`:'<div>Ten zawodnik nie ma na sobie żadnego sprzętu.</div>'}</div></div>
+    <div class="lock-slots">${SLOT.map(sl=>{const it=ITEM[IT[sl]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${sl}</span><b>${it?esc(it.n):'Puste miejsce'}</b>${it?`<span class="note">${amt(it)} · ${skOf(it)}${PT[it.id]!=null?' · łatka klasy '+esc(TNAME[PT[it.id]]):''}</span>`:''}</div></div>`}).join('')}</div>
+    </div></section>`}
   else if(prTab==='sp')body=`<section class="panel span"><h2>Sponsor <span class="num">${esc(pr.n)}</span></h2><div class="in">${pr.sp?`<div class="pfl">${row('Sponsor zawodnika',esc(pr.sp))}</div><p class="note">Kontrakt sponsorski trwa 7 dni. Im więcej um z treningu, tym lepsze firmy chcą podpisać umowę.</p>`:'<p class="empty">Ten zawodnik nie ma teraz sponsora.</p>'}</div></section>`;
   else body=`<section class="panel span"><h2>Informacje główne <span class="num">${pr.pid?'ID '+pr.pid:''}</span></h2><div class="in"><div class="pfm"><div class="pfa">${av?`<img class="crestimg av" src="${pr.av}" alt="Avatar">`:`<span class="crestimg av ini">${esc(ini)}</span>`}<b>${POS[pr.pos].n}</b></div>
     <div class="pfl">${row('Imię',esc(pr.n))}${row('Narodowość',(NAT[pr.nat]?flag(pr.nat)+' '+NAT[pr.nat][0]:'brak'))}${row('Klub',pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Brak')}${row('Wiek zawodnika',pr.age?num(pr.age)+' lat':'brak danych')}${row('Wartość',short(num(pr.val))+' €')}${row('Sponsor',pr.sp?esc(pr.sp):'Brak')}</div></div></div></section>

@@ -1,0 +1,6 @@
+-- Profil gracza pokazuje założony sprzęt. W player_api_pf (akcja find) do danych profilu dochodzą:
+--   it  = przedmioty, które gracz ma na sobie (miejsce -> identyfikator przedmiotu),
+--   pt  = łatki na przedmiotach: [identyfikator przedmiotu, klasa łatki],
+--   isk = zmieniona umiejętność przedmiotu, jeśli gracz ją przelosował.
+-- Same identyfikatory przedmiotów; nazwy, wygląd i premie strona bierze z własnej listy przedmiotów.
+-- Pełna treść podmiany jest w migracji profil_gracza_zalozony_sprzet w bazie.
