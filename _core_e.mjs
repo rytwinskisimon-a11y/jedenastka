@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=36;
+const CORE_V=37;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -207,11 +207,13 @@ function buyHouse(i){
   S.eur-=H.eur;S.house=i;toast('Kupiono: '+H.n+'. Zwykły trening krótszy o '+Math.round(H.cut*100)+'% i tańszy o '+Math.round(H.cut*50)+'%.');
 }
 function rest(){
-  ensureTrain();if((S.day.rest||0)>=REST_MAX)return toast('Na dziś koniec odpoczynku. Wróć jutro.');if(S.eur<REST_EUR)return toast('Odpoczynek kosztuje '+REST_EUR+' €.');
+  ensureTrain();if((S.day.rest||0)>=REST_MAX)return toast('Na dziś koniec odpoczynku. Wróć jutro.');const rc=restCost();if(S.eur<rc)return toast('Odpoczynek kosztuje '+fmt(rc)+' €.');
   const e=energy(),mx=enMax();if(e>=mx&&form()>=100)return toast('Masz pełną energię i formę.');
-  S.eur-=REST_EUR;S.en=Math.min(mx,e+Math.round(house().rest*(evToday('rest')?1.5:1)));S.day.rest=(S.day.rest||0)+1;const f0=form();tire(-5);toast('Odpocząłeś. Energia +'+(S.en-e)+', forma +'+(S.form-f0)+'%.');
+  S.eur-=rc;S.en=Math.min(mx,e+Math.round(house().rest*(evToday('rest')?1.5:1)));S.day.rest=(S.day.rest||0)+1;const f0=form();tire(-5);toast('Odpocząłeś. Energia +'+(S.en-e)+', forma +'+(S.form-f0)+'%.');
 }
 function working(){return S.job&&now()<S.job.end}
+// Odpoczynek kosztuje ćwierć tego, co ta sama energia dałaby w pracy (najmniej REST_EUR), więc drożeje razem z zarobkami
+function restCost(){return Math.max(REST_EUR,Math.round(house().rest*wage()*.25/50)*50)}
 function prizeMult(){return Math.pow(2,8-S.lg.level)}
 const TAC={n:{l:'Gra normalna',d:'bez zmian',f:1,a:1},o:{l:'Gra ofensywna',d:'więcej goli po obu stronach',f:1.2,a:1.15},d:{l:'Gra defensywna',d:'mniej goli po obu stronach',f:.85,a:.8}};
 const FN=['Adam','Bartek','Cezary','Damian','Eryk','Filip','Grzegorz','Hubert','Igor','Jakub','Kamil','Marcin','Norbert','Oskar','Rafał','Szymon','Tomasz','Wojtek'],LN=['Zając','Wrona','Kruk','Bąk','Gil','Kos','Słowik','Dzięcioł','Borsuk','Jeleń','Sarna','Ryś','Żbik','Kuna','Bóbr','Sowa','Czapla','Jastrząb'];
@@ -772,7 +774,7 @@ function setDset(ids){
   S.dset=ids.slice();toast('Zestaw pojedynkowy zapisany: '+ids.map(id=>TRICKS.find(t=>t[0]===id)[1]).join(', ')+'.');
 }
 function pvpWeek(shift){const p=wday(now());return dayKey(p,-((p.wd+6)%7)+7*(shift||0))}
-function pvpPrize(){return Math.round(20*wage()/10)*10}
+function pvpPrize(){return Math.round(12*wage()/10)*10}
 // Wysokie miejsce to za mało: trzeba też uzbierać minimum punktów, żeby przy małej liczbie graczy nagrody nie były za darmo
 const PVP_MIN=[30,20,10];
 function pvpRank(rank,pts){return rank===1&&pts>=PVP_MIN[0]?{los:10,pot:150}:rank<=3&&pts>=PVP_MIN[1]?{los:6,pot:80}:rank<=10&&pts>=PVP_MIN[2]?{los:3,pot:40}:{los:1,pot:10}}
