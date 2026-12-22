@@ -9,7 +9,7 @@ Ustalone 22.12.2026.
 - W sezonie 2 w każdym z sześciu krajów dochodzi druga liga.
 - Spadków i awansów jeszcze nie ma. Obecne kluby zostają w pierwszej lidze.
 - Kluby drugiej ligi są słabsze od klubów pierwszej ligi.
-- Sezon 1 kończy się 6 stycznia 2027 wieczorem, więc druga liga musi być gotowa przed 7 stycznia.
+- Start sezonu 1 przełożony z 23 na 26 grudnia 2026 (prośba właściciela gry, żeby doszło więcej graczy). Sezon 1 kończy się 9 stycznia 2027 wieczorem, więc druga liga i puchary europejskie muszą być gotowe przed 10 stycznia.
 
 ### Co z tego wynika dla tego, co już działa
 

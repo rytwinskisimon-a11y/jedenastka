@@ -1,6 +1,12 @@
 [
  {
   "d": "22.12.2026",
+  "t": "Start sezonu 26 grudnia",
+  "x": "Sezon 1 ruszy w sobotę 26 grudnia o 12:00, trzy dni później niż planowaliśmy, żeby więcej graczy zdążyło przejąć klub przed pierwszą kolejką. Cały terminarz ligi i pucharu kraju przesunął się o trzy dni, godziny meczów zostały te same. Ostatnia kolejka będzie 9 stycznia. Do startu można trenować, grać sparingi i układać skład.",
+  "k": "new"
+ },
+ {
+  "d": "22.12.2026",
   "t": "Puchary w menu i grupy pucharów",
   "x": "W menu po lewej, pod Ligą, są teraz dwie osobne pozycje: Puchar kraju i Puchary europejskie. Na stronach Pucharu Mistrzów i Pucharu Europejskiego widać już fazę grupową: sześć grup po cztery kluby, z miejscami opisanymi według tabeli, na przykład Mistrz Polski albo 5. drużyna Anglii. Kluby trafią do grup po zakończeniu sezonu 1.",
   "k": "new"
