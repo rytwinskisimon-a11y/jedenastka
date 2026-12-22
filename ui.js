@@ -383,6 +383,7 @@ function mgrView(){
   ${row('Szpital','pojawi się razem z kontuzjami','<span class="tag">wkrótce</span>')}</div></section>`;
 }
 function giftStrip(){const d=S.day.gift||[],dn=S.day.done||0;return `<div class="gifts">${GIFTS.map(g=>{const got=g.t<400?d.includes(g.t):!!S.day.bonus,rdy=!got&&dn>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span class="note">${g.n}</span>${got?'<span class="tag on">odebrane</span>':g.t>=400?`<span class="tag">${rdy?'wybierz niżej':'próg'}</span>`:`<button class="btn" data-act="gift" data-id="${g.t}" ${rdy?'':'disabled'}>Odbierz</button>`}</div>`}).join('')}</div>`}
+let rewOpen=false;
 let starPg=-1,starTab='d';
 function starChance(st){return starCh(st.pot,st.i)}
 function starsView(back){
@@ -659,7 +660,7 @@ function dailyBonus(){
   const D=S.day;
   if(D.bonus)return `<p class="note">Dzisiejsza nagroda odebrana: ${REW[D.bonus][0]}. Kolejna jutro.</p>`;
   if(D.done>=DAY_CAP)return `<p class="note">Pełny trening ukończony. Wybierz jedną nagrodę:</p><div>${Object.keys(REW).map(id=>`<div class="row"><div class="grow"><b>${REW[id][0]}</b><div class="note">${REW[id][1]()}</div></div><button class="btn" data-act="claim" data-id="${id}">Wybieram</button></div>`).join('')}</div>`;
-  return `<p class="note">Ukończ dziś pełny zwykły trening (${DAY_CAP} energii), a wybierzesz jedną z nagród:</p><div class="rewg">${Object.keys(REW).map(id=>`<div class="kv"><span>${REW[id][0]}</span><b>${REW[id][1]()}</b></div>`).join('')}</div>`;
+  return `<p class="note">Po pełnym treningu (${DAY_CAP} energii) wybierasz jedną:</p><div class="rewg">${Object.keys(REW).map(id=>`<div class="kv"><span>${REW[id][0]}</span><b>${REW[id][1]()}</b></div>`).join('')}</div>`;
 }
 function dailyBar(){const D=S.day;return `<div class="daybar"><div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div>${giftStrip()}</div>`}
 function dailyPanel(){
@@ -702,7 +703,12 @@ function vTrening(){
   const legend='Kolor z lewej: zielony to umiejętność kluczowa na Twojej pozycji, żółty pomocnicza, niebieski Kondycja, ciemnoczerwony bez wpływu na mecz na tej pozycji.';
   const tinfo={z:S.q.length+' / '+Q_MAX,e:'od ręki',o:D.center?'wykorzystany':'1 dziennie',t:Object.values(S.tr.lv).reduce((a,b)=>a+b,0)+' poz.',g:D.star?'wykorzystany':'1 dziennie',w:'sob. i niedz.'};
   const tabs=`<section class="panel"><h2>Trening</h2><nav class="vmenu" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy']].map(t=>`<button type="button" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}"><span>${trIco(t[0])}${t[1]}</span><small>${tinfo[t[0]]}</small></button>`).join('')}</nav></section>`;
-  const side=`<section class="panel"><h2>Rada trenera</h2><div class="in"><div class="advice"><span class="note">Teraz najwięcej da</span><b>${SK[best]}</b><span class="note">Potencjał ${fmt(potential())} · idealny rozwój ${Math.round(devPct()*100)}%</span></div><p class="note">To umiejętność z Twojej pozycji, która najbardziej odstaje od pozostałych względem swojej wagi, więc jej trening najmocniej podniesie potencjał. W meczu najlepiej wypadasz, gdy umiejętności z zielonym i żółtym paskiem rozwijasz równo, w proporcji do ich wag.</p></div></section>
+  // Postęp dnia i nagroda stoją nad Radą trenera: na komputerze w lewej kolumnie, na telefonie zaraz pod zakładkami treningu.
+  // Na wąskim ekranie lista nagród jest zwinięta, dopóki nie da się wybrać nagrody.
+  const small=innerWidth<=700,rewOn=!small||rewOpen||(D.done>=DAY_CAP&&!D.bonus);
+  const dayp=trainTab==='z'?`<section class="panel daypan"><h2>Dzisiejszy trening <span class="num">${D.done} / ${DAY_CAP}${D.used>D.done?' · w kolejce '+(D.used-D.done):''}</span></h2><div class="in">${dailyBar()}
+  ${small?`<button class="lnk rewtg" type="button" data-act="rewtog" aria-expanded="${rewOn}">Nagroda za pełny trening${D.bonus?' · odebrana':''} ${rewOn?'▴':'▾'}</button>`:'<h3 class="sec">Nagroda za pełny trening</h3>'}${rewOn?dailyBonus():''}</div></section>`:'';
+  const side=dayp+`<section class="panel"><h2>Rada trenera</h2><div class="in"><div class="advice"><span class="note">Teraz najwięcej da</span><b>${SK[best]}</b><span class="note">Potencjał ${fmt(potential())} · idealny rozwój ${Math.round(devPct()*100)}%</span></div><p class="note">To umiejętność z Twojej pozycji, która najbardziej odstaje od pozostałych względem swojej wagi, więc jej trening najmocniej podniesie potencjał. W meczu najlepiej wypadasz, gdy umiejętności z zielonym i żółtym paskiem rozwijasz równo, w proporcji do ich wag.</p></div></section>
   <section class="panel"><h2>Obóz talentów</h2><div class="in"><p class="note">Jednorazowo +25 talentu. Każdy kolejny obóz jest o 20% droższy.</p><button class="btn ghost" data-act="camp">Jedź za ${fmt(campCost())} €</button></div></section>`;
   // Tabela umiejętności zwykłego treningu: grupy według wagi na pozycji gracza, w wierszu przycisk z kosztem.
   // Energia i czas są takie same w każdym wierszu, więc stoją raz, nad tabelą. Koszt zależy od poziomu umiejętności i stoi na przycisku.
@@ -763,8 +769,7 @@ function vTrening(){
     ${posGuide()}
     ${skTable(k=>`<button class="btn" data-act="train" data-id="${k}" ${blocked?'disabled':''} aria-label="Trenuj: ${SK[k]}, +${g} um, ${fmt(tEur(k))} €">Trenuj<span class="tpr">${T_EN} energii<i> · </i><span>${fmt(tEur(k))} €</span></span></button>`)}
     <p class="note">Kliknij „Trenuj”, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i euro: ${T_EUR} € plus pół euro za każdy punkt trenowanej umiejętności${tCut()?', z Twoim domem o '+Math.round(tCut()*100)+'% taniej':''}. Koszt stoi na przycisku przy każdej umiejętności. Trening trwa ${sec} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. W kolejce mieści się ${Q_MAX} treningów. Wykonują się po kolei, także gdy gra jest zamknięta. Waga pokazuje, jak mocno umiejętność liczy się w meczu na Twojej pozycji. Najlepiej rozwijać umiejętności kluczowe i pomocnicze równo, w proporcji do wag.</p>
-    <h3 class="sec">Dzisiejszy trening <span class="num">${D.done} / ${DAY_CAP} energii${D.used>D.done?' · w kolejce '+(D.used-D.done):''}</span></h3>${dailyBar()}
-    <h3 class="sec">Nagroda za pełny trening</h3>${dailyBonus()}</div></section>`;
+    </div></section>`;
   }
   return `<div class="trn trv"><div class="trside">${tabs}${side}</div><div class="cols">${body}</div></div>`;
 }
@@ -1314,8 +1319,8 @@ function lgWarm(){
 function lgTake(d){
   LG=d;lgAt=Date.now();lgSel=d.lg;LGMEM[d.lg]={d,at:lgAt};
   if(!d.mine)MYN=null;
-  else if(d.my){const C={};d.clubs.forEach(c=>C[c.id]=c);const all=d.m.filter(x=>x[5]==null).map(x=>({ko:x[2],h:x[3],a:x[4],cup:0})).concat((d.cup||[]).filter(x=>x[5]==null&&x[3]&&x[4]).map(x=>({ko:x[2],h:x[3],a:x[4],cup:1}))).filter(x=>x.h===d.my||x.a===d.my).sort((a,b)=>a.ko-b.ko)[0];
-    const T=lgTable();const mc=C[d.my]||{},mt=mc.tm||{};MYN={lg:d.lg,season:d.season,s:mc.s,adm:mt.A!=null?[mt.A,mt.M,mt.D]:null,real:Array.isArray(mt.xi)?mt.xi.concat(mt.bench||[]).filter(p=>p&&p.n).length:null,place:T.findIndex(r=>r.c.id===d.my)+1,next:all&&C[all.h]&&C[all.a]?{h:C[all.h].n,a:C[all.a].n,ko:all.ko*1000,cup:all.cup}:null}}
+  else if(d.my){const C={};d.clubs.forEach(c=>C[c.id]=c);const all=d.m.filter(x=>x[5]==null).map(x=>({ko:x[2],h:x[3],a:x[4],cup:0,x})).concat((d.cup||[]).filter(x=>x[5]==null&&x[3]&&x[4]).map(x=>({ko:x[2],h:x[3],a:x[4],cup:1,x}))).filter(x=>x.h===d.my||x.a===d.my).sort((a,b)=>a.ko-b.ko)[0];
+    const T=lgTable();const mc=C[d.my]||{},mt=mc.tm||{};MYN={lg:d.lg,season:d.season,s:mc.s,adm:mt.A!=null?[mt.A,mt.M,mt.D]:null,real:Array.isArray(mt.xi)?mt.xi.concat(mt.bench||[]).filter(p=>p&&p.n).length:null,place:T.findIndex(r=>r.c.id===d.my)+1,next:all&&C[all.h]&&C[all.a]?{h:C[all.h].n,a:C[all.a].n,ko:all.ko*1000,cup:all.cup,x:all.x}:null}}
 }
 // Trzy najbliższe mecze mojego klubu (liga i puchar) w panelu klubu; nazwa rywala prowadzi do jego profilu
 function myNext3(){
@@ -2201,6 +2206,26 @@ function squadBoard(){
 let skTab='s';
 function skSwitch(){const c=xiClub(),T=c&&c.tm,K=S.club||{},TXN={o:'ofensywne',d:'defensywne',n:'normalne'};
   return `<div class="span sksw" role="group" aria-label="Widok zakładki">${[['s','Skład','kto gra: jedenastka i ławka',T?(T.man?'skład ręczny':'skład automatyczny'):''],['t','Taktyka','jak gramy: ustawienie i styl',(K.fm||'4-4-2')+' · '+(TXN[K.tac]||'normalne')]].map(b=>`<button type="button" data-act="sktab" data-id="${b[0]}" aria-pressed="${skTab===b[0]}"><b>${b[1]}</b><span>${b[2]}</span><em>${esc(b[3])}</em></button>`).join('')}</div>`}
+// Wynik i minuta trwającego meczu z zapisu silnika; gol z bieżącej minuty liczy się dopiero pod jej koniec, tak jak w relacji
+function liveSc(x){const D=x&&mDet(x);if(!D)return null;const N=mN(D),TK=900000/N,mn=mMin(x),full=now()-x[2]*1000-mn*TK>=.7*TK,g=[0,0];for(const e of D.tl||[])if(e[2]==='g'&&(e[0]<mn||(e[0]===mn&&full)))g[e[1]]++;return {g,mn,txt:now()-x[2]*1000>=900000?'koniec':mn<1?'start':mLab(D,mn)+"'"}}
+// Karta „Najbliższy mecz” w menu bocznym: mecz na żywo z wynikiem i minutą, sparing w przygotowaniu albo termin kolejnego meczu
+function nextCard(){
+  const card=(ttl,h,a,mid,foot,act,live)=>`<button type="button" class="nmb${live?' live':''}" data-nm="${act}"><p>${live?'<i class="lvd" aria-hidden="true"></i>':''}${ttl}</p><div class="nm"><div>${crest(h,1)}${esc(h)}</div>${mid}<div>${crest(a,1)}${esc(a)}</div></div><span class="note">${foot}</span>${live?'<span class="nmgo">Zobacz mecz</span>':''}</button>`,
+    scMid=sc=>sc?`<b class="nmsc num">${sc.g[0]}:${sc.g[1]}</b>`:'<i>vs</i>',t=now(),n=MYN&&MYN.next,me=S.club.name;
+  if(n&&n.x&&n.x[5]==null&&n.ko<=t&&t-n.ko<16*60000){const sc=liveSc(n.x),w=n.cup?'puchar':LGN[MYN.lg].toLowerCase();if(LG&&LG.lg===MYN.lg&&Date.now()-lgAt>30000)lgFetch();
+    return card('Na żywo',n.h,n.a,scMid(sc),sc?`${sc.txt} · ${w}`:`trwa · ${w}`,'lg',1)}
+  if(spLive()){const m=SP.m,sc=liveSc(m);return card('Na żywo',SP.mh||SP.n||me,m[7],scMid(sc),sc?`${sc.txt} · sparing`:'trwa · sparing','sp',1)}
+  const PR=spPrep();if(PR){const mine=SP.n||me;return card('Najbliższy mecz',PR.home?mine:PR.on,PR.home?PR.on:mine,'<i>vs</i>',`sparing · start za ${cdFmt(PR.ko*1000-t)}`,'sp',0)}
+  return n?card('Najbliższy mecz',n.h,n.a,'<i>vs</i>',`${LGD.format(n.ko)}, ${LGT.format(n.ko)} · ${n.cup?'puchar':LGN[MYN.lg].toLowerCase()}`,'nx',0):'';
+}
+function nextGo(k){
+  if(k==='sp'){LOCAL.evspar();return render()}
+  const n=MYN&&MYN.next,my=LG&&LG.mine;lgOld=false;
+  if(k==='lg'&&n&&n.x&&my&&my.lg===LG.lg&&mDet(n.x)){lgMx={k:n.cup?'c':'l',r:n.x[0],s:n.x[1]};lgTab='x'}
+  else if(my&&my.lg!==LG.lg){lgSel=my.lg;lgTry=0;lgTab='m'}
+  else if(k==='lg')lgTab='m';
+  if(tab!=='liga')goTab('liga');else{scrollTo(0,0);render()}
+}
 // Najbliższy mecz mojego klubu z danych ligi: rywal, kto jest gospodarzem, termin
 function myNextOpp(){const PR=spPrep();if(PR)return {opp:{id:PR.oid,n:PR.on,o:PR.oo||null,tm:PR.ot},home:!!PR.home,ko:PR.ko*1000,spar:1};const my=LG&&LG.mine;if(!my||my.lg!==LG.lg)return null;const C={};LG.clubs.forEach(c=>C[c.id]=c);const mine=x=>x[5]==null&&x[3]&&x[4]&&(x[3]===my.id||x[4]===my.id);
   const n=(LG.m||[]).filter(mine).map(x=>({x,cup:0})).concat((LG.cup||[]).filter(mine).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2])[0];if(!n)return null;const home=n.x[3]===my.id,opp=C[home?n.x[4]:n.x[3]];return opp&&opp.tm?{opp,home,ko:n.x[2]*1000,cup:n.cup}:null}
@@ -2291,12 +2316,15 @@ function euView(){
     <button class="btn" data-act="eu" ${open&&!live?'':'disabled'}>${open?(live?'Mecz trwa':'Zagraj: '+CUP[E.r].n):'Niedostępny w tym sezonie'}</button></div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Oba puchary mają cztery rundy bez rewanżów, a przy remisie decydują rzuty karne. Mecz kosztuje 20 energii. Rywale to zmyślone kluby z kart klubowych i są mocniejsi niż w Pucharze Krajowym. Kwalifikację zdobywasz wynikiem poprzedniego sezonu i obowiązuje ona przez jeden sezon.</p></div></section>`;
 }
 const VIEWS={konto:vKonto,regulamin:vRegulamin,czat:vCzat,poczta:vPoczta,osiagniecia:vOsiagniecia,kalendarz:vKalendarz,toplisty:vToplisty,szatnia:vSzatnia,statystyki:vStatystyki,kariera:vKariera,trening:vTrening,miasto:vMiasto,klub:vKlub,mecz:vMecz,nazywo:vLive,liga:vLigaRoute,rozgrywki:vPuchar,europa:vPuchar,ranking:vRanking},ALIAS={pilkarz:'statystyki',praca:'miasto',sklep:'miasto'};
+function nextPaint(){
+  const nm=$('#nextm');if(nm){if(S.club&&(!LG||Date.now()-lgAt>300000))lgFetch();const hh=S.club?nextCard():'';if(hh){nm.hidden=false;if(nm._h!==hh){nm._h=hh;nm.innerHTML=hh}}else if(!S.club||(LG&&LG.mine&&LG.my&&Date.now()-lgAt<60000)||!nm._h)nm.hidden=true}
+}
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
   const s=$('#av-set'),d=$('#av-del');if(s)s.textContent=ok?'Zmień avatar':'Dodaj avatar';if(d)d.hidden=!ok;
   if(S&&(!MAIL||Date.now()-mailAt>300000))mailFetch();const mb=$('#mailb');if(mb){const u=(tab==='poczta'?0:mailUnread())+(tab==='poczta'&&mailBox==='in'?0:PM?+PM.unread||0:0);mb.hidden=!u;mb.textContent=u}
-  const nm=$('#nextm');if(nm){if(S.club&&(!LG||Date.now()-lgAt>300000))lgFetch();const n=S.club&&MYN&&MYN.next;if(n){nm.hidden=false;const hh=`<a href="#liga"><p>Najbliższy mecz</p><div class="nm"><div>${crest(n.h,1)}${esc(n.h)}</div><i>vs</i><div>${crest(n.a,1)}${esc(n.a)}</div></div><span class="note">${LGD.format(n.ko)}, ${LGT.format(n.ko)} · ${n.cup?'puchar':LGN[MYN.lg].toLowerCase()}</span></a>`;if(nm._h!==hh){nm._h=hh;nm.innerHTML=hh}}else if(!S.club||(LG&&LG.mine&&LG.my&&Date.now()-lgAt<60000)||!nm._h)nm.hidden=true}
+  nextPaint();
   const pf=$('#p-form'),pb=$('#p-formbar');if(pf){pf.textContent=form()+'%';if(pb&&pb.style)pb.style.width=form()+'%'}
   ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||''}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length);set('kalendarz',loginState().last===today()?0:1);set('mecz',SP&&SP.own?spInv().in.length:0);
 }
@@ -2434,7 +2462,7 @@ function due(){
 }
 function repaint(){const a=$('.mrel'),y=a?a.scrollTop:0;render();const b=$('.mrel');if(b&&y)b.scrollTop=y}
 function tick(){
-  if(!S)return;ensureTrain();
+  if(!S)return;ensureTrain();nextPaint();
   {const e=$('#sp-cd');if(e)e.textContent=cdFmt(+e.dataset.ko-now());const p=SP&&SP.prep;if(p&&now()>=p.ko*1000+800&&spKick!==p.ko&&!busy){spKick=p.ko;spTry=0;spView=true;spFetch();if(tab==='mecz')repaint()}}
   if(!busy&&(forceSync||(due()&&Date.now()-syncAt>syncWait))){forceSync=false;syncAt=Date.now();srv('sync')}
   {const ml=$('[data-mlive]');if(ml&&!typing()){const el=now()-(+ml.dataset.mlive)*1000,N=+ml.dataset.nt||90,TK=900000/N,mn=Math.max(0,Math.min(N,Math.floor(el/TK))),of=el-mn*TK;if(mn*3+(mn>=1?(of<.35*TK?1:of<.7*TK?2:3):0)!==+ml.dataset.key){lgPaint=Date.now();repaint()}}}
@@ -2671,7 +2699,7 @@ async function enter(){
 }
 // ===== Kliknięcia i formularze =====
 // Akcje, które tylko przełączają coś na ekranie
-const LOCAL={sparwatch:id=>{lvSel={k:'s',id:+id};LVM=null;lvTry=0;if(tab!=='nazywo')goTab('nazywo');else scrollTo(0,0)},spsk:()=>{skTab='s';goClub('sk')},sktab:id=>{skTab=id==='t'?'t':'s';sqSel=null},tutk:()=>{try{localStorage.removeItem('jd-tutk')}catch(e){}setTimeout(tutClub,0)},sqsel:id=>sqSwap(id),lvopen:id=>{const a=String(id).split('|');lvSel=a[0]==='s'?{k:'s',id:+a[1]}:{k:a[0],c:a[1],r:+a[2],s:+a[3]};LVM=null;lvTry=0;scrollTo(0,0)},lvback:()=>{lvSel=null;LVM=null;lvAt=0;lvTry=0},evspar:()=>{spView=true;spAt=0;if(tab!=='mecz')goTab('mecz');else scrollTo(0,0)},evlg:id=>{const r=+id,my=LG&&LG.mine;lgOld=false;if(my&&my.lg!==LG.lg){lgSel=my.lg;lgTry=0;lgTab='m'}else{const x=my&&(LG.m||[]).find(x=>x[0]===r&&(x[3]===my.id||x[4]===my.id));if(x&&mDet(x)){lgMx={k:'l',r:x[0],s:x[1]};lgTab='x'}else lgTab='m'}if(tab!=='liga')goTab('liga');else scrollTo(0,0)},spar:id=>{srv('api','spar',{i:+id,lg:lgSel}).then(ok=>{if(ok)spView=true})},sparinv:id=>{srv('api','sparinv',{i:+id,lg:lgSel})},sparyes:id=>{srv('api','sparans',{id:+id,ok:1,lg:lgSel}).then(ok=>{if(ok){spView=true;if(tab!=='mecz')goTab('mecz')}})},sparno:id=>{srv('api','sparans',{id:+id,ok:0,lg:lgSel})},sparcancel:id=>{srv('api','sparcancel',{id:+id,lg:lgSel})},accask:()=>{accAsk=!accAsk},avdel:()=>{if(S)srv('avatarDel')},acclogout:()=>{logout()},tutgo:()=>{tutGo(0)},nkf:id=>{nkF=id},nkrank:()=>{goTab('ranking')},admsus:()=>{srv('api','admsus',{lg:lgSel})},sparshow:()=>{spView=true},sparback:()=>{spView=false},mlapply:()=>{srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})},avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=Math.min(energy(),workLeft());workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},nklg:id=>{nkLg=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>{if(id==='rk')goTab('ranking');else goClub(id)},bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
+const LOCAL={rewtog:()=>{rewOpen=!rewOpen},sparwatch:id=>{lvSel={k:'s',id:+id};LVM=null;lvTry=0;if(tab!=='nazywo')goTab('nazywo');else scrollTo(0,0)},spsk:()=>{skTab='s';goClub('sk')},sktab:id=>{skTab=id==='t'?'t':'s';sqSel=null},tutk:()=>{try{localStorage.removeItem('jd-tutk')}catch(e){}setTimeout(tutClub,0)},sqsel:id=>sqSwap(id),lvopen:id=>{const a=String(id).split('|');lvSel=a[0]==='s'?{k:'s',id:+a[1]}:{k:a[0],c:a[1],r:+a[2],s:+a[3]};LVM=null;lvTry=0;scrollTo(0,0)},lvback:()=>{lvSel=null;LVM=null;lvAt=0;lvTry=0},evspar:()=>{spView=true;spAt=0;if(tab!=='mecz')goTab('mecz');else scrollTo(0,0)},evlg:id=>{const r=+id,my=LG&&LG.mine;lgOld=false;if(my&&my.lg!==LG.lg){lgSel=my.lg;lgTry=0;lgTab='m'}else{const x=my&&(LG.m||[]).find(x=>x[0]===r&&(x[3]===my.id||x[4]===my.id));if(x&&mDet(x)){lgMx={k:'l',r:x[0],s:x[1]};lgTab='x'}else lgTab='m'}if(tab!=='liga')goTab('liga');else scrollTo(0,0)},spar:id=>{srv('api','spar',{i:+id,lg:lgSel}).then(ok=>{if(ok)spView=true})},sparinv:id=>{srv('api','sparinv',{i:+id,lg:lgSel})},sparyes:id=>{srv('api','sparans',{id:+id,ok:1,lg:lgSel}).then(ok=>{if(ok){spView=true;if(tab!=='mecz')goTab('mecz')}})},sparno:id=>{srv('api','sparans',{id:+id,ok:0,lg:lgSel})},sparcancel:id=>{srv('api','sparcancel',{id:+id,lg:lgSel})},accask:()=>{accAsk=!accAsk},avdel:()=>{if(S)srv('avatarDel')},acclogout:()=>{logout()},tutgo:()=>{tutGo(0)},nkf:id=>{nkF=id},nkrank:()=>{goTab('ranking')},admsus:()=>{srv('api','admsus',{lg:lgSel})},sparshow:()=>{spView=true},sparback:()=>{spView=false},mlapply:()=>{srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})},avpick:()=>{$('#f-avatar').click()},ttab:id=>{trainTab=id},trsel:id=>{trSel=id;trPick=[]},trback:()=>{trSel=null;trPick=[]},coachall:()=>{coachAll=!coachAll},worktab:id=>{workTab=id},wkn:id=>{const e=Math.min(energy(),workLeft());workN=id==='all'?e:Math.min(e,+id)},startab:id=>{starTab=id},stk:id=>{const mn=casMin(),mx=Math.min(casMax(),Math.max(mn,Math.floor(S.eur))),c=Math.floor(casStake)||mn;casStake=Math.max(mn,Math.min(mx,id==='min'?mn:id==='max'?mx:id==='half'?Math.round(c/2/100)*100:c*2))},caltab:id=>{calTab=id},proptab:id=>{propTab=id},pvptab:id=>{pvpTab=id},gotrik:()=>{trainTab='t';goTab('trening')},evpg:id=>{evPg=Math.max(0,evPg+ +id)},evf:id=>{evF=id||'';evPg=0},stattab:id=>{statTab=id},gotab:id=>goTab(id),fabtab:id=>{fabTab=id},faball:()=>{fabAll=!fabAll},nktab:id=>{nkTab=id},nklg:id=>{nkLg=id},city:id=>{cityTab=id},cityBack:()=>{cityTab=null},card:id=>{cardSel=id;karTab='m'},kartab:id=>{karTab=id},castab:id=>{casTab=id},rbet:id=>{casBet=id},ctab:id=>{if(id==='rk')goTab('ranking');else goClub(id)},bsel:id=>{xiSel=xiSel===+id?null:+id},pir:id=>{pirLv=+id},sztab:id=>{szTab=id},szf:id=>{szFilter=id||''},shopall:()=>{shopAll=!shopAll},shopcat:id=>{shopCat=id;shopPg=null},shoppg:id=>{shopPg=+id},
   prof:id=>{const q=id.split(':');if(clubTab!=='p')profBack=clubTab;profSel={c:+q[0],i:+q[1]};goClub('p')},club:id=>{clubSel=+id;goClub(clubSel?'c':'z')},toptab:id=>{topTab=id;topSel=''},lgtab:id=>{lgTab=id;lgOld=false},lgsel:id=>{lgSel=id;lgTry=0;lgDay=-1;lgMine=false;if(lgTab==='c')lgTab='t';const c=LGMEM[id];if(c&&Date.now()-c.at<1800000){const at=c.at;lgTake(c.d);lgAt=at;LGMEM[id].at=at}},starscale:()=>{kstOpen=!kstOpen},myclub:()=>{const m=LG&&LG.mine;if(!m)return;if(lgSel!==m.lg)LOCAL.lgsel(m.lg);LOCAL.lgclub(m.id)},lgclub:id=>{cpTab='i';const go=()=>{clubGo=false;lgClubSel=+id;lgTab='c';lgOld=false;if(tab!=='liga')goTab('liga');else render()};if(CLUBX[+id]&&CLUBX[+id].at)go();else{clubGo=true;srv('api','clubinfo',{club:+id,lg:lgSel}).then(ok=>{if(!ok||clubGo)go()})}},mltx:id=>{srv('tx',id).then(ok=>{if(ok)srv('api','mlive',{t:'tx',lg:lgSel}).then(()=>{spAt=0})})},xipick:id=>{const c=xiClub(),T=c&&c.tm;if(!T)return;if(!xiPick)xiPick=xiReal(T).filter(p=>p.inXi).map(p=>p.i);const i=xiPick.indexOf(+id);if(i>=0)xiPick.splice(i,1);else if(xiPick.length<11)xiPick.push(+id);else showToast('W jedenastce jest już 11 graczy.')},lgmatch:id=>{const a=id.split('|');lgMx={k:a[0],r:+a[1],s:+a[2]};lgTab='x';if(tab!=='liga')goTab('liga');else scrollTo(0,0)},cptab:id=>{cpTab=id},cuptab:id=>{cupTab=id},crestpick:()=>{crestPick()},mailto:id=>{mailTo=id;mailBox='new';if(tab!=='poczta')goTab('poczta')},mailbox:id=>{mailBox=id;if(id!=='in')pmFresh.clear();if(id!=='new')mailTo=''},gracz:id=>{prTab='i';const go=()=>{topSel=id;if(tab!=='toplisty')goTab('toplisty');else render()},pr=TOP&&TOP.rows.find(r=>r.n===id);if(pr&&pr.avl)go();else srv('api','find',{name:id,lg:lgSel}).then(ok=>{if(!ok||topSel!==id)go()})},prtab:id=>{prTab=id},sparlast:()=>{sparShow=true},lgday:id=>{lgDay=Math.max(0,lgDay+(+id))},lgmine:()=>{lgMine=!lgMine},toppos:id=>{topPos=id},achtab:id=>{achTab=id;achCat=''},achcat:id=>{achTab='n';achCat=id},calnav:id=>{calOff=id==='0'?0:Math.max(-24,Math.min(24,calOff+ +id));calSel=null},calday:id=>{calSel=id},kktab:id=>{kkTab=id},kcard:id=>{kSel=+id},starpg:id=>{starPg=+id},job:id=>{jobSel=+id;jobManual=true},
   leaveAsk:()=>{askLeave=true},leaveNo:()=>{askLeave=false},mgrLeave:()=>{askLeave=true}};
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
@@ -2694,6 +2722,7 @@ document.addEventListener('click',e=>{
   const y=e.target.closest('[data-eye]');if(y){const i=$('#f-pass'),on=i.type==='password';i.type=on?'text':'password';y.setAttribute('aria-pressed',on);y.setAttribute('aria-label',on?'Ukryj hasło':'Pokaż hasło');i.focus();return}
 });
 document.addEventListener('keydown',e=>{if(galI<0)return;if(e.key==='Escape')galGo('x');else if(e.key==='ArrowRight')galGo('1');else if(e.key==='ArrowLeft')galGo('-1')});
+{const nm0=$('#nextm');if(nm0)nm0.addEventListener('click',e=>{const b=e.target.closest('[data-nm]');if(b&&S)nextGo(b.dataset.nm)})}
 $('#view').addEventListener('click',e=>{
   const a=e.target.closest('[data-auth]');if(a){authClick(a.dataset.auth);if(a.dataset.go){const b=$('#lauth'),m=$('#f-mail');if(b)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(m)m.focus({preventScroll:true})}return}
   const b=e.target.closest('[data-act]');if(!b||!S)return;const id=b.dataset.id,k=b.dataset.act;
