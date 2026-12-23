@@ -134,3 +134,16 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Znane uproszczenie: statystyki strzelców liczą się po miejscu w jedenastce, więc nazwisko kupionego zawodnika pokazuje się w nich według dzisiejszego ustawienia.
 - Etap 2 (później): wykup zawodnika z klubu komputera za dwukrotność ceny klasy; `mkinfo` do `API_READ` przy najbliższym wydaniu serwera; usunąć z rdzenia nieużywane karty taktyczne.
 - Dopisane po uwadze gracza: karta zawodnika na rynku pokazuje też UM (suma umiejętności meczowych z `role_attrs`, pole `k` w `market_state`) i cztery najmocniejsze umiejętności; w nagłówku listy informacja, że nowa lista jest o północy czasu polskiego. Profil zawodnika komputera ma kafel UM.
+
+### Rynek: dopracowanie z 23 grudnia (analiza cen, skaut, zakładka w klubie)
+
+- **Ceny w stawkach po analizie: 300 / 800 / 2 000 / 5 000 / 10 000 / 20 000** (było 300 / 900 / 2 500 / 7 000 / 18 000 / 45 000). Punkt odniesienia to reszta wydatków klubu, też w stawkach: stadion na poziom 10 łącznie 17 100, trening kadry 10 poziomów łącznie 11 550, pojedynczy budynek najwyżej 4 000–8 000. Legenda za 45 000 kosztowała tyle, co cztery pełne treningi kadry, a dawała +8–19% siły drużyny.
+- Pomiar: jeden zawodnik na najsłabszą pozycję (siła drużyny przed → po kolejnych klasach). FC Admin 231,8 → 239,7 / 246,8 / 253,8 / 260,9 / 268,0 / 275,0. Tempo Lipiny 176,4 → 182,2 … 220,3. Huragan Dębowa 192,0 → 198,7 … 232,0. Meteor Klonowa 412,0: Rezerwowy siada na ławce, Ligowiec 414,0, Solidny 422,3, Czołowy 430,6, Gwiazda 438,8, Legenda 447,1. Olympique Valmont 536,1: Ligowiec 538,6 … Legenda 571,2.
+- Wniosek: słabszym klubom każda klasa daje około +3% siły drużyny na szczebel; liderowi ligi dopiero Solidny i wyżej (jego koledzy mają 30% jego potencjału, czyli około 0,8 poziomu ligi). Rynek jest więc sposobem na gonienie lidera, a lider rozwija głównie własną kadrę.
+- Obserwacja z kont graczy (1–3 dni gry): prawie całą energię wydają na trening, w pracy 20–50 punktów energii dziennie; na kontach 3–18 tys. €. Rezerwowy (300 stawek) to dla nich kilka dni zwykłej gry albo jeden dzień nastawiony na pracę.
+- **Ochrona przed złym zakupem:** `market_state` podaje `rep` (najsłabszy zawodnik komputera w jedenastce na każdej pozycji); zakup jest blokowany, gdy siła nowego nie przekracza `rep` albo na pozycji nie ma kogo zastąpić. Karta pokazuje „Zastąpi zawodnika o sile X: +Y”.
+- **Skaut klubu:** jedna propozycja dziennie tylko dla klubu (`market_offers.club`), na najsłabszą pozycję, w najwyższej klasie, którą klub spełnia siłą, ale nie wyżej niż zasięg: stadion 1–2 Ligowiec, 3–5 Solidny, 6–9 Czołowy, od 10 Gwiazda ligi. Legenda tylko z listy ligi.
+- `club_team`: nowy zawodnik wchodzi za najsłabszego z podstawowej jedenastki (przy składzie ręcznym: za najsłabszego z wybranych), a gracz klubu nie wypycha z kadry zawodnika kupionego.
+- Zakup w fazie zapisu jest pod blokadą na klub (`pg_advisory_xact_lock(7313, klub)`), a każda odmowa po pobraniu pieniędzy kończy się zwrotem.
+- Zakładka „Rynek transferowy” w menu klubu (grupa Drużyna, `clubTab='rt'`, wspólny `rynekPanel()`).
+- Do rozważenia później: płatność z budżetu klubu zamiast z euro gracza (wymaga wydania rdzenia), cechy szczególne zawodników (np. szybki, snajper), wykup z klubów komputera.

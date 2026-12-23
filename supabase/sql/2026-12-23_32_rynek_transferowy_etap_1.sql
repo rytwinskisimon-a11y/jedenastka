@@ -18,7 +18,7 @@ grant usage, select on sequence public.market_offers_id_seq, public.club_signing
 
 -- Klasy 0..5: Rezerwowy, Ligowiec, Solidny, Czołowy, Gwiazda ligi, Legenda
 --   market_mult(cls)  = 0.6, 0.8, 1.0, 1.2, 1.4, 1.6   (siła zawodnika = mnożnik razy league_ref ligi)
---   market_price(cls) = 300, 900, 2500, 7000, 18000, 45000 stawek (stawka = płaca gracza za punkt energii)
+--   market_price(cls) = 300, 800, 2000, 5000, 10000, 20000 stawek (pierwsza wersja: 300, 900, 2500, 7000, 18000, 45000) (stawka = płaca gracza za punkt energii)
 --   market_req(cls, ref) = 0 dla Rezerwowego, dla reszty round(0.7 * mnożnik * ref): tyle siły (średnia A, D, M z club_team) musi mieć klub
 --
 -- market_gen(lg, dzień): lista dnia dla ligi, tworzona przy pierwszym wejściu (blokada doradcza na ligę).
@@ -36,3 +36,11 @@ grant usage, select on sequence public.market_offers_id_seq, public.club_signing
 --   każdy w miejsce najsłabszego kolegi ze swojej pozycji. Siła = mnożnik * ref * 1.03 * (0.5 + 0.005 * forma) * (0.97..1.03 z ziarna).
 --   W danych składu (xi, bench) taki zawodnik ma pola sg (ziarno: nazwisko i twarz) i cl (klasa).
 -- Strona: nazwisko i twarz z ziarna (sgName, sgFace), ekran vRynek w Mieście, profil zawodnika komputera aiProfile.
+--
+-- Dopracowanie (migracje `rynek_umiejetnosci_zawodnika_na_liscie`, `rynek_skaut_ceny_i_ochrona_przed_slabszym`):
+alter table public.market_offers add column if not exists club smallint;  -- null = lista ligi, numer klubu = propozycja skauta
+create unique index if not exists market_offers_scout on public.market_offers (club, day) where club is not null;
+-- market_state: pola k (umiejętności z role_attrs), rep (najsłabszy zawodnik komputera w jedenastce na pozycję), cap (zasięg skauta), sc (oferta skauta).
+--   Skaut: 1 oferta dziennie na najsłabszą pozycję, klasa = najwyższa spełniona siłą, najwyżej cap (stadion <3: 1, <6: 2, <10: 3, od 10: 4).
+-- market_api mkbuy: blokada na klub przy zapisie, odmowa gdy siła nowego <= rep albo rep jest puste; każda odmowa po pobraniu pieniędzy = zwrot.
+-- club_team: nowy zawodnik zastępuje najsłabszego z numerów 0-10 (przy składzie ręcznym najpierw z wybranych w lx); gracz klubu usuwa kupionych na końcu.
