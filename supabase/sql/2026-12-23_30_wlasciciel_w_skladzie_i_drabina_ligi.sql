@@ -5,7 +5,7 @@
 --    Zmiana przez podmianę fragmentów club_team: kolumna ow (czy to właściciel) i sortowanie "ow desc, s desc, t, id"
 --    w wyborze jedenastki na każdej formacji.
 
--- 2. NIEWDROŻONE, CZEKA NA POTWIERDZENIE WŁAŚCICIELA (baza zapytała o zgodę, odpowiedź nie przyszła):
+-- 2. WDROŻONE 23 grudnia (migracja liga_drabina_i_rozwoj_klubow_komputera; pełna, aktualna wersja club_factor jest w pliku _31):
 --    drabina ligi pod właścicieli. Szczyt idzie za liderem (ref, bez zmian), środek za typowym właścicielem (mediana),
 --    dół za najsłabszym. Liczy się poziom bazowy klubu gracza: (potencjał + 10 x koledzy na minimum) / 11.
 --    Rozbudowa kadry nie podnosi poziomu klubów komputera, więc gracz może je prześcignąć.

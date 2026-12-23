@@ -1,6 +1,12 @@
 [
  {
   "d": "23.12.2026",
+  "t": "Liga dopasowana do graczy i kluby komputera z własną historią",
+  "x": "Kluby komputera nie równają się już wszystkie do jednego, najmocniejszego gracza w lidze. Cztery najmocniejsze nadal gonią lidera, kluby ze środka tabeli ustawiają się wokół typowego właściciela, a najsłabsze tuż pod najsłabszym. Liczy się tylko własny potencjał graczy: rozbudowa kadry zawsze daje przewagę nad komputerem. Po każdym sezonie kluby komputera rosną albo słabną zależnie od tego, jak im poszło: kto skończył wyżej, niż wskazywała siła, rozwija się lepiej, a raz na jakiś czas zdarza się sezon przełomowy albo kryzys. Widać to w profilu klubu.",
+  "k": "new"
+ },
+ {
+  "d": "23.12.2026",
   "t": "Twarze zawodników komputera i właściciel zawsze w składzie",
   "x": "Każdy zawodnik komputera ma teraz własną twarz: widać ją w kadrze klubu, w profilach klubów i na listach strzelców. Ten sam zawodnik wygląda zawsze tak samo. Właściciel klubu zawsze gra w pierwszej jedenastce na swojej pozycji, także wtedy, gdy koledzy z drużyny są od niego mocniejsi. W Treningu u góry jest krótka informacja, co daje talent. Naprawione: menu klubu na telefonie znów da się przewijać.",
   "k": "new"

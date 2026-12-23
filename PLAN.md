@@ -111,3 +111,13 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - w lidze bez właścicieli albo z jednym nic się nie zmienia.
 - Poprawka po pytaniu właściciela: środek i dół drabiny liczą się z **poziomu bazowego** klubu gracza (on sam plus koledzy na minimum 30%), a nie z faktycznej siły kadry. Dzięki temu trening drużyny, budynki i transfery nigdy nie podnoszą poziomu klubów komputera: komputer goni tylko własny potencjał graczy.
 - Wyliczenie dla ligi polskiej z 23 grudnia: kluby komputera 153, 167, 202, 236, 241, 283, 354, 382, 525, 550, 555, 594; właściciele 211, 223, 264, 472. FC Admin przechodzi z 12. na około 9. miejsce pod względem siły, lider zostaje 5. za czterema najmocniejszymi. Po wdrożeniu trzeba to potwierdzić symulacją punktów.
+
+
+## Drabina ligi i rozwój klubów komputera: wdrożone 23 grudnia 2026
+
+- **Drabina** (`league_levels`, `club_factor`): cztery najmocniejsze kluby komputera (mnożnik od 1,05) gonią lidera ligi; środek ustawia się wokół typowego właściciela (mediana poziomów bazowych); dół tuż pod najsłabszym. Poziom bazowy = (potencjał + 10 × max(220, 30% potencjału)) / 11, czyli rozbudowa kadry i transfery nie podnoszą klubów komputera.
+- Pomiar po wdrożeniu (liga polska, 192 mecze na klub): Meteor Klonowa 64 pkt w 30 meczach (było 61), FC Admin 32 (było 17), Huragan Dębowa 24, Tempo Lipiny 17. Liga francuska ma jednego właściciela, więc bez zmian.
+- **Rozwój między sezonami** (`club_dev`, `club_dev_roll` wołane z `league_tick` na koniec sezonu): 0,8% za każde miejsce powyżej lub poniżej oczekiwanego z siły (najwyżej 5%), los do 3%, rzadko sezon przełomowy albo kryzys 9–15% (próba na sucho: 6 zdarzeń na 91 klubów). W sezonie 1 działa dawna losowa zmiana ±7%.
+- W profilu klubu komputera: wiersz „Rozwój w tym sezonie” (rośnie / stoi / słabnie) i tabela historii (`devTrend`, `devHist`, pole `dv` w `league_info`).
+- **Wpadka przy wdrożeniu:** nowa tabela `club_dev` nie miała praw dla `service_role` i serwer gry zwracał błąd 500 przez około dwie minuty (8 nieudanych zapytań). Zasada na przyszłość: każda nowa tabela od razu dostaje `grant ... to service_role`, a po migracji sprawdzam ścieżkę jako `service_role`, nie jako administrator.
+- Do sprawdzenia po pierwszym prawdziwym końcu sezonu: czy `club_dev_roll` zapisał wiersze i czy zmiany wyglądają rozsądnie.
