@@ -2334,10 +2334,10 @@ function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
   const s=$('#av-set'),d=$('#av-del');if(s)s.textContent=ok?'Zmień avatar':'Dodaj avatar';if(d)d.hidden=!ok;
-  if(S&&(!MAIL||Date.now()-mailAt>300000))mailFetch();const mb=$('#mailb');if(mb){const u=(tab==='poczta'?0:mailUnread())+(tab==='poczta'&&mailBox==='in'?0:PM?+PM.unread||0:0);mb.hidden=!u;mb.textContent=u}
+  if(S&&(!MAIL||Date.now()-mailAt>300000))mailFetch();const mb=$('#mailb');if(mb){const u=(tab==='poczta'?0:mailUnread())+(tab==='poczta'&&mailBox==='in'?0:PM?+PM.unread||0:0);mb.hidden=!u;mb.textContent=u;if(mb.parentNode&&mb.parentNode.classList)mb.parentNode.classList.toggle('hasn',!!u)}
   nextPaint();
   const pf=$('#p-form'),pb=$('#p-formbar');if(pf){pf.textContent=form()+'%';if(pb&&pb.style)pb.style.width=form()+'%'}
-  ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||''}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length);set('kalendarz',loginState().last===today()?0:1);set('mecz',SP&&SP.own?spInv().in.length:0);
+  ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||'';if(e.parentNode&&e.parentNode.classList)e.parentNode.classList.toggle('hasn',!!n)}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length);set('kalendarz',loginState().last===today()?0:1);set('mecz',SP&&SP.own?spInv().in.length:0);
 }
 // ===== Samouczek: mały dymek, który przechodzi po kilku miejscach gry. Da się go pominąć w każdej chwili, a wrócić do niego można w Ustawieniach konta =====
 const TUT=[
