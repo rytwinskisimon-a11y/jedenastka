@@ -245,3 +245,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 - Gracz w tabelach kadry, składu i klasyfikacji ligi/pucharu ma avatar jak zawodnicy komputera: własne zdjęcie (u siebie), zdjęcie poznane z profilu albo inicjały w zielonej obwódce (`plFace`).
 - W kadrze klubu kolumna „Kto” (AI, właściciel, gracz, klasa transferu) jest zaraz po numerze. Zniknęła pusta przerwa po numerze (stare `min-width:200px` pierwszej kolumny), więc tabela mieści się na komputerze bez przesuwania.
+
+### Zmiana nazwy klubu nie docierała na serwer (23 grudnia)
+
+- Błąd: akcja `ren` zmieniała nazwę tylko w zapisie gracza. Tabela klubów miała starą nazwę, więc liga pokazywała starą, ranking graczy nową, a kliknięcie nowej kończyło się komunikatem „nie ma takiego klubu”.
+- Poprawka w bazie: wyzwalacz `players_club_name` przenosi nową nazwę do tabeli klubów od razu po zapisie (gdy nazwa jest wolna), a `top_players` zawsze bierze nazwę klubu z tabeli klubów. Zaległa zmiana jednego klubu została nadrobiona.
+- **Do zrobienia przy najbliższym wydaniu funkcji Edge:** przed akcją `ren` sprawdzać, czy nazwa nie jest zajęta w innej lidze (tak jak przy `found`). Dziś gra blokuje tylko nazwy z własnej ligi; przy nazwie zajętej gdzie indziej serwer zostawi starą nazwę klubu.
