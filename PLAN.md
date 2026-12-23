@@ -201,3 +201,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `club_stadium` dla klubu bez właściciela: poziom = 1 + round((siła bazowa − 0,5)/0,25) + (sezon − 1) × (0,25 + 0,35 × siła bazowa w granicach 0,5–1,5) + suma dodatnich zmian z `club_dev` podzielona przez 10; zaokrąglenie w dół, najwyżej 12, nigdy nie spada. Pole `up` to przyrost poziomów na sezon.
 - Budynki (`bl`): siedem budynków, poziom = poziom stadionu × stały dla klubu i budynku ułamek 0,30–0,95, nie więcej niż stadion i nie więcej niż 10. To obraz rozwoju; siła klubu w meczu dalej wynika z drabiny ligi i `club_dev`.
 - Liga polska: sezon 1 poziomy 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1; sezon 4: 6, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2; sezon 10: 10, 9, 8, 8, 8, 8, 6, 6, 6, 6, 5 (bez premii za wyniki).
+
+### SEO: rozbudowane poradniki (23 grudnia)
+
+- `/poradnik/` jest teraz stroną zbiorczą (kafle poradników plus „pierwsze kroki”), a pod nią osiem osobnych poradników po 800–970 słów, z tabelami liczb z gry, zrzutami i sekcją pytań (oznaczenie `FAQPage`): `trening-pilkarza`, `pozycje-i-umiejetnosci`, `jak-prowadzic-klub`, `sklad-i-taktyka`, `rynek-transferowy`, `mecz-na-zywo`, `liga-i-puchary`, `miasto-i-pieniadze`.
+- Teksty są w `poradniki.py` obok `strony.py` (poza repozytorium). Liczby w poradnikach pochodzą z kodu gry: **po zmianie zasad (ceny transferów, wagi pozycji, taktyka, nagrody, budynki) trzeba poprawić odpowiedni poradnik i zbudować strony od nowa.**
+- W grze zakładka „Poradnik” na stronie głównej ma odnośniki do wszystkich ośmiu. Mapa strony ma 15 adresów.
+- Przy okazji poprawiony opis w meczu na żywo: decyzja działa po około trzech minutach meczu, nie „od następnej minuty”.
