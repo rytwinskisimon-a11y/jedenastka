@@ -181,3 +181,11 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Wszystkie 13 zrzutów galerii zrobione od nowa z aktualnej gry skryptem `gal4.py` (atrapa, profil `/demo2`): zawodnik z początku gry, 1 880 um, energia 100/101 (Kondycja 20), 21 400 €, budżet klubu 148 000 €. Wcześniejsze zrzuty pokazywały konto z 13 765 um i energią 141, co właściciel gry uznał za niezgodne z tym, co widzi gracz.
 - Maksymalna energia to 100 + 1 za każde 15 punktów Kondycji (plus premia z samolotu), najwyżej 600.
 - Galeria: krzyżyk i strzałki mają ten sam rozmiar (48 px, na telefonie 42 px), krzyżyk stoi w jednej linii z prawą strzałką, ikony są rysowane i wyśrodkowane (wcześniej krzyżyk był znakiem tekstowym „×”).
+
+### SEO: stan z 23 grudnia
+
+- Google Search Console: usługa `https://www.mojajedenastka.pl/` (prefiks adresu) założona na koncie Google właściciela gry i zweryfikowana plikiem `googlee6f475520ff6086b.html` w repozytorium: **tego pliku nie wolno usuwać**. Mapa `sitemap.xml` przesłana.
+- Na stronie głównej: tytuł i opis pod frazy „gra piłkarska online” i „menedżer”, adres kanoniczny, znaczniki podglądu linku (obrazek `img/og.jpg` 1200×630), oznaczenie gry (JSON-LD `VideoGame`), `robots.txt`, sekcja „Dowiedz się więcej” z odnośnikami do podstron.
+- Statyczne podstrony bez skryptów (własny arkusz `strony.css`): `/o-grze/`, `/poradnik/`, `/aktualnosci/`, `/menedzer-pilkarski-online/`, `/gra-pilkarska-przegladarkowa/`, `/gra-o-karierze-pilkarza/`. Buduje je skrypt `strony.py` (poza repozytorium) razem z mapą strony. **Po każdej zmianie `news.json` albo zasad opisanych na podstronach trzeba je zbudować od nowa**, inaczej Aktualności na podstronie zostaną w tyle.
+- Frazy z Senuto (Polska, miesięcznie): gry przeglądarkowe 5 400, gry piłkarskie 2 900, gra piłkarska 2 400, manager piłkarski 320, gra piłkarska online 210, menedżer piłkarski online 210, manager piłkarski online 140. Starsze menedżery żyją głównie z własnej nazwy; na ogólnych polskich frazach czołówkę trzyma Hattrick.
+- Następny krok poza kodem: odnośniki z innych stron (katalogi i rankingi gier przeglądarkowych, fora, grupa na Facebooku).
