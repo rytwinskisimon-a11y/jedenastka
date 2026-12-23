@@ -1052,6 +1052,8 @@ function devHist(v){
 // ===== Rynek transferowy: wspólna dla ligi lista zawodników, zakup na stałe za własne euro =====
 let MK=null,mkAt=0,mkTry=0,mkAsk='';
 function mkNeed(){if((!MK||Date.now()-mkAt>120000)&&Date.now()-mkTry>15000){mkTry=Date.now();setTimeout(()=>srv('api','mkinfo',{lg:lgSel}),0)}}
+function botUm(pos,str,k){const v=skVals(null,{bot:1,pos,pot:str,k:k||{}});return ATTR.reduce((t,a)=>t+v[a[0]],0)}
+function botSkLine(pos,str,k){const v=skVals(null,{bot:1,pos,pot:str,k:k||{}});return ATTR.filter(a=>v[a[0]]>0).sort((a,b)=>v[b[0]]-v[a[0]]).slice(0,4).map(a=>a[2]+' '+fmt(v[a[0]])).join(' · ')}
 function mkEur(w){return Math.round((+w||0)*wage()/100)*100}
 function mkCard(o,mine){
   const lg=MK.lg,nm=sgName(lg,o.seed),cl=+o.cls||0,full=(MK.mine||[]).length>=MK.slots,star=cl>=4&&(MK.mine||[]).some(x=>x.cls>=4),weak=!mine&&MK.s<o.req,cost=mine?0:mkEur(o.w),poor=!mine&&S.eur<cost,id=(mine?'s':'b')+o.id,ask=mkAsk===id;
@@ -1064,7 +1066,7 @@ function mkCard(o,mine){
   else if(poor)btn=`<span class="tag">brakuje ${fmt(cost-S.eur)} €</span>`;
   else btn=ask?`<button class="btn" type="button" data-act="mkbuy" data-id="${o.id}">Potwierdź: ${fmt(cost)} €</button><button class="btn ghost" type="button" data-act="mkask" data-id="">Anuluj</button>`:`<button class="btn" type="button" data-act="mkask" data-id="${id}">Kup za ${fmt(cost)} €</button>`;
   return `<div class="mkc c${cl}${o.sold&&!mine?' sold':''}"><div class="mkf">${sgFace(o.seed,S.club?S.club.name:'',1)}</div><div class="mkb"><b>${esc(nm)}</b><span class="note">${POS[o.pos]?POS[o.pos].n:''}</span><span class="tag mkt">${MKC[cl]}</span></div>
-  <div class="mks"><div><span>Siła</span><b class="num">${fmt(o.str)}</b></div>${mine?'':`<div class="${weak?'bad':''}"><span>Wymagana siła klubu</span><b class="num">${o.req>0?fmt(o.req):'brak'}</b></div><div class="${poor&&!o.sold?'bad':''}"><span>Cena</span><b class="num">${fmt(cost)} €</b></div>`}</div><div class="mka">${btn}</div></div>`;
+  <div class="mks${mine?' two':''}"><div><span>Siła</span><b class="num">${fmt(o.str)}</b></div><div><span>UM</span><b class="num">${fmt(botUm(o.pos,o.str,o.k))}</b></div>${mine?'':`<div class="${weak?'bad':''}"><span>Wymagana siła klubu</span><b class="num">${o.req>0?fmt(o.req):'brak'}</b></div><div class="${poor&&!o.sold?'bad':''}"><span>Cena</span><b class="num">${fmt(cost)} €</b></div>`}</div><p class="mksk">${botSkLine(o.pos,o.str,o.k)}</p><div class="mka">${btn}</div></div>`;
 }
 function vRynek(back){
   if(!S.club)return `<div class="cols">${back}<section class="panel span"><h2>Rynek transferowy</h2><div class="in"><p class="lead">Rynek jest dla właścicieli klubów. Gdy przejmiesz klub w lidze, kupisz tu zawodników do swojej drużyny.</p><a class="btn" href="#liga">Przejdź do ligi</a></div></section></div>`;
@@ -1073,12 +1075,12 @@ function vRynek(back){
   if(!MK.club)return `<div class="cols">${back}<section class="panel span"><h2>Rynek transferowy</h2><div class="in"><p class="lead">Twój klub nie gra jeszcze w lidze. Rynek otworzy się, gdy klub zajmie w niej miejsce.</p></div></section></div>`;
   const mine=MK.mine||[],list=MK.list||[],nextSt=MK.slots>=4?0:MK.st<3?3:MK.st<6?6:10,fact=(a,b,c)=>`<div><span>${a}</span><b class="num">${b}</b>${c?`<small>${c}</small>`:''}</div>`;
   return `<div class="cols">${back}<section class="panel span"><h2>Rynek transferowy <span>${LGN[MK.lg]||''}</span></h2><div class="in">
-  <p class="lead">Kup zawodnika, a zajmie w Twojej drużynie miejsce najsłabszego kolegi ze swojej pozycji. Lista jest wspólna dla całej ligi i zmienia się raz dziennie: kto pierwszy, ten kupuje.</p>
+  <p class="lead">Kup zawodnika, a zajmie w Twojej drużynie miejsce najsłabszego kolegi ze swojej pozycji. Lista jest wspólna dla całej ligi i zmienia się codziennie o północy: kto pierwszy, ten kupuje.</p>
   <div class="trfacts mkfacts">${fact('Siła Twojej drużyny',fmt(MK.s),'od niej zależy, kto do Ciebie przyjdzie')}${fact('Miejsca na transfery',mine.length+' z '+MK.slots,nextSt?'kolejne miejsce: stadion na poziomie '+nextSt:'masz wszystkie cztery')}${fact('Poziom ligi',fmt(MK.ref),'siła zawodnika to jego klasa razy ten poziom')}${fact('Twoje euro',fmt(S.eur)+' €','transfer płacisz z własnych pieniędzy')}</div>
   ${mine.length?`<h3 class="sec">Twoi zawodnicy z rynku <span class="num">${mine.length}</span></h3><div class="mkg">${mine.map(o=>mkCard(o,1)).join('')}</div>`:''}
-  <h3 class="sec">Lista na dziś <span class="num">${list.filter(o=>!o.sold).length} do kupienia</span></h3>
+  <h3 class="sec">Lista na dziś <span class="num">${list.filter(o=>!o.sold).length} do kupienia · nowa lista o północy</span></h3>
   ${list.length?`<div class="mkg">${list.map(o=>mkCard(o,0)).join('')}</div>`:'<p class="empty">Dziś lista jest pusta. Wróć jutro.</p>'}
-  <div class="mknote"><p class="note">Zawodnik zostaje w klubie na stałe. Jego siła to klasa razy poziom ligi, więc rośnie razem z ligą i nie starzeje się. Ma własną formę, jak każdy zawodnik komputera. Zawodnik nie przyjdzie do klubu dużo słabszego od siebie: siła Twojej drużyny musi mieć co najmniej 70% jego siły. Wyjątkiem jest Rezerwowy, który przyjdzie do każdego klubu. W klubie mieści się od jednego do czterech zawodników z rynku (kolejne miejsca dają poziomy stadionu 3, 6 i 10), a Gwiazda ligi albo Legenda może być tylko jedna. Gwiazdy i Legendy pojawiają się na liście rzadko. Ceny liczą się w stawkach, czyli rosną razem z Twoją płacą. Przy sprzedaży wraca połowa ceny, wypłacana w nagrodach.</p></div></div></section></div>`;
+  <div class="mknote"><p class="note">Zawodnik zostaje w klubie na stałe. Jego siła to klasa razy poziom ligi, więc rośnie razem z ligą i nie starzeje się. UM to suma jego umiejętności meczowych, liczona tak samo jak u zawodników komputera w kadrze. Ma własną formę, jak każdy zawodnik komputera. Zawodnik nie przyjdzie do klubu dużo słabszego od siebie: siła Twojej drużyny musi mieć co najmniej 70% jego siły. Wyjątkiem jest Rezerwowy, który przyjdzie do każdego klubu. W klubie mieści się od jednego do czterech zawodników z rynku (kolejne miejsca dają poziomy stadionu 3, 6 i 10), a Gwiazda ligi albo Legenda może być tylko jedna. Gwiazdy i Legendy pojawiają się na liście rzadko. Ceny liczą się w stawkach, czyli rosną razem z Twoją płacą. Przy sprzedaży wraca połowa ceny, wypłacana w nagrodach.</p></div></div></section></div>`;
 }
 // Profil zawodnika komputera: inny niż profil gracza, bo to nie jest konto, tylko zawodnik prowadzony przez grę
 let lgAi=null;
@@ -1091,7 +1093,7 @@ function aiProfile(c,q,LN){
   return `<div class="cols">${back}<section class="panel span aipf"><h2>${esc(p.n)} <span>${p.sg?'zawodnik z rynku transferowego':'zawodnik komputera'}</span></h2><div class="in">
   <div class="aih"><div class="aif">${p.sg?sgFace(p.sg,c.n,1):botFace(LG.lg,c.id,q,c.n,1)}</div><div class="aib"><b>${esc(p.n)}</b><span class="note">${POS[p.pos]?POS[p.pos].n:''} · ${lgLink(c)} · ${LN||''}</span>
   <div class="aitags"><span class="tag ai">AI</span>${p.sg?`<span class="tag on">${MKC[p.cl]||'transfer'}</span>`:''}<span class="tag">${inXi?'pierwsza jedenastka':'ławka rezerwowych'}</span></div></div></div>
-  <div class="trfacts aifacts">${tile('Siła w meczu',p.pot>0?fmt(Math.round(p.pot)):'–')}${tile('Forma',p.f!=null?p.f+'%':'–')}${tile('Gole w sezonie',goals)}${tile('Klub',esc(c.n))}</div>
+  <div class="trfacts aifacts">${tile('Siła w meczu',p.pot>0?fmt(Math.round(p.pot)):'–')}${tile('Forma',p.f!=null?p.f+'%':'–')}${tile('Gole w sezonie',goals)}${tile('UM',fmt(botUm(p.pos,p.pot,p.k)))}</div>
   ${ATTR.some(a=>(+K[a[0]]||0)>0)?'<h3 class="sec">Umiejętności meczowe</h3>':''}<div class="aisk">${ATTR.filter(a=>(+K[a[0]]||0)>0).map(a=>`<div class="${key.has(a[0])?'key':''}"><span>${a[2]}</span><i><u style="width:${Math.round((+K[a[0]]||0)/mx*100)}%"></u></i><b class="num">${fmt(Math.round(+K[a[0]]||0))}</b></div>`).join('')}</div>
   <p class="note">Tym zawodnikiem steruje gra, nie człowiek, dlatego nie ma poczty, kariery ani sprzętu. ${p.sg?'Kupił go właściciel klubu na rynku transferowym. Jego siła to klasa razy poziom ligi.':c.o?'Jego siła zależy od potencjału właściciela klubu i od rozbudowy klubu.':'Jego siła zależy od poziomu ligi i od tego, jak rozwija się jego klub.'} Forma zmienia się z dnia na dzień i przesuwa siłę w meczu. Zielone paski to umiejętności kluczowe na jego pozycji.</p></div></section></div>`;
 }

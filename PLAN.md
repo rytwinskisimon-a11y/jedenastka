@@ -133,3 +133,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Profil zawodnika komputera (`aiProfile`, akcja `aipf`): otwiera się z nazwiska w kadrze klubu, własnym składzie i statystykach. Inny wygląd niż profil gracza (niebieski akcent, znaczek AI, paski umiejętności, bez poczty, kariery i sprzętu).
 - Znane uproszczenie: statystyki strzelców liczą się po miejscu w jedenastce, więc nazwisko kupionego zawodnika pokazuje się w nich według dzisiejszego ustawienia.
 - Etap 2 (później): wykup zawodnika z klubu komputera za dwukrotność ceny klasy; `mkinfo` do `API_READ` przy najbliższym wydaniu serwera; usunąć z rdzenia nieużywane karty taktyczne.
+- Dopisane po uwadze gracza: karta zawodnika na rynku pokazuje też UM (suma umiejętności meczowych z `role_attrs`, pole `k` w `market_state`) i cztery najmocniejsze umiejętności; w nagłówku listy informacja, że nowa lista jest o północy czasu polskiego. Profil zawodnika komputera ma kafel UM.
