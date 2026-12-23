@@ -874,6 +874,7 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .vmenu button:hover{color:var(--ink);background:rgba(233,239,228,.06)}
 .vmenu button[aria-pressed="true"]{color:#fff;background:rgba(147,217,125,.12);border-left-color:var(--accent)}
 .vmenu button[aria-pressed="true"] small{color:var(--accent)}
+.vmenu button small.rdy,.vmenu button[aria-pressed="true"] small.rdy{color:var(--gold);font-weight:700}
 .advice{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:rgba(147,217,125,.09);border-left:3px solid var(--accent)}
 .advice b{font:800 26px/1.05 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff}
 .sec{display:flex;align-items:baseline;gap:6px;margin:16px -12px 10px;padding:7px 12px 6px;font:700 15.5px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:rgba(233,239,228,.055);border-top:2px solid var(--accent-d)}
@@ -891,7 +892,7 @@ tr.zdn td{background:rgba(238,110,98,.11)}
 .trt .btn{min-width:112px;padding:6px 12px}
 .rewg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:3px 12px}
 .rewg .kv{padding:6px 9px;border:0;background:rgba(233,239,228,.055)}
-@media(max-width:1240px){.trn{grid-template-columns:minmax(0,1fr)}.vmenu{flex-direction:row;overflow-x:auto;padding:0}.vmenu button{flex:none;border-left:0;border-bottom:3px solid transparent}.vmenu button small{display:none}.vmenu button[aria-pressed="true"]{border-bottom-color:var(--accent)}}
+@media(max-width:1240px){.trn{grid-template-columns:minmax(0,1fr)}.vmenu{flex-direction:row;overflow-x:auto;padding:0}.vmenu button{flex:none;border-left:0;border-bottom:3px solid transparent}.vmenu button small{display:none}.vmenu button small.rdy{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:0;background:var(--gold)}.vmenu button small.rdy::after{content:attr(data-n);font:700 12px/1 var(--body);color:#16210f}.vmenu button[aria-pressed="true"]{border-bottom-color:var(--accent)}}
 .lead{margin:0 0 4px;color:var(--ink)}
 .trback{align-self:flex-start;padding:0;font-size:13.5px}
 .trf{display:grid;gap:6px}
@@ -1289,6 +1290,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=57"></script>
-<script src="ui.js?v=181"></script>
+<script src="ui.js?v=182"></script>
 </body>
 </html>
