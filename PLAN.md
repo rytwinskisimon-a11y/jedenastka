@@ -231,3 +231,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Zakładki Ranking graczy, Ranking klubów, Top tygodnia: ciemny pasek w kolorze paneli, wybrana zakładka ma ciemne tło i zieloną linię (bez zielonego wypełnienia).
 - W nagrodach jest wyjaśnienie stawki i przeliczenie na euro dla oglądającego.
 - Stopka w grze: nazwa i rok, odnośniki (Regulamin, Poradnik, Aktualności), zegar serwera co sekundę, liczba graczy online i wersja. Przed logowaniem zostaje „za darmo, bez mikropłatności” i odnośniki stron publicznych. Discord dojdzie później.
+- Z bocznego menu zniknęła osobna pozycja „Ranking klubów”; ranking klubów jest zakładką w Toplistach, a stary adres `#ranking` i przycisk w zakładce Klub prowadzą właśnie tam.
