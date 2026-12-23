@@ -252,3 +252,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Poprawka w bazie: wyzwalacz `players_club_name` przenosi nową nazwę do tabeli klubów od razu po zapisie (gdy nazwa jest wolna), a `top_players` zawsze bierze nazwę klubu z tabeli klubów. Zaległa zmiana jednego klubu została nadrobiona.
 - Funkcja Edge `game` w wersji 53: przed akcją `ren` pyta bazę (`club_name_taken(nazwa, konto)`), czy nazwy nie ma inny klub, także w innej lidze i także jako nazwy pierwotnej; własny klub jest pomijany. Odmowa: „Ta nazwa klubu jest już zajęta. Wybierz inną.”, bez pobierania opłaty. Po zmianie nazwy odpowiedź niesie świeżą ligę. `core.js` bez zmian (CORE_V 49, ten sam przypięty zapis).
 - Profil gracza: sponsor zawodnika jest pod avatarem jako baner z logo, tak samo jak na własnej karcie w Statystykach. Gdy logo nie da się dopasować albo sponsora nie ma, zostaje wiersz tekstowy „Sponsor”.
+
+### Profil zawodnika w nowym układzie (23 grudnia)
+
+- U góry pasek z nazwą gracza, przyciskiem powrotu i „Wyślij wiadomość”, pod nim ciemne zakładki: Profil, Statystyki, Kariera, Poza boiskiem. Boczne menu profilu zniknęło.
+- Zakładka Profil to trzy panele: Zawodnik (avatar, pozycja, sponsor, narodowość, klub, miejsce w rankingu, wiek, wartość), Umiejętności (suma um, potencjał, talent, lista z wyróżnioną główną umiejętnością pozycji), Szatnia (postać w sprzęcie i przedmioty).
+- Komputer: trzy panele obok siebie; Zawodnik i Umiejętności mają zawsze równą wysokość (bez rozciągania wierszy), Szatnia ma własną. Tablet: dwa w rzędzie i szatnia pod nimi na całą szerokość. Telefon: jeden pod drugim.
+- Znaczka „online” przy graczu celowo nie ma: właściciel nie zdecydował, czy gracze mają widzieć nawzajem, kto jest w grze.

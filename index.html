@@ -1326,9 +1326,14 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 /* Avatar gracza w tabelach: zdjęcie albo inicjały, zielona obwódka odróżnia go od zawodników komputera */
 .bface.hum{display:inline-grid;place-items:center;object-fit:cover;font:700 11px/1 var(--body);letter-spacing:.02em;color:#fff;background:#16301e;border-color:var(--accent)}.lgkd td:first-child,.lgkd th:first-child{width:1%;min-width:0;white-space:nowrap;padding-right:14px}.lgkd td:nth-child(2),.lgkd th:nth-child(2){width:1%;white-space:nowrap;color:var(--muted);padding-right:14px}.lgkd td:nth-child(3),.lgkd th:nth-child(3){width:1%;white-space:nowrap;padding-right:14px}.lgkd th:nth-child(4){width:34%}.lgkd td:nth-child(3){color:var(--muted)}.lgkd tr.rec td:nth-child(3){color:var(--ink)}.lgkd td:nth-child(4){color:inherit;font-size:inherit;max-width:none}
 .pspn{font-weight:600;color:var(--muted)}
+/* Profil zawodnika: pasek z nazwą, zakładki u góry i trzy panele */
+.toptabs.t4{grid-template-columns:repeat(4,minmax(0,1fr))}.pfbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 10px}.pfbn{display:grid;gap:1px;min-width:0;margin-right:auto}.pfbn b{font:800 22px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff}.pfbn span{font-size:13.5px;color:var(--muted)}.pfbar .note{margin:0}
+.pf3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.1fr);gap:12px;align-items:start}.pf2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}.pf3 .panel{margin:0}.pf2>.panel{display:flex;flex-direction:column}.pf2>.panel>.in{flex:1;display:flex;flex-direction:column}.pf2 .pfs{flex:1;grid-auto-rows:1fr}.pf2 .pfl{flex:1;display:grid;grid-auto-rows:1fr}.pf3 .pfa{margin:2px 0 14px}.pf3 .pfa .crestimg{width:132px;height:132px;font-size:42px}.pf3 .pfs{grid-template-columns:1fr;gap:0;margin-top:12px}.pf3 .pft{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0;gap:8px}.pf3 .pft div{padding:10px 6px;font-size:13px;color:var(--muted)}.pf3 .pft b{display:block;margin-top:2px;font-size:19px}.pfr.key{background:rgba(147,217,125,.1);box-shadow:inset 3px 0 0 var(--accent)}.pfr.key span{color:var(--ink)}.pfr i{margin-left:6px;font-style:normal;font-size:11.5px;color:var(--accent)}
+@media(min-width:1241px){.pf3 .lock{grid-template-columns:minmax(0,1fr)}.pf3 .lock-scene{border-right:0;border-bottom:1px solid var(--line)}.pf3 .lock-bonus{display:none}}
+@media(max-width:1240px){.pf3{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.pf2{grid-template-columns:minmax(0,1fr)}.pfbar .btn{flex:1}.pfbn{flex-basis:100%;order:-1}.toptabs.t4 button{font-size:13px;padding:6px 3px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=58"></script>
-<script src="ui.js?v=209"></script>
+<script src="ui.js?v=211"></script>
 </body>
 </html>
