@@ -2856,12 +2856,12 @@ async function authSubmit(){
   const fail=e=>{authMsg=authErr(e);renderAuth()},cap=CAP_KEY&&authTab!=='newpass'?{captchaToken:capTok}:{};
   try{
     if(CAP_KEY&&authTab!=='newpass'&&!capTok){authMsg='Poczekaj na weryfikację pod formularzem albo zaznacz ją, a potem spróbuj ponownie.';return renderAuth()}
-    if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw,options:cap});if(error)return fail(error);authMsg='';await enter()}
+    if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw,options:cap});if(error)return fail(error);authMsg='';loginFresh=true;await enter()}
     else if(authTab==='up'){const okb=$('#f-ok'),agb=$('#f-age');if((okb&&!okb.checked)||(agb&&!agb.checked)){authMsg='Zaznacz obie zgody pod hasłem, żeby założyć konto.';return renderAuth()}{const fix=mailTypo(mail);if(fix){authMsg='Sprawdź adres e-mail: wygląda na literówkę. Czy chodziło o '+fix+'? Na błędny adres wiadomość z potwierdzeniem nie dojdzie.';return renderAuth()}}const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME,data:{reg_v:REG_V,reg_at:new Date().toISOString(),age_ok:true},...cap}});if(error)return fail(error);
-      if(data&&data.session){authMsg='';await enter()}else{authTab='in';authMsg='Wysłaliśmy wiadomość na adres '+mail+'. Kliknij w niej link, żeby potwierdzić konto, a potem zaloguj się tutaj. Nie widzisz jej po minucie? Zajrzyj do folderu Spam, a w Gmailu także do zakładki Oferty.';renderAuth()}}
+      if(data&&data.session){authMsg='';loginFresh=true;await enter()}else{authTab='in';authMsg='Wysłaliśmy wiadomość na adres '+mail+'. Kliknij w niej link, żeby potwierdzić konto, a potem zaloguj się tutaj. Nie widzisz jej po minucie? Zajrzyj do folderu Spam, a w Gmailu także do zakładki Oferty.';renderAuth()}}
     else if(authTab==='reset'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME,...cap});if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
     else if(authTab==='again'){const {error}=await sb.auth.resend({type:'signup',email:mail,options:{emailRedirectTo:HOME,...cap}});if(error)return fail(error);authTab='in';authMsg='Jeśli to konto czeka na potwierdzenie, wysłaliśmy link jeszcze raz na adres '+mail+'. Zajrzyj też do folderu Spam i do zakładki Oferty w Gmailu.';renderAuth()}
-    else{const {error}=await sb.auth.updateUser({password:pw});if(error)return fail(error);recovering=false;authTab='in';authMsg='';await enter();showToast('Hasło zmienione')}
+    else{const {error}=await sb.auth.updateUser({password:pw});if(error)return fail(error);recovering=false;authTab='in';authMsg='';loginFresh=true;await enter();showToast('Hasło zmienione')}
   }catch(e){fail(e)}finally{authBusy=false;capReset();const b1=$('#authform button[type=submit]');if(b1&&b1.classList.contains('loading')){b1.disabled=false;b1.classList.remove('loading');b1.textContent=b1.dataset.t||b1.textContent}}
 }
 function authClick(k){
@@ -2929,8 +2929,11 @@ function snapLoad(uid){
     ensureTrain();ensureClub();route();return !!S}
   catch(e){S=null;LG=null;MYN=null;CRK=null;lgAt=0;try{localStorage.removeItem(SNAP_KEY)}catch(_){}return false}
 }
+// Po zalogowaniu z formularza gra zawsze otwiera się na zakładce Postać. Samo odświeżenie strony zostawia gracza tam, gdzie był.
+let loginFresh=false;
 async function enter(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return showAuth();
+  if(loginFresh){loginFresh=false;statTab='s';try{history.replaceState(null,'',HOME+'#statystyki')}catch(e){}tab='statystyki'}
   userMail=(session.user&&session.user.email)||'';try{localStorage.setItem('jd-was','1')}catch(e){}S=null;shell(false);
   snapUid=(session.user&&session.user.id)||'';
   // najpierw to, co było na ekranie ostatnio; jedno zapytanie przynosi potem świeży stan gracza razem z jego ligą
