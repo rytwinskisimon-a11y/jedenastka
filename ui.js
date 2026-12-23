@@ -2492,6 +2492,7 @@ const TUT=[
   {t:'Twoje liczby',a:'#status',b:()=>'Um to suma umiejętności, a potencjał to Twoja siła w meczu. Energia odnawia się sama. Wydajesz ją na trening i pracę.'},
   {t:'Trening',go:'trening',a:'#view [data-act=train]',b:()=>'Kliknij „Trenuj” przy umiejętności. Trening kosztuje energię i euro, tym więcej, im wyższa umiejętność. W kolejce czeka do '+Q_MAX+' treningów, także wtedy, gdy nie grasz, a dziennie wytrenujesz do '+DAY_CAP+' energii. Zacznij od umiejętności z oznaczeniem „polecane”.'},
   {t:'Miasto',go:'miasto',a:'#view [data-act=city]',b:()=>'Praca zamienia energię na euro. W mieście są też dom, sklep, fabryka, karty legend, pojedynki i codzienne rzuty karne.'},
+  {t:'Karty legend',go:'miasto',city:'karty',kt:'l',a:'#view [data-act=draw]',b:()=>'Na start masz '+pl(S.draws||0,LOS)+'. Kliknij „Losuj”, a karta od razu pokaże się na ekranie. Karty zbierasz w zestawy i wymieniasz na nagrody, płacisz nimi za sprzęt w Sklepie, a raz dziennie jedną zużyjesz na Trening z legendą. Kolejne losowania dostajesz za trening i zadania.'},
   {t:'Zadania',go:'osiagniecia',a:'#view .panel>h2',b:()=>'Zadania podpowiadają kolejne cele i dają nagrody. Zajrzyj tu, gdy nie wiesz, co robić dalej.'},
   {t:'Liga',go:'liga',a:'#view .lgleg',b:()=>'Sześć lig krajowych po 16 klubów. Sezon to 30 kolejek, po dwie dziennie. Miejsca 1–4 dają awans do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego. Jest też puchar kraju.'},
   {t:'Twój klub',go:'liga',a:'#view [data-act=lgtab][data-id=k]',b:()=>'Od 100 um przejmiesz klub bez właściciela: za darmo, tutaj, w zakładce Kluby. Grasz w nim Ty i dziesięciu zawodników komputera, których rozwijasz, a na rynku transferowym dokupisz lepszych. Kluby czołówki zostają dla komputera.'},
@@ -2507,7 +2508,7 @@ const TUTK=[
   {t:'Budynki i obóz',go:'klub',ct:'bd',a:'#view .panel>h2',b:()=>'Ośrodek treningowy i Akademia młodzieży wzmacniają zawodników komputera na stałe. Raz na sezon możesz też wysłać drużynę na obóz szkoleniowy.'},
   {t:'Rynek transferowy',go:'klub',ct:'rt',a:'#view .panel>h2',b:()=>'Tu kupujesz gotowych zawodników. Nowy zastępuje najsłabszego kolegę ze swojej pozycji, a przy ofercie widać, o ile jest mocniejszy. Lista ligi zmienia się codziennie o północy i jest wspólna dla wszystkich, a skaut proponuje kogoś tylko dla Ciebie. Płaci budżet klubu: zasilisz go w zakładce Finanse i sponsor. Na start masz jedno miejsce, kolejne daje stadion.'},
   {t:'Liga nie czeka',go:'klub',ct:'rz',a:'#view .panel>h2',b:()=>'Cztery najmocniejsze kluby komputera gonią najlepszego gracza w lidze, a po każdym sezonie kluby komputera rosną albo słabną, więc sama gra nie wystarczy. Wygrywaj mecze, trenuj kadrę, rozbudowuj klub i wzmacniaj skład transferami. Osiem najlepszych klubów ligi awansuje do pucharów: miejsca 1–4 do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego.'}];
-let tutI=-1,tutNew=false,tutChk=false,tutScroll=false,tutL=TUT,tutKey='jd-tut';
+let tutI=-1,tutNew=false,tutChk=false,tutScroll=false,tutL=TUT,tutKey='jd-tut',tutCity=null;
 function tutSave(v){try{localStorage.setItem(tutKey,v)}catch(e){}}
 function tutClub(){if(!S||!S.club||!S.lg)return;tutHide();tutL=TUTK;tutKey='jd-tutk';tutGo(0)}
 function tutHide(){tutI=-1;['#tut','#tutring'].forEach(q=>{const e=$(q);if(e)e.remove()})}
@@ -2519,7 +2520,8 @@ function tutGo(i){
     el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;if(k==='skip')tutEnd();else if(k==='prev')tutGo(tutI-1);else if(tutI===tutL.length-1){const k=tutL===TUTK;tutEnd();if(!k&&tab!=='trening')location.hash='trening'}else tutGo(tutI+1)})}
   if(!ring){ring=document.createElement('div');ring.id='tutring';ring.className='tutring';ring.hidden=true;document.body.appendChild(ring)}
   el.innerHTML=`<i class="tutarr"></i><div class="tuth"><b>${st.t}</b><span>${tutI+1}/${tutL.length}</span></div><div class="tutbar"><i style="width:${Math.round((tutI+1)/tutL.length*100)}%"></i></div><p>${esc(st.b(S.name.split(/\s+/)[0]))}</p><div class="tutf">${last?'':'<button type="button" class="lnk" data-t="skip">Pomiń samouczek</button>'}<span></span>${tutI>0?'<button type="button" class="btn ghost" data-t="prev">Wstecz</button>':''}<button type="button" class="btn" data-t="next">${last?(club?'Rozumiem':'Zaczynam trening'):tutI?'Dalej':'Zaczynamy'}</button></div>`;
-  tutScroll=true;navClose();const ctc=(st.ct&&clubTab!==st.ct)||(st.sk&&skTab!==st.sk);if(st.ct)clubTab=st.ct;if(st.sk)skTab=st.sk;if(st.go&&tab!==st.go)location.hash=st.go;else if(ctc)render();else tutPlace();
+  tutScroll=true;navClose();const ctc=(st.ct&&clubTab!==st.ct)||(st.sk&&skTab!==st.sk);if(st.ct)clubTab=st.ct;if(st.sk)skTab=st.sk;tutCity=st.city?st:null;
+  if(st.go&&tab!==st.go)location.hash=st.go;else if(st.city||(st.go==='miasto'&&cityTab)){tutCityGo(st);render()}else if(ctc)render();else tutPlace();
 }
 // Ustawia dymek przy wskazanym elemencie: pod nim, a gdy brak miejsca, nad nim. Bez elementu dymek staje na środku
 function tutPlace(){
@@ -2533,7 +2535,9 @@ function tutPlace(){
   const ar=el.querySelector('.tutarr');if(ar)ar.style.left=Math.min(Math.max(16,r.left+Math.min(r.width,bw)/2-left-7),bw-30)+'px';
 }
 // Po każdym odświeżeniu widoku: start dla nowego piłkarza, wznowienie przerwanego samouczka i ponowne ustawienie dymka
+function tutCityGo(st){tutCity=null;cityTab=st.city||null;if(st.kt)karTab=st.kt}
 function tutAfter(){
+  if(tutI>=0&&tutCity&&tutL[tutI]===tutCity&&tab===tutCity.go&&cityTab!==tutCity.city){tutCityGo(tutCity);return render()}
   if(tutNew){tutNew=false;tutChk=true;return tutGo(0)}
   if(!tutChk){tutChk=true;let v=null;try{v=localStorage.getItem('jd-tut')}catch(e){}if(v!==null&&/^\d$/.test(v)&&+v>0)return tutGo(+v)}
   if(tutI<0&&tab==='klub'&&S&&S.club&&S.lg){let k=null;try{k=localStorage.getItem('jd-tutk')}catch(e){}if(k===null)return tutClub()}
@@ -2783,7 +2787,7 @@ function renderAuth(){
       [2,'Twój zawodnik','Jeden piłkarz na konto: pozycja, reprezentacja i dziesięć umiejętności. Rośnie wartość rynkowa, przychodzą kolejni sponsorzy, a statystyki z ligi zapisują się w karierze: gole, asysty, odbiory, noty. W Twoim profilu inni gracze widzą sprzęt i kluby, w których grałeś.'],
       [3,'Liga i puchary','Sześć lig krajowych po 16 klubów. Sezon to 30 kolejek w 15 dni, po dwa mecze dziennie, do tego puchar kraju. Miejsca 1–4 dają awans do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego. Oba mają fazę grupową i ruszą po pierwszym sezonie. Zwycięzcy zapisują się w historii rozgrywek.'],
       [4,'Miasto i pieniądze','Euro zarabiasz pracą, kontraktami sponsorskimi i fabryką. Wydajesz je na dom, pojazd i samolot, trenerów w ośrodku szkoleniowym i rozbudowę klubu. Energia odnawia się sama, więc decydujesz, ile idzie na trening, a ile na pracę.'],
-      [5,'Karty i sprzęt','Za trening i zadania dostajesz losowania kart legend. Karty mają cztery rzadkości, od zwykłych po legendarne, a po dziewięciu zwykłych z rzędu dziesiąta jest co najmniej rzadka. Kartami płacisz za koszulkę, buty i resztę sprzętu, a sprzęt dodaje umiejętności.'],
+      [5,'Karty i sprzęt','Za trening i zadania dostajesz losowania kart legend. Karty mają cztery rzadkości, od zwykłych po legendarne, a z czterech powtórek robisz kartę o klasę rzadszą. Całe zestawy wymieniasz raz w sezonie na um, energię, euro, talent i sprzęt legendy. Kartami płacisz też za koszulkę, korki i resztę sprzętu w 22 klasach. Sprzęt dodaje umiejętności i widać go na Twoim piłkarzu w Szatni.'],
       [6,'Triki i pojedynki','Trików uczysz się, łamiąc szyfr poziom po poziomie. Używasz ich w pojedynkach z innymi graczami i w sparingach ulicznych z ośmioma rywalami. Jest też drabinka stu gwiazd, w której o wyniku decyduje potencjał, i codziennie pięć rzutów karnych z nagrodą za każdego gola.']];
     const soon=Date.now()<Date.UTC(2026,11,26,11,0);
     html=`<div class="land"><div class="hero"><p class="hk">Darmowa gra piłkarska online <i class="betab">beta</i></p><h2>Od amatora do legendy</h2><p class="hl">Stwórz własnego piłkarza, trenuj go codziennie, przejmij klub jak w menedżerze piłkarskim i graj w lidze z innymi graczami. Mecze oglądasz na żywo, minuta po minucie, prosto w przeglądarce.</p>
