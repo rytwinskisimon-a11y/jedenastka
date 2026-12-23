@@ -909,7 +909,7 @@ function kGallery(has,cnt,sel,foot){
   const list=CARDS,co=COLS[sel.col],own=has(sel);
   return `<div class="kview"><div class="kgal">${list.length?list.map(c=>kCard(c,has(c),{n:cnt(c),sel:c.id===sel.id})).join(''):'<p class="empty">Nie ma tu żadnej karty.</p>'}</div>
   <aside class="kside">${kCard(sel,own,{big:1})}<dl class="ls"><div><dt>Rzadkość</dt><dd class="rart r${sel.r}">${RAR_N[sel.r]}</dd></div><div><dt>Pozycja</dt><dd>${co.p}</dd></div></dl><p class="pc">${foot(sel,own)}</p></aside></div>`}
-let kFlt='a',kGrp='';
+let kFlt='a',kGrp='',kdKey='';
 const CLOOK={c1:{l:{a:'#2f3a46',b:'#93d97d',p:7,v:0}},c2:{l:{a:'#7a1f1f',b:'#f2f2f2',p:5,v:0},pre:'<path d="M121 44Q114 104 126 118L174 118Q186 104 179 44Q176 10 150 10Q124 10 121 44Z" fill="#3a2516"/>'},c3:{l:{a:'#101a3a',b:'#f2d16b',p:9,v:1},post:'<path d="M124 48Q121 15 150 14Q179 15 176 48Q172 31 150 28Q128 31 124 48Z" fill="#c2c2b8"/>'}};
 function coachSvg(id){const c=CLOOK[id]||CLOOK.c1;return `<svg class="lgsvg" viewBox="46 6 208 214" aria-hidden="true">${c.pre||''}${bodyTop('url(#k-skin)')}${c.post||''}${drawShirt(null,c.l)}</svg>`}
 function playerSvg(IT){
@@ -1011,7 +1011,8 @@ function vMiasto(){
     <div class="rarodds">${rarOdds().map((p,r)=>`<div class="r${r}"><span>${RAR_N[r]}</span><b class="num">${(p*100).toFixed(p<.1?1:0).replace('.',',')}%</b><small>${pl(CARDS.filter(c=>c.r===r).length,KARTN)}</small></div>`).join('')}</div>
     <p class="note">Gwarancja: najpóźniej co ${PITY}. losowanie daje kartę co najmniej rzadką. Do gwarancji ${pityLeft()===1?'zostało 1 losowanie':'zostało '+pl(pityLeft(),LOS)}.</p>
     <div class="seg"><button class="btn" data-act="draw" data-id="1" ${dr?'':'disabled'}>Losuj 1</button><button class="btn" data-act="draw" data-id="5" ${dr>=5?'':'disabled'}>Losuj 5</button><button class="btn" data-act="draw" data-id="${dr}" ${dr>1?'':'disabled'}>Losuj wszystkie</button></div>
-    ${lastDraw.length?`<div><p class="note">Ostatnie losowanie</p>${lastDraw.map(x=>`<div class="row"><div class="grow"><b><i class="dot" style="--cc:${COLS[x.c.col].c}"></i>${x.c.n}</b> <span class="tag">nr ${x.c.no}</span>${rarTag(x.c)}</div>${x.isNew?'<span class="tag on">nowa</span>':'<span class="note">duplikat</span>'}</div>`).join('')}</div>`:''}
+    ${lastDraw.length?(()=>{const one=lastDraw.length===1,dk=lastDraw.map(x=>x.c.id).join(',')+'|'+cardCount()+'|'+(S.draws||0),an=dk!==kdKey;if(an)setTimeout(()=>{kdKey=dk},900);
+      return `<div class="kdraw"><p class="zh">${one?'Wylosowana karta':'Wylosowane karty'}</p><div class="kdr${one?' one':''}${an?' anim':''}">${lastDraw.map((x,i)=>`<div class="kdi" style="--i:${Math.min(i,12)}">${kCard(x.c,true,{big:one,n:S.cards[x.c.id]||1})}<span class="tag ${x.isNew?'on':''}">${x.isNew?'nowa w kolekcji':'duplikat'}</span></div>`).join('')}</div></div>`})():''}
     <div><p class="note">Potrzebujesz więcej losowań? Dziś możesz kupić jeszcze ${buyLeft()} z ${buyMax()}. Cena rośnie razem z Twoimi zarobkami w pracy.</p><div class="row"><div class="grow"><b>1 losowanie</b></div><button class="btn ghost" data-act="buyDraw" data-id="1" ${buyLeft()>=1?'':'disabled'}>Kup za ${fmt(drawPrice(1))} €</button></div><div class="row"><div class="grow"><b>5 losowań</b><div class="note">10% taniej</div></div><button class="btn ghost" data-act="buyDraw" data-id="5" ${buyLeft()>=5?'':'disabled'}>Kup za ${fmt(drawPrice(5))} €</button></div></div></div></section>`;
     const pM=`<section class="panel span"><h2>Moje karty <span class="num">${cardCount()}</span></h2><div class="in">
     ${kGallery(c=>S.cards[c.id]>0,c=>S.cards[c.id]||0,sel,(c,own)=>own?szt:'Nie masz tej karty')}

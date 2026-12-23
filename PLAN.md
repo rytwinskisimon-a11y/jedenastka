@@ -288,3 +288,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Galeria „Moje karty” pokazuje zawsze wszystkie karty (filtry W kolekcji / Brakujące usunięte na życzenie właściciela).
 - „Moje kolekcje” pod galerią to cztery bloki (Snajperzy, Rozgrywający, Żelazna defensywa, Ludzie z bramki) z prawdziwymi kartami i paskiem postępu zamiast dawnych pól tekstowych.
 - Zakładka „Wymień kolekcję”: zamiast tabeli są grupy (Sety, Pozycje, Numery, Serie kart, Legendy krajów, Polska według pozycji), a każda kolekcja to blok z nagrodą, postępem, przyciskiem „Wymień” i kartami. Przy kolekcjach większych niż 12 kart widać tylko brakujące (najwyżej 12), żeby strona nie była ciężka.
+- Losowanie kart: wylosowana karta pokazuje się jako prawdziwa karta (jedna w dużym rozmiarze, kilka jako małe) z podpisem „nowa w kolekcji” albo „duplikat”. Pierwsze pojawienie ma animację obrotu; przy kolejnych odświeżeniach widoku animacja nie wraca.

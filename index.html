@@ -1379,9 +1379,11 @@ button.kc:hover{transform:translateY(-3px)}button.kc:focus-visible{outline:3px s
 .ksets{display:grid;gap:12px;margin:12px 0}.kset{background:rgba(0,0,0,.26);border:1px solid var(--line);border-left:3px solid rgba(233,239,228,.25)}.kset.ok{border-left-color:var(--accent);background:rgba(76,154,58,.1)}.kset>header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 150px auto;gap:8px 18px;align-items:center;padding:11px 14px}.ksh b{display:block;font-size:16.5px}.ksh .note,.ksr .note{margin:0;font-size:12.5px}.ksr b{display:block;font-size:14px;font-weight:600;line-height:1.3}.ksp span{font-size:13px;color:var(--muted)}.kset.ok .ksp span{color:var(--accent);font-weight:700}.kbar{height:6px;margin-top:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}.kbar i{display:block;height:100%;background:var(--accent)}.ksc{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 10px;padding:6px 14px 16px}.kset>.note{margin:0;padding:0 14px 12px}
 @media(max-width:900px){.kset>header{grid-template-columns:minmax(0,1fr) auto}.ksr,.ksp{grid-column:1/-1}}@media(max-width:480px){.ksc{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}}
 .kset>header.kh2{grid-template-columns:minmax(0,1fr) 170px}.kset .ksh .dot{margin-right:8px}@media(max-width:900px){.kset>header.kh2{grid-template-columns:minmax(0,1fr)}}
+/* Wylosowane karty: pokazują się jako karty, pierwsze pojawienie z obrotem */
+.kdraw{margin:14px 0 4px}.kdr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;perspective:900px}.kdr.one{grid-template-columns:minmax(0,270px);justify-content:center}.kdi{display:grid;gap:8px;justify-items:center}.kdi .tag{font-size:12px}@keyframes kdin{0%{opacity:0;transform:translateY(18px) rotateY(88deg) scale(.86)}60%{opacity:1}100%{opacity:1;transform:none}}.kdr.anim .kdi{animation:kdin .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*80ms)}@media(prefers-reduced-motion:reduce){.kdr.anim .kdi{animation:none}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=58"></script>
-<script src="ui.js?v=225"></script>
+<script src="ui.js?v=226"></script>
 </body>
 </html>
