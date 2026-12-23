@@ -16,7 +16,7 @@
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;color:var(--ink);font:17px/1.6 var(--body);background:var(--bg)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg) url(/img/stadion.webp) center/cover no-repeat}
 @media(max-width:900px){body::before{background-image:url(/img/stadion-1280.webp)}}
-a{color:var(--accent)}a:hover{color:#fff}a:focus-visible,.cta:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--accent);text-decoration:none}a:hover{color:#fff}a:focus-visible,.cta:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 20px;background:rgba(4,14,8,.9);border-bottom:2px solid rgba(233,239,228,.3)}
 .sbrand{font:900 32px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-decoration:none}.sbrand em{font-style:normal;color:var(--accent)}
 .sh nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-left:auto}.sh nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:6px 0;border-bottom:2px solid transparent}.sh nav a:hover,.sh nav a[aria-current=page]{border-bottom-color:var(--accent);color:#fff}

@@ -222,7 +222,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Ranking klubów: wszystkie kluby serwera albo same kluby graczy (dane z `clubrank`); klub konta administracji jest tu pomijany (siódme pole wiersza).
 - Top tygodnia: **jedna lista bez podziału na pozycje**. Liczy się każdy trwały przyrost um od poniedziałku 00:00 czasu polskiego (trening z kolejki, trenerzy w ośrodku, trening weekendowy, trening z legendą, nagroda za pełny dzień, zadania, wymiana kart). Bonusy ze sprzętu, talent i potencjał się nie liczą.
 - Jak to liczy serwer: tabela `um_week` trzyma stan um z początku tygodnia (wyzwalacz `players_um_week`), `top_players` dokłada `wu` i `wp`. Bez zmian w `core.js` i w funkcji Edge.
-- Nagrody (celowo skromne, bez talentu, żeby liderzy nie uciekali jeszcze szybciej): 1. miejsce 150 stawek i 5 losowań kart, 2. miejsce 100 i 3, 3. miejsce 50 i 2. Wypłaca `um_week_pay()` z crona `um-week-pay` co 10 minut, raz na tydzień (`um_week_paid`). Pierwsza wypłata 28 grudnia.
+- Nagrody (celowo skromne; właściciel nie chciał stawek): 1. miejsce talent +30 i 5 losowań kart, 2. miejsce +20 i 3, 3. miejsce +10 i 2. Dla porównania zwykły trening daje około 40 talentu dziennie, a ranking pojedynków 150/80/40. Wypłaca `um_week_pay()` z crona `um-week-pay` co 10 minut, raz na tydzień (`um_week_paid`). Pierwsza wypłata 28 grudnia.
 - Na telefonie i tablecie tabela rankingu jest zaraz pod wyborem listy, a „Twoje miejsca” i wyszukiwarka niżej.
 
 ### Top tygodnia w nowym układzie, ciemne zakładki, stopka gry (23 grudnia)
@@ -232,3 +232,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - W nagrodach jest wyjaśnienie stawki i przeliczenie na euro dla oglądającego.
 - Stopka w grze: nazwa i rok, odnośniki (Regulamin, Poradnik, Aktualności), zegar serwera co sekundę, liczba graczy online i wersja. Przed logowaniem zostaje „za darmo, bez mikropłatności” i odnośniki stron publicznych. Discord dojdzie później.
 - Z bocznego menu zniknęła osobna pozycja „Ranking klubów”; ranking klubów jest zakładką w Toplistach, a stary adres `#ranking` i przycisk w zakładce Klub prowadzą właśnie tam.
+- Odnośniki w całej grze i na podstronach nie mają podkreślenia (życzenie właściciela): wyróżnia je zielony kolor, po najechaniu robią się białe, a przy obsłudze z klawiatury dostają obwódkę.
