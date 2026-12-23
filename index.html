@@ -1375,9 +1375,13 @@ button.kc:hover{transform:translateY(-3px)}button.kc:focus-visible{outline:3px s
 @keyframes kctp2{0%,100%{filter:drop-shadow(0 0 7px rgba(176,107,224,.6))}50%{filter:drop-shadow(0 0 16px rgba(176,107,224,.95))}}@keyframes kctp3{0%,100%{filter:drop-shadow(0 0 9px rgba(240,185,58,.7))}50%{filter:drop-shadow(0 0 20px rgba(240,185,58,1))}}.kc.tp.big.r2:not(.none){animation:kctp2 2.8s ease-in-out infinite}.kc.tp.big.r3:not(.none){animation:kctp3 2.4s ease-in-out infinite}button.kc.tp:hover{transform:translateY(-4px) scale(1.03)}
 .kgal{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px 12px}@media(max-width:480px){.kgal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}}@media(prefers-reduced-motion:reduce){.kc.tp.big.r2:not(.none),.kc.tp.big.r3:not(.none){animation:none}}
 .kc.tp.r0{filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}.kc.tp.none{filter:grayscale(1) brightness(.42)}button.kc.tp[aria-pressed="true"]{outline:0;transform:translateY(-4px) scale(1.04)}button.kc.tp[aria-pressed="true"]::after{content:"";position:absolute;left:8%;right:8%;bottom:-9px;height:4px;border-radius:2px;background:var(--gold)}
+/* Kolekcje kart: każda kolekcja to blok z nagłówkiem, paskiem postępu i kartami */
+.ksets{display:grid;gap:12px;margin:12px 0}.kset{background:rgba(0,0,0,.26);border:1px solid var(--line);border-left:3px solid rgba(233,239,228,.25)}.kset.ok{border-left-color:var(--accent);background:rgba(76,154,58,.1)}.kset>header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 150px auto;gap:8px 18px;align-items:center;padding:11px 14px}.ksh b{display:block;font-size:16.5px}.ksh .note,.ksr .note{margin:0;font-size:12.5px}.ksr b{display:block;font-size:14px;font-weight:600;line-height:1.3}.ksp span{font-size:13px;color:var(--muted)}.kset.ok .ksp span{color:var(--accent);font-weight:700}.kbar{height:6px;margin-top:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}.kbar i{display:block;height:100%;background:var(--accent)}.ksc{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 10px;padding:6px 14px 16px}.kset>.note{margin:0;padding:0 14px 12px}
+@media(max-width:900px){.kset>header{grid-template-columns:minmax(0,1fr) auto}.ksr,.ksp{grid-column:1/-1}}@media(max-width:480px){.ksc{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}}
+.kset>header.kh2{grid-template-columns:minmax(0,1fr) 170px}.kset .ksh .dot{margin-right:8px}@media(max-width:900px){.kset>header.kh2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=58"></script>
-<script src="ui.js?v=224"></script>
+<script src="ui.js?v=225"></script>
 </body>
 </html>
