@@ -214,3 +214,13 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `top_players` pomija konta z tabeli `admins`, więc administrator nie jest liczony w żadnej topliście ani na liście „Kluby graczy”. Jego klub dalej gra normalnie w lidze i pucharach.
 - Profil znaleziony przez wyszukiwarkę lub z czatu, którego nie ma w rankingu, otwiera się, ale nie jest dopisywany do list (`x` w wierszu).
 - Statystyki kariery (gole, asysty, odbiory, obrony, mecze) liczą się tylko z ligi i pucharów. Sparingi celowo ich nie nabijają: rywala wybiera się samemu, więc dałoby się je „farmić”.
+
+### Rankingi: trzy zakładki i Top tygodnia (23 grudnia)
+
+- Toplisty mają zakładki: **Ranking graczy**, **Ranking klubów**, **Top tygodnia**.
+- Ranking graczy: dotychczasowe listy plus cztery listy „główna umiejętność na pozycji” (bronienie bramkarzy, obrona obrońców, podania pomocników, atak napastników). Wartości z wizytówki (`pub.sk`), czyli z bonusem ze sprzętu, tak jak w meczu.
+- Ranking klubów: wszystkie kluby serwera albo same kluby graczy (dane z `clubrank`); klub konta administracji jest tu pomijany (siódme pole wiersza).
+- Top tygodnia: **jedna lista bez podziału na pozycje**. Liczy się każdy trwały przyrost um od poniedziałku 00:00 czasu polskiego (trening z kolejki, trenerzy w ośrodku, trening weekendowy, trening z legendą, nagroda za pełny dzień, zadania, wymiana kart). Bonusy ze sprzętu, talent i potencjał się nie liczą.
+- Jak to liczy serwer: tabela `um_week` trzyma stan um z początku tygodnia (wyzwalacz `players_um_week`), `top_players` dokłada `wu` i `wp`. Bez zmian w `core.js` i w funkcji Edge.
+- Nagrody (celowo skromne, bez talentu, żeby liderzy nie uciekali jeszcze szybciej): 1. miejsce 150 stawek i 5 losowań kart, 2. miejsce 100 i 3, 3. miejsce 50 i 2. Wypłaca `um_week_pay()` z crona `um-week-pay` co 10 minut, raz na tydzień (`um_week_paid`). Pierwsza wypłata 28 grudnia.
+- Na telefonie i tablecie tabela rankingu jest zaraz pod wyborem listy, a „Twoje miejsca” i wyszukiwarka niżej.

@@ -1,6 +1,11 @@
 [
  {
   "d": "23.12.2026",
+  "t": "Nowe rankingi i Top tygodnia z nagrodami",
+  "x": "Toplisty mają teraz trzy zakładki. Ranking graczy pokazuje dodatkowo najlepszych w głównej umiejętności każdej pozycji: bronienie bramkarzy, obrona obrońców, podania pomocników i atak napastników. Ranking klubów zestawia wszystkie kluby z serwera albo same kluby graczy. Top tygodnia liczy, kto zdobył najwięcej umiejętności od poniedziałku: zwykły trening, trenerzy, trening weekendowy, trening z legendą, nagrody za trening, zadania i wymiana kart. Najlepsza trójka tygodnia dostaje w poniedziałek nagrody: 150, 100 i 50 stawek oraz 5, 3 i 2 losowania kart."
+ },
+ {
+  "d": "23.12.2026",
   "t": "Kluby komputera rozbudowują stadiony i budynki",
   "x": "Kluby prowadzone przez komputer nie stoją już w miejscu także poza boiskiem. Z sezonu na sezon rozbudowują stadion: mocniejsze kluby budują szybciej, a każdy udany sezon przyspiesza rozbudowę. Mają też budynki klubowe, które rosną razem ze stadionem, a każdy klub ma własne priorytety. Wszystko widać w profilu klubu, w zakładce Stadion. Stadion klubu komputera dochodzi najwyżej do poziomu 12, a gracz może rozbudować swój do 15."
  },
