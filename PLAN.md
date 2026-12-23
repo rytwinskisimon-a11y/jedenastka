@@ -195,3 +195,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Pytanie gracza: czy kupiony zawodnik dostaje „bonus od właściciela” tak jak koledzy. Odpowiedź przed zmianą: nie; koledzy mieli udział w potencjale właściciela (30% plus rozwój), kupiony tylko klasę razy poziom ligi, więc wraz z rozwojem drużyny rynek tracił sens.
 - Zmiana: `market_bonus(klub)` = o ile koledzy są mocniejsi od swojej bazy (30% potencjału właściciela, nie mniej niż 220). Tyle punktów siły dostaje każdy kupiony (`club_team`), tyle samo dolicza karta na rynku (`market_state`, pole `bonus`) i sprawdzenie przy zakupie (`market_api`). Dziś u wszystkich właścicieli wzmocnienie wynosi 0, bo nikt nie rozwinął jeszcze kadry ponad bazę.
 - Próba (wycofana): przy drużynie rozwiniętej do 45% potencjału właściciela wzmocnienie wyszło 294 (15% potencjału), a klasy przesunęły się równo z kolegami: Rezerwowy 738 przy najsłabszym koledze 732.
+
+### Kluby komputera: rozbudowa stadionu i budynków (23 grudnia)
+
+- `club_stadium` dla klubu bez właściciela: poziom = 1 + round((siła bazowa − 0,5)/0,25) + (sezon − 1) × (0,25 + 0,35 × siła bazowa w granicach 0,5–1,5) + suma dodatnich zmian z `club_dev` podzielona przez 10; zaokrąglenie w dół, najwyżej 12, nigdy nie spada. Pole `up` to przyrost poziomów na sezon.
+- Budynki (`bl`): siedem budynków, poziom = poziom stadionu × stały dla klubu i budynku ułamek 0,30–0,95, nie więcej niż stadion i nie więcej niż 10. To obraz rozwoju; siła klubu w meczu dalej wynika z drabiny ligi i `club_dev`.
+- Liga polska: sezon 1 poziomy 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1; sezon 4: 6, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2; sezon 10: 10, 9, 8, 8, 8, 8, 6, 6, 6, 6, 5 (bez premii za wyniki).
