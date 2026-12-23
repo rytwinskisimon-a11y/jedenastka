@@ -175,3 +175,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Wniosek: poczta dochodzi do serwerów odbiorców. Niepotwierdzeni najpewniej mają wiadomość w Spamie albo w zakładce Oferty, albo nie dokończyli rejestracji.
 - Dodane na stronie: odnośnik „Nie dostałem wiadomości z potwierdzeniem” (ponowna wysyłka przez `sb.auth.resend`), podpowiedź o Spamie i zakładce Oferty po rejestracji, wykrywanie literówek w adresie (`mailTypo`). Ponowna wysyłka nie była sprawdzona na żywym koncie.
 - Strona główna, „O grze”, poradnik i oba samouczki uzupełnione o rynek transferowy, skauta, rozwój klubów komputera i przeliczanie meczu po zmianie taktyki; usunięta wzmianka o kartach taktycznych; nowy zrzut „Rynek transferowy” w galerii (`img/gra/rynek.webp`, robi go `rynek_shot.py`).
+
+### Zrzuty na stronie głównej i przyciski galerii (23 grudnia)
+
+- Wszystkie 13 zrzutów galerii zrobione od nowa z aktualnej gry skryptem `gal4.py` (atrapa, profil `/demo2`): zawodnik z początku gry, 1 880 um, energia 100/101 (Kondycja 20), 21 400 €, budżet klubu 148 000 €. Wcześniejsze zrzuty pokazywały konto z 13 765 um i energią 141, co właściciel gry uznał za niezgodne z tym, co widzi gracz.
+- Maksymalna energia to 100 + 1 za każde 15 punktów Kondycji (plus premia z samolotu), najwyżej 600.
+- Galeria: krzyżyk i strzałki mają ten sam rozmiar (48 px, na telefonie 42 px), krzyżyk stoi w jednej linii z prawą strzałką, ikony są rysowane i wyśrodkowane (wcześniej krzyżyk był znakiem tekstowym „×”).
