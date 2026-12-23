@@ -199,7 +199,7 @@ function workView(back){
 }
 // Fabryka łatek: menu z boku, a w środku szycie, gotowe łatki albo magazyn i rozbudowa
 let fabTab='a',fabAll=false,ptPick={};
-function patchIcon(t,big){const a=TCOL[t]||'#8a8f96',b=KIT2[t]||'#20262b';return `<svg class="iico${big?' big':''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 8v12c0 9-6 14-14 17C12 34 6 29 6 20V8z" fill="${a}" stroke="rgba(0,0,0,.45)"/><path d="M20 7.500 30 11v9c0 6.500-4 10.500-10 12.800C14 30.500 10 26.500 10 20v-9z" fill="none" stroke="${b}" stroke-width="1.600" stroke-dasharray="2.600 2"/><text x="20" y="24.500" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="2.400" paint-order="stroke">${t+1}</text></svg>`}
+function patchIcon(t,big){const n=Math.max(1,Math.min(TIERS.length,(+t||0)+1));return `<img class="iico${big?' big':''} ptimg" src="img/latki/latka-${n<10?'0':''}${n}.webp" alt="" width="168" height="168" loading="lazy" decoding="async">`}
 function ptDur(ms){const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' godz.'+(m%60?' '+m%60+' min':'')}
 function fabView(back){
   ensureTrain();const P=S.pt||{cur:null,list:[]},n=nici(),U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),cur=P.cur,free=P.list.filter(p=>!p.on).length;
