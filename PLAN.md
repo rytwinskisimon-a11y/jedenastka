@@ -109,4 +109,5 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - kluby środka ustawiają się wokół typowego właściciela (mediana poziomów klubów graczy);
 - najsłabsze stają tuż pod najsłabszym właścicielem;
 - w lidze bez właścicieli albo z jednym nic się nie zmienia.
+- Poprawka po pytaniu właściciela: środek i dół drabiny liczą się z **poziomu bazowego** klubu gracza (on sam plus koledzy na minimum 30%), a nie z faktycznej siły kadry. Dzięki temu trening drużyny, budynki i transfery nigdy nie podnoszą poziomu klubów komputera: komputer goni tylko własny potencjał graczy.
 - Wyliczenie dla ligi polskiej z 23 grudnia: kluby komputera 153, 167, 202, 236, 241, 283, 354, 382, 525, 550, 555, 594; właściciele 211, 223, 264, 472. FC Admin przechodzi z 12. na około 9. miejsce pod względem siły, lider zostaje 5. za czterema najmocniejszymi. Po wdrożeniu trzeba to potwierdzić symulacją punktów.

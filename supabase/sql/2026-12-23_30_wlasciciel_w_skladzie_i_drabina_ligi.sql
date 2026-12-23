@@ -7,14 +7,16 @@
 
 -- 2. NIEWDROŻONE, CZEKA NA POTWIERDZENIE WŁAŚCICIELA (baza zapytała o zgodę, odpowiedź nie przyszła):
 --    drabina ligi pod właścicieli. Szczyt idzie za liderem (ref, bez zmian), środek za typowym właścicielem (mediana),
---    dół za najsłabszym. Poziom klubu gracza = średnia siła jedenastki = (14 cs - 3 pot) / 11.
+--    dół za najsłabszym. Liczy się poziom bazowy klubu gracza: (potencjał + 10 x koledzy na minimum) / 11.
+--    Rozbudowa kadry nie podnosi poziomu klubów komputera, więc gracz może je prześcignąć.
 --    W lidze bez właścicieli albo z jednym wynik jest taki sam jak przed zmianą.
 create or replace function public.league_levels(p_lg text, out ref numeric, out mid numeric, out low numeric)
 language sql stable set search_path to '' as $f$
   with r as (select s.ref from public.league_span(p_lg) s),
-  e as (select greatest(1, (14 * z.cs - 3 * z.pot) / 11) as lv from (
-      select coalesce(case when jsonb_typeof(p.pub->'pot') = 'number' then (p.pub->>'pot')::numeric end, 0) as pot,
-             coalesce(case when jsonb_typeof(p.pub->'cs') = 'number' then (p.pub->>'cs')::numeric end, 100) as cs
+  -- poziom bazowy klubu gracza: on sam i dziesięciu kolegów na minimum (30% potencjału, nie mniej niż 220).
+  -- Rozbudowa kadry (trening drużyny, budynki, transfery) celowo się tu nie liczy: komputer goni tylko własny potencjał gracza.
+  e as (select (z.pot + 10 * greatest(220, 0.30 * z.pot)) / 11 as lv from (
+      select coalesce(case when jsonb_typeof(p.pub->'pot') = 'number' then (p.pub->>'pot')::numeric end, 0) as pot
       from public.clubs c join public.players p on p.user_id = c.owner where c.lg = p_lg) z),
   a as (select (select percentile_cont(0.5) within group (order by e.lv) from e)::numeric as med, (select min(e.lv) from e) as mn)
   select r.ref,
