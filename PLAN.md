@@ -261,3 +261,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Zakładki profilu: Profil, Statystyki, Kariera, Karty. Zakładka „Poza boiskiem” zniknęła (jej treść jest w kaflu), a „Karty” pokazują kolekcję gracza w tym samym układzie co w Mieście: liczniki rzadkości, numery kart i podgląd wybranej karty. Serwer wysyła tylko numery posiadanych kart (`cd`).
 - Wiadomość do gracza wysyła się kopertą pod avatarem (zamiast dużego przycisku). Tablet: dwa w rzędzie i szatnia pod nimi na całą szerokość. Telefon: jeden pod drugim.
 - W panelu Zawodnik jest wiersz „Status”: online (zielona kropka), gdy gracz był w grze w ostatnich 5 minutach, inaczej offline. Właściciel się na to zgodził. Serwer wysyła samo tak/nie (`onl`), bez godziny ostatniej wizyty.
+- Profil zawodnika: nick z flagą jest pod avatarem w panelu Zawodnik (nad pozycją), a nie w pasku nad zakładkami; w pasku został sam przycisk powrotu.
