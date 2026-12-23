@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=49;
+const CORE_V=50;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -453,7 +453,7 @@ function cardUp(r){
   if(spareCount(r)<UP_N)return toast('Potrzebujesz '+UP_N+' powtórek kart '+RAR_G[r]+'. Masz '+spareCount(r)+'.');
   for(let i=0;i<UP_N;i++){const own=CARDS.filter(c=>c.r===r&&S.cards[c.id]>1).sort((a,b)=>S.cards[b.id]-S.cards[a.id]||a.no-b.no);useCard(own[0].id)}
   const pool=CARDS.filter(c=>c.r===r+1),n=pool[Math.floor(Math.random()*pool.length)],isNew=!S.cards[n.id];S.cards[n.id]=(S.cards[n.id]||0)+1;S.upN=(S.upN||0)+1;
-  lastDraw=[{c:n,isNew,rr:1}];cardSel=n.id;toast('Awans kart: karta '+RAR_N[r+1]+' nr '+n.no+' ('+n.n+')'+(isNew?', nowa w kolekcji.':', powtórka.'));
+  lastDraw=[{c:n,isNew,rr:1,up:1}];cardSel=n.id;toast('Awans kart: karta '+RAR_N[r+1]+' nr '+n.no+' ('+n.n+')'+(isNew?', nowa w kolekcji.':', powtórka.'));
 }
 const pl=(n,f)=>n+' '+(n===1?f[0]:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?f[1]:f[2]),LOS=['losowanie','losowania','losowań'];
 function addDraw(n){ensureTrain();S.draws=(S.draws||0)+n}
@@ -501,13 +501,18 @@ const SETS=[
   ...[0,1,2,3,4].map(i=>({id:'c'+i,g:'Serie kart',n:'Seria „'+LCLUB[i]+'”',d:'karty z numerami '+(i+1)+', '+(i+6)+', '+(i+11)+' i dalej co pięć',f:c=>c.club===i,r:['eur']})),
   {id:'n_PL',g:'Legendy krajów',n:'Legendy Polski',f:c=>c.nat==='PL',r:['pot']},
   ...[['BR','Brazylii'],['IT','Włoch'],['ES','Hiszpanii'],['DE','Niemiec'],['AR','Argentyny'],['FR','Francji']].map(x=>({id:'n_'+x[0],g:'Legendy krajów',n:'Legendy '+x[1],f:c=>c.nat===x[0],r:['pot']})),
+  // Komplety jednej klasy rzadkości. Nagroda nie jest wyższa niż za te same karty w komplecie wszystkich kart:
+  // legenda liczy się tu tak jak tam (mnożnik 2), dzięki czemu komplet legend opłaca się bardziej niż cztery Treningi z legendą.
+  {id:'q1',g:'Klasy kart',n:'Komplet kart rzadkich',d:'wszystkie karty rzadkie',f:c=>c.r===1,r:['en']},
+  {id:'q2',g:'Klasy kart',n:'Komplet kart epickich',d:'wszystkie karty epickie',f:c=>c.r===2,r:['los'],m:1.25},
+  {id:'q3',g:'Klasy kart',n:'Komplet legend',d:'wszystkie karty legendarne',f:c=>c.r===3,r:['um'],m:2},
   {id:'sn',g:'Polska według pozycji',n:'Polscy snajperzy',d:'karty 1–5',f:c=>c.col==='sn'&&c.nat==='PL',r:['los']},
   {id:'rz',g:'Polska według pozycji',n:'Polscy rozgrywający',d:'karty 6–10',f:c=>c.col==='rz'&&c.nat==='PL',r:['los']},
   {id:'df',g:'Polska według pozycji',n:'Polska żelazna defensywa',d:'karty 11–15',f:c=>c.col==='df'&&c.nat==='PL',r:['los']},
   {id:'br',g:'Polska według pozycji',n:'Polscy ludzie z bramki',d:'karty 16–20',f:c=>c.col==='br'&&c.nat==='PL',r:['los']}];
 function setCards(s){return CARDS.filter(s.f)}
 function setMissing(s){return setCards(s).filter(c=>!(S.cards[c.id]>0))}
-function setW(s,um){const a=setCards(s),n=a.length;return a.reduce((x,c)=>x+(um?RAR_U[c.r]:cardW(c)),0)*(n>=50?2:n>=20?1.5:n>=10?1.25:1)}
+function setW(s,um){const a=setCards(s),n=a.length;return a.reduce((x,c)=>x+(um?RAR_U[c.r]:cardW(c)),0)*(s.m||(n>=50?2:n>=20?1.5:n>=10?1.25:1))}
 function setAmt(s){const w=setW(s),t=s.r[0];return t==='eur'?Math.round(w*CARD.eur*wage()/100)*100:t==='en'?Math.round(w*CARD.en/10)*10:t==='pot'?Math.round(w*CARD.pot):t==='los'?Math.round(w*CARD.los):Math.round(setW(s,1)*CARD.um)*trainGain()}
 function setItem(s){return s.it&&!S.inv.includes(s.it)?ITEM[s.it]:null}
 function rewText(s){const r=s.r,a=setAmt(s),it=setItem(s);if(it)return SK[topKey()]+' +'+fmt(a)+' um, a za pierwszym razem także '+it.n;return r[0]==='eur'?'+'+fmt(a)+' €':r[0]==='en'?'+'+a+' energii':r[0]==='pot'?'+'+a+' talentu':r[0]==='los'?'+'+pl(a,LOS)+' kart':SK[topKey()]+' +'+fmt(a)+' um'}
@@ -1370,13 +1375,13 @@ function serve(state,act,args,t){
     const A=ACT[act];
     if(A.c&&!(S.club&&S.lg))return fail('Najpierw załóż klub.');
     if(A.v&&!A.v(args))return fail('Nieprawidłowe dane akcji.');
-    if(A.ld)lastDraw=(S.ld||[]).map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n,rr:x.r?1:0})).filter(x=>x.c);
+    if(A.ld)lastDraw=(S.ld||[]).map(x=>({c:CARDS.find(c=>c.id===x.c),isNew:!!x.n,rr:x.r?1:0,up:x.u?1:0})).filter(x=>x.c);
     A.f(args);ch=1;advance();
-    if(A.ld)S.ld=lastDraw.slice(-25).map(x=>({c:x.c.id,n:x.isNew?1:0,...(x.rr?{r:1}:{})}));
+    if(A.ld)S.ld=lastDraw.slice(-25).map(x=>({c:x.c.id,n:x.isNew?1:0,...(x.rr?{r:1}:{}),...(x.up?{u:1}:{})}));
   }
   if(!sane())return fail('Akcja dała nieprawidłowy stan gry i została cofnięta.');
   const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(penRes)fx.penRes=penRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
-  if(act==='draw'||act==='reroll')fx.ld=S.ld||[];
+  if(own(ACT,act)&&ACT[act].ld)fx.ld=S.ld||[];
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:OUT.nav,fx,changed:!!ch};
 }
 if(typeof globalThis.JEDENASTKA_SERVER==='object'&&globalThis.JEDENASTKA_SERVER)Object.assign(globalThis.JEDENASTKA_SERVER,{serve,pvp:pvpServe,CORE_V});
