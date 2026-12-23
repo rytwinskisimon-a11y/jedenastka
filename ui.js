@@ -738,7 +738,7 @@ function vTrening(){
     <p class="lead">Witaj w ośrodku szkoleniowym. Raz dziennie możesz wziąć indywidualny trening u jednego z trenerów. Nie zużywa dziennego limitu treningu.${used?' Dziś trenowałeś u: '+used.n+'. Wróć jutro.':''}</p>
     <div class="seg"><button class="btn ghost" data-act="coachall" aria-pressed="${!coachAll}">Umiejętności mojej pozycji</button><button class="btn ghost" data-act="coachall" aria-pressed="${coachAll}">Wszystkie umiejętności</button></div></div></section>
     ${COACH.slice().reverse().map(c=>{const st=COACH.indexOf(c)+3;return `<section class="panel span coach"><h2>${c.n} <span class="stars" aria-label="${st} z 5 gwiazdek">${'★'.repeat(st)}<i>${'★'.repeat(5-st)}</i></span></h2><div class="in coachin">
-    <div class="cport">${coachSvg(c.id)}</div>
+    <div class="cport"><img src="img/trenerzy/${c.id}.webp" alt="Trener: ${c.n}" width="440" height="440" loading="lazy"></div>
     <div class="cbody"><div class="cstat"><div><span>Klasa</span><b>${c.cl.replace('Klasa ','')}</b></div><div><span>Trening</span><b class="num">+${fmt(c.x*g)} um</b></div><div><span>Energia</span><b class="num">−${c.en}</b></div><div><span>Talent</span><b class="num">+${c.pot}</b></div></div>
     <div class="tbl"><table class="t1 tt trt"><thead><tr><th>Umiejętność</th><th>Poziom</th><th>Koszt</th><th>Akcja</th></tr></thead><tbody>
     ${shown.map(k=>`<tr><td style="border-left:4px solid ${stripe(k)}">${skn(k)}</td><td class="num">${fmt(S.sk[k])}</td><td class="num">${fmt(cCost(c,k))} €</td><td><button class="btn" data-act="coach" data-id="${c.id}:${k}" ${used?'disabled':''}>Trenuj</button></td></tr>`).join('')}</tbody></table></div></div></div></section>`}).join('')}`;
