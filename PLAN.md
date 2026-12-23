@@ -121,3 +121,15 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - W profilu klubu komputera: wiersz „Rozwój w tym sezonie” (rośnie / stoi / słabnie) i tabela historii (`devTrend`, `devHist`, pole `dv` w `league_info`).
 - **Wpadka przy wdrożeniu:** nowa tabela `club_dev` nie miała praw dla `service_role` i serwer gry zwracał błąd 500 przez około dwie minuty (8 nieudanych zapytań). Zasada na przyszłość: każda nowa tabela od razu dostaje `grant ... to service_role`, a po migracji sprawdzam ścieżkę jako `service_role`, nie jako administrator.
 - Do sprawdzenia po pierwszym prawdziwym końcu sezonu: czy `club_dev_roll` zapisał wiersze i czy zmiany wyglądają rozsądnie.
+
+## Rynek transferowy, etap 1: wdrożony 23 grudnia 2026
+
+- Działa w Mieście (kafel „Rynek transferowy”, ekran `vRynek` w `ui.js`). Tylko baza i strona: rdzeń gry i funkcja serwera bez zmian (koszt pobiera istniejący mechanizm dwóch faz w `player_api`).
+- Baza: tabele `market_offers`, `club_signings`; funkcje `market_mult`, `market_price`, `market_req`, `market_gen`, `market_state`, `market_refund`, `market_api`; łatka `club_team` (transfery jako zawodnicy 50..53 z polami `sg`, `cl`) i `player_api` (operacje `mkinfo`, `mkbuy`, `mksell`). Opis w `supabase/sql/2026-12-23_32_rynek_transferowy_etap_1.sql`.
+- Zmiana wobec planu: Rezerwowy nie ma wymagania siły klubu. Przy wymaganiu 70% dwa najsłabsze kluby właścicieli w lidze polskiej (siła 176 i 192, potrzeba 206) nie mogłyby kupić nikogo.
+- Ceny w stawkach: 300 / 900 / 2 500 / 7 000 / 18 000 / 45 000. Przy pełnym dniu pracy (około 300 punktów energii) to mniej więcej 1 dzień, 3 dni, 8 dni, 3 tygodnie, 2 miesiące i 5 miesięcy zarabiania.
+- Sprawdzone na bazie jako `service_role` (z wycofaniem): zakup, miejsce w składzie, sprzedaż ze zwrotem, wyścig dwóch kupujących (drugi dostaje zwrot), blokada za słabego klubu. Tempo Lipiny po jednym Rezerwowym: siła 176,4 → 180,0; FC Admin 231,8 → 239,1.
+- Nie sprawdzone na żywym koncie: prawdziwy zakup przez stronę (pobranie euro przez rdzeń i zwrot w nagrodach).
+- Profil zawodnika komputera (`aiProfile`, akcja `aipf`): otwiera się z nazwiska w kadrze klubu, własnym składzie i statystykach. Inny wygląd niż profil gracza (niebieski akcent, znaczek AI, paski umiejętności, bez poczty, kariery i sprzętu).
+- Znane uproszczenie: statystyki strzelców liczą się po miejscu w jedenastce, więc nazwisko kupionego zawodnika pokazuje się w nich według dzisiejszego ustawienia.
+- Etap 2 (później): wykup zawodnika z klubu komputera za dwukrotność ceny klasy; `mkinfo` do `API_READ` przy najbliższym wydaniu serwera; usunąć z rdzenia nieużywane karty taktyczne.
