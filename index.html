@@ -1362,9 +1362,22 @@ button.kc:hover{transform:translateY(-3px)}button.kc:focus-visible{outline:3px s
 @keyframes kcpulse2{0%,100%{box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 14px 1px rgba(176,107,224,.5)}50%{box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 24px 5px rgba(176,107,224,.85)}}@keyframes kcpulse3{0%,100%{box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 18px 2px rgba(240,185,58,.6)}50%{box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 32px 8px rgba(240,185,58,.95)}}@keyframes kcsweep{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .kc.r2:not(.none){animation:kcpulse2 2.8s ease-in-out infinite}.kc.r3:not(.none){animation:kcpulse3 2.4s ease-in-out infinite}.kc.r3:not(.none) .kcf::after{animation:kcsweep 4.5s ease-in-out infinite;transition:none}.kc.big.r3,.kc.big.r2{animation-name:kcpulse3}.kc.big.r2{animation-name:kcpulse2}.kc.none{box-shadow:none;animation:none}
 @media(prefers-reduced-motion:reduce){.kc.r2:not(.none),.kc.r3:not(.none),.kc.r3:not(.none) .kcf::after{animation:none}}
+/* Karty z malowanym szablonem: obraz jest tłem, a numer, postać, nazwisko i trzy pola leżą w jego ramkach. Rozmiary pisma liczą się od szerokości karty. */
+.kc{container-type:inline-size}.kc:not(.tp):not(.big) .kcs{display:none}.kc:not(.tp) .kcn{z-index:1}
+.kc.tp{padding:0;border-radius:0;background:var(--tp) center/100% 100% no-repeat;box-shadow:none;animation:none}.kc.tp .kcf{position:absolute;inset:0;display:block;height:auto;border-radius:0;overflow:visible;background:none}.kc.tp .kcf::after{display:none}
+.kc.tp .kca{position:absolute;left:4.8%;right:5%;top:17%;bottom:33%;flex:none;background:none;overflow:hidden}.kc.tp .kca::before,.kc.tp .kca::after{display:none}.kc.tp .kca .lgsvg{height:100%;filter:drop-shadow(0 0 5cqw rgba(0,0,0,.55))}
+.kc.tp .kcn{left:16.7%;top:12.1%;min-width:0;padding:0;transform:translate(-50%,-50%);font-size:11.5cqw;color:#fff;background:none;clip-path:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.kc.tp .kcp{position:absolute;left:5.5%;right:5.5%;top:68.3%;height:15.6%;display:grid;align-content:center;gap:.8cqw;padding:0 1%;background:none;border:0}.kc.tp .kcp b{min-height:0;font-size:8cqw;line-height:1.02;color:#fff}.kc.tp .kcp small{margin:0;font-size:4.3cqw;color:rgba(255,255,255,.82)}.kc.tp .kcp small svg,.kc.tp .kcp small img{width:5.6cqw}
+.kc.tp .kcs{position:absolute;left:5%;right:5%;top:85.2%;height:10.8%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:none;border:0}.kc.tp .kcs>span{display:grid;align-content:center;gap:.4cqw;padding:0;border:0;text-align:center}.kc.tp .kcs b{font:700 6.4cqw/1 var(--display);color:#fff}.kc.tp .kcs small{font-size:3.1cqw;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.7)}.kc.tp.big .kcs b{font-size:5.6cqw}
+.kc.tp.r1{filter:drop-shadow(0 0 6px rgba(74,155,224,.55))}.kc.tp.r2{filter:drop-shadow(0 0 8px rgba(176,107,224,.7))}.kc.tp.r3{filter:drop-shadow(0 0 10px rgba(240,185,58,.85))}.kc.tp.r3 .kcp b{color:#ffe9a8}
+.kc.tp.none{filter:grayscale(1) brightness(.42)}.kc.tp.none .kca .lgsvg{filter:brightness(0);opacity:.7}
+.kc.tp.big{max-width:290px;padding:0;border-radius:0}.kc.tp.big .kcf{border-radius:0}.kc.tp.big .kcn{min-width:0;padding:0;font-size:11.5cqw}.kc.tp.big .kcp{padding:0 1%}.kc.tp.big .kcp b{font-size:8cqw}.kc.tp.big .kcp small{font-size:4.3cqw}
+@keyframes kctp2{0%,100%{filter:drop-shadow(0 0 7px rgba(176,107,224,.6))}50%{filter:drop-shadow(0 0 16px rgba(176,107,224,.95))}}@keyframes kctp3{0%,100%{filter:drop-shadow(0 0 9px rgba(240,185,58,.7))}50%{filter:drop-shadow(0 0 20px rgba(240,185,58,1))}}.kc.tp.big.r2:not(.none){animation:kctp2 2.8s ease-in-out infinite}.kc.tp.big.r3:not(.none){animation:kctp3 2.4s ease-in-out infinite}button.kc.tp:hover{transform:translateY(-4px) scale(1.03)}
+.kgal{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px 12px}@media(max-width:480px){.kgal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}}@media(prefers-reduced-motion:reduce){.kc.tp.big.r2:not(.none),.kc.tp.big.r3:not(.none){animation:none}}
+.kc.tp.r0{filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}.kc.tp.none{filter:grayscale(1) brightness(.42)}button.kc.tp[aria-pressed="true"]{outline:0;transform:translateY(-4px) scale(1.04)}button.kc.tp[aria-pressed="true"]::after{content:"";position:absolute;left:8%;right:8%;bottom:-9px;height:4px;border-radius:2px;background:var(--gold)}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=58"></script>
-<script src="ui.js?v=223"></script>
+<script src="ui.js?v=224"></script>
 </body>
 </html>

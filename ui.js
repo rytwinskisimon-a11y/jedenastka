@@ -897,10 +897,12 @@ function kcFig(c){
   const top=st===4?`<path d="M124 38Q138 6 180 24Q170 28 152 28Q136 29 124 38Z" fill="${hc}"/>`:st===5?`<path d="M139 18Q150 -2 161 18L159 30 141 30Z" fill="${hc}"/>`:st===6?`<path d="M125.500 35h49v6h-49z" fill="${look.b==='#f2f2f2'?look.a:look.b}"/>`:'';
   const beard=bd===3?`<path d="M127 58Q130 84 150 86Q170 84 173 58Q168 73 157 71Q150 68 143 71Q132 73 127 58Z" fill="${hc}"/>`:bd===4?`<path d="M127 58Q130 84 150 86Q170 84 173 58Q168 73 157 71Q150 68 143 71Q132 73 127 58Z" fill="${hc}" opacity=".28"/>`:bd===2?`<path d="M141 67q9-5 18 0q-9 3-18 0z" fill="${hc}"/>`:'';
   return `<svg class="lgsvg" viewBox="46 2 208 218" aria-hidden="true">${pre}${body}<ellipse cx="150" cy="50" rx="25" ry="30" fill="url(#k-sh2)" opacity=".22"/>${top}${beard}${drawShirt(null,look)}</svg>`}
+// Rzadkości, które mają malowany szablon karty (plik img/karty/kN.webp i mniejszy kNs.webp); pozostałe rysuje sam styl strony
+const KTP={0:1,1:1,2:1,3:1};
 function kCard(c,own,o){
-  o=o||{};const co=COLS[c.col],nm=own?esc(c.n):'Nieznana legenda',cls=`kc r${c.r}${own?'':' none'}${o.big?' big':''}`,
-    inner=`<span class="kcf"><span class="kca">${kcFig(c)}<i class="kcn num">${c.no}</i>${o.n>1?`<i class="kcx num">×${o.n}</i>`:''}</span><span class="kcp"><b>${own?esc(c.n):'?'}</b><small>${flag(c.nat)} ${o.big?'Legendy '+NATG[c.nat]:(NAT[c.nat]?NAT[c.nat][0]:NATG[c.nat])}</small></span>${o.big?`<span class="kcs"><span><small>Występy</small><b class="num">${own?c.m:'?'}</b></span><span><small>Gole</small><b class="num">${own?c.g:'?'}</b></span><span><small>Trenuje</small><b>${SK[c.sk]}</b></span></span>`:''}</span>`;
-  const nk=NKIT[c.nat]||NKIT.PL,stl=`--n1:${nk[0]};--n2:${nk[1]}`;
+  o=o||{};const tp=KTP[c.r],nm=own?esc(c.n):'Nieznana legenda',cls=`kc r${c.r}${own?'':' none'}${o.big?' big':''}${tp?' tp':''}`,third=o.big?`<small>Trenuje</small><b>${SK[c.sk]}</b>`:`<b class="num">${o.n>0?'×'+o.n:own?'×1':'–'}</b>`,
+    inner=`<span class="kcf"><span class="kca">${kcFig(c)}${!tp&&o.n>1?`<i class="kcx num">×${o.n}</i>`:''}</span><i class="kcn num">${c.no}</i><span class="kcp"><b>${own?esc(c.n):'?'}</b><small>${flag(c.nat)} ${o.big?'Legendy '+NATG[c.nat]:(NAT[c.nat]?NAT[c.nat][0]:NATG[c.nat])}</small></span><span class="kcs"><span>${o.big?'<small>Występy</small>':''}<b class="num">${own?c.m:'?'}</b></span><span>${o.big?'<small>Gole</small>':''}<b class="num">${own?c.g:'?'}</b></span><span>${third}</span></span></span>`;
+  const nk=NKIT[c.nat]||NKIT.PL,stl=`--n1:${nk[0]};--n2:${nk[1]}${tp?`;--tp:url(img/karty/k${c.r}${o.big?'':'s'}.webp)`:''}`;
   return o.big?`<div class="${cls}" style="${stl}">${inner}</div>`:`<button type="button" class="${cls}" style="${stl}" data-act="card" data-id="${c.id}" aria-pressed="${!!o.sel}" aria-label="Karta ${c.no}: ${nm}, ${RAR_N[c.r]}${own?(o.n>1?', sztuk: '+o.n:''):', brak w kolekcji'}">${inner}</button>`}
 // Kolekcja jako galeria kart: z lewej wszystkie karty, z prawej wybrana w dużym rozmiarze
 function kGallery(has,cnt,sel,foot){

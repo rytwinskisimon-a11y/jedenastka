@@ -278,3 +278,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Kolekcja (Miasto, Karty oraz zakładka Karty w profilu gracza) to galeria kart zamiast siatki numerów: filtr Wszystkie / W kolekcji / Brakujące, licznik sztuk na karcie, brakujące karty jako ciemna sylwetka, wybrana karta w dużym rozmiarze obok (na telefonie nad galerią).
 - Funkcje: `kcFig`, `kCard`, `kGallery` w ui.js. Karty klubowe (zakładka w Klubie) mają jeszcze stary wygląd.
 - Rzadsze karty są podświetlone: rzadka ma niebieską poświatę, epicka pulsuje na fioletowo, legendarna na złoto, ma złote nazwisko i co kilka sekund przebiega po niej błysk. Przy ustawieniu „ogranicz ruch” animacje są wyłączone.
+
+### Karty na szablonach właściciela (23 grudnia)
+
+- Właściciel dostarczył cztery malowane szablony kart (zwykła srebrna, rzadka niebieska, epicka fioletowa, legendarna złota; romby w rogu oznaczają rzadkość). Są w `img/karty/kN.webp` (600×840, duża karta) i `kNs.webp` (300×420, galeria), N = 0..3. Oryginały miały 1060×1484 i po 3 MB.
+- Karta składa się z szablonu jako tła i naszych warstw w jego ramkach: numer w sześciokącie, postać na tle stadionu, nazwisko z flagą na tabliczce, trzy pola (występy, gole, a trzecie to liczba sztuk w galerii albo trenowana umiejętność na dużej karcie). Położenia są w procentach, a pismo liczy się od szerokości karty (`cqw`), więc ta sama karta działa w każdym rozmiarze.
+- Lista `KTP` w ui.js mówi, które rzadkości mają szablon; bez szablonu karta rysuje się samym stylem strony (stary wygląd zapasowy).
+- Poświata: zwykła ma cień, rzadka niebieską, epicka fioletową, legendarna złotą; duża epicka i legendarna pulsują. Brakujące karty są szare i przyciemnione z czarną sylwetką.
