@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=50;
+const CORE_V=51;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -517,8 +517,16 @@ function setAmt(s){const w=setW(s),t=s.r[0];return t==='eur'?Math.round(w*CARD.e
 function setItem(s){return s.it&&!S.inv.includes(s.it)?ITEM[s.it]:null}
 function rewText(s){const r=s.r,a=setAmt(s),it=setItem(s);if(it)return SK[topKey()]+' +'+fmt(a)+' um, a za pierwszym razem także '+it.n;return r[0]==='eur'?'+'+fmt(a)+' €':r[0]==='en'?'+'+a+' energii':r[0]==='pot'?'+'+a+' talentu':r[0]==='los'?'+'+pl(a,LOS)+' kart':SK[topKey()]+' +'+fmt(a)+' um'}
 function useCard(id){S.cards[id]--;if(S.cards[id]<=0)delete S.cards[id]}
+// Każdy zestaw można wymienić raz w sezonie. Sezon kart idzie równo z ligą: 15 dni, pierwszy zaczął się 26 grudnia 2026.
+// Dni przed startem ligi to sezon 0. Jeśli liga zmieni długość sezonu, trzeba zmienić KSEZ_DAYS.
+const KSEZ0=Date.UTC(2026,11,26),KSEZ_DAYS=15;
+function cardSeason(){const p=wday(now()),d=Math.floor((Date.UTC(p.y,p.m-1,p.d)-KSEZ0)/864e5);return d<0?0:Math.floor(d/KSEZ_DAYS)+1}
+function cardSeasonNext(){const d=new Date(KSEZ0+cardSeason()*KSEZ_DAYS*864e5);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}}
+function setUsed(s){return !!(S.sx&&S.sx.s===cardSeason()&&Array.isArray(S.sx.d)&&S.sx.d.includes(s.id))}
 function exchange(id){
   ensureTrain();const s=SETS.find(x=>x.id===id);if(!s||setMissing(s).length)return;
+  if(setUsed(s)){const n=cardSeasonNext();return toast('Ten zestaw jest już wymieniony w tym sezonie. Kolejna wymiana od '+n.d+'.'+(n.m<10?'0':'')+n.m+'.')}
+  const k=cardSeason();if(!S.sx||S.sx.s!==k||!Array.isArray(S.sx.d))S.sx={s:k,d:[]};S.sx.d.push(s.id);
   const r=s.r,txt=rewText(s),a=setAmt(s);setCards(s).forEach(c=>useCard(c.id));
   if(r[0]==='eur')S.eur+=a;else if(r[0]==='en'){energy();S.en+=a}else if(r[0]==='pot')S.pot+=a;else if(r[0]==='los')addDraw(a);else S.sk[topKey()]+=a;
   const it=setItem(s);if(it){S.inv.push(it.id);S.items[it.slot]=it.id}
