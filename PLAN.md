@@ -80,3 +80,33 @@ Ustalone 22.12.2026.
 - Lekki faworyt komputera (23 grudnia): przy przewadze 1,1 do 1,4 raza gra ofensywnie, wysokim pressingiem i szybko tylko wtedy, gdy jego obrona radzi sobie z atakiem rywala (ld). Lustro `aiTx` zgodne w 1365 z 1365 par. Liga komputera 2,75 gola na mecz.
 - Przykład 230 kontra 260 (FC Admin z rywalem przeskalowanym do 260, po 300 meczów): u siebie 31% wygranych, 17% remisów (1,75:2,27), na wyjeździe 22% i 18% (1,67:2,63). Warianty taktyki u siebie dają 0,92 do 1,09 pkt na mecz, czyli różnice w granicach błędu pomiaru; zgranie 100% daje 1,16.
 - Karty taktyczne usunięte (23 grudnia, decyzja właściciela: „przesadzone”). Silnik nie daje karty nowym meczom (gracz ani komputer), zakładka i wzmianki zniknęły ze strony. W `core.js` zostały nieużywane akcje `tcbuy`/`tcon` i nagroda karty za mecz z gwiazdami; do usunięcia przy najbliższym wydaniu core. Nikt z graczy nie miał kupionych kart, więc nie było czego zwracać.
+
+
+## Rynek transferowy: plan i decyzje z 23 grudnia 2026
+
+Stan dzisiaj: gracz jest około 3 razy mocniejszy od kolegów (wszyscy mają 30% własnego potencjału), kluby komputera idą za liderem ligi. Pomiar: klub gracza gra jak klub komputera o sile zawodników równej średniej jego jedenastki, czyli (14 cs − 3 pot) / 11.
+
+Decyzje właściciela:
+- Lista zawodników w mieście jest **wspólna dla ligi** (kto pierwszy, ten kupuje).
+- Zakup **na stałe**, bez kontraktów na czas. Sprzedaż zwraca połowę ceny.
+- Poziom ligi: „z głową”, patrz drabina niżej.
+- Każdy zawodnik komputera ma własną twarz (zrobione: `botFace`, `botSeed`, `clubHue` w `ui.js`; twarz wynika z ligi, numeru klubu i miejsca w kadrze).
+- Właściciel zawsze gra w swoim klubie (zrobione w `club_team`).
+
+Zasady rynku (do zbudowania):
+- Wejście z Miasta (kafelek „Rynek transferowy” już jest, zablokowany) i zakładka w klubie.
+- Kupiony zawodnik zajmuje miejsce jednego z 10 kolegów na swojej pozycji; ma nazwisko, twarz, pozycję, siłę, formę.
+- Siła = klasa × poziom ligi (ten sam `ref`, co u klubów komputera), więc rośnie razem z ligą.
+- Klasy i mnożniki: Rezerwowy 0,6; Ligowiec 0,8; Solidny 1,0; Czołowy 1,2; Gwiazda ligi 1,4; Legenda 1,6.
+- Wymagana siła klubu: 70% siły zawodnika. Ceny startowe w stawkach: 300, 900, 2 500, 7 000, 18 000, 45 000. Płaci budżet klubu.
+- Limit: 1 miejsce na start, kolejne za rozbudowę stadionu, najwyżej 4; Gwiazda albo Legenda tylko jedna naraz.
+- Podaż: Rezerwowi i Ligowcy zawsze, Gwiazda około dwa razy w tygodniu, Legenda raz.
+- Etap 2: wykup zawodnika z klubu komputera za podwójną cenę klasy (klub dostaje słabszego zmiennika; limit jeden na sezon, nie od najbliższego rywala).
+- Pomiar wpływu (liga polska, 240 meczów na wariant): lider bez transferów 61 pkt w 30 meczach, z czterema Czołowymi 65, Gwiazdami 70, Legendami 74; FC Admin 17 pkt, z czterema Rezerwowymi 21, Solidnymi 29.
+
+Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i nie dostała odpowiedzi; SQL w `supabase/sql/2026-12-23_30_wlasciciel_w_skladzie_i_drabina_ligi.sql`):
+- cztery najmocniejsze kluby komputera (mnożnik od 1,05) nadal gonią lidera ligi;
+- kluby środka ustawiają się wokół typowego właściciela (mediana poziomów klubów graczy);
+- najsłabsze stają tuż pod najsłabszym właścicielem;
+- w lidze bez właścicieli albo z jednym nic się nie zmienia.
+- Wyliczenie dla ligi polskiej z 23 grudnia: kluby komputera 153, 167, 202, 236, 241, 283, 354, 382, 525, 550, 555, 594; właściciele 211, 223, 264, 472. FC Admin przechodzi z 12. na około 9. miejsce pod względem siły, lider zostaje 5. za czterema najmocniejszymi. Po wdrożeniu trzeba to potwierdzić symulacją punktów.

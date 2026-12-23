@@ -1,6 +1,12 @@
 [
  {
   "d": "23.12.2026",
+  "t": "Twarze zawodników komputera i właściciel zawsze w składzie",
+  "x": "Każdy zawodnik komputera ma teraz własną twarz: widać ją w kadrze klubu, w profilach klubów i na listach strzelców. Ten sam zawodnik wygląda zawsze tak samo. Właściciel klubu zawsze gra w pierwszej jedenastce na swojej pozycji, także wtedy, gdy koledzy z drużyny są od niego mocniejsi. W Treningu u góry jest krótka informacja, co daje talent. Naprawione: menu klubu na telefonie znów da się przewijać.",
+  "k": "new"
+ },
+ {
+  "d": "23.12.2026",
   "t": "Karty taktyczne usunięte, 10 rzutów rożnych na mecz",
   "x": "Karty taktyczne zniknęły z gry: nie zagrywa ich już ani gracz, ani komputer, a o wyniku decydują umiejętności, skład i taktyka. Nikt nie miał kupionych kart, więc nikt nic nie stracił. Rzutów rożnych jest teraz około 10 na mecz, tak jak w prawdziwej piłce, a w statystykach meczu rożne i wolne są osobno. Sędzia nie rozdaje też żółtych kartek seriami jednej drużynie.",
   "k": "new"
