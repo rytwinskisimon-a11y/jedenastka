@@ -262,3 +262,11 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Wiadomość do gracza wysyła się kopertą pod avatarem (zamiast dużego przycisku). Tablet: dwa w rzędzie i szatnia pod nimi na całą szerokość. Telefon: jeden pod drugim.
 - W panelu Zawodnik jest wiersz „Status”: online (zielona kropka), gdy gracz był w grze w ostatnich 5 minutach, inaczej offline. Właściciel się na to zgodził. Serwer wysyła samo tak/nie (`onl`), bez godziny ostatniej wizyty.
 - Profil zawodnika: nick z flagą jest pod avatarem w panelu Zawodnik (nad pozycją), a nie w pasku nad zakładkami; w pasku został sam przycisk powrotu.
+
+### Ankieta: reprezentacje narodowe (23 grudnia)
+
+- Okno z pytaniem „Czy chcesz, żeby w grze pojawiły się reprezentacje narodowe i możliwość ich prowadzenia?” i przyciskami Tak / Nie. Pokazuje się raz graczom, którzy mają co najmniej 100 um; nowym dopiero po przekroczeniu 100 um. Nie wyskakuje w trakcie samouczka ani na ekranie meczu na żywo.
+- „Zapytaj mnie później” (albo Escape, albo kliknięcie obok) odkłada pytanie do następnej wizyty.
+- Głos zapisuje serwer w `poll_votes` (jeden na konto, pierwszy się liczy, próg 100 um sprawdzany także na serwerze). Gracze nie widzą wyników.
+- Wynik sprawdza się w bazie: `select v, count(*) from public.poll_votes where poll = 'rep' group by v;`
+- Kolejną ankietę dodaje się przez nowy identyfikator w `POLL` (ui.js) i na liście dozwolonych w obu funkcjach bazy.

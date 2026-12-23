@@ -2677,6 +2677,29 @@ function onlSet(n){onlN=+n||0;try{localStorage.setItem('jd-onl',JSON.stringify({
 const FCT=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit'}),FCD=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric'});
 function clockTick(){const e=$('#fclock');if(!e||e.hidden)return;const d=new Date(Date.now()+(typeof clockFix==='number'?clockFix:0)),t=FCT.format(d);if(e._t===t)return;e._t=t;e.innerHTML=t+' <i>'+FCD.format(d)+'</i>';e.dateTime=d.toISOString()}
 setInterval(clockTick,1000);
+// Ankieta dla graczy: wyskakuje raz, od 100 um. Głos zapisuje serwer (jeden na konto); „później” pyta ponownie przy następnej wizycie.
+const POLL={id:'rep',h:'Ankieta: reprezentacje narodowe',q:'Czy chcesz, żeby w grze pojawiły się reprezentacje narodowe i możliwość ich prowadzenia?'};
+let pollBusy=false;
+function pollFlag(k,v){try{const st=k==='later'?sessionStorage:localStorage,key='jd-poll-'+POLL.id+(k==='later'?'-later':'');if(v===undefined)return !!st.getItem(key);st.setItem(key,'1')}catch(e){}return false}
+function pollCheck(){
+  if(!S||pollBusy||$('#pollw')||document.hidden||tutI>=0||tab==='nazywo'||!sb||!sb.rpc)return;
+  if(um()<100||pollFlag('done')||pollFlag('later'))return;
+  pollBusy=true;
+  try{sb.rpc('poll_state',{p_poll:POLL.id}).then(r=>{pollBusy=false;const v=r&&!r.error?r.data:null;if(v===1)pollFlag('done',1);else if(v===0)pollShow();else pollFlag('later',1)},()=>{pollBusy=false;pollFlag('later',1)})}catch(e){pollBusy=false}
+}
+function pollShow(){
+  if($('#pollw')||!S)return;
+  const w=document.createElement('div');w.id='pollw';w.className='pollw';
+  w.innerHTML=`<div class="pollb" role="dialog" aria-modal="true" aria-labelledby="poll-h"><h2 id="poll-h">${POLL.h}</h2><p class="pollq">${POLL.q}</p><div class="pollbtn"><button class="btn" type="button" data-poll="1">Tak</button><button class="btn ghost" type="button" data-poll="0">Nie</button></div><p class="note">Jeden głos na konto. Wynik pomoże nam zdecydować, co zrobić w grze w następnej kolejności.</p><button class="lnk" type="button" data-poll="x">Zapytaj mnie później</button></div>`;
+  const close=()=>{document.removeEventListener('keydown',key);w.remove()},later=()=>{pollFlag('later',1);close()},key=e=>{if(e.key==='Escape')later()};
+  w.addEventListener('click',e=>{
+    const b=e.target.closest('[data-poll]');if(!b){if(e.target===w)later();return}
+    const v=b.dataset.poll;if(v==='x')return later();
+    w.querySelectorAll('button').forEach(x=>x.disabled=true);
+    sb.rpc('poll_vote',{p_poll:POLL.id,p_v:v==='1'}).then(r=>{if(r&&!r.error&&r.data===true){pollFlag('done',1);close();showToast('Dziękujemy za głos.')}else{w.querySelectorAll('button').forEach(x=>x.disabled=false);showToast('Nie udało się zapisać głosu. Spróbuj ponownie.')}},()=>{w.querySelectorAll('button').forEach(x=>x.disabled=false);showToast('Nie udało się zapisać głosu. Spróbuj ponownie.')});
+  });
+  document.addEventListener('keydown',key);document.body.appendChild(w);const f=w.querySelector('[data-poll="1"]');if(f)try{f.focus()}catch(e){}
+}
 function onlShow(){const e=$('#onl');if(!e)return;const n=Math.max(S?1:0,onlN||0);e.hidden=n<1;if(n<1)return;const b=e.querySelector('b');if(b)b.textContent=fmt(n);e.title='Graczy online: '+fmt(n)}
 onlShow();
 function onlTick(){
@@ -2963,7 +2986,7 @@ async function start(){
     else if(ev==='SIGNED_OUT'&&S)setTimeout(()=>{if(S)showAuth('Sesja wygasła. Zaloguj się ponownie.')},0);
   });
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(pollCheck,8000);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
