@@ -270,3 +270,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Głos zapisuje serwer w `poll_votes` (jeden na konto, pierwszy się liczy, próg 100 um sprawdzany także na serwerze). Gracze nie widzą wyników.
 - Wynik sprawdza się w bazie: `select v, count(*) from public.poll_votes where poll = 'rep' group by v;`
 - Kolejną ankietę dodaje się przez nowy identyfikator w `POLL` (ui.js) i na liście dozwolonych w obu funkcjach bazy.
+
+### Karty legend w nowym wyglądzie i kolekcja jako galeria (23 grudnia)
+
+- Każda karta legendy ma własną postać wyliczoną z numeru karty (karnacja, kolor i kształt fryzury, opaska, zarost) w barwach kraju. To dalej umowny rysunek wektorowy, nie podobizna i nie grafika z generatora.
+- Karta: ramka w kolorze rzadkości (szara, niebieska, fioletowa, złota), proporzec z numerem, romby rzadkości, pasy w barwach narodowych w tle, tabliczka z nazwiskiem i flagą; duża karta ma też występy, gole i umiejętność, którą trenuje. Rzadsze karty mają iskry i lekką poświatę, po najechaniu przebiega po karcie błysk.
+- Kolekcja (Miasto, Karty oraz zakładka Karty w profilu gracza) to galeria kart zamiast siatki numerów: filtr Wszystkie / W kolekcji / Brakujące, licznik sztuk na karcie, brakujące karty jako ciemna sylwetka, wybrana karta w dużym rozmiarze obok (na telefonie nad galerią).
+- Funkcje: `kcFig`, `kCard`, `kGallery` w ui.js. Karty klubowe (zakładka w Klubie) mają jeszcze stary wygląd.
