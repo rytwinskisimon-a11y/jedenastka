@@ -155,3 +155,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Baza: `market_api` zwraca koszt `{bw: cena}`, `market_refund` wstawia jedną nagrodę z polem `bw`. Kolejność wdrożenia była: rdzeń i serwer, potem baza, na końcu strona.
 - Strona: kafel „Budżet klubu” zamiast „Twoje euro”, link „Wpłać do budżetu” (Finanse i sponsor), lista rynku zapamiętana w przeglądarce (otwiera się od razu, odświeża w tle), a odświeżenie strony zostawia gracza w tej samej zakładce Miasta i Klubu (`jd-sub` w sessionStorage).
 - Uwaga do równowagi: budżety klubów są dziś małe (0–440 €), więc na pierwszy transfer właściciel musi wpłacić własne euro albo uzbierać z meczów i sponsora.
+
+### Profil klubu: ostatnie mecze zamiast panelu sezonu (23 grudnia)
+
+- Na prośbę właściciela gry panel „Sezon N” w profilu klubu zastąpiły „Ostatnie mecze”: trzy ostatnie rozegrane (liga, puchar, sparingi), w tym samym wyglądzie co „Najbliższe mecze”, z wynikiem i kolorem (wygrana, remis, porażka).
+- Sparingi klubu podaje `player_api_tit` w polu `sp` odpowiedzi `clubinfo` (trzy ostatnie, dopiero 16 minut po starcie, żeby nie zdradzać wyniku meczu, który jeszcze trwa).
+- Liczby sezonu (punkty, bilans, bramki i szczegóły) zostały niżej jako „Sezon N w liczbach”, ale pokazują się dopiero po pierwszym meczu ligowym.
