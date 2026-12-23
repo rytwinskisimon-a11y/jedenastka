@@ -69,7 +69,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="stat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><b class="num" id="s-en">0</b><small id="s-next">Energia</small><div class="bar"><i id="s-enbar"></i></div></div>
     <div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h4l2.5-6 4 12 3-9 1.5 3H22"/></svg><b class="num" id="s-form">95%</b><small id="s-formn">Forma</small><div class="bar"><i id="s-formbar"></i></div></div>
     <div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6a7 7 0 1 0 0 12"/><path d="M4 10h9M4 14h9"/></svg><b class="num gold" id="s-eur">0</b><small>Euro</small></div>
-    <div class="stat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg><b class="num" id="s-ovr">0</b><small id="s-tal">Talent</small></div>
+    <div class="stat" title="Talent mnoży um z każdego treningu. Rośnie o 1 po każdym treningu, szybciej u trenerów, w meczach i z nagród."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg><b class="num" id="s-ovr">0</b><small id="s-tal">Talent</small></div>
   </div>
 </header>
 
@@ -431,7 +431,8 @@ body.busy,body.busy .btn,body.busy .tile,body.busy .ttile{cursor:progress}
 .pscene b{font:900 34px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
 .pscene span{font:500 14.5px/1.35 var(--body);color:var(--ink)}
 @media(max-width:700px){.pscene{min-height:118px;padding:11px 12px}.pscene b{font-size:26px}.pscene span{font-size:13.5px}}
-.trz .trfacts{margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){.trz .trfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.trz .trfacts>div:last-child{grid-column:1/-1}}
+.trz .trfacts{margin:0 0 8px;grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.trz .trfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.talinfo{margin:0 0 14px;padding:8px 12px;font-size:13.5px;line-height:1.4;color:var(--muted);background:rgba(242,209,107,.07);border-left:3px solid var(--gold)}.talinfo b{color:var(--ink)}
 .skn{display:flex;align-items:center;gap:11px;min-width:0}
 .skt{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:2px;color:var(--c,var(--muted));background:rgba(233,239,228,.07)}
 @supports(background:color-mix(in srgb,red 10%,transparent)){.skt{background:color-mix(in srgb,var(--c,#8a9985) 16%,transparent)}}
@@ -1288,6 +1289,6 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=57"></script>
-<script src="ui.js?v=180"></script>
+<script src="ui.js?v=181"></script>
 </body>
 </html>

@@ -763,7 +763,8 @@ function vTrening(){
     const sec=Math.round(tMs()/1000);
     const left=D.used+T_EN>DAY_CAP?'Dzienny limit treningu jest wykorzystany. Wróć jutro.':S.q.length>=Q_MAX?'Kolejka jest pełna. Poczekaj, aż skończy się trening, albo anuluj jeden z kolejki.':'';
     body=`<section class="panel span"><h2>Zwykły trening <span>${POS[S.pos].n}</span></h2><div class="in trz">
-    <div class="trfacts"><div><span>Jeden trening daje</span><b class="num">+${g} um</b></div><div><span>Trwa</span><b class="num">${sec} s</b></div><div><span>Dziś</span><b class="num">${D.done} / ${DAY_CAP} energii</b></div></div>
+    <div class="trfacts"><div><span>Jeden trening daje</span><b class="num">+${g} um</b></div><div><span>Trwa</span><b class="num">${sec} s</b></div><div><span>Dziś</span><b class="num">${D.done} / ${DAY_CAP} energii</b></div><div><span>Talent</span><b class="num">${fmt(S.pot)} pkt · ×${f2(potMult())}</b></div></div>
+    <p class="talinfo"><b>Co daje talent:</b> mnoży um z każdego treningu, teraz ×${f2(potMult())}, czyli +${Math.round((potMult()-1)*100)}%. Rośnie o 1 po każdym treningu, a szybciej u trenerów w ośrodku szkoleniowym, w meczach, pojedynkach i z nagród.</p>
     ${q?`<h3 class="sec">W kolejce <span class="num">${S.q.length} / ${Q_MAX}</span></h3><div class="qlist">${q}</div>`:''}${left?`<p class="trstop">${left}</p>`:''}
     ${posGuide()}
     ${skTable(k=>`<button class="btn" data-act="train" data-id="${k}" ${blocked?'disabled':''} aria-label="Trenuj: ${SK[k]}, +${g} um, ${fmt(tEur(k))} €">Trenuj<span class="tpr">${T_EN} energii<i> · </i><span>${fmt(tEur(k))} €</span></span></button>`)}
