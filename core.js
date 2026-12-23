@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=52;
+const CORE_V=53;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -882,7 +882,9 @@ function pvpShare(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return Math
 function pvpWin(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return {eur:Math.round(pvpPrize()*pvpShare(his,mine)/10)*10,pot:f>=.9?2:f>=.6?1:0,card:f>=.9?.15:0,pts:Math.max(1,Math.min(6,Math.round(3*f)))}}
 // Wysokie miejsce to za mało: trzeba też uzbierać minimum punktów, żeby przy małej liczbie graczy nagrody nie były za darmo
 const PVP_MIN=[30,20,10];
-function pvpRank(rank,pts){return rank===1&&pts>=PVP_MIN[0]?{los:10,pot:150}:rank<=3&&pts>=PVP_MIN[1]?{los:6,pot:80}:rank<=10&&pts>=PVP_MIN[2]?{los:3,pot:40}:{los:1,pot:10}}
+// Nagrody tygodnia są celowo niższe niż w Top tygodnia za trening (30/20/10 talentu i 5/3/2 losowania): pojedynki to dodatek, nie główna droga rozwoju.
+function pvpRank(rank,pts){return rank===1&&pts>=PVP_MIN[0]?{los:3,pot:20}:rank<=3&&pts>=PVP_MIN[1]?{los:1,pot:8}:rank<=10&&pts>=PVP_MIN[2]?{los:0,pot:4}:{los:0,pot:2}}
+function pvpRankText(r){return (r.los?pl(r.los,LOS)+(r.los===1?' karty':' kart')+' i ':'')+'+'+r.pot+' talentu'}
 function pvpFight(opp){
   ensureTrain();const D=S.day,mine=mySet(),his=duelSet(opp&&opp.lv,opp&&opp.dset),key=String(opp&&opp.id||'').slice(0,12);
   if(!mine.length)return 'Najpierw naucz się choć jednego triku w Treningu.';
@@ -902,8 +904,8 @@ function pvpClaim(d){
   ensureTrain();if(!d||typeof d.wk!=='string')return 'Brak danych o rankingu.';
   if(S.pvpClaimed===d.wk)return 'Nagroda za zeszły tydzień jest już odebrana.';
   if(!(d.rank>=1)||!(d.pts>=1))return 'W zeszłym tygodniu nie zdobyłeś punktów w pojedynkach.';
-  const r=pvpRank(d.rank,d.pts);addDraw(r.los);S.pot+=r.pot;S.pvpClaimed=d.wk;
-  toast('Ranking pojedynków, miejsce '+d.rank+': '+pl(r.los,LOS)+(r.los===1?' karty':' kart')+' i +'+r.pot+' talentu.');return {};
+  const r=pvpRank(d.rank,d.pts);if(r.los)addDraw(r.los);S.pot+=r.pot;S.pvpClaimed=d.wk;
+  toast('Ranking pojedynków, miejsce '+d.rank+': '+pvpRankText(r)+'.');return {};
 }
 // Wejście dla serwera: działania, do których potrzebne są dane innych graczy. Te dane podaje wyłącznie serwer, nigdy przeglądarka.
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
