@@ -2749,12 +2749,14 @@ function onlShow(){const e=$('#onl');if(!e)return;const n=Math.max(S?1:0,onlN||0
 onlShow();
 function onlTick(){
   if(document.hidden)return;const t=Date.now();
+  // strona główna przed logowaniem: ranking i aktualności odświeżają się same co pół minuty
+  if(!S&&pubOn){loadPublic();return}
   if(S&&sb&&sb.rpc&&t-onlPing>110000){onlPing=t;try{sb.rpc('presence_ping').then(()=>{},()=>{})}catch(e){}}
   if(t-onlAt>110000){onlAt=t;fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;if(d&&d.ok)onlSet(d.online)}).catch(()=>{}).then(onlShow)}
   else onlShow();
 }
 function loadPublic(){
-  if(Date.now()-pubLoaded<60000)return;pubLoaded=Date.now();
+  if(Date.now()-pubLoaded<30000)return;pubLoaded=Date.now();
   fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;srvOk=!!(d&&d.ok);if(srvOk){PUB=d;onlSet(d.online);onlAt=Date.now();onlShow()}}).catch(()=>{srvOk=false}).then(()=>fillPublic());
   if(!NEWS)fetch('news.json?v='+VER+'-'+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(d=>{NEWS=Array.isArray(d)?d:[]}).catch(()=>{NEWS=[]}).then(()=>fillPublic());
 }
