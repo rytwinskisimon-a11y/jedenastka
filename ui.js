@@ -2574,6 +2574,7 @@ function tutAfter(){
 addEventListener('resize',()=>{if(tutI>=0)tutPlace()});addEventListener('scroll',()=>{if(tutI>=0)tutPlace()},{passive:true});
 document.addEventListener('keydown',e=>{if(tutI>=0&&e.key==='Escape')tutEnd()});
 function render(){
+  if(S){const o=document.getElementById('onl');if(o&&o.hidden)onlShow()}
   if(S&&subBack)subKeep();
   if(!S)return;
   document.body.classList.add('playing');$('#status').hidden=false;$('#side').hidden=false;{const fg=$('#foot-game'),fc=$('#fclock');if(fg)fg.hidden=false;if(fc&&fc.hidden){fc.hidden=false;clockTick()}}
@@ -2691,7 +2692,7 @@ function authErr(e){
   if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
   return 'Nie udało się. Spróbuj ponownie.';
 }
-function showAuth(msg){snapDrop();{const n0=$('#nextm');if(n0){n0._h='';n0.hidden=true}}S=null;MAIL=null;PM=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
+function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if(n0){n0._h='';n0.hidden=true}}S=null;MAIL=null;PM=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
@@ -2744,7 +2745,7 @@ function pollShow(){
   });
   document.addEventListener('keydown',key);document.body.appendChild(w);const f=w.querySelector('[data-poll="1"]');if(f)try{f.focus()}catch(e){}
 }
-function onlShow(){const e=$('#onl');if(!e)return;const n=Math.max(S?1:0,onlN||0);e.hidden=n<1;if(n<1)return;const b=e.querySelector('b');if(b)b.textContent=fmt(n);e.title='Graczy online: '+fmt(n)}
+function onlShow(){const e=$('#onl');if(!e)return;const n=Math.max(S?1:0,onlN||0);e.hidden=!S||n<1;if(!S||n<1)return;const b=e.querySelector('b');if(b)b.textContent=fmt(n);e.title='Graczy online: '+fmt(n)}
 onlShow();
 function onlTick(){
   if(document.hidden)return;const t=Date.now();
@@ -2764,7 +2765,6 @@ function fillPublic(inRender){
   set('pub-srv',`<i class="dot2 ${srvOk===true?'ok':srvOk===false?'bad':'wait'}"></i>${srvOk===true?'Serwer gry działa':srvOk===false?'Serwer gry nie odpowiada. Spróbuj za chwilę.':'Sprawdzam serwer gry…'}`);
   if(pubTab!=='home'){if(!inRender&&(pubTab==='news'||pubTab==='rank'))renderAuth();return}
   const big=PUB&&PUB.players>=PUB_MIN;
-  set('pub-stats',big?[['users','Zawodnicy',PUB.players],['shield','Kluby',PUB.clubs],['ball','Rozegrane mecze',PUB.matches]].map(x=>`<div class="ptile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${PI[x[0]]}</svg><b class="num">${fmt(x[2])}</b><span>${x[1]}</span></div>`).join(''):'');
   set('pub-news',NEWS?(NEWS.length?NEWS.slice(0,3).map(newsRow).join('')+'<button class="lnk" type="button" data-pub="news">Zobacz wszystkie aktualności</button>':'<p class="note">Brak wpisów.</p>'):'<p class="note">Wczytuję…</p>');
   set('pub-top',big&&PUB.top.length?`<section class="panel"><h2>Najlepsi zawodnicy <span>TOP 5</span></h2><div class="in">${topTable(5)}<button class="lnk" type="button" data-pub="rank">Zobacz cały ranking</button></div></section>`:'');
 }
@@ -2812,17 +2812,17 @@ function renderAuth(){
   else{
     const shot=(i,cls)=>`<button class="shot${cls||''}" type="button" data-gal="o${i}" aria-label="Powiększ zrzut: ${GAL[i][1]}"><img src="img/gra/${cls?'':'m-'}${GAL[i][0]}.webp" alt="${GAL[i][1]}" width="${cls?1440:720}" height="${cls?900:450}"${cls?'':' loading="lazy"'}></button>`;
     const M=[[1,'Trening','Zwykły trening kosztuje energię i idzie w kolejce, także wtedy, gdy nie grasz. Dziennie wytrenujesz do 400 energii. Każda pozycja ma swoje kluczowe umiejętności i to one budują potencjał, czyli siłę w meczu. Talent mnoży każdy trening.'],
-      [2,'Twój zawodnik','Jeden piłkarz na konto: pozycja, reprezentacja i dziesięć umiejętności. Rośnie wartość rynkowa, przychodzą kolejni sponsorzy, a statystyki z ligi zapisują się w karierze: gole, asysty, odbiory, noty. W Twoim profilu inni gracze widzą sprzęt i kluby, w których grałeś.'],
+      [10,'Karty legend','Za trening i zadania dostajesz losowania kart legend. W talii jest 50 kart w czterech rzadkościach, od zwykłych po legendarne. Z czterech powtórek robisz kartę o klasę rzadszą, a całe zestawy wymieniasz raz w sezonie na um, energię, euro, talent i sprzęt legendy.'],
       [3,'Liga i puchary','Sześć lig krajowych po 16 klubów. Sezon to 30 kolejek w 15 dni, po dwa mecze dziennie, do tego puchar kraju. Miejsca 1–4 dają awans do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego. Oba mają fazę grupową i ruszą po pierwszym sezonie. Zwycięzcy zapisują się w historii rozgrywek.'],
       [4,'Miasto i pieniądze','Euro zarabiasz pracą, kontraktami sponsorskimi i fabryką. Wydajesz je na dom, pojazd i samolot, trenerów w ośrodku szkoleniowym i rozbudowę klubu. Energia odnawia się sama, więc decydujesz, ile idzie na trening, a ile na pracę.'],
-      [5,'Karty i sprzęt','Za trening i zadania dostajesz losowania kart legend. Karty mają cztery rzadkości, od zwykłych po legendarne, a z czterech powtórek robisz kartę o klasę rzadszą. Całe zestawy wymieniasz raz w sezonie na um, energię, euro, talent i sprzęt legendy. Kartami płacisz też za koszulkę, korki i resztę sprzętu w 22 klasach. Sprzęt dodaje umiejętności i widać go na Twoim piłkarzu w Szatni.'],
+      [5,'Sprzęt','Koszulka, spodenki, getry, korki i reszta sprzętu w 22 klasach. Płacisz za niego kartami legend, a każdy przedmiot dodaje umiejętności. To, co założysz, widać na Twoim piłkarzu w Szatni i w profilu, który oglądają inni gracze.'],
       [6,'Triki i pojedynki','Trików uczysz się, łamiąc szyfr poziom po poziomie. Używasz ich w pojedynkach z innymi graczami i w sparingach ulicznych z ośmioma rywalami. Jest też drabinka stu gwiazd, w której o wyniku decyduje potencjał, i codziennie pięć rzutów karnych z nagrodą za każdego gola.']];
     const soon=Date.now()<Date.UTC(2026,11,26,11,0);
     html=`<div class="land"><div class="hero"><p class="hk">Darmowa gra piłkarska online <i class="betab">beta</i></p><h2>Od amatora do legendy</h2><p class="hl">Stwórz własnego piłkarza, trenuj go codziennie, przejmij klub jak w menedżerze piłkarskim i graj w lidze z innymi graczami. Mecze oglądasz na żywo, minuta po minucie, prosto w przeglądarce.</p>
     <ul class="facts"><li><b>Za darmo</b><span>bez mikropłatności i reklam</span></li><li><b>15 minut</b><span>trwa każdy mecz, z relacją na żywo</span></li><li><b>6 lig, 96 klubów</b><span>do przejęcia przez graczy</span></li></ul>
     <div class="hbtn"><button class="btn big" type="button" data-auth="up" data-go="1">Załóż darmowe konto</button><button class="btn ghost big" type="button" data-gal="open">Zobacz, jak wygląda gra</button></div>${socHtml(true)?`<p class="hsoc"><span>Dołącz do społeczności:</span>${socHtml(true)}</p>`:''}
     ${soon?'<p class="hnote">Pierwszy sezon ligowy rusza w sobotę 26 grudnia o 12:00. Kluby czekają na właścicieli.</p>':''}
-    <div class="ptiles" id="pub-stats"></div></div>
+    </div>
     <div class="lauth" id="lauth">${authPanel()}</div>
     <section class="panel lfull"><h2>Dlaczego warto</h2><div class="in"><ul class="why"><li><b>Przewagi nie da się kupić.</b> Nie ma mikropłatności, płatnych przyspieszeń ani reklam. Liczy się trening i decyzje.</li><li><b>Każdy zaczyna od zera.</b> Wszyscy startują z takim samym piłkarzem. W sześciu ligach jest 96 klubów, które mogą przejąć gracze.</li><li><b>Gra toczy się także bez Ciebie.</b> Trening idzie w kolejce, a liga gra dwa mecze dziennie. Wchodzisz, kiedy masz czas, na komputerze albo telefonie.</li><li><b>Grasz z prawdziwymi ludźmi.</b> Każdy prowadzi własny klub i rozwija własną drużynę, a wszyscy walczą w tych samych ligach. Mecz oglądacie w tym samym czasie.</li></ul></div></section>
     <section class="panel lfull"><h2>Mecz na żywo, minuta po minucie</h2><div class="in showg">${shot(0,' big')}<div class="showt"><p>Każdy mecz trwa 15 minut i dzieje się naprawdę: wszyscy widzą tę samą relację w tym samym czasie. Widać, kto ma piłkę, kto podaje, kto strzela, kto dostał kartkę.</p>
