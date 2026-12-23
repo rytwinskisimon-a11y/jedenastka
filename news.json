@@ -1,6 +1,11 @@
 [
  {
   "d": "23.12.2026",
+  "t": "Zakładka Postać i poprawione pojedynki na triki",
+  "x": "Zakładka Statystyki nazywa się teraz Postać i pokazuje wszystko obok siebie: informacje o piłkarzu, umiejętności i podgląd Szatni z założonym sprzętem. Sponsor i Kariera są w zakładkach u góry. W pojedynkach na triki obie strony grają trzy rundy także wtedy, gdy umieją mniej niż trzy triki, przewaga rodzaju triku znaczy mniej, a szczęście trochę więcej. Nagrody tygodniowe rankingu pojedynków są niższe. Giełda kart jest na razie wyłączona i wróci jako wymiana między graczami."
+ },
+ {
+  "d": "23.12.2026",
   "t": "Szatnia z manekinem, nowe grafiki sprzętu i krok o kartach w samouczku",
   "x": "W Szatni stoi teraz piłkarz w tym, co masz na sobie: koszulka, spodenki, getry, korki, opaska i piłka, w każdej z 22 klas i w sprzęcie legendy. Klasy można mieszać. Sklep i lista przedmiotów mają nowe grafiki. W zwykłym treningu opis umiejętności i Twój podział są od razu w wierszach tabeli. Samouczek pokazuje też zakładkę z kartami, w której nowy gracz ma na start trzy losowania."
  },
