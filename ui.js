@@ -918,6 +918,19 @@ function coachSvg(id){const c=CLOOK[id]||CLOOK.c1;return `<svg class="lgsvg" vie
 // w img/sprzet/w, przyciętą do stałej ramki swojego rodzaju. Kolejność od spodu: getry, korki, spodenki, koszulka, opaska, piłka.
 // Opaska ma dwie wersje: na gołym ramieniu (id) i na rękawie koszulki (r_id).
 const MQ_W=920,MQ_H=1800,MQ_BOX={ko:[169,255,709,878],sp:[239,786,635,1146],ge:[237,1223,643,1629],kr:[209,1596,671,1772],op:[587,443,698,541],pi:[676,1547,890,1763],or:[588,425,708,507]};
+// Szatnia za manekinem: ten sam rysunek, który był tłem pierwszej szatni (szafki, ławki, torba, podłoga), bez dawnego rysowanego piłkarza.
+// Rysunek ma proporcje 16:9 i kadruje się do pola sceny, równo ze środkiem i z podłogą.
+function lockerBg(){
+  const lockers=Array.from({length:7},(_,i)=>{const x=14+i*134;return `<rect x="${x}" y="34" width="128" height="362" fill="url(#k-lock)" stroke="#07140c" stroke-width="3"/><rect x="${x+8}" y="44" width="112" height="118" fill="#000" fill-opacity=".16"/><path d="M${x+38} 62h52M${x+38} 72h52M${x+38} 82h52" stroke="#06110a" stroke-width="4"/><rect x="${x+106}" y="214" width="7" height="30" rx="2" fill="#8c988f"/><rect x="${x+48}" y="118" width="32" height="18" rx="2" fill="#0a1a10" stroke="#3a5a45"/><text x="${x+64}" y="132" text-anchor="middle" font-family="Big Shoulders Display,Arial,sans-serif" font-weight="800" font-size="14" fill="#a8b9a6">${i+5}</text>`}).join('');
+  return `<svg class="szbg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="960" height="540" fill="#0a1610"/><rect width="960" height="34" fill="#050c08"/>${lockers}
+  <rect y="396" width="960" height="144" fill="url(#k-floor)"/><rect y="396" width="960" height="7" fill="#000" fill-opacity=".5"/>
+  <path d="M0 440h960M0 492h960M120 396 40 540M320 396 280 540M640 396 680 540M840 396 920 540M480 396v144" stroke="#000" stroke-opacity=".22" stroke-width="2"/>
+  <g><rect x="640" y="404" width="300" height="16" rx="3" fill="url(#k-wood)"/><rect x="640" y="420" width="300" height="5" fill="#2a1c10"/><path d="M668 425v62M912 425v62" stroke="#1b2420" stroke-width="9"/><path d="M652 487h32M896 487h32" stroke="#1b2420" stroke-width="6"/></g>
+  <g><rect x="20" y="404" width="190" height="16" rx="3" fill="url(#k-wood)"/><rect x="20" y="420" width="190" height="5" fill="#2a1c10"/><path d="M48 425v62M182 425v62" stroke="#1b2420" stroke-width="9"/><path d="M32 487h32M166 487h32" stroke="#1b2420" stroke-width="6"/></g>
+  <g><path d="M716 404q0-46 70-46t70 46z" fill="#141a17"/><path d="M716 404h140" stroke="#0a0e0c" stroke-width="4"/><path d="M748 362q38-34 76 0" fill="none" stroke="#2c3531" stroke-width="7"/><path d="M736 384h100" stroke="#3b4741" stroke-width="3" stroke-dasharray="5 4"/><rect x="772" y="372" width="28" height="10" rx="2" fill="#e9efe4" fill-opacity=".8"/></g>
+  <ellipse cx="480" cy="250" rx="330" ry="290" fill="url(#k-spot)"/></svg>`;
+}
 function mannequin(IT,lab){
   const g=s=>ITEM[(IT||S.items)[s]],ko=g('Koszulka'),f=v=>Math.round(v*1000)/1000;
   const box=b=>`left:${f(b[0]/MQ_W*100)}%;top:${f(b[1]/MQ_H*100)}%;width:${f((b[2]-b[0])/MQ_W*100)}%;height:${f((b[3]-b[1])/MQ_H*100)}%`;
@@ -946,7 +959,7 @@ function vSzatnia(){
   const worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean),tot=worn.reduce((a,it)=>a+itemAmt(it),0),spare=S.inv.map(id=>ITEM[id]).filter(it=>it&&S.items[it.slot]!==it.id).sort((a,b)=>itemRank(b)-itemRank(a)),shown=spare.filter(it=>!szFilter||it.slot===szFilter);
   return `<div class="cols">${tabs}
   <section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock szl">
-    <div class="lock-scene">${mannequin()}</div>
+    <div class="lock-scene">${lockerBg()}${mannequin()}</div>
     <div class="lock-side"><div class="lock-bonus"><b>Przedmioty dodają</b>${worn.length?worn.map(it=>`<div><span class="num">+${fmt(itemAmt(it))}</span> ${itemSk(it)==='key'?'kluczowe um':itemSk(it)==='top'?SK[topKey()]:SK[itemSk(it)]} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(tot)} um</span></div>`:'<div>Nic nie masz na sobie. Sprzęt kupisz w Sklepie.</div>'}</div><div class="lock-slots">${SLOT.map(s=>{const it=ITEM[S.items[s]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${s}</span><b>${it?it.n:'Puste miejsce'}</b>${it?`<span class="note">${itemText(it)}</span>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div></div>
   </div></section>
   <section class="panel span"><h2>Zapasowe przedmioty <span class="num">${spare.length}</span></h2><div class="in">
@@ -2049,7 +2062,7 @@ function playerProfile(pr,rows){
     const worn=SLOT.map(sl=>ITEM[IT[sl]]).filter(Boolean),skOf=it=>{const k=!it.x&&typeof ISK[it.id]==='string'&&(SK[ISK[it.id]]||ISK[it.id]==='key'||ISK[it.id]==='top')?ISK[it.id]:it.sk;return k==='key'?'kluczowe um':k==='top'?'najlepsza umiejętność':SK[k]||''},
       amt=it=>it.pu?'+'+it.pu+'% um':'+'+fmt(it.b+(PT[it.id]!=null?ptB(PT[it.id]):0));
     return `<section class="panel pfsz"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock szl">
-    <div class="lock-scene">${mannequin(IT,'Piłkarz '+pr.n+' w założonym sprzęcie')}</div>
+    <div class="lock-scene">${lockerBg()}${mannequin(IT,'Piłkarz '+pr.n+' w założonym sprzęcie')}</div>
     <div class="lock-side"><div class="lock-bonus"><b>Sprzęt dodaje</b>${worn.length?worn.map(it=>`<div><span class="num">${amt(it)}</span> ${skOf(it)} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(num(pr.ui))} um</span></div>`:'<div>Ten zawodnik nie ma na sobie żadnego sprzętu.</div>'}</div>
     <div class="lock-slots">${SLOT.map(sl=>{const it=ITEM[IT[sl]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${sl}</span><b>${it?esc(it.n):'Puste miejsce'}</b>${it?`<span class="note">${amt(it)} · ${skOf(it)}${PT[it.id]!=null?' · łatka klasy '+esc(TNAME[PT[it.id]]):''}</span>`:''}</div></div>`}).join('')}</div></div>
     </div></section>`};
