@@ -2023,7 +2023,7 @@ function playerProfile(pr,rows){
   const av=typeof pr.av==='string'&&IMG_RE.test(pr.av),ini=pr.n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),sk=pr.sk&&typeof pr.sk==='object'?pr.sk:null;
   const place=f=>rows.slice().sort((a,b)=>num(f(b))-num(f(a))).findIndex(r=>r.n===pr.n)+1,row=(a,b)=>`<div class="pfr"><span>${a}</span><b>${b}</b></div>`,psp=typeof pr.sp==='string'&&pr.sp?PSP.find(x=>x&&x.n===pr.sp):null;
   const bar=`<div class="pfbar">${back}<div class="pfbn"><b>${flag(pr.nat)} ${esc(pr.n)}</b><span>${POS[pr.pos].n}${pr.club?' · '+esc(pr.club):''}</span></div>${pr.me?'<span class="note">To Twój profil. Tak widzą go inni gracze.</span>':''}</div>
-  <nav class="toptabs t4" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['k','Kariera'],['pb','Poza boiskiem']].map(t=>`<button type="button" data-act="prtab" data-id="${t[0]}" aria-pressed="${(prTab==='sz'?'i':prTab)===t[0]}">${t[1]}</button>`).join('')}</nav>`;
+  <nav class="toptabs t4" aria-label="Profil zawodnika">${[['i','Profil'],['s','Statystyki'],['k','Kariera'],['kt','Karty']].map(t=>`<button type="button" data-act="prtab" data-id="${t[0]}" aria-pressed="${prTab===t[0]}">${t[1]}</button>`).join('')}</nav>`;
   // Szatnia zawodnika: trzeci panel zakładki Profil
   const lockSec=()=>{
     // Sprzęt innego gracza: z serwera przychodzą tylko identyfikatory przedmiotów, a nazwy, wygląd i premie bierzemy z własnej listy przedmiotów
@@ -2036,7 +2036,7 @@ function playerProfile(pr,rows){
     <div class="lock-slots">${SLOT.map(sl=>{const it=ITEM[IT[sl]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${sl}</span><b>${it?esc(it.n):'Puste miejsce'}</b>${it?`<span class="note">${amt(it)} · ${skOf(it)}${PT[it.id]!=null?' · łatka klasy '+esc(TNAME[PT[it.id]]):''}</span>`:''}</div></div>`}).join('')}</div>
     </div></section>`};
   let body;
-  if(prTab==='sz')prTab='i';
+  if(prTab==='sz'||prTab==='pb')prTab='i';
   if(prTab==='s'){
     // forma z serwera to [wartość, chwila pomiaru, ile milisekund trwa powrót o 1%]; liczę, ile jest teraz
     const F=Array.isArray(pr.f)?pr.f:null,fnow=F?Math.max(0,Math.min(100,Math.round(num(F[0])+(num(F[2])>0?Math.floor(Math.max(0,now()-num(F[1]))/num(F[2])):0)))):null,M=num(pr.m),
@@ -2046,12 +2046,20 @@ function playerProfile(pr,rows){
     <h3 class="sec">Ten sezon</h3><div class="pfl">${row('Stan',ban)}${row('Żółte kartki',fmt(num(pr.yc)))}${row('Czerwone kartki',fmt(num(pr.rc)))}</div>
     <h3 class="sec">Zawodnik</h3><div class="pfl">${row('Umiejętności łącznie',fmt(num(pr.um)))}${row('W tym ze sprzętu',fmt(num(pr.ui)))}${row('Potencjał',fmt(num(pr.pot)))}${row('Talent',fmt(num(pr.tal)))}${row('Wartość',short(num(pr.val))+' €')}</div>
     <h3 class="sec">Miejsca w rankingach</h3><div class="pfl">${TOPCAT.map(c=>row(c[1],place(c[4])+'. z '+rows.length)).join('')}</div></div></section>`}
-  else if(prTab==='pb'){
-    // Poza boiskiem: majątek i triki. Z serwera przychodzą numery z list gry, nazwy bierzemy z własnych list
-    const H=HOUSES[num(pr.hs)]||HOUSES[0],C=CARS[num(pr.cr)]||CARS[0],P=PLANES[num(pr.pn)]||PLANES[0],lv=(i,L)=>'stopień '+(Math.max(0,Math.min(L.length-1,i))+1)+' z '+L.length,tn=num(pr.trn),tile=(n,v,d)=>`<div><span class="note">${n}</span><br><b>${v}</b><br><span class="note">${d}</span></div>`;
-    body=`<section class="panel span"><h2>Poza boiskiem <span class="num">${esc(pr.n)}</span></h2><div class="in">${pr.hs==null?'<p class="empty">Brak danych o majątku tego zawodnika.</p>':`<div class="trio pbt">${tile('Dom',esc(H.n),lv(num(pr.hs),HOUSES))}${tile('Pojazd',esc(C.n),lv(num(pr.cr),CARS))}${tile('Samolot',esc(P.n),lv(num(pr.pn),PLANES))}</div>
-    <h3 class="sec">Triki</h3><div class="pfl">${row('Poznane triki',tn?tn+' z '+TRICKS.length:'jeszcze żadnego')}${row('Suma poziomów trików',fmt(num(pr.trk)))}</div>
-    <p class="note">Dom skraca treningi, pojazd obniża ceny trenerów, samolot skraca szycie łatek i powiększa zapas energii. Trików używa się w pojedynkach z innymi graczami.</p>`}</div></section>`}
+  else if(prTab==='kt'){
+    // Kolekcja kart innego gracza: z serwera przychodzą same numery posiadanych kart, a nazwy i wygląd bierzemy z własnej listy kart
+    if(!Array.isArray(pr.cd))body=`<section class="panel span"><h2>Karty <span class="num">${esc(pr.n)}</span></h2><div class="in"><p class="empty">Wczytuję kolekcję z serwera.</p></div></section>`;
+    else{const own=new Set(pr.cd.filter(x=>typeof x==='string')),have=CARDS.filter(c=>own.has(c.id)),sel=CARDS.find(c=>c.id===cardSel)||have[0]||CARDS[0],has=own.has(sel.id),co=COLS[sel.col];
+    body=`<section class="panel span"><h2>Karty <span class="num">${have.length} z ${CARDS.length}</span></h2><div class="in">
+    <div class="rarodds">${RAR_N.map((nm,r)=>`<div class="r${r}"><span>${nm}</span><b class="num">${have.filter(c=>c.r===r).length} z ${CARDS.filter(c=>c.r===r).length}</b></div>`).join('')}</div>
+    ${have.length?'':'<p class="empty">Ten zawodnik nie ma jeszcze żadnej karty.</p>'}
+    <div class="cardbox lbox"><div class="nums">${CARDS.map(c=>`<button class="${own.has(c.id)?'own':''} r${c.r}" data-act="card" data-id="${c.id}" aria-pressed="${c.id===sel.id}" aria-label="Karta ${c.no}, ${RAR_N[c.r]}${own.has(c.id)?', ma':', brak'}">${c.no}</button>`).join('')}</div>
+    <div class="lcard r${sel.r} ${has?'':'none'}" style="--cc:${co.c}"><div class="ph"><b class="num">${sel.no}</b><span>Legendy ${NATG[sel.nat]}</span></div>
+    <div class="lp">${legendSvg(sel)}${rarTag(sel)}</div>
+    <div class="ln"><b>${has?sel.n:'Nieznana legenda'}</b>${flag(sel.nat)}</div>
+    <dl class="ls"><div><dt>Rzadkość</dt><dd class="rart r${sel.r}">${RAR_N[sel.r]}</dd></div><div><dt>Pozycja</dt><dd>${co.p}</dd></div><div><dt>Występy w kadrze</dt><dd class="num">${has?sel.m:'?'}</dd></div><div><dt>Gole w kadrze</dt><dd class="num">${has?sel.g:'?'}</dd></div><div><dt>Trenuje</dt><dd>${SK[sel.sk]}</dd></div></dl>
+    <div class="pc">${has?'W kolekcji tego zawodnika':'Tej karty nie ma w kolekcji'}</div></div></div>
+    <p class="note">Podświetlone numery to karty, które ten zawodnik ma w kolekcji. Kliknij numer, żeby zobaczyć kartę.</p></div></section>`}}
   else if(prTab==='k'){
     // Kariera innego gracza: kluby po kolei, od najnowszego. Z serwera przychodzą nazwy klubów, daty i liczby; wszystko jest tu czyszczone przed pokazaniem
     const H=(Array.isArray(pr.kar)?pr.kar:[]).filter(e=>e&&typeof e==='object'&&typeof e.c==='string'),day=t=>typeof t==='number'&&t>0?new Date(t).toLocaleDateString('pl-PL'):'—',sum=k=>H.reduce((a,e)=>a+num(e[k]),0),tile=(n,v)=>`<div><span class="note">${n}</span><br><b class="num">${v}</b></div>`;
@@ -2060,13 +2068,13 @@ function playerProfile(pr,rows){
     ${H.slice().reverse().map(e=>`<tr class="${e.t?'':'me'}"><td>${e.t?esc(e.c):`<button class="lnk" type="button" data-act="clubname" data-id="${esc(e.c)}">${esc(e.c)}</button> <span class="tag on">obecny</span>`}</td><td class="num">${day(e.f)}</td><td class="num">${e.t?day(e.t):'obecnie'}</td><td class="num">${fmt(num(e.sz))}</td><td class="num">${fmt(num(e.m))}</td><td class="num">${fmt(num(e.w))}</td><td class="num">${fmt(num(e.d))}</td><td class="num">${fmt(num(e.l))}</td><td class="num">${fmt(num(e.g))}</td><td class="num">${fmt(num(e.a))}</td><td class="num">${fmt(num(e.cs))}</td></tr>`).join('')}</tbody></table></div>
     <p class="note">Gole i asysty są zawodnika, bilans meczów jego klubu. „Bez straty” to mecze, w których drużyna nie straciła gola. Liczą się mecze ligi i pucharu.</p></div></section>`
     :`<section class="panel span"><h2>Kariera <span class="num">${esc(pr.n)}</span></h2><div class="in"><p class="empty">Ten zawodnik nie grał jeszcze w żadnym klubie.</p></div></section>`}
-  else {const mk=TOPKEY.find(c=>c[5]===pr.pos),mkk=mk?mk[3].toLowerCase():'',F=Array.isArray(pr.f)?pr.f:null,fnow=F?Math.max(0,Math.min(100,Math.round(num(F[0])+(num(F[2])>0?Math.floor(Math.max(0,now()-num(F[1]))/num(F[2])):0)))):null,q4=(n,v,c)=>`<div class="${c||''}"><span>${n}</span><b class="num">${v}</b></div>`;
+  else {const mk=TOPKEY.find(c=>c[5]===pr.pos),mkk=mk?mk[3].toLowerCase():'',q4=(n,v,c)=>`<div class="${c||''}"><span>${n}</span><b class="num">${v}</b></div>`;
     body=`<div class="pf3"><div class="pf2"><section class="panel"><h2>Zawodnik <span class="num">${pr.pid?'ID '+pr.pid:''}</span></h2><div class="in"><div class="pfa">${av?`<img class="crestimg av" src="${pr.av}" alt="Avatar">`:`<span class="crestimg av ini">${esc(ini)}</span>`}<b>${POS[pr.pos].n}</b><div class="psp"><span class="note">Sponsor</span>${psp?spLogo(psp):`<span class="pspn">${pr.sp?esc(pr.sp):'Brak'}</span>`}</div>${pr.me?'':`<div class="pfact"><button class="pfic" type="button" data-act="mailto" data-id="${esc(pr.n)}" aria-label="Wyślij wiadomość do: ${esc(pr.n)}" title="Wyślij wiadomość"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg></button></div>`}</div>
     <div class="pfl">${row('Narodowość',(NAT[pr.nat]?flag(pr.nat)+' '+NAT[pr.nat][0]:'brak'))}${row('Klub',pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Brak')}${row('Ranking',place(r=>r.um)?place(r=>r.um)+'. miejsce':'poza rankingiem')}${row('Wiek zawodnika',pr.age?num(pr.age)+' lat':'brak danych')}${row('Wartość',short(num(pr.val))+' €')}${num(pr.since)>0?row('W grze od',new Date(num(pr.since)).toLocaleDateString('pl-PL')):''}</div></div></section>
     <section class="panel"><h2>Umiejętności <span class="num">${fmt(num(pr.um))} um</span></h2><div class="in"><div class="pft"><div>Suma um<b class="num">${fmt(num(pr.um))}</b></div><div>Potencjał<b class="num">${fmt(num(pr.pot))}</b></div><div>Talent<b class="num">${fmt(num(pr.tal))}</b></div></div>
     <div class="pfs">${Object.keys(SK).map(k=>`<div class="pfr${k===mkk?' key':''}"><span>${SK[k]}${k===mkk?' <i>główna</i>':''}</span><b class="num">${sk&&sk[k]!=null?fmt(num(sk[k])):'…'}</b></div>`).join('')}</div>${num(pr.ui)>0?`<p class="note">W tym ${fmt(num(pr.ui))} um ze sprzętu.</p>`:''}</div></section>
-    <section class="panel"><h2>Kariera w liczbach</h2><div class="in"><div class="pfq">${q4('Mecze',fmt(num(pr.m)))}${q4('Gole',fmt(num(pr.g)))}${q4('Asysty',fmt(num(pr.a)))}${q4(pr.pos==='BR'?'Obrony':'Odbiory',fmt(num(pr.pos==='BR'?pr.sv:pr.iv)))}</div></div></section>
-    <section class="panel"><h2>Forma i kartki</h2><div class="in"><div class="pfq">${q4('Forma teraz',fnow!=null?fnow+'%':'–')}${q4('Stan',pr.ban&&typeof pr.ban==='object'?'pauzuje':'może grać',pr.ban&&typeof pr.ban==='object'?'bad':'ok')}${q4('Żółte kartki',pr.yc!=null?fmt(num(pr.yc)):'–')}${q4('Czerwone kartki',pr.rc!=null?fmt(num(pr.rc)):'–')}</div></div></section></div>
+    <section class="panel"><h2>Poza boiskiem</h2><div class="in"><div class="pfq tx">${pr.hs==null?q4('Dom','…')+q4('Pojazd','…')+q4('Samolot','…')+q4('Triki','…'):q4('Dom',esc((HOUSES[num(pr.hs)]||HOUSES[0]).n))+q4('Pojazd',esc((CARS[num(pr.cr)]||CARS[0]).n))+q4('Samolot',esc((PLANES[num(pr.pn)]||PLANES[0]).n))+q4('Poznane triki',num(pr.trn)+' z '+TRICKS.length)}</div></div></section>
+    <section class="panel"><h2>Wyzwania</h2><div class="in"><div class="pfq">${pr.gw==null?q4('Pokonane gwiazdy','…')+q4('Wygrane pojedynki','…')+q4('Trafione karne','…')+q4('Treningi z legendą','…'):q4('Pokonane gwiazdy',fmt(num(pr.gw))+' z '+STARS_N)+q4('Wygrane pojedynki',fmt(num(pr.dw)))+q4('Trafione karne',fmt(num(pr.kg))+' z '+fmt(num(pr.kn)))+q4('Treningi z legendą',fmt(num(pr.lt)))}</div></div></section></div>
     ${lockSec()}</div>`}
   return `${bar}${prTab==='i'?body:`<div class="cols">${body}</div>`}`;
 }
