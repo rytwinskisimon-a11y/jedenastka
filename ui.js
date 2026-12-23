@@ -2657,20 +2657,24 @@ const CHV=d=>'<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentCo
 const PI={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM1 21q0-7 8-7t8 7zM17 11a3.500 3.500 0 1 0-1-6.800M17 14q6 0 6 7h-3"/>',shield:'<path d="M12 2 20 5v6c0 6-3.500 9-8 11-4.500-2-8-5-8-11V5z"/>',ball:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7l4.500 3.300-1.700 5.200H9.200L7.500 10.300z"/>'};
 // Licznik osób online w stopce. Zalogowana gra co 2 minuty zgłasza obecność, a liczbę (bez nazw) baza podaje w tym samym wierszu co liczby na stronę główną
 let onlN=null,onlAt=0,onlPing=0;
+// Ostatnia znana liczba graczy online jest pamiętana w przeglądarce, żeby po odświeżeniu strony licznik był widoczny od razu
+try{const o=JSON.parse(localStorage.getItem('jd-onl')||'null');if(o&&Date.now()-o.t<900000&&+o.n>0)onlN=+o.n}catch(e){}
+function onlSet(n){onlN=+n||0;try{localStorage.setItem('jd-onl',JSON.stringify({n:onlN,t:Date.now()}))}catch(e){}}
 // Zegar w stopce: czas serwera w strefie polskiej, odświeżany co sekundę, tylko gdy gracz jest w grze
 const FCT=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit'}),FCD=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric'});
 function clockTick(){const e=$('#fclock');if(!e||e.hidden)return;const d=new Date(Date.now()+(typeof clockFix==='number'?clockFix:0)),t=FCT.format(d);if(e._t===t)return;e._t=t;e.innerHTML=t+' <i>'+FCD.format(d)+'</i>';e.dateTime=d.toISOString()}
 setInterval(clockTick,1000);
 function onlShow(){const e=$('#onl');if(!e)return;const n=Math.max(S?1:0,onlN||0);e.hidden=n<1;if(n<1)return;const b=e.querySelector('b');if(b)b.textContent=fmt(n);e.title='Graczy online: '+fmt(n)}
+onlShow();
 function onlTick(){
   if(document.hidden)return;const t=Date.now();
   if(S&&sb&&sb.rpc&&t-onlPing>110000){onlPing=t;try{sb.rpc('presence_ping').then(()=>{},()=>{})}catch(e){}}
-  if(t-onlAt>110000){onlAt=t;fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;if(d&&d.ok)onlN=+d.online||0}).catch(()=>{}).then(onlShow)}
+  if(t-onlAt>110000){onlAt=t;fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;if(d&&d.ok)onlSet(d.online)}).catch(()=>{}).then(onlShow)}
   else onlShow();
 }
 function loadPublic(){
   if(Date.now()-pubLoaded<60000)return;pubLoaded=Date.now();
-  fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;srvOk=!!(d&&d.ok);if(srvOk){PUB=d;onlN=+d.online||0;onlAt=Date.now();onlShow()}}).catch(()=>{srvOk=false}).then(()=>fillPublic());
+  fetch(PUB_URL,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.json()).then(a=>{const d=Array.isArray(a)&&a[0]?a[0].body:null;srvOk=!!(d&&d.ok);if(srvOk){PUB=d;onlSet(d.online);onlAt=Date.now();onlShow()}}).catch(()=>{srvOk=false}).then(()=>fillPublic());
   if(!NEWS)fetch('news.json?v='+VER+'-'+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(d=>{NEWS=Array.isArray(d)?d:[]}).catch(()=>{NEWS=[]}).then(()=>fillPublic());
 }
 function newsRow(n){return `<div class="nrow ${n.k==='fix'?'fix':n.k==='info'?'info':'new'}"><time>${esc(n.d||'')}</time><div><b>${esc(n.t||'')}</b>${n.x?`<span>${esc(n.x)}</span>`:''}</div></div>`}
