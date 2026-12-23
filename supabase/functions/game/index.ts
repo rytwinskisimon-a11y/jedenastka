@@ -252,10 +252,16 @@ Deno.serve(async (req: Request) => {
       if (e) throw e;
       if (taken) return json({ ok: false, err: "Ta nazwa klubu jest już zajęta. Wybierz inną.", now: Date.now() });
     }
+    // Zmiana nazwy klubu: nowa nazwa nie może należeć do innego klubu, także z innej ligi
+    if (act === "ren" && typeof args[0] === "string") {
+      const { data: taken, error: e } = await admin.rpc("club_name_taken", { p_name: args[0], p_uid: uid });
+      if (e) throw e;
+      if (taken) return json({ ok: false, err: "Ta nazwa klubu jest już zajęta. Wybierz inną.", now: Date.now() });
+    }
     // Lista graczy, ranking i historia pojedynków: zwykłe odświeżenie stanu plus dane o pojedynkach
     const wantPvp = act === "pvpInfo", wantTop = act === "topInfo", wantLg = act === "lgInfo";
     if (wantPvp || wantTop || wantLg) act = "sync";
-    const clubMove = act === "found" || act === "leave";
+    const clubMove = act === "found" || act === "leave" || act === "ren";
 
     // Zapis ma numer wersji (rev). Jeśli w trakcie akcji ktoś inny zmienił zapis (druga karta, drugie urządzenie),
     // zapis się nie uda i akcja liczy się od nowa na świeżym stanie. Dzięki temu dwie akcje naraz nie wydadzą tych samych euro.
