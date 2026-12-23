@@ -233,3 +233,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Stopka w grze: nazwa i rok, odnośniki (Regulamin, Poradnik, Aktualności), zegar serwera co sekundę, liczba graczy online i wersja. Przed logowaniem zostaje „za darmo, bez mikropłatności” i odnośniki stron publicznych. Discord dojdzie później.
 - Z bocznego menu zniknęła osobna pozycja „Ranking klubów”; ranking klubów jest zakładką w Toplistach, a stary adres `#ranking` i przycisk w zakładce Klub prowadzą właśnie tam.
 - Odnośniki w całej grze i na podstronach nie mają podkreślenia (życzenie właściciela): wyróżnia je zielony kolor, po najechaniu robią się białe, a przy obsłudze z klawiatury dostają obwódkę.
+
+### Klub konta administracji: odłożone (23 grudnia)
+
+- Właściciel chce, żeby jego klub nie zajmował miejsca w lidze ani w rankingach, ale żeby nadal miał klub „bez ligi”. Gra tego dziś nie umie: klub i liga są spięte w około 40 funkcjach serwera, a odejście z klubu kasuje budżet, stadion i budynki.
+- Decyzja: **na razie zostaje jak jest**, klub gra normalnie w lidze. Do tematu wracamy po pierwszych kolejkach (ukryty klub poza ligą albo zwykłe odejście z klubu).
+- Zrobione już teraz: konto administracji nie jest liczone w toplistach graczy, w rankingu klubów w Toplistach ani w Top tygodnia.
+- Licznik online pamięta ostatnią wartość w przeglądarce (`jd-onl`, do 15 minut), więc po odświeżeniu strony jest widoczny od razu.
