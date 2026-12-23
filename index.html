@@ -1381,9 +1381,12 @@ button.kc:hover{transform:translateY(-3px)}button.kc:focus-visible{outline:3px s
 .kset>header.kh2{grid-template-columns:minmax(0,1fr) 170px}.kset .ksh .dot{margin-right:8px}@media(max-width:900px){.kset>header.kh2{grid-template-columns:minmax(0,1fr)}}
 /* Wylosowane karty: pokazują się jako karty, pierwsze pojawienie z obrotem */
 .kdraw{margin:14px 0 4px}.kdr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;perspective:900px}.kdr.one{grid-template-columns:minmax(0,270px);justify-content:center}.kdi{display:grid;gap:8px;justify-items:center}.kdi .tag{font-size:12px}@keyframes kdin{0%{opacity:0;transform:translateY(18px) rotateY(88deg) scale(.86)}60%{opacity:1}100%{opacity:1;transform:none}}.kdr.anim .kdi{animation:kdin .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*80ms)}@media(prefers-reduced-motion:reduce){.kdr.anim .kdi{animation:none}}
+/* Awans kart: stos czterech ramek danej rzadkości (podświetlone tyle, ile masz powtórek) i ramka karty, którą dostaniesz */
+.shoprow.uprow{grid-template-columns:244px minmax(0,1.3fr) minmax(0,1fr) minmax(120px,auto);align-items:center}.shoprow.uprow .upic{width:244px;gap:12px}.kstk{position:relative;display:block;flex:none;width:114px;height:76px}.upic i.kth{display:block;width:54px;height:auto;aspect-ratio:5/7;border:0;border-radius:0;background:var(--tp) center/100% 100% no-repeat;box-shadow:none}.kstk i.kth{position:absolute;top:0;left:calc(var(--i)*20px);filter:grayscale(1) brightness(.4)}.kstk i.kth.on{filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}.upic i.kth.big{position:relative;flex:none;display:grid;place-items:center;width:70px;filter:drop-shadow(0 0 8px rgba(255,255,255,.25))}.upic i.kth.big em{font:800 28px/1 var(--display);font-style:normal;color:#fff;text-shadow:0 2px 6px #000}.upic b{font-size:20px}.uprow .sc .kbar{width:100%;max-width:180px;margin:4px 0}
+@media(max-width:900px){.shoprow.uprow{grid-template-columns:minmax(0,1fr)}.shoprow.uprow .upic{width:auto;justify-content:center}.uprow .sc .kbar{max-width:none}.shoprow.uprow>.grow{text-align:center}.shoprow.uprow>*{grid-column:1/-1;grid-row:auto}.shoprow.uprow>.btn{width:100%}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=58"></script>
-<script src="ui.js?v=226"></script>
+<script src="ui.js?v=227"></script>
 </body>
 </html>
