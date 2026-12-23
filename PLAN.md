@@ -161,3 +161,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Na prośbę właściciela gry panel „Sezon N” w profilu klubu zastąpiły „Ostatnie mecze”: trzy ostatnie rozegrane (liga, puchar, sparingi), w tym samym wyglądzie co „Najbliższe mecze”, z wynikiem i kolorem (wygrana, remis, porażka).
 - Sparingi klubu podaje `player_api_tit` w polu `sp` odpowiedzi `clubinfo` (trzy ostatnie, dopiero 16 minut po starcie, żeby nie zdradzać wyniku meczu, który jeszcze trwa).
 - Liczby sezonu (punkty, bilans, bramki i szczegóły) zostały niżej jako „Sezon N w liczbach”, ale pokazują się dopiero po pierwszym meczu ligowym.
+
+### Mecz na żywo: co serwer wie z góry i jak działają zmiany (sprawdzone 23 grudnia)
+
+- Przy pierwszym gwizdku serwer liczy cały mecz jako plan przy ówczesnych ustawieniach. Plan leży tylko w bazie: strona dostaje przebieg do bieżącej minuty plus 3 (`match_pub`), a wynik w tabeli sparingów pojawia się 15 minut po starcie (`spar_tick`).
+- Zmiana taktyki albo zawodnika przez właściciela (do 3 na mecz) woła `match_resim`: wszystko przed tą minutą zostaje, reszta meczu liczy się od nowa z nowymi ustawieniami. Trener komputera reaguje w 46., 60., 70. i 80. minucie na aktualny wynik, także po przeliczeniu.
+- Próba na sparingu Polonez Sadowa – Grom Wierzbowa (4:1): osiem przeliczeń od 43. minuty dało 2:1, 1:1, 1:1, 3:1, 1:2, 1:2, 1:1, 2:1; 47 zdarzeń sprzed 43. minuty zostało bez zmian.
+- Poprawka: zmiana gracza działa teraz po 3 minutach meczu (około pół minuty zegara), czyli dopiero za oknem, które strona już dostała. Wcześniej ktoś, kto podejrzał dane strony, mógł zmianą taktyki „przelosować” akcję z najbliższych 3 minut (`player_api_solo_in`, zmienna `cur`). Nie sprawdzone na żywym meczu.
