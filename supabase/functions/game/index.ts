@@ -4,7 +4,7 @@
 import "./setup.ts";
 // Zasady gry: dokładnie ten plik, który ładuje strona gry, w wersji z konkretnego zapisu w repozytorium.
 // Po zmianie zasad trzeba tu wpisać nowy identyfikator zapisu i wdrożyć funkcję ponownie.
-import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@d1b0082d90c5bd84ab0c42e485a0dacd0d6213d5/core.js";
+import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@c0c09fd6f76c342bd3e12ee122b354b66655a934/core.js";
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const G = (globalThis as any).JEDENASTKA_SERVER as {
@@ -40,19 +40,22 @@ const PID = /^[0-9]{1,15}$/;
 const DUEL_FIELDS = "user_id,pid,name,pos:state->>pos,lv:state->tr->lv,dset:state->dset";
 async function pvpInfo(uid: string, now: number): Promise<any> {
   const W = G.pvp("weeks", null, null, now);
-  const [pl, rk, prev, hs] = await Promise.all([
+  const [pl, rk, prev, hs, adm] = await Promise.all([
     admin.from("players").select(DUEL_FIELDS).neq("user_id", uid).order("updated_at", { ascending: false }).limit(200),
     admin.rpc("duel_rank", { p_wk: W.wk }),
     admin.rpc("duel_rank", { p_wk: W.prev }),
     admin.from("duels").select("a,d,a_name,d_name,win,pts_a,pts_d,rounds,at").or(`a.eq.${uid},d.eq.${uid}`).order("at", { ascending: false }).limit(20),
+    admin.from("admins").select("user_id"),
   ]);
-  for (const x of [pl, rk, prev, hs]) if (x.error) throw x.error;
+  for (const x of [pl, rk, prev, hs, adm]) if (x.error) throw x.error;
+  // Konta administracji nie są rywalami w pojedynkach i nie ma ich w rankingu
+  const hidden = new Set((adm.data ?? []).map((a: any) => a.user_id));
   const mi = (rk.data ?? []).findIndex((r: any) => r.user_id === uid);
   const rank = (rk.data ?? []).map((r: any, i: number) => ({ id: String(r.pid), n: r.name, pts: Number(r.pts), w: Number(r.wins), f: Number(r.fights), r: i + 1 }));
   const pi = (prev.data ?? []).findIndex((r: any) => r.user_id === uid);
   return {
     wk: W.wk, prevWk: W.prev,
-    players: (pl.data ?? []).map((p: any) => ({ id: String(p.pid), n: p.name, pos: p.pos, ...G.pvp("pub", null, p, now) })),
+    players: (pl.data ?? []).filter((p: any) => !hidden.has(p.user_id)).map((p: any) => ({ id: String(p.pid), n: p.name, pos: p.pos, ...G.pvp("pub", null, p, now) })),
     rank: rank.slice(0, 50), me: mi < 0 ? null : rank[mi],
     prev: pi < 0 ? null : { rank: pi + 1, pts: Number(prev.data![pi].pts) },
     hist: (hs.data ?? []).map((h: any) => ({ mine: h.a === uid, n: h.a === uid ? h.d_name : h.a_name, win: h.win, pa: h.pts_a, pd: h.pts_d, rounds: h.rounds, at: h.at })),
@@ -178,6 +181,9 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
     if (error) throw error;
     if (!data) return { ok: false, err: "Nie ma takiego gracza." };
     if (data.user_id === uid) return { ok: false, err: "Wybierz rywala z listy graczy." };
+    const { data: isAdm, error: eAdm } = await admin.from("admins").select("user_id").eq("user_id", data.user_id).maybeSingle();
+    if (eAdm) throw eAdm;
+    if (isAdm) return { ok: false, err: "Nie ma takiego gracza." };
     opp = { id: String(data.pid), uid: data.user_id, name: data.name, lv: data.lv, dset: data.dset };
   }
   for (let attempt = 0; attempt < 3; attempt++) {
