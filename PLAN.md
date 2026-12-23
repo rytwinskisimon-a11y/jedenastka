@@ -240,3 +240,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Decyzja: **na razie zostaje jak jest**, klub gra normalnie w lidze. Do tematu wracamy po pierwszych kolejkach (ukryty klub poza ligą albo zwykłe odejście z klubu).
 - Zrobione już teraz: konto administracji nie jest liczone w toplistach graczy, w rankingu klubów w Toplistach ani w Top tygodnia.
 - Licznik online pamięta ostatnią wartość w przeglądarce (`jd-onl`, do 15 minut), więc po odświeżeniu strony jest widoczny od razu.
+
+### Kadra: avatar gracza i kolumna „Kto” po lewej (23 grudnia)
+
+- Gracz w tabelach kadry, składu i klasyfikacji ligi/pucharu ma avatar jak zawodnicy komputera: własne zdjęcie (u siebie), zdjęcie poznane z profilu albo inicjały w zielonej obwódce (`plFace`).
+- W kadrze klubu kolumna „Kto” (AI, właściciel, gracz, klasa transferu) jest zaraz po numerze. Zniknęła pusta przerwa po numerze (stare `min-width:200px` pierwszej kolumny), więc tabela mieści się na komputerze bez przesuwania.

@@ -1323,9 +1323,11 @@ table.fint td:nth-child(3),table.fint th:nth-child(3){text-align:left}table.fint
 .foot{align-items:center;justify-content:flex-start}.fcopy{display:inline-flex;align-items:center;gap:0 12px;flex-wrap:wrap;color:var(--muted)}.fcopy b{color:var(--ink);font-weight:700}.ffree{padding-left:12px;border-left:1px solid var(--line);color:var(--dim)}.playing .ffree{display:none}.flinks[hidden]{display:none}.fmeta{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 0;margin-left:auto;white-space:nowrap}.soc:not([hidden])+.fmeta{margin-left:0}.fmeta>*{display:inline-flex;align-items:center;gap:6px}.fmeta>:not([hidden])~:not([hidden]){margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}.fmeta b,.fmeta time{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}.fmeta time i{font-style:normal;font-weight:400;color:var(--dim)}.fmeta .onl{margin-left:0}.fmeta>.onl:not([hidden])~*{margin-left:12px}@media(max-width:560px){.foot{gap:8px 16px}.fmeta{margin-left:0;width:100%}}
 /* Odnośniki bez podkreślenia: wyróżnia je kolor, po najechaniu jaśnieją */
 .lnk,.lnk:hover,.lnk:focus-visible,a.lnk,.evgo,.evl:hover,.hint summary,#view a,#view a:hover,.foot a,.foot a:hover{text-decoration:none}.lnk[data-act=clubname]:hover,.lnk[data-act=lgclub]:hover,.lnk[data-act=clubname]:focus-visible,.lnk[data-act=lgclub]:focus-visible{text-decoration:none}.lnk:hover,.evgo:hover,.hint summary:hover{color:#fff}.lnk:focus-visible,.evgo:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}.hint summary{color:var(--accent)}
+/* Avatar gracza w tabelach: zdjęcie albo inicjały, zielona obwódka odróżnia go od zawodników komputera */
+.bface.hum{display:inline-grid;place-items:center;object-fit:cover;font:700 11px/1 var(--body);letter-spacing:.02em;color:#fff;background:#16301e;border-color:var(--accent)}.lgkd td:first-child,.lgkd th:first-child{width:1%;min-width:0;white-space:nowrap;padding-right:14px}.lgkd td:nth-child(2),.lgkd th:nth-child(2){width:1%;white-space:nowrap;color:var(--muted);padding-right:14px}.lgkd td:nth-child(3),.lgkd th:nth-child(3){width:1%;white-space:nowrap;padding-right:14px}.lgkd th:nth-child(4){width:34%}.lgkd td:nth-child(3){color:var(--muted)}.lgkd tr.rec td:nth-child(3){color:var(--ink)}.lgkd td:nth-child(4){color:inherit;font-size:inherit;max-width:none}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=58"></script>
-<script src="ui.js?v=206"></script>
+<script src="ui.js?v=207"></script>
 </body>
 </html>
