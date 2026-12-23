@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=51;
+const CORE_V=52;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -858,11 +858,14 @@ function duelSet(lv,dset){
   if(!out.length)for(const t of TRICKS.filter(t=>ok(t[0])).sort((a,b)=>lv[b[0]]-lv[a[0]]).slice(0,3))out.push(t[0]);
   return out.map(id=>({id,l:Math.min(TR_MAX,Math.floor(lv[id]))}));
 }
-function setPow(set){return set.reduce((s,x)=>s+x.l,0)}
-// Trzy rundy, trik na trik. Siła w rundzie: poziom × 10, do 20 punktów szczęścia i 12 za przewagę rodzaju triku.
+// Siła zestawu to suma poziomów trików z trzech rund. Gracz, który umie mniej niż trzy triki, wystawia je po kolei jeszcze raz,
+// i tak samo liczy się jego siła. Dotyczy to obu stron: dawniej broniący bez trzeciego triku oddawał rundę bez walki.
+function setPow(set){return set.length?[0,1,2].reduce((s,k)=>s+set[k%set.length].l,0):0}
+const TR_LUCK=30,TR_ADV=8;
+// Trzy rundy, trik na trik. Siła w rundzie: poziom × 10, do TR_LUCK punktów szczęścia i TR_ADV za przewagę rodzaju triku.
 function trickRounds(mine,his){let w=0;const rounds=[];
-  for(let k=0;k<3;k++){const a=mine[k%mine.length],b=his[k]||null,ga=trGrp(a.id),gb=b?trGrp(b.id):null,adv=b?(TBEAT[ga]===gb?1:TBEAT[gb]===ga?-1:0):0;
-    const sa=a.l*10+Math.random()*20+(adv>0?12:0),sb=b?b.l*10+Math.random()*20+(adv<0?12:0):Math.random()*10,ok=sa>=sb;if(ok)w++;
+  for(let k=0;k<3;k++){const a=mine[k%mine.length],b=his.length?his[k%his.length]:null,ga=trGrp(a.id),gb=b?trGrp(b.id):null,adv=b?(TBEAT[ga]===gb?1:TBEAT[gb]===ga?-1:0):0;
+    const sa=a.l*10+Math.random()*TR_LUCK+(adv>0?TR_ADV:0),sb=b?b.l*10+Math.random()*TR_LUCK+(adv<0?TR_ADV:0):Math.random()*10,ok=sa>=sb;if(ok)w++;
     rounds.push({a:a.id,al:a.l,b:b?b.id:null,bl:b?b.l:0,adv,ok})}
   return {w,rounds}}
 function mySet(){return duelSet(S.tr.lv,S.dset)}
