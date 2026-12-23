@@ -147,3 +147,11 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Zakup w fazie zapisu jest pod blokadą na klub (`pg_advisory_xact_lock(7313, klub)`), a każda odmowa po pobraniu pieniędzy kończy się zwrotem.
 - Zakładka „Rynek transferowy” w menu klubu (grupa Drużyna, `clubTab='rt'`, wspólny `rynekPanel()`).
 - Do rozważenia później: płatność z budżetu klubu zamiast z euro gracza (wymaga wydania rdzenia), cechy szczególne zawodników (np. szybki, snajper), wykup z klubów komputera.
+
+### Rynek: płatność z budżetu klubu (decyzja właściciela gry, 23 grudnia)
+
+- „Za zawodnika płaci się z budżetu klubowego.” Rdzeń 49 (`CORE_V 49`, `core.js?v=58`): `payApply` rozumie pole `bw` (stawki z budżetu klubu; bez klubu albo bez pieniędzy odmowa), a `inboxApply` pole `bw` w nagrodzie (zwrot do budżetu w stawkach).
+- Serwer gry: funkcja `game` w wersji 52, przypięta do zapisu `a82548f95773aefb836778aea671f327568ff9f6`; `mkinfo` dopisane do `API_READ` (jedno zapytanie do bazy, bez czytania całej ligi). To usuwa długie ładowanie rynku: sama baza odpowiada w około 40 ms.
+- Baza: `market_api` zwraca koszt `{bw: cena}`, `market_refund` wstawia jedną nagrodę z polem `bw`. Kolejność wdrożenia była: rdzeń i serwer, potem baza, na końcu strona.
+- Strona: kafel „Budżet klubu” zamiast „Twoje euro”, link „Wpłać do budżetu” (Finanse i sponsor), lista rynku zapamiętana w przeglądarce (otwiera się od razu, odświeża w tle), a odświeżenie strony zostawia gracza w tej samej zakładce Miasta i Klubu (`jd-sub` w sessionStorage).
+- Uwaga do równowagi: budżety klubów są dziś małe (0–440 €), więc na pierwszy transfer właściciel musi wpłacić własne euro albo uzbierać z meczów i sponsora.

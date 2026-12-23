@@ -4,7 +4,7 @@
 import "./setup.ts";
 // Zasady gry: dokładnie ten plik, który ładuje strona gry, w wersji z konkretnego zapisu w repozytorium.
 // Po zmianie zasad trzeba tu wpisać nowy identyfikator zapisu i wdrożyć funkcję ponownie.
-import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@a75f92b8af5c2062746bb5660da22fd877e08f2a/core.js";
+import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@a82548f95773aefb836778aea671f327568ff9f6/core.js";
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const G = (globalThis as any).JEDENASTKA_SERVER as {
@@ -123,7 +123,7 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
 // Pozostałe akcje ligowe (podania do klubów, kadra) obsługuje baza w funkcji player_api. Najpierw pytamy, czy akcja jest możliwa
 // i ile kosztuje, potem pobieramy opłatę ze stanu gracza, a na końcu baza wykonuje akcję.
 // Akcje, które tylko czytają dane (profil gracza, profil klubu, ranking): wystarcza jedno zapytanie do bazy zamiast dwóch.
-const API_READ = new Set(["find", "clubinfo", "clubfind", "clubrank", "sparinfo", "admsus", "mydata"]);
+const API_READ = new Set(["find", "clubinfo", "clubfind", "clubrank", "sparinfo", "admsus", "mydata", "mkinfo"]);
 // Akcje, które niczego nie zmieniają w danych ligi: po nich nie czytamy całej ligi od nowa.
 const API_NO_LG = new Set([...API_READ, "mail", "chat", "msg", "block", "report", "del", "chatrep", "chatdel", "chatmute", "delacc"]);
 async function api(uid: string, args: unknown[]): Promise<any> {
