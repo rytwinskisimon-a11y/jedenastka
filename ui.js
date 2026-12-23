@@ -867,7 +867,8 @@ function drawBall(it){
 }
 function pieceSvg(it){return ({ko:drawShirt,sp:drawShorts,ge:drawSocks,kr:drawBoots,op:drawBand,pi:drawBall})[kitKind(it)](it)}
 const KIT_VB={ko:'62 88 176 168',sp:'98 234 104 88',ge:'106 356 88 104',kr:'104 444 48 50',op:'194 134 44 36',pi:'222 450 56 56'};
-function itemIcon(it,big){return `<svg class="iico${big?' big':''}" viewBox="${KIT_VB[kitKind(it)]}" aria-hidden="true">${pieceSvg(it)}</svg>`}
+// Sprzęt ma gotowe grafiki w img/sprzet: miniatury do list (folder m) i warstwy założone na manekina (folder w).
+function itemIcon(it,big){return `<img class="iico${big?' big':''}" src="img/sprzet/m/${it.id}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">`}
 // Piłkarz w szatni. Ciało jest stałe, a na nim leżą warstwy założonego sprzętu
 function bodyTop(SK1){return `  <path d="M100 106Q84 112 80 150L76 196 96 198 104 150ZM200 106Q216 112 220 150L224 196 204 198 196 150Z" fill="${SK1}"/>
   <path d="M76 196Q70 230 74 262L90 262Q96 230 96 198ZM224 196Q230 230 226 262L210 262Q204 230 204 198Z" fill="${SK1}"/>
@@ -912,29 +913,15 @@ function kGallery(has,cnt,sel,foot){
 let kFlt='a',kGrp='',kdKey='',kdScr='';
 const CLOOK={c1:{l:{a:'#2f3a46',b:'#93d97d',p:7,v:0}},c2:{l:{a:'#7a1f1f',b:'#f2f2f2',p:5,v:0},pre:'<path d="M121 44Q114 104 126 118L174 118Q186 104 179 44Q176 10 150 10Q124 10 121 44Z" fill="#3a2516"/>'},c3:{l:{a:'#101a3a',b:'#f2d16b',p:9,v:1},post:'<path d="M124 48Q121 15 150 14Q179 15 176 48Q172 31 150 28Q128 31 124 48Z" fill="#c2c2b8"/>'}};
 function coachSvg(id){const c=CLOOK[id]||CLOOK.c1;return `<svg class="lgsvg" viewBox="46 6 208 214" aria-hidden="true">${c.pre||''}${bodyTop('url(#k-skin)')}${c.post||''}${drawShirt(null,c.l)}</svg>`}
-function playerSvg(IT){
-  const g=s=>ITEM[(IT||S.items)[s]],ko=g('Koszulka'),sp=g('Spodenki'),ge=g('Getry'),kr=g('Korki'),re=g('Opaska'),pi=g('Piłka'),SK1='url(#k-skin)';
-  return `<g>
-  <ellipse cx="150" cy="492" rx="92" ry="11" fill="#000" fill-opacity=".5"/>
-  <path d="M112 236Q108 300 118 352L146 352Q152 300 150 240ZM188 236Q192 300 182 352L154 352Q148 300 150 240Z" fill="${SK1}"/>
-  <path d="M118 352Q112 400 122 452L142 452Q150 400 146 352ZM182 352Q188 400 178 452L158 452Q150 400 154 352Z" fill="${SK1}"/>
-  <path d="M118 352h28M154 352h28" stroke="#7a5238" stroke-opacity=".5" stroke-width="2"/>
-  <path d="M114 452h32l2 16q1 14-16 15h-10q-12-1-10-15zM186 452h-32l-2 16q-1 14 16 15h10q12-1 10-15z" fill="${SK1}"/>
-  ${bodyTop(SK1)}
-  ${sp?'':`<path d="M108 238 L192 238 L195 296 L156 296 L150 268 L144 296 L105 296 Z" fill="#262d29"/>`}
-  ${ge?drawSocks(ge):''}${kr?drawBoots(kr):''}${sp?drawShorts(sp):''}${ko?drawShirt(ko):''}${re?drawBand(re):''}${pi?drawBall(pi):''}</g>`;
-}
-function sceneSvg(IT,lab){
-  const lockers=Array.from({length:7},(_,i)=>{const x=14+i*134;return `<rect x="${x}" y="34" width="128" height="362" fill="url(#k-lock)" stroke="#07140c" stroke-width="3"/><rect x="${x+8}" y="44" width="112" height="118" fill="#000" fill-opacity=".16"/><path d="M${x+38} 62h52M${x+38} 72h52M${x+38} 82h52" stroke="#06110a" stroke-width="4"/><rect x="${x+106}" y="214" width="7" height="30" rx="2" fill="#8c988f"/><rect x="${x+48}" y="118" width="32" height="18" rx="2" fill="#0a1a10" stroke="#3a5a45"/><text x="${x+64}" y="132" text-anchor="middle" font-family="Big Shoulders Display,Arial,sans-serif" font-weight="800" font-size="14" fill="#a8b9a6">${i+5}</text>`}).join('');
-  return `<svg class="scene" viewBox="0 0 960 540" role="img" aria-label="${lab?esc(lab):'Twój piłkarz w szatni, w założonym sprzęcie'}">
-  <rect width="960" height="540" fill="#0a1610"/><rect width="960" height="34" fill="#050c08"/>${lockers}
-  <rect y="396" width="960" height="144" fill="url(#k-floor)"/><rect y="396" width="960" height="7" fill="#000" fill-opacity=".5"/>
-  <path d="M0 440h960M0 492h960M120 396 40 540M320 396 280 540M640 396 680 540M840 396 920 540M480 396v144" stroke="#000" stroke-opacity=".22" stroke-width="2"/>
-  <g><rect x="640" y="404" width="300" height="16" rx="3" fill="url(#k-wood)"/><rect x="640" y="420" width="300" height="5" fill="#2a1c10"/><path d="M668 425v62M912 425v62" stroke="#1b2420" stroke-width="9"/><path d="M652 487h32M896 487h32" stroke="#1b2420" stroke-width="6"/></g>
-  <g><rect x="20" y="404" width="190" height="16" rx="3" fill="url(#k-wood)"/><rect x="20" y="420" width="190" height="5" fill="#2a1c10"/><path d="M48 425v62M182 425v62" stroke="#1b2420" stroke-width="9"/><path d="M32 487h32M166 487h32" stroke="#1b2420" stroke-width="6"/></g>
-  <g><path d="M716 404q0-46 70-46t70 46z" fill="#141a17"/><path d="M716 404h140" stroke="#0a0e0c" stroke-width="4"/><path d="M748 362q38-34 76 0" fill="none" stroke="#2c3531" stroke-width="7"/><path d="M736 384h100" stroke="#3b4741" stroke-width="3" stroke-dasharray="5 4"/><rect x="772" y="372" width="28" height="10" rx="2" fill="#e9efe4" fill-opacity=".8"/></g>
-  <ellipse cx="480" cy="250" rx="330" ry="290" fill="url(#k-spot)"/>
-  <g transform="translate(330 22)">${playerSvg(IT)}</g></svg>`;
+// Manekin w szatni. Układ 920 × 1800 (zdjęcie manekina 887 × 1774 od lewego górnego rogu). Każdy przedmiot ma gotową warstwę „założoną”
+// w img/sprzet/w, przyciętą do stałej ramki swojego rodzaju. Kolejność od spodu: getry, korki, spodenki, koszulka, opaska, piłka.
+// Opaska ma dwie wersje: na gołym ramieniu (id) i na rękawie koszulki (r_id).
+const MQ_W=920,MQ_H=1800,MQ_BOX={ko:[169,255,709,878],sp:[239,786,635,1146],ge:[237,1223,643,1629],kr:[209,1596,671,1772],op:[587,443,698,541],pi:[676,1547,890,1763],or:[588,425,708,507]};
+function mannequin(IT,lab){
+  const g=s=>ITEM[(IT||S.items)[s]],ko=g('Koszulka'),f=v=>Math.round(v*1000)/1000;
+  const box=b=>`left:${f(b[0]/MQ_W*100)}%;top:${f(b[1]/MQ_H*100)}%;width:${f((b[2]-b[0])/MQ_W*100)}%;height:${f((b[3]-b[1])/MQ_H*100)}%`;
+  const im=(it,k,pre)=>it?`<img src="img/sprzet/w/${pre||''}${it.id}.webp" alt="" decoding="async" style="${box(MQ_BOX[k])}">`:'';
+  return `<div class="mnq" role="img" aria-label="${lab?esc(lab):'Twój piłkarz w założonym sprzęcie'}"><img src="img/sprzet/manekin.webp" alt="" decoding="async" style="${box([0,0,887,1774])}">${im(g('Getry'),'ge')}${im(g('Korki'),'kr')}${im(g('Spodenki'),'sp')}${im(ko,'ko')}${ko?im(g('Opaska'),'or','r_'):im(g('Opaska'),'op')}${im(g('Piłka'),'pi')}</div>`;
 }
 // Wspólne definicje dla rysunków sprzętu: obrysy do przycinania wzorów, cienie i materiały. Wstawiane do strony raz
 function kitDefs(){
@@ -958,8 +945,8 @@ function vSzatnia(){
   const worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean),tot=worn.reduce((a,it)=>a+itemAmt(it),0),spare=S.inv.map(id=>ITEM[id]).filter(it=>it&&S.items[it.slot]!==it.id).sort((a,b)=>itemRank(b)-itemRank(a)),shown=spare.filter(it=>!szFilter||it.slot===szFilter);
   return `<div class="cols">${tabs}
   <section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock">
-    <div class="lock-scene">${sceneSvg()}<div class="lock-bonus"><b>Przedmioty dodają</b>${worn.length?worn.map(it=>`<div><span class="num">+${fmt(itemAmt(it))}</span> ${itemSk(it)==='key'?'kluczowe um':itemSk(it)==='top'?SK[topKey()]:SK[itemSk(it)]} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(tot)} um</span></div>`:'<div>Nic nie masz na sobie. Sprzęt kupisz w Sklepie.</div>'}</div></div>
-    <div class="lock-slots">${SLOT.map(s=>{const it=ITEM[S.items[s]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${s}</span><b>${it?it.n:'Puste miejsce'}</b>${it?`<span class="note">${itemText(it)}</span>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div>
+    <div class="lock-scene">${mannequin()}</div>
+    <div class="lock-side"><div class="lock-bonus"><b>Przedmioty dodają</b>${worn.length?worn.map(it=>`<div><span class="num">+${fmt(itemAmt(it))}</span> ${itemSk(it)==='key'?'kluczowe um':itemSk(it)==='top'?SK[topKey()]:SK[itemSk(it)]} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(tot)} um</span></div>`:'<div>Nic nie masz na sobie. Sprzęt kupisz w Sklepie.</div>'}</div><div class="lock-slots">${SLOT.map(s=>{const it=ITEM[S.items[s]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${s}</span><b>${it?it.n:'Puste miejsce'}</b>${it?`<span class="note">${itemText(it)}</span>`:''}</div>${it?`<button class="btn ghost" data-act="unwear" data-id="${s}">Zdejmij</button>`:''}</div>`}).join('')}</div></div>
   </div></section>
   <section class="panel span"><h2>Zapasowe przedmioty <span class="num">${spare.length}</span></h2><div class="in">
     <div class="seg" role="group" aria-label="Rodzaj przedmiotu">${[['','Wszystkie']].concat(SLOT.map(x=>[x,x])).map(f=>`<button class="btn ghost" data-act="szf" data-id="${f[0]}" aria-pressed="${szFilter===f[0]}">${f[1]}</button>`).join('')}</div>
@@ -2061,8 +2048,9 @@ function playerProfile(pr,rows){
     const worn=SLOT.map(sl=>ITEM[IT[sl]]).filter(Boolean),skOf=it=>{const k=!it.x&&typeof ISK[it.id]==='string'&&(SK[ISK[it.id]]||ISK[it.id]==='key'||ISK[it.id]==='top')?ISK[it.id]:it.sk;return k==='key'?'kluczowe um':k==='top'?'najlepsza umiejętność':SK[k]||''},
       amt=it=>it.pu?'+'+it.pu+'% um':'+'+fmt(it.b+(PT[it.id]!=null?ptB(PT[it.id]):0));
     return `<section class="panel pfsz"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock">
-    <div class="lock-scene">${sceneSvg(IT,'Piłkarz '+pr.n+' w założonym sprzęcie')}<div class="lock-bonus"><b>Sprzęt dodaje</b>${worn.length?worn.map(it=>`<div><span class="num">${amt(it)}</span> ${skOf(it)} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(num(pr.ui))} um</span></div>`:'<div>Ten zawodnik nie ma na sobie żadnego sprzętu.</div>'}</div></div>
-    <div class="lock-slots">${SLOT.map(sl=>{const it=ITEM[IT[sl]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${sl}</span><b>${it?esc(it.n):'Puste miejsce'}</b>${it?`<span class="note">${amt(it)} · ${skOf(it)}${PT[it.id]!=null?' · łatka klasy '+esc(TNAME[PT[it.id]]):''}</span>`:''}</div></div>`}).join('')}</div>
+    <div class="lock-scene">${mannequin(IT,'Piłkarz '+pr.n+' w założonym sprzęcie')}</div>
+    <div class="lock-side"><div class="lock-bonus"><b>Sprzęt dodaje</b>${worn.length?worn.map(it=>`<div><span class="num">${amt(it)}</span> ${skOf(it)} <i>(${it.slot})</i></div>`).join('')+`<div class="sum">Razem <span class="num">+${fmt(num(pr.ui))} um</span></div>`:'<div>Ten zawodnik nie ma na sobie żadnego sprzętu.</div>'}</div>
+    <div class="lock-slots">${SLOT.map(sl=>{const it=ITEM[IT[sl]];return `<div class="slot ${it?'':'empty'}">${it?itemIcon(it,1):'<span class="iico big ph"></span>'}<div class="grow"><span class="tag">${sl}</span><b>${it?esc(it.n):'Puste miejsce'}</b>${it?`<span class="note">${amt(it)} · ${skOf(it)}${PT[it.id]!=null?' · łatka klasy '+esc(TNAME[PT[it.id]]):''}</span>`:''}</div></div>`}).join('')}</div></div>
     </div></section>`};
   let body;
   if(prTab==='sz'||prTab==='pb')prTab='i';
