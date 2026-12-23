@@ -1411,11 +1411,16 @@ function lgTake(d){
     const T=lgTable();const mc=C[d.my]||{},mt=mc.tm||{};MYN={lg:d.lg,season:d.season,s:mc.s,adm:mt.A!=null?[mt.A,mt.M,mt.D]:null,real:Array.isArray(mt.xi)?mt.xi.concat(mt.bench||[]).filter(p=>p&&p.n).length:null,place:T.findIndex(r=>r.c.id===d.my)+1,next:all&&C[all.h]&&C[all.a]?{h:C[all.h].n,a:C[all.a].n,ko:all.ko*1000,cup:all.cup,x:all.x}:null}}
 }
 // Trzy najbliższe mecze mojego klubu (liga i puchar) w panelu klubu; nazwa rywala prowadzi do jego profilu
+let myLgTry=0;
 function myNext3(){
   const my=LG&&LG.mine;if(!LG||Date.now()-lgAt>300000||(my&&my.lg!==LG.lg&&!lgSel))lgFetch();
-  if(!my||my.lg!==LG.lg)return `<h3 class="sec">Najbliższy mecz <span>${MYN?LGN[MYN.lg]:'liga'}</span></h3>${lgNextHtml()}`;
-  const C={};LG.clubs.forEach(c=>C[c.id]=c);const mine=x=>x[5]==null&&x[3]&&x[4]&&(x[3]===my.id||x[4]===my.id),nx=(LG.m||[]).filter(mine).map(x=>({x,cup:0})).concat((LG.cup||[]).filter(mine).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2]).slice(0,3),t=now();
-  return `<h3 class="sec">Najbliższe mecze <span>${LGN[LG.lg]||'liga'}</span></h3>${nx.length?`<div class="nx3">${nx.map(o=>{const x=o.x,home=x[3]===my.id,opp=C[home?x[4]:x[3]],live=x[2]*1000<=t&&mDet(x);
+  // gracz ogląda akurat inną ligę: trzy mecze biorę z zapamiętanych danych jego własnej ligi, a gdy ich nie ma, dociągam je w tle
+  let D=LG;
+  if(my&&my.lg!==LG.lg){const mem=LGMEM[my.lg];D=mem&&mem.d&&Array.isArray(mem.d.m)?mem.d:null;
+    if((!mem||Date.now()-mem.at>300000)&&!lgBg&&Date.now()-myLgTry>15000){myLgTry=Date.now();lgBg=my.lg;setTimeout(()=>srv('lgInfo',my.lg).then(()=>{lgBg=null;if(tab==='klub'&&clubTab==='g')render()}),0)}}
+  if(!my||!D)return `<h3 class="sec">Najbliższy mecz <span>${MYN?LGN[MYN.lg]:'liga'}</span></h3>${lgNextHtml()}`;
+  const C={};D.clubs.forEach(c=>C[c.id]=c);const mine=x=>x[5]==null&&x[3]&&x[4]&&(x[3]===my.id||x[4]===my.id),nx=(D.m||[]).filter(mine).map(x=>({x,cup:0})).concat((D.cup||[]).filter(mine).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2]).slice(0,3),t=now();
+  return `<h3 class="sec">Najbliższe mecze <span>${LGN[D.lg]||'liga'}</span></h3>${nx.length?`<div class="nx3">${nx.map(o=>{const x=o.x,home=x[3]===my.id,opp=C[home?x[4]:x[3]],live=x[2]*1000<=t&&mDet(x);
     return `<div class="nx"><span class="note">${live?'<b class="livesc">trwa</b>':LGD.format(x[2]*1000)+', '+LGT.format(x[2]*1000)}</span>${opp?clubCrest(opp):''}<b>${lgLink(opp)}</b><span class="tag ${o.cup?'on':''}">${o.cup?'puchar':'liga, kolejka '+x[0]} · ${home?'u siebie':'wyjazd'}</span>${live?`<button class="btn ghost" type="button" data-act="lgmatch" data-id="${o.cup?'c':'l'}|${x[0]}|${x[1]}">Oglądaj</button>`:''}</div>`}).join('')}</div><p class="note">Każdy mecz trwa 15 minut i można go oglądać na żywo. Kliknij nazwę rywala, żeby zobaczyć jego klub i skład.</p>`:'<p class="note">Twój klub nie ma już meczów w tym sezonie.</p>'}`;
 }
 function lgNextHtml(){const n=MYN&&MYN.next;return n?`<div class="vs"><div class="vs-t">${crest(n.h,1)}${esc(n.h)}</div><div class="vs-m"><b class="num">${LGD.format(n.ko)}, ${LGT.format(n.ko)}</b><span class="note">${n.cup?LGC[MYN.lg]:LGN[MYN.lg]} · trwa 15 minut, obejrzysz go na żywo w zakładce Liga</span></div><div class="vs-t">${crest(n.a,1)}${esc(n.a)}</div></div>`:`<p class="note">${MYN?'Twój klub nie ma już meczów w tym sezonie.':'Terminarz Twojego klubu jest w zakładce Liga. Jeśli klub dopiero powstał, wejdzie do ligi w ciągu kilku minut.'}</p>`}
