@@ -168,3 +168,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Zmiana taktyki albo zawodnika przez właściciela (do 3 na mecz) woła `match_resim`: wszystko przed tą minutą zostaje, reszta meczu liczy się od nowa z nowymi ustawieniami. Trener komputera reaguje w 46., 60., 70. i 80. minucie na aktualny wynik, także po przeliczeniu.
 - Próba na sparingu Polonez Sadowa – Grom Wierzbowa (4:1): osiem przeliczeń od 43. minuty dało 2:1, 1:1, 1:1, 3:1, 1:2, 1:2, 1:1, 2:1; 47 zdarzeń sprzed 43. minuty zostało bez zmian.
 - Poprawka: zmiana gracza działa teraz po 3 minutach meczu (około pół minuty zegara), czyli dopiero za oknem, które strona już dostała. Wcześniej ktoś, kto podejrzał dane strony, mógł zmianą taktyki „przelosować” akcję z najbliższych 3 minut (`player_api_solo_in`, zmienna `cur`). Nie sprawdzone na żywym meczu.
+
+### Rejestracja i poczta: stan z 23 grudnia
+
+- 19 kont, 11 potwierdzonych, 8 bez potwierdzenia (6 w Gmailu, 1 w o2, 1 z literówką w adresie). W Resend 17 wiadomości „Potwierdź konto”: 16 dostarczonych, 1 odbita (adres z literówką; ta osoba założyła potem konto na poprawny adres).
+- Wniosek: poczta dochodzi do serwerów odbiorców. Niepotwierdzeni najpewniej mają wiadomość w Spamie albo w zakładce Oferty, albo nie dokończyli rejestracji.
+- Dodane na stronie: odnośnik „Nie dostałem wiadomości z potwierdzeniem” (ponowna wysyłka przez `sb.auth.resend`), podpowiedź o Spamie i zakładce Oferty po rejestracji, wykrywanie literówek w adresie (`mailTypo`). Ponowna wysyłka nie była sprawdzona na żywym koncie.
+- Strona główna, „O grze”, poradnik i oba samouczki uzupełnione o rynek transferowy, skauta, rozwój klubów komputera i przeliczanie meczu po zmianie taktyki; usunięta wzmianka o kartach taktycznych; nowy zrzut „Rynek transferowy” w galerii (`img/gra/rynek.webp`, robi go `rynek_shot.py`).
