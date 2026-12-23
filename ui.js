@@ -2063,12 +2063,12 @@ function playerProfile(pr,rows){
 function vToplisty(){
   if(!TOP||Date.now()-topAt>60000)topFetch();
   if(!TOPCAT.some(c=>c[0]===topTab)&&topTab!=='klub')topTab='um';
-  const rows=(TOP&&TOP.rows||[]).filter(r=>r&&POS[r.pos]),num=v=>+v||0,clubs=rows.filter(r=>r.club).sort((a,b)=>num(b.cs)-num(a.cs)),me=rows.find(r=>r.me);
+  const all=(TOP&&TOP.rows||[]).filter(r=>r&&POS[r.pos]),rows=all.filter(r=>!r.x),num=v=>+v||0,clubs=rows.filter(r=>r.club).sort((a,b)=>num(b.cs)-num(a.cs)),me=rows.find(r=>r.me);
   const place=c=>{const a=rows.slice().sort((x,y)=>num(c[4](y))-num(c[4](x)));return a.findIndex(r=>r.me)+1};
   const menu=`<section class="panel"><h2>Toplisty</h2><nav class="vmenu" aria-label="Ranking">${TOPCAT.map(c=>`<button type="button" data-act="toptab" data-id="${c[0]}" aria-pressed="${topTab===c[0]}"><span>${c[1]}</span><small>${c[2]}</small></button>`).join('')}<button type="button" data-act="toptab" data-id="klub" aria-pressed="${topTab==='klub'}"><span>Kluby graczy</span><small>${TOP?clubs.length:''}</small></button></nav></section>
-  <section class="panel"><h2>Twoje miejsca</h2><div class="in pside">${me?`<div class="kvl">${TOPCAT.map(c=>`<div class="kv"><span>${c[1]}</span><b class="num">${['g','m','a','iv','sv'].includes(c[0])&&!num(c[4](me))?'jeszcze brak':place(c)+'. z '+rows.length}</b></div>`).join('')}</div>`:`<p class="note">${TOP?'Twoje miejsce pojawi się po pierwszej akcji w grze.':'Wczytuję ranking.'}</p>`}<p class="note">W rankingu są tylko prawdziwi gracze. Odświeża się co minutę.</p></div></section>
+  <section class="panel"><h2>Twoje miejsca</h2><div class="in pside">${me?`<div class="kvl">${TOPCAT.map(c=>`<div class="kv"><span>${c[1]}</span><b class="num">${['g','m','a','iv','sv'].includes(c[0])&&!num(c[4](me))?'jeszcze brak':place(c)+'. z '+rows.length}</b></div>`).join('')}</div>`:`<p class="note">${TOP?'Twoje miejsce pojawi się po pierwszej akcji w grze. Konta administracji nie są liczone w rankingu.':'Wczytuję ranking.'}</p>`}<p class="note">W rankingu są tylko prawdziwi gracze. Odświeża się co minutę.</p></div></section>
   <section class="panel"><h2>Szukaj zawodnika</h2><div class="in"><form class="form" id="pidform"><label class="field">ID gracza albo imię i nazwisko<input id="f-pid" type="text" maxlength="24" autocomplete="off" placeholder="np. 12"></label><button class="btn" type="submit">Szukaj</button></form>${me&&me.pid?`<p class="note">Twoje ID: ${me.pid}</p>`:''}</div></section>`;
-  let body;const pr=topSel&&rows.find(r=>r.n===topSel);if(pr&&!pr.avl){pr.avl=1;setTimeout(()=>srv('api','find',{name:pr.n,lg:lgSel}),0)}
+  let body;const pr=topSel&&all.find(r=>r.n===topSel);if(pr&&!pr.avl){pr.avl=1;setTimeout(()=>srv('api','find',{name:pr.n,lg:lgSel}),0)}
   if(topSel&&TOP)return playerProfile(pr,rows);
   if(!TOP)body=`<section class="panel span"><h2>Ranking</h2><div class="in"><p class="empty">Wczytuję ranking z serwera.</p></div></section>`;
   else if(topTab==='klub'){
@@ -2535,7 +2535,7 @@ function applyState(r,quiet){
   const had=!!S,wasLive=had&&S.match&&!S.match.done;S=r.state||null;
   if(!S)return showCreate();
   const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}if(r.lg){if(lgBg&&r.lg.lg===lgBg&&lgSel!==lgBg)LGMEM[lgBg]={d:r.lg,at:Date.now()};else lgTake(r.lg)}if(r.data&&r.data.spar){SP=r.data;spAt=Date.now()}if(r.data&&Array.isArray(r.data.clubrank)){CRK=r.data.clubrank;crkAt=Date.now()}if(r.data&&r.data.mk){MK=r.data.mk;mkAt=Date.now()}if(r.data&&Array.isArray(r.data.live)){LV=r.data.live;lvAt=Date.now()}if(r.data&&r.data.lm){LVM=r.data.lm;lvmAt=Date.now()}if(r.data&&r.data.club){const c=r.data.club;CLUBX[c.id]={...c,at:Date.now(),ld:Date.now()};if(clubGo){clubGo=false;if((!LG||LG.lg!==c.lg)&&LGMEM[c.lg]){const at=LGMEM[c.lg].at;lgTake(LGMEM[c.lg].d);lgAt=at;LGMEM[c.lg].at=at}lgSel=c.lg;lgClubSel=c.id;lgTab='c';lgOld=false;lgTry=0;if(tab!=='liga')goTab('liga')}}
-  if(r.data&&r.data.found){const f=r.data.found;if(POS[f.pos]){if(!TOP)TOP={rows:[]};f.avl=1;const o=TOP.rows.find(x=>x.n===f.n);if(o)Object.assign(o,f);else TOP.rows.push(f);topSel=f.n;if(tab!=='toplisty')goTab('toplisty')}}
+  if(r.data&&r.data.found){const f=r.data.found;if(POS[f.pos]){if(!TOP)TOP={rows:[]};f.avl=1;const o=TOP.rows.find(x=>x.n===f.n);if(o)Object.assign(o,f);else{f.x=1;TOP.rows.push(f)}topSel=f.n;if(tab!=='toplisty')goTab('toplisty')}}
   if(r.data&&r.data.mydata){try{const bl=new Blob([JSON.stringify(r.data.mydata,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='jedenastka-moje-dane.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);showToast('Plik z Twoimi danymi został pobrany.')}catch(e){showToast('Nie udało się zapisać pliku z danymi.')}}
   if(r.data&&Array.isArray(r.data.sus)){SUS=r.data.sus}
   if(r.data&&r.data.pm&&Array.isArray(r.data.pm.in))PM=r.data.pm;

@@ -208,3 +208,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Teksty są w `poradniki.py` obok `strony.py` (poza repozytorium). Liczby w poradnikach pochodzą z kodu gry: **po zmianie zasad (ceny transferów, wagi pozycji, taktyka, nagrody, budynki) trzeba poprawić odpowiedni poradnik i zbudować strony od nowa.**
 - W grze zakładka „Poradnik” na stronie głównej ma odnośniki do wszystkich ośmiu. Mapa strony ma 15 adresów.
 - Przy okazji poprawiony opis w meczu na żywo: decyzja działa po około trzech minutach meczu, nie „od następnej minuty”.
+
+### Toplisty bez kont administracji (23 grudnia)
+
+- `top_players` pomija konta z tabeli `admins`, więc administrator nie jest liczony w żadnej topliście ani na liście „Kluby graczy”. Jego klub dalej gra normalnie w lidze i pucharach.
+- Profil znaleziony przez wyszukiwarkę lub z czatu, którego nie ma w rankingu, otwiera się, ale nie jest dopisywany do list (`x` w wierszu).
+- Statystyki kariery (gole, asysty, odbiory, obrony, mecze) liczą się tylko z ligi i pucharów. Sparingi celowo ich nie nabijają: rywala wybiera się samemu, więc dałoby się je „farmić”.
