@@ -189,3 +189,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Statyczne podstrony bez skryptów (własny arkusz `strony.css`): `/o-grze/`, `/poradnik/`, `/aktualnosci/`, `/menedzer-pilkarski-online/`, `/gra-pilkarska-przegladarkowa/`, `/gra-o-karierze-pilkarza/`. Buduje je skrypt `strony.py` (poza repozytorium) razem z mapą strony. **Po każdej zmianie `news.json` albo zasad opisanych na podstronach trzeba je zbudować od nowa**, inaczej Aktualności na podstronie zostaną w tyle.
 - Frazy z Senuto (Polska, miesięcznie): gry przeglądarkowe 5 400, gry piłkarskie 2 900, gra piłkarska 2 400, manager piłkarski 320, gra piłkarska online 210, menedżer piłkarski online 210, manager piłkarski online 140. Starsze menedżery żyją głównie z własnej nazwy; na ogólnych polskich frazach czołówkę trzyma Hattrick.
 - Następny krok poza kodem: odnośniki z innych stron (katalogi i rankingi gier przeglądarkowych, fora, grupa na Facebooku).
+
+### Rynek: kupiony zawodnik korzysta z rozwoju drużyny (23 grudnia, po pytaniu gracza)
+
+- Pytanie gracza: czy kupiony zawodnik dostaje „bonus od właściciela” tak jak koledzy. Odpowiedź przed zmianą: nie; koledzy mieli udział w potencjale właściciela (30% plus rozwój), kupiony tylko klasę razy poziom ligi, więc wraz z rozwojem drużyny rynek tracił sens.
+- Zmiana: `market_bonus(klub)` = o ile koledzy są mocniejsi od swojej bazy (30% potencjału właściciela, nie mniej niż 220). Tyle punktów siły dostaje każdy kupiony (`club_team`), tyle samo dolicza karta na rynku (`market_state`, pole `bonus`) i sprawdzenie przy zakupie (`market_api`). Dziś u wszystkich właścicieli wzmocnienie wynosi 0, bo nikt nie rozwinął jeszcze kadry ponad bazę.
+- Próba (wycofana): przy drużynie rozwiniętej do 45% potencjału właściciela wzmocnienie wyszło 294 (15% potencjału), a klasy przesunęły się równo z kolegami: Rezerwowy 738 przy najsłabszym koledze 732.
