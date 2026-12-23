@@ -224,3 +224,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Jak to liczy serwer: tabela `um_week` trzyma stan um z początku tygodnia (wyzwalacz `players_um_week`), `top_players` dokłada `wu` i `wp`. Bez zmian w `core.js` i w funkcji Edge.
 - Nagrody (celowo skromne, bez talentu, żeby liderzy nie uciekali jeszcze szybciej): 1. miejsce 150 stawek i 5 losowań kart, 2. miejsce 100 i 3, 3. miejsce 50 i 2. Wypłaca `um_week_pay()` z crona `um-week-pay` co 10 minut, raz na tydzień (`um_week_paid`). Pierwsza wypłata 28 grudnia.
 - Na telefonie i tablecie tabela rankingu jest zaraz pod wyborem listy, a „Twoje miejsca” i wyszukiwarka niżej.
+
+### Top tygodnia w nowym układzie, ciemne zakładki, stopka gry (23 grudnia)
+
+- Top tygodnia: po lewej lista z wyróżnionym liderem, po prawej panel „Informacje” z zakładkami Nagrody i Historia (poprzedni tydzień, do 10 miejsc), wynikiem gracza i trzema nagrodami. Na telefonie i tablecie panele są jeden pod drugim, lista pierwsza.
+- Zakładki Ranking graczy, Ranking klubów, Top tygodnia: ciemny pasek w kolorze paneli, wybrana zakładka ma ciemne tło i zieloną linię (bez zielonego wypełnienia).
+- W nagrodach jest wyjaśnienie stawki i przeliczenie na euro dla oglądającego.
+- Stopka w grze: nazwa i rok, odnośniki (Regulamin, Poradnik, Aktualności), zegar serwera co sekundę, liczba graczy online i wersja. Przed logowaniem zostaje „za darmo, bez mikropłatności” i odnośniki stron publicznych. Discord dojdzie później.
