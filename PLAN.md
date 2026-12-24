@@ -531,3 +531,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## Ikony budynków i materiałów (24.12.2026)
 - `img/klub/`: `st` stadion, `a–g` budynki w kolejności `BLD`, `mc mm ms md` cegły, cement, stal, drewno. Wpina je `kico()` w `BLD_ICO` i `MAT_ICO`.
+
+## Trofea (24.12.2026)
+- `img/puchary/`: `liga`, `kraj`, `mistrzow`, `europejski` (400 px) i małe `-m` (120 px). Gablota w Karierze (`trCase`), nagłówki pucharów, nagrody ligi, tytuły w profilu klubu, zadania „Mistrz ligi” i „Zdobywca pucharów”.
+- Gdy ruszą puchary europejskie, w `vKariera` podać ich liczbę w dwóch ostatnich miejscach `trCase([...])`.

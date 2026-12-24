@@ -2135,9 +2135,19 @@ html{scrollbar-gutter:stable}
 .kc.none .lgfig{filter:brightness(0);opacity:.6}
 /* Ikony budynków i materiałów */
 .chip img{width:24px;height:24px;object-fit:contain}.mstrip .chip img{width:28px;height:28px}.clmt img{width:38px;height:38px;object-fit:contain}
+/* Trofea */
+.jobic img{object-fit:contain}.trf-i{display:block;width:auto;object-fit:contain}
+.tdh.trh{align-items:center;justify-content:flex-start}.tdh.trh .trf-i{height:64px;margin:-4px 2px -4px 0;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}.tdh.trh>span{margin-left:auto}
+.trhd{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:26px;align-items:center}.trhd .trf-i{grid-row:1/3;height:124px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}.trhd>.tdh,.trhd>.kst{grid-column:2}
+.kst.kar1{grid-template-columns:repeat(6,minmax(0,1fr))}
+.trcase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:10px 0 4px}.trcase figure{margin:0;text-align:center}.trcase .trf-i{height:168px;max-width:100%;margin:0 auto 10px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+.trcase figcaption b{display:block;font:800 26px/1 var(--display);color:var(--gold)}.trcase figcaption span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}.trcase .no .trf-i{filter:brightness(0) invert(1);opacity:.13}.trcase .no b{color:var(--muted)}
+.cpr>div.trr{justify-content:flex-start;align-items:center}.trr .trf-i{height:38px;width:34px}.trr b{text-align:left}.trr span{margin-left:auto}
+@media(max-width:1239px){.kst.kar1{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.trhd{column-gap:14px}.trhd>.kst{grid-column:1/-1}.trhd .trf-i{grid-row:1;height:74px}.trhd .tdh{display:grid;gap:4px}.trcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.trcase .trf-i{height:120px}.tdh.trh{flex-wrap:wrap}.tdh.trh .trf-i{height:48px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=69"></script>
-<script src="ui.js?v=319"></script>
+<script src="ui.js?v=320"></script>
 </body>
 </html>
