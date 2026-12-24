@@ -458,3 +458,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Klub, Przegląd w stylu kafli
 - Klub z herbem, cztery liczby, gwiazdki z paskiem; najbliższe mecze jako wiersze; wydarzenia i tabela pod spodem. `myNext3` zwraca same wiersze (bez nagłówka).
+
+## 2026-12-24 Rozgrywki w stylu kafli
+- `rzTabs(cur,sub)`: rozgrywki i podzakładki ligi w jednym bloku, wybór kraju to `lgPick` (`.rzfl`). Terminarz jest tylko przy tabeli i ma jej wysokość; zasady, historia i nagrody pucharu są w „Zasady…”.
+- Statystyki: `stCard` (lider na górze, dalej lista; na telefonie pierwsza piątka). Kluby jako kafle. Puchar: drabinka `.bk2`, na wąskim ekranie jedna runda naraz (`bkR`). Klikalny też rozegrany mecz pucharu.
+- Profil klubu (`clubProfile`), zawodnik komputera (`aiProfile`) i strona meczu (`lgMatchPage`, wspólna dla ligi, pucharu, sparingu i Na żywo) w tym samym układzie. Usunięte `kstInfo`, `starscale`.
