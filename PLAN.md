@@ -395,3 +395,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Bank w nowym stylu
 - `bankView`: kafel „Lokata” na całą szerokość (cztery liczby, pasek zapełnienia limitu, zasady pod „Jak działa bank”), pod nim równe kafle „Wpłać” i „Wypłać” z przyciskami 25%, 50%, Wszystko. Przyciski tylko wpisują kwotę (`bkIn`, `bkOut`, akcja `bkq`), operację robi dopiero główny przycisk. Przy wpłacie widać, o ile wzrosną dzienne odsetki. Wypłata całej kwoty idzie jako `null`, żeby nie zostały grosze z narastających odsetek. Zasady banku bez zmian.
+
+## 2026-12-24 Fabryka łatek w stylu kafli
+- `fabView`: trzy zakładki u góry (Fabryka, Szyj łatkę, Moje łatki; zielona kropka = wolna łatka do przyszycia). Dawne „Magazyn i rozbudowa” i panele boczne Nici oraz Magazyn są w zakładce Fabryka: kafel `.jobm` z odbiorem i rozbudową, kafel Nici, pasek szycia z odliczaniem (`#pt-bar`, `#pt-left`).
+- Szycie i łatki to kafle `.sktile.pttl` z obrazkiem łatki w sześciokącie. Na zablokowanym kaflu stoi powód (um, poziom fabryki, karty, nici, euro). W kaflach łatek klika się tylko przyciski, nie cały kafel, bo jest tam lista przedmiotów.
+- Ikona fabryki to na razie szpulka z Miasta (`img/fabryka/nici.webp`).
