@@ -455,3 +455,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Sparing w stylu kafli
 - `vMecz`: pasek z liczbami, wybór Wszyscy / Kluby komputera / Kluby graczy (`sparWho`) i rywale jako `.dcard.clc` z porównaniem siły (±10% to „równy Wam”). Zaproszenia (`sparInvPanel`) są kaflami, tak samo w Sparingu i w Klubie.
 - `sparPrepPage`: odliczanie z herbami i pełna taktyka pod rywala. Trwający mecz pokazuje dalej wspólny ekran meczu (`lgMatchPage`), jeszcze w starym wyglądzie.
+
+## 2026-12-24 Klub, Przegląd w stylu kafli
+- Klub z herbem, cztery liczby, gwiazdki z paskiem; najbliższe mecze jako wiersze; wydarzenia i tabela pod spodem. `myNext3` zwraca same wiersze (bez nagłówka).
