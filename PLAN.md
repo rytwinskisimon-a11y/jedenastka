@@ -419,3 +419,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Pojedynki z gwiazdami w stylu kafli
 - `starsView`: zakładki Drabinka / Pokonane. U góry następna gwiazda (`.jobm`) i kafel Dziś, pod nimi wybór dziesiątki i 10 kart `.gwc` (5 w rzędzie, na tablecie i telefonie 2). Złoty pasek ma lider dziesiątki i pokonane gwiazdy.
+
+## 2026-12-24 Rynek transferowy w stylu kafli
+- `rynekPanel(inKlub)`: w Mieście zakładki Do kupienia / Moi zawodnicy obok powrotu, w Klubie te same jako przyciski w pasku. Karty `.dcard.mkn`; kolejność: do kupienia od największego wzmocnienia, brak budżetu, skaut, zablokowani, sprzedani. Powód blokady daje `mkWhy(o)`. Zakup i sprzedaż nadal wymagają potwierdzenia.
