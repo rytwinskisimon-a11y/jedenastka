@@ -324,7 +324,7 @@ function wkView(){
   // Trening weekendowy: jeden pasek bez panelu. Wybór umiejętności i trzy pakiety obok siebie.
   const on=isWeekend(),used=S.wk===wkId();
   return `<section class="trday span" aria-label="Trening weekendowy"><div class="tdh"><b>Trening weekendowy</b><span>${!on?'otwarty w sobotę i niedzielę':used?'pakiet na ten weekend wybrany':'1 pakiet na weekend'}</span></div>
-  <label class="field wkf">Umiejętność<select id="f-wk">${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}" ${k===topKey()?'selected':''}>${SK[k]}</option>`).join('')}</select></label>
+  <label class="field wksel">Umiejętność<select id="f-wk">${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}" ${k===topKey()?'selected':''}>${SK[k]}</option>`).join('')}</select></label>
   <div class="wk2">${WKND.map((p,i)=>`<div><b class="num">+${fmt(p.x*trainGain())} um</b><span>${p.n} · talent +${p.x}</span><button type="button" class="tdb" data-act="wk" data-id="${i}" ${on&&!used?'':'disabled'} aria-label="Wybierz pakiet ${p.n}: +${fmt(p.x*trainGain())} um, ${p.en} energii">Wybierz<span class="sken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><em class="num">${p.en}</em></span></button></div>`).join('')}</div>
   <details class="hint trhow" ${trHow?'open':''}><summary>Jak działa trening weekendowy</summary><p class="tdn">W każdy weekend możesz wybrać jeden z trzech pakietów dla jednej umiejętności. Wybierz rozważnie, bo po wyborze nie da się go zmienić. Większy pakiet daje więcej um i talentu, ale kosztuje więcej energii.</p></details></section>`;
 }
