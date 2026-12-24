@@ -479,3 +479,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Karne: bramkarz to rękawice z `img/trening/um/bronienie.webp`. Kalendarz: dzień obok miesiąca, nagrody i wydarzenia jako siedem pól (`.cldy`). Poczta: foldery u góry i przycisk „Napisz wiadomość”. Zasady czatu są zwinięte.
 - Ikona oka przy haśle działa też w Koncie. Samouczek: krok „Mecze na żywo” wskazuje `.trday`.
 - W starym układzie została tylko strona regulaminu.
+
+## 2026-12-24 Fabryka: nici liczyły się od nowa (CORE_V 54)
+- Zgłoszenie gracza: ciągle 30 nici. Powód: `S.nici` powstawało dopiero w `nici()`, czyli tylko w przeglądarce, i nie zapisywało się na koncie, dopóki gracz nic nie uszył ani nie kupił. Teraz zakłada je `ensureTrain`, więc zapisują się przy pierwszej akcji. Konta sprzed poprawki dostają pełny magazyn (`niciCap`).

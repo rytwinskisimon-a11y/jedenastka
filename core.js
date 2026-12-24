@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=53;
+const CORE_V=54;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -205,7 +205,9 @@ const FORM_MS=90*60000;
 function form(){if(S.form==null){S.form=95;S.formAt=now()}const fm=FORM_MS*(1-.05*bld('c')),n=Math.floor((now()-S.formAt)/fm);if(n>0){S.form=Math.min(100,S.form+n);S.formAt+=n*fm}if(S.form>=100)S.formAt=now();return S.form}
 function formK(){return .5+.5*form()/100}
 function tire(x){form();S.form=Math.max(0,Math.min(100,S.form-x))}
-function ensureTrain(){if(!S.quests)S.quests={};fixJob();ensureKit();if(!S.cards)S.cards={};if(!S.fab)S.fab={lv:1,at:now()};if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
+// Nici zapisują się od razu, razem z resztą stanu. Wcześniej powstawały dopiero przy pierwszym użyciu, więc samo zaglądanie do fabryki
+// pokazywało zawsze 30. Konta sprzed poprawki (mają fabrykę, a nie mają nici) dostają pełny magazyn, czyli tyle, ile fabryka zdążyła uprząść.
+function ensureTrain(){if(!S.quests)S.quests={};fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
 function bestKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]/S.sk[b]-w[a]/S.sk[a])[0]}
 function weakest(){return Object.keys(POS[S.pos].w).sort((a,b)=>S.sk[a]-S.sk[b])[0]}
 function rewEur(){return Math.round(50*wage()/100)*100}
