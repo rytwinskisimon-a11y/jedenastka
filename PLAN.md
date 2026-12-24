@@ -523,3 +523,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## Boisko w składzie (24.12.2026)
 - Murawa z grafiki właściciela: `img/murawa.webp` (skład) i `img/murawa-pion.webp` (tworzenie piłkarza). Linie rysuje `pitchLn()` w proporcjach 105 × 68 m, bez spłaszczania.
 - Zamiast kółek koszulki `img/sprzet/bo-*.webp` (biała – pole, czarna – bramkarz, złota – Ty) zrobione z szarej koszulki ze sprzętu. Podmiana grafiki = te same nazwy plików + `?v=` w CSS.
+
+## Karty legend z rysowanymi piłkarzami (24.12.2026)
+- `img/legendy/N.webp` (duża karta) i `Ns.webp` (galeria), N = numer karty. Grafiki od właściciela, wymyślone postacie, białe koszulki pokolorowane na barwy krajów. Rysuje je `kcFig()`.
+- Nazwiska zostają (decyzja właściciela). Liczby występów i goli są wymyślone i służą tylko do wyświetlania, więc serwer nie wymagał zmiany.
+- W Argentynie 43 i 45 mają zamienione portrety względem paczki.
