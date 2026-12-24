@@ -535,3 +535,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## Trofea (24.12.2026)
 - `img/puchary/`: `liga`, `kraj`, `mistrzow`, `europejski` (400 px) i małe `-m` (120 px). Gablota w Karierze (`trCase`), nagłówki pucharów, nagrody ligi, tytuły w profilu klubu, zadania „Mistrz ligi” i „Zdobywca pucharów”.
 - Gdy ruszą puchary europejskie, w `vKariera` podać ich liczbę w dwóch ostatnich miejscach `trCase([...])`.
+
+## Ikony trików (24.12.2026)
+- `img/triki/<id>.webp`: jest 8 z 14. Czekamy na: rabona, wslizg, bark, robinsonada, piastkowanie, start (w tej kolejności na drugim arkuszu, 3 × 2). Po dodaniu dopisać id do `TRK_IMG` w `ui.js`; do tego czasu te triki pokazują ikonę umiejętności.

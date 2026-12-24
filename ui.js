@@ -40,7 +40,9 @@ const $=s=>document.querySelector(s);
 let PVP=null,pvpAt=0,pvpTry=0,pvpTab='g';
 function pvpFetch(){if(Date.now()-pvpTry<15000)return;pvpTry=Date.now();setTimeout(()=>srv('pvpInfo'),0)}
 function trName(id){const t=TRICKS.find(x=>x[0]===id);return t?t[1]:'brak triku'}
-function trPic(id){const t=TRICKS.find(x=>x[0]===id);return t?`img/trening/um/${t[2]}.webp`:'img/trening/tryb/triki.webp'}
+// Triki z własną ikoną (img/triki); pozostałe pokazują ikonę umiejętności, którą rozwijają
+const TRK_IMG=new Set(['nozyce','kiwka','przewrotka','wolej','podcinka','szczupak','pietka','przerzut']);
+function trPic(id){const t=TRICKS.find(x=>x[0]===id);return TRK_IMG.has(id)?`img/triki/${id}.webp`:t?`img/trening/um/${t[2]}.webp`:'img/trening/tryb/triki.webp'}
 // Jedna runda to jeden wiersz: mój trik, wynik, trik rywala
 function roundsHtml(rs,me){return `<div class="rnds">${(rs||[]).map(x=>{const ok=me?x.ok:!x.ok,my=me?[x.a,x.al]:[x.b,x.bl],his=me?[x.b,x.bl]:[x.a,x.al],adv=me?x.adv:-x.adv,ad='<small>przewaga rodzaju</small>';return `<div class="rnd ${ok?'ok':'no'}"><b><span>${my[0]?trName(my[0]):'bez triku'} <em class="num">${my[1]||0}</em></span>${adv>0?ad:''}</b><i>${ok?'wygrana':'przegrana'}</i><b><span><em class="num">${his[1]||0}</em> ${his[0]?trName(his[0]):'bez triku'}</span>${adv<0?ad:''}</b></div>`}).join('')}</div>`}
 let pvpMore=false,pvpHist=-1;const PVP_SHOW=12;
@@ -736,7 +738,7 @@ function vTrening(){
   const bolt='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
   const wline=k=>w[k]?`<span class="wbar"><i style="width:${Math.round(w[k]/wmax*100)}%;background:${stripe(k)}"></i></span>waga ${Math.round(w[k]*100)}%${PSH[k]?' · u Ciebie '+PSH[k].mine+'%':''}`:k==='kondycja'?KNS[S.pos]+' w 2. połowie · cel '+fmt(kondNeed()):'bez wpływu na mecz';
   const lvl=k=>`<strong class="num">${fmt(S.sk[k])}</strong>${PSH[k]?`<em class="mst ${PSH[k].st}">${PST[PSH[k].st].toLowerCase()}</em>`:''}`;
-  const tile=o=>`<div class="sktile${o.cls||''}" style="--c:${o.c}"><b>${o.t}${o.tag||''}</b><i aria-hidden="true"><img src="img/trening/${o.img||'um/'+o.ico}.webp" alt="" loading="lazy"></i><span class="skl">${o.big}</span>${o.mid}<span class="skc">${o.act}</span></div>`;
+  const tile=o=>`<div class="sktile${o.cls||''}" style="--c:${o.c}"><b>${o.t}${o.tag||''}</b><i aria-hidden="true"><img src="${o.src||`img/trening/${o.img||'um/'+o.ico}.webp`}" alt="" loading="lazy"></i><span class="skl">${o.big}</span>${o.mid}<span class="skc">${o.act}</span></div>`;
   const en=n=>`<span class="sken">${bolt}<em class="num">${n}</em></span>`;
   let body;
   if(trainTab==='a'){
@@ -786,7 +788,7 @@ function vTrening(){
       <div class="howto"><p>Każdy poziom triku ma swój współczynnik: tajną liczbę od 1 do 10. Im wyższy poziom, tym więcej współczynników trzeba zaznaczyć: wszystkie z poprzednich poziomów i jeden nowy.</p><p>Zaznacz liczby i kliknij „Spróbuj się nauczyć”. Po odczekaniu czasu próby dowiesz się, czy trafiłeś, a jeśli nie, to przy którym współczynniku była pomyłka.</p><p>Gra nie pokazuje ani nie przypomina trafionych liczb, więc zapisuj je na kartce. Szyfr jest inny na każdym koncie.</p></div></div></section>`;
     }else{
       // Lista trików jako kafle. Trwająca nauka pokazuje pasek na swoim kaflu.
-      body=`<div class="span trmin"><div class="trz"><div class="sktiles">${list.map(t=>{const l=trLvl(t[0]),mx=l>=TR_MAX,on=cur&&cur.id===t[0];return tile({c:stripe(t[2]),t:t[1],ico:t[2],cls:(on?' run':'')+(mx?' off':''),tag:on?'<span class="tag on">trwa nauka</span>':mx?'<span class="tag on">opanowany</span>':'',
+      body=`<div class="span trmin"><div class="trz"><div class="sktiles">${list.map(t=>{const l=trLvl(t[0]),mx=l>=TR_MAX,on=cur&&cur.id===t[0];return tile({c:stripe(t[2]),t:t[1],src:trPic(t[0]),cls:(on?' run':'')+(mx?' off':''),tag:on?'<span class="tag on">trwa nauka</span>':mx?'<span class="tag on">opanowany</span>':'',
         big:`<strong class="num">${mx?'MAX':l}</strong>${mx?'':`<em class="mst hi">z ${TR_MAX} poziomów</em>`}`,
         mid:on?`<span class="skw skrun"><span class="skbar"><i id="tr-bar"></i></span><span id="tr-left" class="num"></span></span>`:`<span class="skw">rozwija: ${SK[t[2]]}${mx?'':' · próba '+trDur(l)}</span>`,
         act:mx?'<span class="skp">wszystkie poziomy opanowane</span>':on?`<button type="button" class="skx" data-act="unlearn">Przerwij</button><span class="skp">wynik po zakończeniu</span>`:`<button type="button" class="skbt" data-act="trsel" data-id="${t[0]}" aria-label="${l?'Ucz się dalej':'Ucz się'}: ${t[1]}, ${TR_EN} energii, nagroda +${fmt(trReward(l+1))} um">${l?'Ucz się dalej':'Ucz się'}${en(TR_EN)}</button><span class="skp">+${fmt(trReward(l+1))} um</span>`})}).join('')}</div>
