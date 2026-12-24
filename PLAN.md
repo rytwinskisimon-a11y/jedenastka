@@ -544,4 +544,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Liga: medal za miejsca 1–3 od `MED_MIN` = 5 meczów w sezonie, z pola `sez`. Puchary: miejsca 1–2 z pola `fin` = `{c,pl,lg,ok}`, które dla finału pucharu kraju wysyła `match_reward`; `ok` = zawodnik zagrał w tej edycji choć raz.
 - Puchary europejskie: serwer ma po finale wysłać obu drużynom `fin` z `c` = `m` albo `e`. Reszta (gablota, profil, obrazki) już działa.
 - `hon` jest w wizytówce (`pubCard`), więc widać go w profilach innych graczy. Obrazki: `img/medale/{l1,l2,l3,k1,k2,m1,m2,e1,e2}.webp`.
-- Medale przy nagrodach: Liga → Nagrody (miejsca 1–3, flaga ligi) i sekcja „Nagrody” w każdym pucharze (`cupPrize`). Premie Pucharu Mistrzów i Europejskiego są do ustalenia przed pierwszą edycją, wpisać je tam.
+
+## Nagrody za rozgrywki (25.12.2026, rdzeń 61)
+- Jedno źródło kwot: `public.prize(rozgrywki, etap)` w bazie i te same liczby w `PRZ` w `core.js` (do pokazania na stronie). Format: [stawki dla gracza, stawki do budżetu klubu, talent, losowania]. Zmieniać w obu miejscach naraz.
+- Zasada: premię gracza dostaje właściciel i drugi gracz, każdy pełną, według własnej stawki. Premia klubu (`kb` w nagrodzie) idzie do budżetu właściciela, raz na klub.
+- Ranga (razem dla zwycięzcy: gracz / klub / talent): Puchar Mistrzów 1760 / 4300 / 74, liga z meczami 1478 / 1800 / 87, Puchar Europejski 1050 / 1620 / 49, puchar kraju 600 / 1010 / 25. Środek tabeli zbiera około 560 stawek na sezon (12% dnia pracy dziennie), mistrz 1478 (33%), trzy tytuły naraz 3838 (85%). Dzień pracy = około 300 stawek.
+- Koniec sezonu: pełna premia od `PRZ_FULL` = 15 kolejek w klubie, za krótszy czas proporcjonalnie, żeby nie opłacało się przejmować klubu albo dołączać na ostatnią kolejkę.
+- Puchary europejskie: serwer ma brać kwoty z `public.prize('m'|'e', 'in','w','d','x','r1'..'r4','f')` i wysyłać `w`, `pot`, `los`, a właścicielowi także `kb`.
