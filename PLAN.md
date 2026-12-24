@@ -386,5 +386,5 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Trening: zakładka Talent
 - Nowa zakładka `trainTab==='a'`: pasek z punktami talentu, mnożnikiem, przykładowym zyskiem i skalą progów (0, 400, 1000, 2000, 4000, 8000 pkt; wzór `1+0,43·(pkt/400)^0,9` z `potMult`), pod spodem dziesięć kafli ze źródłami talentu i przyciskiem do miejsca, gdzie się go zdobywa.
-- Ikony kafli w `img/trening/tal/` pochodzą z paczek właściciela (rodzaje treningu i ikony Miasta). Tymczasowo: „Dzienny trening” ma ikonę zwykłego treningu, a „Obóz talentów” ikonę domu. Do podmiany, gdy właściciel dośle ikony `dzienny-cel`, `oboz` i `talent`.
+- Ikony kafli w `img/trening/tal/` pochodzą z paczek właściciela (rodzaje treningu i ikony Miasta). Ikony `dzienny-cel`, `oboz` i `talent` są z osobnej paczki właściciela (talent stoi w nagłówku paska).
 - Naprawione przy okazji: na szerokości 701–1100 px zakładki Treningu traciły napisy (reguła `.toptabs .lbs` z Klubu przykrywała regułę skrótów). Test `tr5_ui.py` sprawdza teraz, czy zakładki mają tekst.

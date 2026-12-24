@@ -757,7 +757,7 @@ function vTrening(){
     const go=(act,id,l)=>`<button type="button" class="skbt" data-act="${act}" data-id="${id}">${l}</button>`,lk=(h,l)=>`<a class="skbt" href="#${h}">${l}</a>`;
     const src=(t,img,big,mid,act)=>tile({c:'var(--gold)',t,img:'tal/'+img,big:`<strong class="num">${big}</strong>`,mid:`<span class="skw">${mid}</span>`,act});
     body=`<div class="span trmin"><div class="trz">
-    <section class="trday talh" aria-label="Twój talent"><div class="tdh"><b>Talent</b><span>mnoży um z każdego treningu</span></div>
+    <section class="trday talh" aria-label="Twój talent"><div class="tdh"><b><img class="talic" src="img/trening/tal/talent.webp" alt="" width="44" height="44">Talent</b><span>mnoży um z każdego treningu</span></div>
     <div class="kst"><div><b class="num">${fmt(T)}</b><span>Twoje punkty talentu</span></div><div><b class="num">×${f2(M)}</b><span>Mnożnik treningu</span></div><div><b class="num">+${Math.round((M-1)*100)}%</b><span>Więcej um niż bez talentu</span></div><div><b class="num">+${g} um</b><span>Zwykły trening za ${T_EN} energii</span></div><div><b class="num">+${fmt(COACH[COACH.length-1].x*g)} um</b><span>Trening u najlepszego trenera</span></div><div><b class="num">${nx?fmt(nx-T):'—'}</b><span>${nx?'Brakuje do progu '+fmt(nx)+' pkt (×'+f2(pm(nx))+')':'Najwyższy próg skali osiągnięty'}</span></div></div>
     <div class="talsc" role="img" aria-label="Skala talentu">${SC.map(x=>`<div class="${T>=x?'on':''}"><b class="num">×${f2(pm(x))}</b><span>${fmt(x)} pkt</span></div>`).join('')}</div>
     <p class="tdn">Za wygraną z równym rywalem w pojedynku dostajesz do +2, ranking tygodnia pojedynków daje do +20, a miejsca w lidze +25, +15, +10 i +5. Talent nigdy nie spada. Każdy punkt trochę podnosi mnożnik, a mnożnik działa na zwykły trening, trenerów w ośrodku, trening weekendowy, sesje i nagrody liczone w um. Im wcześniej go zbierasz, tym więcej treningów zdąży na nim skorzystać.</p></section>
@@ -766,8 +766,8 @@ function vTrening(){
     ${src('Ośrodek szkoleniowy','osrodek','+'+COACH.map(c=>c.pot).join(' / +'),'raz dziennie, zależy od trenera',go('ttab','o','Trenerzy')+(D.center?'<span class="skp">dziś wykorzystany</span>':''))}
     ${src('Trening weekendowy','weekend','+'+WKND.map(p=>p.x).join(' / +'),'jeden pakiet na weekend',go('ttab','w','Zobacz pakiety'))}
     ${src('Trening z legendą','legenda','+'+CARD.starPot,'raz dziennie, za kartę legendy',go('ttab','g','Karty')+(D.star?'<span class="skp">dziś wykorzystany</span>':''))}
-    ${src('Dzienny trening','zwykly','+5 i +15','+5 za 300 energii, +15 za pełny',go('ttab','z','Zobacz postęp')+'<span class="skp">'+D.done+' / '+DAY_CAP+'</span>')}
-    ${src('Obóz talentów','dom','+25','każdy kolejny o 20% droższy','<button type="button" class="skbt" data-act="camp">Jedź</button><span class="skp">'+fmt(campCost())+' €</span>')}
+    ${src('Dzienny trening','dzienny-cel','+5 i +15','+5 za 300 energii, +15 za pełny',go('ttab','z','Zobacz postęp')+'<span class="skp">'+D.done+' / '+DAY_CAP+'</span>')}
+    ${src('Obóz talentów','oboz','+25','każdy kolejny o 20% droższy','<button type="button" class="skbt" data-act="camp">Jedź</button><span class="skp">'+fmt(campCost())+' €</span>')}
     ${src('Mecze ligi i pucharu','karne','+2 / +1','wygrana +2, remis +1',lk('liga','Rozgrywki'))}
     ${src('Miejsce w lidze','gwiazdy','do +25','właściciel klubu, miejsca 1–5',lk('liga','Tabela'))}
     ${src('Pojedynki','pojedynek','do +2','wygrana z równym rywalem',lk('miasto','Miasto'))}
