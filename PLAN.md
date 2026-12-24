@@ -442,3 +442,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Kafle `.dcard.clc` (ikona w sześciokącie, duża liczba, przycisk albo powód blokady), pasek trwającej budowy `buildBox()` nad treścią, `upWhy(k)` zwraca powód, dla którego nie można budować. `clSt` = liczba z podpisem, `clHow` = rozwijane zasady.
 - Zarząd połączył wizytówkę i sprawy klubu; obóz szkoleniowy jest tylko w Rozwoju, sponsor tylko w Finansach. Usunięty nieużywany ekran kontraktów (`konView`).
 - Stadion w profilu innego klubu ma te same kafle. Budynki mają na razie ikony rysowane kreską; własne grafiki do dostarczenia przez właściciela.
+
+## 2026-12-24 Klub w stylu kafli (część 2: Skład, Taktyka, Sparingi, gracz bez klubu)
+- Skład: `skSwitch` (siła drużyny i przełącznik), boisko z ławką obok (`squadBoard`), krótka lista zawodników `.skz`; kolumny umiejętności pod „Pokaż umiejętności” (`skAll`). Zasady zamiany i `lineup` bez zmian.
+- Taktyka (`tacLive`): rywal i pojedynki linii, „Czego się spodziewać”, sześć kafli `.txc`; pod nazwą jest skutek wybranej opcji.
+- Bez klubu: wolne kluby i kluby graczy jako kafle; gracz w cudzym klubie ma własny ekran. Usunięte `contractBox` i `wizView`.
