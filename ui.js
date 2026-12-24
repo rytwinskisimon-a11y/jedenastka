@@ -1072,8 +1072,8 @@ function vMiasto(){
     const ktabs=`<div class="seg span" role="group" aria-label="Karty">${[['m','Moje karty'],['l','Losuj kartę'],['a','Awans kart'],['k','Wymień kolekcję'],['w','Wymień pojedynczą kartę']].map(t=>`<button class="btn ghost" data-act="kartab" data-id="${t[0]}" aria-pressed="${karTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
     return `<div class="cols">${back}${ktabs}${{m:pM+kol,l:pL+rr+pS,a:pA,k:pK,w:pW}[karTab]||pM+kol}</div>`;
   }
-  return `<div class="cols"><section class="panel span"><h2>Miasto</h2><div class="in">${scene('miasto','Centrum miasta','Tu zarabiasz, kupujesz sprzęt i mierzysz się z innymi graczami.')}
-  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp?v=2)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
+  // Samo Miasto to same kafle, bez ramki i bez banera (decyzja właściciela). Szpital wróci na listę, gdy będzie gotowy.
+  return `<div class="city cityx">${CITY.filter(c=>c[0]!=='szpital').map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp?v=2)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div>`;
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
 let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,cupTab='k',lgClubSel=0;
