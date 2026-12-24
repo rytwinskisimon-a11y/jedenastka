@@ -388,3 +388,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Nowa zakładka `trainTab==='a'`: pasek z punktami talentu, mnożnikiem, przykładowym zyskiem i skalą progów (0, 400, 1000, 2000, 4000, 8000 pkt; wzór `1+0,43·(pkt/400)^0,9` z `potMult`), pod spodem dziesięć kafli ze źródłami talentu i przyciskiem do miejsca, gdzie się go zdobywa.
 - Ikony kafli w `img/trening/tal/` pochodzą z paczek właściciela (rodzaje treningu i ikony Miasta). Ikony `dzienny-cel`, `oboz` i `talent` są z osobnej paczki właściciela (talent stoi w nagłówku paska).
 - Naprawione przy okazji: na szerokości 701–1100 px zakładki Treningu traciły napisy (reguła `.toptabs .lbs` z Klubu przykrywała regułę skrótów). Test `tr5_ui.py` sprawdza teraz, czy zakładki mają tekst.
+
+## 2026-12-24 Praca w stylu kafli
+- `workView`: bez bocznej kolumny. Zakładki „Idź do pracy” i „Oferty pracy” u góry (`.jobbar` razem z powrotem do Miasta), kafel pracy `.jobm`, kafel „Następna oferta” `.jobx` tej samej wysokości, pasek dnia `.trday`. Oferty to kafle `.sktile`: najpierw dostępne od najlepszej, potem zablokowane od najbliższej. Wybór oferty wraca do „Idź do pracy”.
+- Ikony prac: `img/praca/NN.webp` (01–25). Dopóki numeru nie ma na liście `JOB_ICO` w `ui.js`, pokazuje się wspólna teczka `praca.webp`. Po paczce od właściciela wystarczy dodać pliki i numery.
