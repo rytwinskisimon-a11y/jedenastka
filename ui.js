@@ -393,6 +393,8 @@ const AV0='img/avatar.webp';
 let starPg=-1,starTab='d';
 function starChance(st){return starCh(st.pot,st.i)}
 // Pojedynki z gwiazdami w stylu kafli: następny rywal i stan dnia u góry, pod nimi dziesięć kart jednej części drabinki
+// Kluby gwiazd to te same kluby co na kartach klubowych, więc mają te same herby
+function starCrest(n){const c=KCARDS.find(k=>k.n===n);return c?`<img class="crestimg" src="img/kk/h${c.no}.webp" alt="" loading="lazy">`:crest(n,1)}
 function starsView(back){
   ensureTrain();const W=S.stars||{},per=10,pages=STARS_N/per,first=starNext(),left=Math.max(0,STARS_DAY-(S.day.sd||0)),P=potential(),e=energy(),won=starsWon(),L=S.starLast,t=starTab==='p'?'p':'d',st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
   const pg=Math.max(0,Math.min(pages-1,starPg<0?Math.floor(Math.min(first,STARS_N-1)/per):starPg));
@@ -405,13 +407,13 @@ function starsView(back){
   }else{
     const x=first<STARS_N?starInfo(first):null,ch=x?starChance(x):0,r=x?starRew(first):null,sd=x?starStudy(first):0,pc=v=>Math.round(v*100)+'%';
     const rwd=r=>'+'+r.pot+' talentu · '+fmt(r.eur)+' €'+(r.los?' · '+pl(r.los,LOS)+' kart':'');
-    body=`<section class="panel jobm"><div class="in">${x?`<div class="jobh"><i class="jobic" aria-hidden="true">${crest(x.club,1)}</i><div><h2>${x.n}</h2><p>gwiazda nr ${first+1} · ${esc(x.club)}</p></div></div>
+    body=`<section class="panel jobm"><div class="in">${x?`<div class="jobh"><i class="jobic" aria-hidden="true">${starCrest(x.club)}</i><div><h2>${x.n}</h2><p>gwiazda nr ${first+1} · ${esc(x.club)}</p></div></div>
     <div class="kst jobn gwn">${st(pc(ch),'Szansa na wygraną')}${st(fmt(P),'Twój potencjał')}${st(fmt(x.pot),'Potencjał gwiazdy')}${st(sd+' z '+STARS_STUDY_MAX,'Rozpracowanie')}</div>
     <div class="bar"><i style="width:${ch*100}%"></i></div>
     <div class="ptgo"><button class="btn big" type="button" data-act="stard" data-id="${first}" ${why?'disabled':''}>Wyzwij${en}</button><span>${why||'nagroda: '+rwd(r)}</span></div>`:'<div class="jobh"><div><h2>Drabinka ukończona</h2><p>pokonałeś wszystkie sto gwiazd</p></div></div>'}</div></section>
     <section class="panel jobx"><h2>Dziś</h2><div class="in"><div class="kst gwd">${st(left+' z '+STARS_DAY,'Zostało pojedynków')}${st(won+' z '+STARS_N,'Pokonane gwiazdy')}</div><div class="bar"><i style="width:${won/STARS_N*100}%"></i></div>${L?`<p class="tdn">Ostatnio: ${esc(starInfo(L.i).n)}, <span class="${L.win?'dok':'dno'}">${L.win?'wygrana':'przegrana'}</span><br>${L.win?esc(L.r):'szansa wynosiła '+pc(L.ch)}</p>`:''}</div></section>
     <div class="span trmin"><div class="trday gwp"><div class="subtabs" role="group" aria-label="Części drabinki">${Array.from({length:pages},(_,k)=>`<button type="button" data-act="starpg" data-id="${k}" aria-pressed="${k===pg}">${k*per+1}–${k*per+per}</button>`).join('')}</div></div>
-    <div class="gwg">${Array.from({length:per},(_,k)=>starInfo(pg*per+k)).map(x=>{const w=W[x.i],ok=can(x.i),rw=starRew(x.i);return `<div class="gwc${w?' won':ok?'':' off'}${rw.los?' led':''}"><h3><span class="num">${x.i+1}</span>${x.n}</h3><i class="jobic" aria-hidden="true">${crest(x.club,1)}</i><b class="num">${w?'pokonana':pc(starChance(x))}</b><span>${w?day2(w):'potencjał '+fmt(x.pot)}</span><small>${w?'':rwd(rw)}</small><div class="dfoot">${w?'':ok?(why?`<span>${why}</span>`:`<button type="button" class="skbt" data-act="stard" data-id="${x.i}" aria-label="Wyzwij: ${x.n}, ${STARS_EN} energii">Wyzwij${en}</button>`):'<span>poza zasięgiem</span>'}</div></div>`}).join('')}</div>
+    <div class="gwg">${Array.from({length:per},(_,k)=>starInfo(pg*per+k)).map(x=>{const w=W[x.i],ok=can(x.i),rw=starRew(x.i);return `<div class="gwc${w?' won':ok?'':' off'}${rw.los?' led':''}"><h3><span class="num">${x.i+1}</span>${x.n}</h3><i class="jobic" aria-hidden="true">${starCrest(x.club)}</i><b class="num">${w?'pokonana':pc(starChance(x))}</b><span>${w?day2(w):'potencjał '+fmt(x.pot)}</span><small>${w?'':rwd(rw)}</small><div class="dfoot">${w?'':ok?(why?`<span>${why}</span>`:`<button type="button" class="skbt" data-act="stard" data-id="${x.i}" aria-label="Wyzwij: ${x.n}, ${STARS_EN} energii">Wyzwij${en}</button>`):'<span>poza zasięgiem</span>'}</div></div>`}).join('')}</div>
     ${`<details class="hint trhow" ${trHow?'open':''}><summary>Jak działa drabinka</summary><p class="note">Sto gwiazd od najsłabszej do najmocniejszej. Liczy się Twój potencjał przeciw potencjałowi gwiazdy: z równą masz 50%, a z dwa razy mocniejszą 20%. W zasięgu są zawsze trzy kolejne niepokonane gwiazdy, a każdą pokonujesz raz.</p><p class="note">Po każdej porażce rozpracowujesz rywala i Twoja szansa z nim rośnie o jedną czwartą, najwyżej trzykrotnie po ośmiu porażkach. Co dziesiąta gwiazda dokłada losowania kart. Dziennie rozegrasz najwyżej ${STARS_DAY} pojedynków. Gwiazdy i ich kluby są zmyślone.</p></details>`}</div>`;
   }
   return `<div class="trv3 jobv">${tabs}<div class="cols">${body}</div></div>`;
