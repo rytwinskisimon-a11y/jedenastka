@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=54;
+const CORE_V=55;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -638,7 +638,7 @@ const QUESTS=[
   {id:'wygr',g:'mecz',n:'Seryjny zwycięzca',d:t=>'Wygraj '+pl(t,['mecz ligowy','mecze ligowe','meczów ligowych']),v:()=>careerSum('w'),t:[5,25,100,250,600],r:['w',[50,120,300,600,1200]]},
   {id:'gole',g:'mecz',n:'Łowca bramek',d:t=>'Strzel '+pl(t,['gola','gole','goli'])+' w lidze',v:()=>careerSum('g'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
   {id:'asy',g:'mecz',n:'Mózg drużyny',d:t=>'Zalicz '+pl(t,['asystę','asysty','asyst'])+' w lidze',v:()=>careerSum('a'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
-  {id:'awans',g:'mecz',n:'W górę tabel',d:t=>'Wywalcz '+QN(t,'awans','awanse','awansów')+' do wyższej ligi',v:()=>careerSum('promo'),t:[1,3,5,7],r:['w',[150,400,800,1500]]},
+  {id:'awans',g:'mecz',n:'Czołówka ligi',d:t=>'Zakończ '+QN(t,'sezon','sezony','sezonów')+' w pierwszej ósemce ligi',v:()=>careerSum('promo'),t:[1,3,5,7],r:['w',[150,400,800,1500]]},
   {id:'tyt',g:'mecz',n:'Mistrz ligi',d:t=>t===1?'Wygraj ligę':'Wygraj ligę '+t+' razy',v:()=>S.titles||0,t:[1,3,10],r:['w',[300,800,2000]]},
   {id:'puchar',g:'mecz',n:'Zdobywca pucharów',d:t=>t===1?'Zdobądź Puchar Krajowy':'Zdobądź Puchar Krajowy '+t+' razy',v:()=>S.trophies||0,t:[1,3,10],r:['pot',[50,150,400]]},
   {id:'wierny',g:'mecz',n:'Wierny klubowi',d:t=>'Zakończ '+QN(t,'sezon','sezony','sezonów')+' w jednym klubie',v:()=>Math.max(0,...(S.career||[]).map(e=>e.seasons.filter(x=>x.place!==null).length)),t:[1,3,5],r:['pot',[15,40,100]]},
@@ -977,6 +977,11 @@ function inboxApply(rows){
     // poprzedni właściciel odszedł i klub przechodzi na tego gracza: z zawodnika kadry staje się właścicielem
     if(d.own&&typeof d.own==='object'&&!S.club){const nm=cleanName(String(d.own.n||''),3);if(nm){ensureCareer();const O=cur();if(!(O&&!O.to&&O.club===nm)){if(O&&!O.to&&S.team)O.to=now();S.career.push(newEntry(nm))}
       S.team=null;S.cup=null;S.club={name:nm,q:22*PU};S.lg=newLeague(nm,8);ensureClub();clubLog('info','Nowy właściciel klubu: '+S.name+'.')}}
+    // koniec sezonu wspólnej ligi: wpis w karierze (sezon, liga, miejsce), licznik czołowej ósemki i mistrzostw, a statystyki „tego sezonu” liczą się od nowa
+    if(d.sez&&typeof d.sez==='object'&&S.career&&S.career.length&&!cur().to){const C=cur(),no=num(d.sez.s,9999),plc=num(d.sez.pl,99);
+      if(no&&plc&&!C.seasons.some(x=>x.no===no&&x.lg)){C.seasons.push({no,level:0,lg:String(d.sez.lg||'').slice(0,2),place:plc,m:C.sm,g:C.sg,a:C.sa});C.sm=C.sg=C.sa=C.sok=C.sconc=0;if(plc<=8)C.promo=(C.promo||0)+1;if(plc===1){S.titles=(S.titles||0)+1;C.titles=(C.titles||0)+1}if(S.lg)S.lg.season=no+1}}
+    // finał Pucharu kraju wygrany we wspólnych rozgrywkach
+    if(d.tro&&S.career&&S.career.length){S.trophies=(S.trophies||0)+1;cur().cups=(cur().cups||0)+1}
     if(d.st&&typeof d.st==='object'&&(S.club||S.team)&&S.career&&S.career.length){const C=cur(),gf=num(d.st.gf,20),ga=num(d.st.ga,20),sc=SCORE[S.pos]||[0,0];let g=0,a=0;
       if(d.st.g!=null){g=Math.min(gf,num(d.st.g,20));a=Math.min(gf-g,num(d.st.a,20))}else for(let i=0;i<gf;i++){const x=Math.random();if(x<sc[0])g++;else if(x<sc[0]+sc[1])a++}
       C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;C.iv=(C.iv||0)+num(d.st.iv,60);C.sv=(C.sv||0)+num(d.st.sv,60);

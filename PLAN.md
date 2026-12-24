@@ -482,3 +482,11 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Fabryka: nici liczyły się od nowa (CORE_V 54)
 - Zgłoszenie gracza: ciągle 30 nici. Powód: `S.nici` powstawało dopiero w `nici()`, czyli tylko w przeglądarce, i nie zapisywało się na koncie, dopóki gracz nic nie uszył ani nie kupił. Teraz zakłada je `ensureTrain`, więc zapisują się przy pierwszej akcji. Konta sprzed poprawki dostają pełny magazyn (`niciCap`).
+
+## 2026-12-24 Przegląd mechanik i ekonomii (CORE_V 55)
+- Sprawdzone: symulacja 180 dni (gracz stały 432 tys. um, bardzo aktywny 838 tys. um, cel „1 mln um w około 6 miesięcy”), losowe akcje (6 graczy po 25 dni), pełny sezon ligi z pucharem w bazie (z wycofaniem), wypłata Top tygodnia, rynek, sparingi.
+- Koniec sezonu: `league_tick` dopisuje do nagrody `sez` {s, pl, lg} dla właściciela i (bez premii) dla zawodnika klubu, a finał pucharu `tro`. `inboxApply` robi z tego wpis w karierze, zeruje statystyki „tego sezonu”, liczy mistrzostwa, puchary i sezony w ósemce, ustawia `S.lg.season` (od tego zależy obóz klubu raz na sezon).
+- Zadanie `awans` to teraz „Czołówka ligi” (sezon w pierwszej ósemce), bo we wspólnej lidze nie ma awansów. Wcześniej zadania `awans`, `tyt`, `puchar`, `wierny` były nie do zrobienia.
+- Dzień meczowy: `match_reward` daje w niedzielę +25% premii za mecz ligowy (wcześniej działało tylko w dawnej lidze offline).
+- „Skąd brać losowania” poprawione według prawdziwych nagród.
+- DO ZROBIENIA: Puchar Mistrzów i Puchar Europejski nie mają jeszcze serwera, a gra zapowiada je na sezon 2 (start 10 stycznia 2027).
