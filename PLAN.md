@@ -467,3 +467,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Strona główna: pokaz gry
 - Pod ekranem powitalnym „Zobacz grę” (`SHOW`, `showHtml`, `data-show`): ten sam ekran na komputerze (`img/gra/<nazwa>.webp`) i telefonie (`t-<nazwa>.webp`), na wąskim ekranie tylko telefon. Zrzuty robi `gal5.py`; po podmianie podnieść `?v=` w `showHtml` i `galHtml`.
 - Odliczanie do startu sezonu 1 znika samo 26 grudnia. Krótsze opisy, bez ramek i kresek.
+
+## 2026-12-24 Toplisty w stylu kafli
+- Zakładki Gracze / Kluby / Top tygodnia, pod nimi rodzaj rankingu; „Atut pozycji” łączy cztery rankingi głównych umiejętności. `topPod`: pierwsza trójka jako kafle, awatary z `chat_avatars` (`topAvLoad`), dalej tabela od 4. miejsca. Ranking Asyst, Odbiorów i Obron pokazuje tylko graczy z wynikiem powyżej zera.
