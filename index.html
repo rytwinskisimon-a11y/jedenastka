@@ -1735,9 +1735,10 @@ body:not(.playing)::before{background-image:url(img/start/tlo.webp)}
 .lf{display:block;min-height:0;padding:0 0 30px}.lf>img,.lf.rev>img{position:static;width:100%;height:auto;aspect-ratio:3/2}.lf::after{display:none}
 .lft,.lf.rev .lft{padding:20px var(--lp) 0}}
 /* ===== Klub: zakładki jako jeden blok, Przegląd w dwóch kolumnach na szerokim ekranie ===== */
-.ktabs{justify-self:center;display:grid;max-width:100%;background:rgba(8,20,14,.9);border-radius:4px;overflow:hidden}
-#view .ktabs .toptabs{width:auto;margin:0;background:none;border-radius:0}
-.ktabs .subtabs{margin:0;padding:8px 10px 10px;gap:4px;justify-self:stretch}
+/* Stała szerokość bloku, żeby nie skakał przy zmianie grupy: najdłuższy rząd podzakładek ma ok. 450 px */
+.ktabs{justify-self:center;display:grid;width:min(100%,500px);background:rgba(8,20,14,.9);border-radius:4px;overflow:hidden}
+#view .ktabs .toptabs{width:auto;margin:0;background:none;border-radius:0;justify-content:space-around}
+.ktabs .subtabs{margin:0;padding:8px 10px 10px;gap:4px;justify-self:stretch;min-height:52px;align-items:center}
 .ktabs .subtabs button{background:none}.ktabs .subtabs button:hover{background:rgba(233,239,228,.07)}.ktabs .subtabs button[aria-pressed="true"]{background:var(--acc)}
 .klv .kov,.klv .knx{grid-column:1/-1;min-width:0}
 @media(min-width:1240px){
@@ -1748,7 +1749,8 @@ body:not(.playing)::before{background-image:url(img/start/tlo.webp)}
 .klv .knx .nx>*{grid-column:2}
 .klv .knx .nx>.crestimg,.klv .knx .nx>.crest{grid-column:1;grid-row:1/4;align-self:center;width:46px;height:46px}
 }
-@media(max-width:700px){.ktabs{justify-self:stretch}.ktabs .subtabs{padding:6px 6px 8px}}
+.subtabs .lbs{display:none}
+@media(max-width:700px){.ktabs{justify-self:stretch;width:auto}.ktabs .subtabs{flex-wrap:nowrap;padding:6px 4px 8px;gap:2px;min-height:48px}.subtabs .lbf{display:none}.subtabs .lbs{display:inline}.ktabs .subtabs button{padding:6px 9px;min-width:0}}
 /* Klub, Przegląd: nagłówek z herbem i liczby bez rubryk */
 .kh{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap}
 .khc .crest,.khc .crestimg{display:block;width:84px;height:100px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
@@ -1765,6 +1767,6 @@ body:not(.playing)::before{background-image:url(img/start/tlo.webp)}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=276"></script>
+<script src="ui.js?v=277"></script>
 </body>
 </html>
