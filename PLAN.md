@@ -544,3 +544,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Liga: medal za miejsca 1–3 od `MED_MIN` = 5 meczów w sezonie, z pola `sez`. Puchary: miejsca 1–2 z pola `fin` = `{c,pl,lg,ok}`, które dla finału pucharu kraju wysyła `match_reward`; `ok` = zawodnik zagrał w tej edycji choć raz.
 - Puchary europejskie: serwer ma po finale wysłać obu drużynom `fin` z `c` = `m` albo `e`. Reszta (gablota, profil, obrazki) już działa.
 - `hon` jest w wizytówce (`pubCard`), więc widać go w profilach innych graczy. Obrazki: `img/medale/{l1,l2,l3,k1,k2,m1,m2,e1,e2}.webp`.
+- Medale przy nagrodach: Liga → Nagrody (miejsca 1–3, flaga ligi) i sekcja „Nagrody” w każdym pucharze (`cupPrize`). Premie Pucharu Mistrzów i Europejskiego są do ustalenia przed pierwszą edycją, wpisać je tam.
