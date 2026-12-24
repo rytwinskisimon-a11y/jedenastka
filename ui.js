@@ -726,10 +726,10 @@ function vTrening(){
   const legend='Kolor z lewej: zielony to umiejętność kluczowa na Twojej pozycji, żółty pomocnicza, niebieski Kondycja, ciemnoczerwony bez wpływu na mecz na tej pozycji.';
   const tinfo={z:S.q.length+' / '+Q_MAX,e:'od ręki',o:D.center?'wykorzystany':'1 dziennie',t:Object.values(S.tr.lv).reduce((a,b)=>a+b,0)+' poz.',g:D.star?'wykorzystany':'1 dziennie',w:'sob. i niedz.'};
   // Rodzaje treningu stoją u góry jako zakładki z ikoną, a postęp dnia, nagroda, rada trenera i obóz na dole pod treścią. Dzięki temu kafle mają całą szerokość.
-  const TSH={z:'Zwykły',o:'Ośrodek',t:'Triki',g:'Legenda',w:'Weekend'};
+  const TSH={z:'Zwykły',o:'Ośrodek',t:'Triki',g:'Legenda',w:'Weekend',a:'Talent'};
   // Kropka przy zakładce: trening raz dziennie, którego dziś jeszcze nie było.
   const TDOT={o:!D.center,g:!D.star};
-  const tabs=`<nav class="toptabs trtabs" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy']].map(t=>`<button type="button" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}"><span class="lbf">${t[1]}</span><span class="lbs">${TSH[t[0]]}</span>${TDOT[t[0]]?'<i class="trdot" role="img" aria-label="dostępny dziś"></i>':''}</button>`).join('')}</nav>`;
+  const tabs=`<nav class="toptabs trtabs" aria-label="Rodzaj treningu">${[['z','Zwykły trening'],['o','Ośrodek szkoleniowy'],['t','Triki'],['g','Trening z legendą'],['w','Trening weekendowy'],['a','Talent']].map(t=>`<button type="button" data-act="ttab" data-id="${t[0]}" aria-pressed="${trainTab===t[0]}"><span class="lbf">${t[1]}</span><span class="lbs">${TSH[t[0]]}</span>${TDOT[t[0]]?'<i class="trdot" role="img" aria-label="dostępny dziś"></i>':''}</button>`).join('')}</nav>`;
   // Dół: jeden pasek bez ramek. Postęp dnia z trzema progami, nagroda za pełny trening i obóz talentów. Przycisk pokazuje się dopiero, gdy jest co odebrać.
   const gf=D.gift||[],step=g=>{const got=g.t<DAY_CAP?gf.includes(g.t):!!D.bonus,rdy=!got&&D.done>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span>${g.t>=DAY_CAP?'nagroda do wyboru':g.n}</span>${got?'<em>odebrane</em>':rdy&&g.t<DAY_CAP?`<button type="button" class="tdb" data-act="gift" data-id="${g.t}">Odbierz</button>`:''}</div>`};
   const pick=D.bonus?`<p class="tdn">Dzisiejsza nagroda: ${REW[D.bonus][0]}. Kolejna jutro.</p>`:D.done>=DAY_CAP?`<div class="tdr"><span>Wybierz nagrodę</span>${Object.keys(REW).map(id=>`<button type="button" class="tdb" data-act="claim" data-id="${id}">${REW[id][0]} <i>${REW[id][1]()}</i></button>`).join('')}</div>`:`<details class="hint tdw" ${trRew?'open':''}><summary>Nagrody do wyboru za ${DAY_CAP}</summary><p class="tdn">${Object.keys(REW).map(id=>`${REW[id][0]} <b>${REW[id][1]()}</b>`).join(' · ')}</p></details>`;
@@ -748,10 +748,32 @@ function vTrening(){
   const bolt='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
   const wline=k=>w[k]?`<span class="wbar"><i style="width:${Math.round(w[k]/wmax*100)}%;background:${stripe(k)}"></i></span>waga ${Math.round(w[k]*100)}%${PSH[k]?' · u Ciebie '+PSH[k].mine+'%':''}`:k==='kondycja'?'zwiększa maks. energię':'bez wpływu na mecz';
   const lvl=k=>`<strong class="num">${fmt(S.sk[k])}</strong>${PSH[k]?`<em class="mst ${PSH[k].st}">${PST[PSH[k].st].toLowerCase()}</em>`:''}`;
-  const tile=o=>`<div class="sktile${o.cls||''}" style="--c:${o.c}"><b>${o.t}${o.tag||''}</b><i aria-hidden="true"><img src="img/trening/um/${o.ico}.webp" alt="" loading="lazy"></i><span class="skl">${o.big}</span>${o.mid}<span class="skc">${o.act}</span></div>`;
+  const tile=o=>`<div class="sktile${o.cls||''}" style="--c:${o.c}"><b>${o.t}${o.tag||''}</b><i aria-hidden="true"><img src="img/trening/${o.img||'um/'+o.ico}.webp" alt="" loading="lazy"></i><span class="skl">${o.big}</span>${o.mid}<span class="skc">${o.act}</span></div>`;
   const en=n=>`<span class="sken">${bolt}<em class="num">${n}</em></span>`;
   let body;
-  if(trainTab==='o'){
+  if(trainTab==='a'){
+    // Talent: ile go masz, co daje i wszystkie źródła w jednym miejscu. Każdy kafel prowadzi tam, gdzie talent się zdobywa.
+    const pm=p=>1+.43*Math.pow(p/400,.9),T=Math.round(S.pot),M=potMult(),SC=[0,400,1000,2000,4000,8000],nx=SC.find(x=>x>T);
+    const go=(act,id,l)=>`<button type="button" class="skbt" data-act="${act}" data-id="${id}">${l}</button>`,lk=(h,l)=>`<a class="skbt" href="#${h}">${l}</a>`;
+    const src=(t,img,big,mid,act)=>tile({c:'var(--gold)',t,img:'tal/'+img,big:`<strong class="num">${big}</strong>`,mid:`<span class="skw">${mid}</span>`,act});
+    body=`<div class="span trmin"><div class="trz">
+    <section class="trday talh" aria-label="Twój talent"><div class="tdh"><b>Talent</b><span>mnoży um z każdego treningu</span></div>
+    <div class="kst"><div><b class="num">${fmt(T)}</b><span>Twoje punkty talentu</span></div><div><b class="num">×${f2(M)}</b><span>Mnożnik treningu</span></div><div><b class="num">+${Math.round((M-1)*100)}%</b><span>Więcej um niż bez talentu</span></div><div><b class="num">+${g} um</b><span>Zwykły trening za ${T_EN} energii</span></div><div><b class="num">+${fmt(COACH[COACH.length-1].x*g)} um</b><span>Trening u najlepszego trenera</span></div><div><b class="num">${nx?fmt(nx-T):'—'}</b><span>${nx?'Brakuje do progu '+fmt(nx)+' pkt (×'+f2(pm(nx))+')':'Najwyższy próg skali osiągnięty'}</span></div></div>
+    <div class="talsc" role="img" aria-label="Skala talentu">${SC.map(x=>`<div class="${T>=x?'on':''}"><b class="num">×${f2(pm(x))}</b><span>${fmt(x)} pkt</span></div>`).join('')}</div>
+    <p class="tdn">Za wygraną z równym rywalem w pojedynku dostajesz do +2, ranking tygodnia pojedynków daje do +20, a miejsca w lidze +25, +15, +10 i +5. Talent nigdy nie spada. Każdy punkt trochę podnosi mnożnik, a mnożnik działa na zwykły trening, trenerów w ośrodku, trening weekendowy, sesje i nagrody liczone w um. Im wcześniej go zbierasz, tym więcej treningów zdąży na nim skorzystać.</p></section>
+    <div class="sktiles">
+    ${src('Zwykły trening','zwykly','+1','za każdy trening, do '+Math.floor(DAY_CAP/T_EN)+' dziennie',go('ttab','z','Trenuj')+'<span class="skp">'+T_EN+' energii</span>')}
+    ${src('Ośrodek szkoleniowy','osrodek','+'+COACH.map(c=>c.pot).join(' / +'),'raz dziennie, zależy od trenera',go('ttab','o','Trenerzy')+(D.center?'<span class="skp">dziś wykorzystany</span>':''))}
+    ${src('Trening weekendowy','weekend','+'+WKND.map(p=>p.x).join(' / +'),'jeden pakiet na weekend',go('ttab','w','Zobacz pakiety'))}
+    ${src('Trening z legendą','legenda','+'+CARD.starPot,'raz dziennie, za kartę legendy',go('ttab','g','Karty')+(D.star?'<span class="skp">dziś wykorzystany</span>':''))}
+    ${src('Dzienny trening','zwykly','+5 i +15','+5 za 300 energii, +15 za pełny',go('ttab','z','Zobacz postęp')+'<span class="skp">'+D.done+' / '+DAY_CAP+'</span>')}
+    ${src('Obóz talentów','dom','+25','każdy kolejny o 20% droższy','<button type="button" class="skbt" data-act="camp">Jedź</button><span class="skp">'+fmt(campCost())+' €</span>')}
+    ${src('Mecze ligi i pucharu','karne','+2 / +1','wygrana +2, remis +1',lk('liga','Rozgrywki'))}
+    ${src('Miejsce w lidze','gwiazdy','do +25','właściciel klubu, miejsca 1–5',lk('liga','Tabela'))}
+    ${src('Pojedynki','pojedynek','do +2','wygrana z równym rywalem',lk('miasto','Miasto'))}
+    ${src('Nagrody i karty','karty','różnie','kalendarz, zadania, zestawy kart',lk('kalendarz','Kalendarz'))}
+    </div></div></div>`;
+  }else if(trainTab==='o'){
     // Ośrodek: najpierw wybór trenera (trzy karty), pod spodem kafle umiejętności z ceną u wybranego trenera.
     const used=COACH.find(c=>c.id===D.center),cs=COACH.find(c=>c.id===coachSel)||COACH[COACH.length-1];
     body=`<div class="span trmin"><div class="trz">${used?`<p class="trstop">Dziś trenowałeś u: ${used.n}. Wróć jutro.</p>`:''}
@@ -809,7 +831,7 @@ function vTrening(){
     <details class="hint trhow" ${trHow?'open':''}><summary>Jak działa trening</summary><p class="note">Kliknij „Trenuj” na kaflu, żeby dodać trening do kolejki. Liczba przy błyskawicy na przycisku to koszt w energii. Postęp widać na kaflu trenowanej umiejętności, a „Anuluj” zdejmuje z kolejki ostatni trening tej umiejętności. Jeden trening kosztuje ${T_EN} energii i euro: ${T_EUR} € plus pół euro za każdy punkt trenowanej umiejętności${tCut()?', z Twoim domem o '+Math.round(tCut()*100)+'% taniej':''}. Koszt stoi na każdym kaflu. Trening trwa ${sec} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. W kolejce mieści się ${Q_MAX} treningów. Wykonują się po kolei, także gdy gra jest zamknięta. Waga pokazuje, jak mocno umiejętność liczy się w meczu na Twojej pozycji, a „U Ciebie” jaką część Twoich umiejętności z tej pozycji stanowi dziś. Potencjał, czyli Twoja siła w meczu, jest najwyższy, gdy oba procenty są zbliżone, dlatego umiejętności kluczowe i pomocnicze warto rozwijać równo, w proporcji do wag. Umiejętności z dopiskiem „bez wpływu na mecz” nie liczą się w meczu na Twojej pozycji: gra traktuje je jak u przeciętnego zawodnika z tej pozycji, więc ich brak nie szkodzi. Kondycja powiększa zapas energii.</p><p class="note"><b>Polecane:</b> znacznik stoi przy umiejętności z Twojej pozycji, która najbardziej odstaje od pozostałych względem swojej wagi. Jej trening najmocniej podniesie potencjał.</p><p class="note"><b>Co daje talent:</b> mnoży um z każdego treningu, teraz ×${f2(potMult())}, czyli +${Math.round((potMult()-1)*100)}%. Rośnie o 1 po każdym treningu, a szybciej u trenerów w ośrodku szkoleniowym, w meczach, pojedynkach i z nagród.</p></details>
     </div></div>`;
   }
-  return `<div class="trv3">${tabs}<div class="cols">${body}</div>${side}</div>`;
+  return `<div class="trv3">${tabs}<div class="cols">${body}</div>${trainTab==='a'?'':side}</div>`;
 }
 // Sklep: rodzaje sprzętu jako kafle z ikoną, pod nimi lista przedmiotów wybranego rodzaju, po sześć klas na stronie
 // Lista umiejętności do wyboru dla koszulki

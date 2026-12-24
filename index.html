@@ -1615,7 +1615,7 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 #view .toptabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:6px 20px;font:700 14.5px/1.15 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer}
 #view .toptabs button:hover{color:var(--ink);background:none}
 #view .toptabs button[aria-pressed="true"]{color:var(--accent);background:none;border-bottom-color:var(--accent)}
-@media(min-width:701px) and (max-width:1100px){#view .toptabs button{padding:6px 14px;font-size:13.5px}.trtabs .lbf{display:none}.trtabs .lbs{display:inline}}
+@media(min-width:701px) and (max-width:1100px){#view .toptabs button{padding:6px 14px;font-size:13.5px}#view .toptabs.trtabs .lbf{display:none}#view .toptabs.trtabs .lbs{display:inline}}
 /* Telefon: krótkie zestawy w jednym rzędzie, długie (trening, rozgrywki) jedna pod drugą z pełną nazwą */
 @media(max-width:700px){
 #view .toptabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-self:stretch;width:auto;margin-left:0;margin-right:0}
@@ -1789,9 +1789,17 @@ html{scrollbar-gutter:stable}
 #view .seg.span:not([role]){justify-self:start;margin:0;padding:0}
 #view .seg.span:not([role]) .btn.ghost{min-height:34px;padding:5px 12px 5px 8px;font:600 13.5px/1.15 var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}
 @media(max-width:700px){#view .seg.span[role]{justify-self:stretch;width:auto;margin:0;flex-wrap:wrap;justify-content:center;padding:2px 4px}#view .seg.span[role] .btn.ghost{min-height:36px;padding:5px 10px;font-size:12.5px}}
+/* ===== Trening: zakładka Talent ===== */
+.talh{margin:0 0 12px}.talh .kst{margin:6px 0 4px}.talh .kst b{color:var(--gold)}
+.talsc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0 2px}
+.talsc>div{display:grid;gap:2px;padding:7px 4px 6px;text-align:center;border-top:3px solid rgba(233,239,228,.16);color:var(--muted)}
+.talsc b{font:800 17px/1 var(--display);letter-spacing:.02em}.talsc span{font-size:12px}
+.talsc>div.on{border-top-color:var(--gold);color:var(--ink)}.talsc>div.on b{color:var(--gold)}
+.sktile a.skbt{text-decoration:none}
+@media(max-width:560px){.talsc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=281"></script>
+<script src="ui.js?v=282"></script>
 </body>
 </html>

@@ -383,3 +383,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Paski zakładek `.seg.span` (Karty, Szatnia) i odnośniki powrotu („‹ Miasto”, „‹ Tabela”) mają ciemne tło jak `.toptabs`, bo na jasnym zimowym tle nie było ich widać. Test `bare_ui.py` przechodzi 30 ekranów i szuka tekstu stojącego prosto na tle.
 - Decyzja właściciela (24.12.2026): zmiany publikować od razu po testach, bez pytania o zgodę.
 - Domyślny avatar gracza bez własnego zdjęcia: `img/avatar.webp` (grafika od właściciela), stała `AV0`. Zastępuje inicjały w górnym pasku, Postaci, Koncie, profilu gracza, na czacie, przy nazwiskach na listach (`plFace`) i na ekranie tworzenia piłkarza. Inicjały zostały w „Top tygodnia” (`.wkav`) i u zawodników komputera.
+
+## 2026-12-24 Trening: zakładka Talent
+- Nowa zakładka `trainTab==='a'`: pasek z punktami talentu, mnożnikiem, przykładowym zyskiem i skalą progów (0, 400, 1000, 2000, 4000, 8000 pkt; wzór `1+0,43·(pkt/400)^0,9` z `potMult`), pod spodem dziesięć kafli ze źródłami talentu i przyciskiem do miejsca, gdzie się go zdobywa.
+- Ikony kafli w `img/trening/tal/` pochodzą z paczek właściciela (rodzaje treningu i ikony Miasta). Tymczasowo: „Dzienny trening” ma ikonę zwykłego treningu, a „Obóz talentów” ikonę domu. Do podmiany, gdy właściciel dośle ikony `dzienny-cel`, `oboz` i `talent`.
+- Naprawione przy okazji: na szerokości 701–1100 px zakładki Treningu traciły napisy (reguła `.toptabs .lbs` z Klubu przykrywała regułę skrótów). Test `tr5_ui.py` sprawdza teraz, czy zakładki mają tekst.
