@@ -1556,15 +1556,17 @@ function lgStatsBody(C){
   return cat.map(c=>{const R=(ST[c[0]]||[]).filter(r=>C[r[0]]).slice(0,10);return `<section class="panel"><h2>${c[1]} <span class="num">${R.length?'sezon '+LG.season:'brak'}</span></h2><div class="in">${R.length?`<div class="tbl"><table class="t1 tt trt"><thead><tr><th>Nr</th><th>Zawodnik</th><th>Klub</th><th>${c[2]}</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="${r[2]&&r[2]===S.name?'rec':''}"><td class="num">${i+1}.</td><td>${r[2]?`<span class="bfn">${plFace(r[2])}<b><button class="lnk" type="button" data-act="gracz" data-id="${esc(r[2])}">${esc(r[2])}</button></b></span>`:(()=>{const c=C[r[0]]||{id:r[0],n:''},sb=slotBot(c,r[1]),q=sb&&sb.q!=null?sb.q:r[1];return `<span class="bfn">${sb&&sb.sg?sgFace(sb.sg,c.n):botFace(LG.lg,c.id,r[1],c.n)}<b>${aiLink(c,q,sb&&sb.sg?sgName(LG.lg,sb.sg):lgBot(LG.lg,c.id,r[1]))}</b></span>`})()}</td><td>${lgLink(C[r[0]])}</td><td class="num">${fmt(r[3])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Klasyfikacja pojawi się po pierwszej kolejce.</p>'}</div></section>`}).join('')+`<section class="panel span"><div class="in"><p class="note">Liczą się mecze ligi w tym sezonie. Odbiór dostaje obrońca, który wygrał pojedynek z atakującym albo wybił piłkę po stałym fragmencie; obronę dostaje bramkarz za każdy celny strzał bez gola; asystę najczęściej pomocnik z dobrymi podaniami, a po stałym fragmencie jego wykonawca. Podanie i przechwyt silnik liczy co minutę: podanie udaje się tym częściej, im lepsze Podania ma zawodnik z piłką i im słabsza Obrona rywala. Czerwona kartka i co czwarta żółta w sezonie oznaczają pauzę gracza do najbliższego meczu ligowego jego klubu.</p></div></section>`;
 }
 // ===== Nowe menu (podgląd): wąski pasek ikon z boku, górny pasek bez logo, na telefonie liczby w jednym przesuwanym wierszu =====
-// Włącza je adres z dopiskiem ?menu=nowe, wyłącza ?menu=stare. Wybór zostaje w przeglądarce. Dla wszystkich graczy wystarczy zmienić NAV2_ALL na true.
-const NAV2_ALL=false;let NAV2=NAV2_ALL;
+// Od 24 grudnia 2026 włączone wszystkim (NAV2_ALL). Adres z dopiskiem ?menu=stare wraca do starego menu w tej przeglądarce, ?menu=nowe przywraca nowe.
+const NAV2_ALL=true;let NAV2=NAV2_ALL;
 try{const q=new URLSearchParams(location.search).get('menu');if(q==='nowe')localStorage.setItem('jd-menu','2');else if(q==='stare')localStorage.setItem('jd-menu','1');const v=localStorage.getItem('jd-menu');if(v==='2')NAV2=true;else if(v==='1')NAV2=false}catch(e){}
-const NAV2_MQ=matchMedia('(min-width:1025px)'),NAV2_Q=['osiagniecia','kalendarz','poczta','czat'];
-// Na komputerze wizytówka gracza i cztery skróty (zadania, kalendarz, poczta, czat) siedzą w górnym pasku; na telefonie wracają do wysuwanego menu.
+const NAV2_MQ=matchMedia('(min-width:1025px)'),NAV2_Q=['kalendarz','poczta','czat'];
+// Na komputerze wizytówka gracza i trzy skróty (kalendarz, poczta, czat) siedzą w górnym pasku; na telefonie wracają do wysuwanego menu.
+// Zadania zostają w bocznym pasku pod Treningiem, z krótszym podpisem.
 function nav2Place(){
   if(!NAV2)return;const head=document.querySelector('.head'),st=$('#status'),side=$('#side'),nav=$('#nav'),who=document.querySelector('.who');if(!head||!st||!side||!nav||!who)return;
   document.body.classList.add('nav2');
   let ico=$('#hico');if(!ico){ico=document.createElement('nav');ico.id='hico';ico.setAttribute('aria-label','Skróty')}
+  {const z=nav.querySelector('a[href="#osiagniecia"] span');if(z){if(!z.dataset.full)z.dataset.full=z.textContent;z.textContent=NAV2_MQ.matches?'Zadania':z.dataset.full}}
   if(NAV2_MQ.matches){
     if(who.parentNode!==head)head.insertBefore(who,st);if(ico.parentNode!==head)head.insertBefore(ico,st);
     for(const h of NAV2_Q){const a=nav.querySelector(`a[href="#${h}"]`);if(!a)continue;const ph=document.createComment('skrót');a.before(ph);a._ph=ph;a.title=(a.querySelector('span')||a).textContent.trim();ico.appendChild(a)}

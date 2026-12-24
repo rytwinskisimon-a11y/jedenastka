@@ -1,6 +1,11 @@
 [
  {
   "d": "24.12.2026",
+  "t": "Nowe menu i górny pasek",
+  "x": "Menu z boku jest teraz wąskim paskiem ikon, który zostaje na miejscu, gdy przewijasz stronę, więc na ekranie mieści się więcej. Poczta, Czat i Kalendarz przeniosły się na górę jako ikony z licznikami, obok Twojego awatara, a Zadania są w menu pod Treningiem. „Na żywo” znajdziesz w Rozgrywkach, w belce u góry. Na telefonie liczby u góry są w jednym wierszu, który przesuwasz palcem, a dolny pasek został bez zmian."
+ },
+ {
+  "d": "24.12.2026",
   "t": "Nowa zakładka Rozgrywki",
   "x": "Liga, Puchar kraju, Puchar Mistrzów i Puchar Europejski są teraz w jednym miejscu: w menu jest jedna pozycja Rozgrywki, a rozgrywki wybierasz w belce u góry. W lidze z lewej strony jest terminarz z paskiem dni, a mecz Twojego klubu jest podświetlony. Z prawej tabela z nową kolumną Forma i zakładkami Statystyki, Nagrody i Kluby. W zakładce Nagrody widać, ile dostajesz za mecz i za miejsce na koniec sezonu."
  },
