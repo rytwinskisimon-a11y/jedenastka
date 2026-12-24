@@ -333,3 +333,11 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Pozostałe rodzaje treningu (ośrodek, triki, weekend) dalej korzystają z tabeli `skTable`.
 - Postęp treningu jest na kaflu trenowanej umiejętności (pasek i odliczanie, `#q-bar`/`#q-left`), nie w pasku nad kaflami. Znacznik na belce: „trening”, „w kolejce”. „Anuluj” na kaflu zdejmuje ostatni trening tej umiejętności z kolejki.
 - Koszt energii stoi na przycisku Trenuj (błyskawica i liczba). Kafel to `div`, a klik w cały kafel daje `::after` przycisku. Uwaga: `filter` na przycisku zawęża ten `::after`, więc efekt najechania zmienia tylko tło.
+
+## 2026-12-24 Trening: zakładki u góry, premie w jednym pasku; nowy styl zakładek wszędzie
+- Trening nie ma już lewej kolumny. Układ `.trv3`: zakładki rodzajów treningu u góry, treść na całą szerokość, na dole jeden pasek `.trday` (postęp dnia z progami 150/300/400, nagroda za pełny trening, obóz talentów). Przycisk „Odbierz” widać dopiero, gdy jest co odebrać. Panel „Rada trenera” usunięty: zastępuje go znacznik „polecane” na kaflu i opis w „Jak działa trening”.
+- Kafle: 4 kolumny od 1800 px, 3 od 1240, 2 od 641, 1 na telefonie.
+- Zakładki `.toptabs` we wszystkich sekcjach (Postać, Trening, Rozgrywki, Toplisty, profil gracza) to jeden wąski pasek na środku, bez ramek, sam tekst, aktywna na zielono z kreską. Na telefonie krótkie zestawy stoją w rzędzie, a długie (`.trtabs`, `.rzt`) jedna pod drugą z pełną nazwą. Kropka przy zakładce treningu = trening raz dziennie jeszcze dziś dostępny.
+- Uwaga na nazwy klas: `.ts` i `.tl` są już zajęte (kafle statystyk), dlatego etykiety zakładek to `.lbf` i `.lbs`.
+- Ikony rodzajów treningu (`img/trening/tryb/`) zostają w repo, ale nie są teraz używane (właściciel wolał zakładki bez grafik).
+- Znane, sprzed tej zmiany: tabela Trików przewija się w bok na telefonie, tabele Ośrodka przy 360 px.

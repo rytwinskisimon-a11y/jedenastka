@@ -1559,7 +1559,7 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 @media(max-width:640px){#view .city{grid-template-columns:minmax(0,1fr);gap:10px}}
 /* ===== Trening: kafle umiejętności w stylu Miasta (ikony od właściciela) ===== */
 .vmenu .ski.trim{width:26px;height:26px;margin-right:8px;vertical-align:middle;flex:none}
-.sktiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 8px}
+.sktiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 8px}@media(min-width:1800px){.sktiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .trmin{min-width:0}.trmin .sktiles{margin:0}
 .trmin .trz>.qlist{margin:0 0 12px;padding:4px 14px;background:rgba(8,28,18,.92);border:1px solid var(--line);border-radius:3px}
 .trmin .trz>.trstop{margin:0 0 12px;background:rgba(8,28,18,.92)}
@@ -1586,13 +1586,47 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .sktile:hover:not(.off){border-color:var(--accent)}.sktile:hover:not(.off)>i{filter:brightness(1.15)}.sktile .skbt:focus-visible,.sktile .skx:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sktile.rec{border-color:var(--accent)}
 .sktile.off>i{filter:saturate(.6) brightness(.82)}
-@media(max-width:1339px){.sktiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1340px) and (max-width:1599px){.sktile>b{font-size:17px;min-height:34px}.sktile .skl strong{font-size:21px}.sktile .skw,.sktile .skl em{font-size:12px}.sktile .skc{font-size:12.5px;gap:7px;padding-top:5px}.sktile .skbt{padding:5px 8px 5px 10px;font-size:13px;gap:6px}.sktile .sken{padding-left:6px}.sktile .skx{padding:4px 9px;font-size:12.5px}.sktile .skw{padding-top:4px}.sktile .skw .wbar{width:28px}}
+@media(max-width:1239px){.sktiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:641px) and (max-width:800px){.sktile>b{font-size:17px;min-height:34px}.sktile .skl strong{font-size:21px}.sktile .skw,.sktile .skl em{font-size:12px}.sktile .skc{font-size:12.5px;gap:7px;padding-top:5px}.sktile .skbt{padding:5px 8px 5px 10px;font-size:13px;gap:6px}.sktile .sken{padding-left:6px}.sktile .skx{padding:4px 9px;font-size:12.5px}.sktile .skw{padding-top:4px}.sktile .skw .wbar{width:28px}}
 @media(max-width:640px){.sktiles{grid-template-columns:minmax(0,1fr);gap:10px}}
 @media(max-width:400px){.sktile>b{min-height:34px;font-size:17px}.sktile .skl{padding-top:3px}.sktile .skw{padding-top:4px}.sktile .skc{padding:5px 10px 4px 0}.sktile .skbt{padding:5px 9px 5px 12px}}
+/* ===== Trening: zakładki rodzajów u góry, premie na dole ===== */
+.trv3{display:grid;gap:12px;min-width:0}.trv3>*{min-width:0}
+.trtabs .lbs{display:none}
+.toptabs .trdot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.trday{display:grid;gap:10px;padding:14px 16px;background:rgba(8,20,14,.88);border-radius:4px}
+.tdh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.tdh b{font:800 18px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff}.tdh span{font-size:13px;color:var(--muted)}
+.trday .bar{margin:0}
+.tdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 20px}
+.tdg>div{display:flex;align-items:center;gap:9px;min-width:0;min-height:30px;font-size:13.5px;color:var(--muted)}
+.tdg b{flex:none;font:800 18px/1 var(--display);letter-spacing:.02em;color:var(--muted)}.tdg span{min-width:0}
+.tdg .rdy,.tdg .rdy b,.tdg .ok b{color:#fff}.tdg em{font-style:normal;font-size:12.5px;color:var(--accent)}
+.tdb{flex:none;padding:5px 12px;font:600 13px/1.2 var(--body);color:var(--on-acc);background:var(--acc);border:0;border-radius:4px;cursor:pointer}.tdb:hover{background:var(--acc-hi)}.tdb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tdb.gh{color:var(--ink);background:rgba(233,239,228,.08)}.tdb.gh:hover{background:rgba(233,239,228,.16)}.tdb i{font-style:normal;font-weight:500;opacity:.85}
+.tdr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#fff}
+.tdn{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}.tdn b{font-weight:600;color:var(--ink)}
+.tdw[open] summary{margin-bottom:4px}
+.tdcamp{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}.tdcamp b{margin-right:6px;font-weight:700;color:var(--ink)}
+.tdh~.tdcamp{margin-top:4px}
+@media(max-width:700px){.tdg{grid-template-columns:minmax(0,1fr)}.tdg>div{justify-content:flex-start}.tdg span{flex:1}}
+/* ===== Zakładki u góry we wszystkich sekcjach: jeden wąski pasek na środku, bez ramek i kresek ===== */
+#view .toptabs{display:flex;justify-content:center;justify-self:center;width:max-content;max-width:100%;margin:0 auto 12px;background:rgba(8,20,14,.88);border:0;border-radius:4px;overflow:hidden}
+#view .stv>.toptabs,#view .trv3>.toptabs{margin-bottom:0}
+#view .toptabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:6px 20px;font:700 14.5px/1.15 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer}
+#view .toptabs button:hover{color:var(--ink);background:none}
+#view .toptabs button[aria-pressed="true"]{color:var(--accent);background:none;border-bottom-color:var(--accent)}
+@media(min-width:701px) and (max-width:1100px){#view .toptabs button{padding:6px 14px;font-size:13.5px}.trtabs .lbf{display:none}.trtabs .lbs{display:inline}}
+/* Telefon: krótkie zestawy w jednym rzędzie, długie (trening, rozgrywki) jedna pod drugą z pełną nazwą */
+@media(max-width:700px){
+#view .toptabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-self:stretch;width:auto;margin-left:0;margin-right:0}
+#view .toptabs button{min-height:42px;padding:6px 2px;font-size:12.5px;letter-spacing:0;white-space:normal}
+#view .toptabs.trtabs,#view .toptabs.rzt{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-auto-columns:auto}
+#view .toptabs.trtabs button,#view .toptabs.rzt button{min-height:40px;padding:5px 10px;font-size:13.5px;letter-spacing:.03em;border-bottom:0}
+#view .toptabs.trtabs button[aria-pressed="true"],#view .toptabs.rzt button[aria-pressed="true"]{background:rgba(147,217,125,.1)}
+}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=270"></script>
+<script src="ui.js?v=271"></script>
 </body>
 </html>
