@@ -1766,6 +1766,8 @@ body:not(.playing)::before{background-image:url(img/start/tlo.webp)}
 .kov .evh{margin-top:22px}
 @media(max-width:1500px){.kst{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.kst{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kst b{font-size:23px}.khn{font-size:28px}.khc .crest,.khc .crestimg{width:64px;height:76px}.kh>.btn{flex:1 1 100%}}
+/* Miejsce na pasek przewijania jest zarezerwowane zawsze, żeby układ nie przesuwał się między krótką a długą stroną */
+html{scrollbar-gutter:stable}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
