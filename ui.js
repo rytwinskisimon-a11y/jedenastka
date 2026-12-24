@@ -1706,20 +1706,10 @@ function buildBox(){
   return `<section class="trday span bnw" aria-label="Trwa budowa"><div class="tdh"><b>Budowa: ${nm}, poziom ${lv}</b><span id="bd-left">${left?'jeszcze '+durTxt(left):'kończy się'}</span></div><div class="bar"><i id="bd-bar" data-tot="${tot}" style="width:${Math.min(100,(1-left/tot)*100)}%"></i></div></section>`;
 }
 // Rysunki materiałów i budynków (własne, wektorowe), żeby rozbudowa nie była samą tabelą
-const MAT_ICO={
-  c:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#b4532e" stroke="#6e2c15" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="28" width="19" height="10" rx="1"/><rect x="25" y="28" width="19" height="10" rx="1"/><rect x="14" y="17" width="19" height="10" rx="1"/><rect x="4" y="17" width="8" height="10" rx="1"/><rect x="35" y="17" width="9" height="10" rx="1"/><rect x="4" y="6" width="19" height="10" rx="1"/><rect x="25" y="6" width="19" height="10" rx="1"/></g><path d="M7 9h8M28 9h8M17 20h8M7 31h8M28 31h8" stroke="#e08a63" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>',
-  m:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 7c4 2 20 2 24 0l3 7c-2 8-2 18 0 26-6 3-24 3-30 0 2-8 2-18 0-26z" fill="#aeb5ad" stroke="#59615a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 13c6 2 22 2 28 0" fill="none" stroke="#59615a" stroke-width="1.3"/><rect x="14" y="20" width="20" height="11" rx="1.5" fill="#e9efe4" stroke="#59615a" stroke-width="1.2"/><path d="M18 24h12M18 27.5h8" stroke="#59615a" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  s:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#8ea3b4" stroke="#394b5a" stroke-width="1.5" stroke-linejoin="round"><path d="M6 27h36v4H27v7h15v4H6v-4h15v-7H6z"/><path d="M10 6h28v4H27v7h11v4H10v-4h11v-7H10z"/></g><path d="M13 8h22M9 29h30" stroke="#dce6ec" stroke-width="1.1" stroke-linecap="round" opacity=".85"/></svg>',
-  d:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#b07a3c" stroke="#5a3a16" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="30" width="40" height="9" rx="1.5"/><rect x="7" y="20" width="36" height="9" rx="1.5"/><rect x="5" y="10" width="38" height="9" rx="1.5"/></g><path d="M9 14c6-2 12 2 20 0M11 24c8 2 14-2 22 0M8 34c8-2 16 2 26 0" stroke="#e6bd84" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".75"/><g fill="#5a3a16"><circle cx="38" cy="14.5" r="1.2"/><circle cx="12" cy="34.5" r="1.2"/></g></svg>'};
-const bico=d=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+d+'</svg>',BLD_ICO={
-  st:bico('<path d="M6 28c0-8 8-14 18-14s18 6 18 14"/><ellipse cx="24" cy="28" rx="18" ry="7"/><ellipse cx="24" cy="28" rx="9" ry="3"/><path d="M6 28v7c0 4 8 7 18 7s18-3 18-7v-7M14 16V8M34 16V8M10 8h8M30 8h8"/>'),
-  a:bico('<path d="M24 7l9 28H15zM18.5 24h11M8 40h32M13 35h22"/>'),
-  b:bico('<path d="M8 19v9h6l14 8V11L14 19zM14 28l2 11h5l-2-9"/><path d="M34 18c3 3 3 8 0 11M38 13c6 6 6 15 0 21"/>'),
-  c:bico('<rect x="8" y="8" width="32" height="32" rx="6"/><path d="M24 15v18M15 24h18"/>'),
-  d:bico('<path d="M4 19l20-9 20 9-20 9z"/><path d="M12 23v10c6 5 18 5 24 0V23M44 19v11"/>'),
-  e:bico('<path d="M17 8l-11 6 4 8 5-2v20h18V20l5 2 4-8-11-6c-2 4-12 4-14 0z"/><path d="M20 27h8"/>'),
-  f:bico('<rect x="6" y="16" width="36" height="24" rx="3"/><path d="M18 16v-5h12v5M6 27h36M22 27v4h4v-4"/>'),
-  g:bico('<rect x="10" y="22" width="13" height="12"/><rect x="25" y="22" width="13" height="12"/><rect x="17" y="10" width="14" height="12"/><path d="M6 34h36v4H6zM10 38v4M24 38v4M38 38v4M24 10v5M16.5 22v5M31.5 22v5"/>')};
+// Ikony klubu: budynki i materiały budowlane (grafiki od właściciela, img/klub)
+const kico=(f,sz)=>`<img src="img/klub/${f}.webp" alt="" width="${sz}" height="${sz}" loading="lazy" decoding="async">`,MAT_ICO={},BLD_ICO={};
+for(const t in MATS)MAT_ICO[t]=kico('m'+t,26);
+for(const k of ['st','a','b','c','d','e','f','g'])BLD_ICO[k]=kico(k,64);
 function matSum(){const M=S.club.mats||{};return Object.keys(MATS).reduce((a,t)=>a+(M[t]||0),0)}
 function matChips(o,need){const M=S.club.mats||{};return `<span class="chips">${Object.keys(MATS).filter(t=>o[t]).map(t=>`<span class="chip ${need&&(M[t]||0)<o[t]?'no':''}" title="${MATS[t].n}${need?': masz '+fmt(M[t]||0)+', potrzeba '+fmt(o[t]):''}">${MAT_ICO[t]}${fmt(o[t])}</span>`).join('')}</span>`}
 // Rozbudowa: przycisk z ceną albo powód, dla którego jeszcze nie można. Materiały pokazuje osobno upMat.
