@@ -1,5 +1,10 @@
 [
  {
+  "d": "24.12.2026",
+  "t": "Nowa zakładka Rozgrywki",
+  "x": "Liga, Puchar kraju, Puchar Mistrzów i Puchar Europejski są teraz w jednym miejscu: w menu jest jedna pozycja Rozgrywki, a rozgrywki wybierasz w belce u góry. W lidze z lewej strony jest terminarz z paskiem dni, a mecz Twojego klubu jest podświetlony. Z prawej tabela z nową kolumną Forma i zakładkami Statystyki, Nagrody i Kluby. W zakładce Nagrody widać, ile dostajesz za mecz i za miejsce na koniec sezonu."
+ },
+ {
   "d": "23.12.2026",
   "t": "Możesz dołączyć do klubu innego gracza",
   "x": "Kto nie chce prowadzić klubu sam, może teraz zagrać u innego gracza. W profilu klubu, który ma właściciela, kliknij „Poproś o dołączenie”, a właściciel przyjmie albo odrzuci prośbę w zakładce Kadra. Przyjęty gracz wchodzi do składu na swojej pozycji i dostaje za mecze te same nagrody co właściciel. Na start w klubie gra właściciel i jeden gracz, z czasem miejsc będzie więcej. Własny klub nadal przejmujesz od razu, wybierając klub komputera."
