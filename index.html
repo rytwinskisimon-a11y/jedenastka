@@ -1478,6 +1478,7 @@ button.rzm{cursor:pointer}button.rzm:hover{background:rgba(233,239,228,.05)}
 @media(max-width:700px){.rzl .lgpick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#view .rzl .lgpick .btn{gap:6px;padding:6px 7px;font-size:13px}#view .rzl .lgpick .btn .flag{width:22px;height:15px}.rznag td,.rznag th{padding-left:8px;padding-right:8px}.lgst .fmc,.lgt.lgst td .tag{display:none}.lgt.lgst td,.lgt.lgst th{padding-left:6px;padding-right:6px}.rzseg .btn{flex:1 1 auto;padding-left:8px;padding-right:8px}.rznag td .note{display:block;margin:2px 0 0}}
 /* ===== Nowe menu (podgląd, body.nav2): wąski pasek ikon z boku, górny pasek bez logo i bez ramek ===== */
 body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
+.playing.nav2 .head{position:sticky!important;top:0!important;z-index:30;background:rgba(4,14,8,.97)!important}.playing.nav2 .head .stat b,.playing.nav2 .head .stat small{font-variant-numeric:tabular-nums}.playing.nav2 .head .stat #s-next{width:128px}html.nav2h{scroll-padding-top:calc(var(--hh,77px) + 8px)}
 .playing.nav2 .head{border-bottom:0!important}.playing.nav2 .side{border-right:0!important}.playing.nav2 #nav{border-bottom:0!important}
 .rzt.t5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:700px){.rzt.t5{grid-template-columns:repeat(4,minmax(0,1fr))}.rzt.t5 button:nth-child(5){display:none}}
@@ -1503,7 +1504,7 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .playing.nav2 #nav a[aria-current=page] svg{color:var(--accent)}
 .playing.nav2 #nav a em{position:absolute;top:5px;right:12px;margin:0}
 .playing.nav2 #nav a[href="#statystyki"]{order:1}.playing.nav2 #nav a[href="#szatnia"]{order:2}.playing.nav2 #nav a[href="#trening"]{order:3}.playing.nav2 #nav a[href="#osiagniecia"]{order:4}.playing.nav2 #nav a[href="#miasto"]{order:5}.playing.nav2 #nav a[href="#klub"]{order:6}.playing.nav2 #nav a[href="#mecz"]{order:7}.playing.nav2 #nav a[href="#liga"]{order:8}.playing.nav2 #nav a[href="#toplisty"]{order:9}
-.playing.nav2 .side{position:sticky!important;top:0;align-self:start;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,239,228,.25) transparent}
+.playing.nav2 .side{position:sticky!important;top:var(--hh,77px);align-self:start;max-height:calc(100vh - var(--hh,77px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,239,228,.25) transparent}
 .playing.nav2 .head{align-items:center!important;flex-wrap:nowrap!important;gap:10px!important;padding:8px 14px!important}
 .playing.nav2 .head>.who{flex:none;display:flex;align-items:center;gap:12px;min-width:0;margin:0!important;padding:0 4px 0 0!important;background:none!important;border:0!important;box-shadow:none!important}
 .playing.nav2 .head>.who .badge{width:50px;height:50px;font-size:20px}
@@ -1519,12 +1520,12 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .playing #hico a em,.playing #hico a .mb{position:absolute;top:-2px;right:-5px;margin:0}
 .playing #hico a em{padding:1px 6px;font:700 11px/1.5 var(--body);font-style:normal;color:var(--on-gold);background:var(--gold);border-radius:9px}
 }
-@media(min-width:1025px) and (max-width:1439px){.playing.nav2 .head .stat{padding:0 12px!important;column-gap:8px!important}.playing.nav2 .head .stat small{max-width:92px}.playing.nav2 .head .stat .bar{left:12px;right:12px}.playing.nav2 .head .stat b{font-size:19px!important}}
+@media(min-width:1025px) and (max-width:1439px){.playing.nav2 .head .stat{padding:0 12px!important;column-gap:8px!important}.playing.nav2 .head .stat small{max-width:92px}.playing.nav2 .head .stat #s-next{width:92px}.playing.nav2 .head .stat .bar{left:12px;right:12px}.playing.nav2 .head .stat b{font-size:19px!important}}
 @media(min-width:1025px) and (max-width:1279px){.playing.nav2 .head>.who .note,.playing.nav2 .head>.who #acc-go{display:none}.playing.nav2 .head>.who b{max-width:120px;overflow:hidden;text-overflow:ellipsis}.playing #hico{margin-left:0;padding:0 2px 0 8px;gap:0}.playing #hico a{width:38px;height:40px}.playing.nav2 .head .stat{padding:0 10px!important;column-gap:7px!important}.playing.nav2 .head .stat small{display:none}.playing.nav2 .head .stat b{font-size:18px!important}.playing.nav2 .head .stat .bar{left:10px;right:10px}}
-@media(max-width:1024px){.playing.nav2 .head{padding:0!important;gap:0!important}.playing.nav2 .head .stats{padding:6px 0!important;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}.playing.nav2 .head .stat{height:44px;padding:0 15px!important;scroll-snap-align:start}.playing.nav2 .head .stat:first-child{margin-left:0;border-left:0!important}.playing.nav2 .head .stat:last-child{margin-right:36px}.playing.nav2 .head .stat svg{width:20px!important;height:20px!important}.playing.nav2 .head .stat b{font-size:19px!important}.playing.nav2 .head .stat small{max-width:none}.playing.nav2 .head .stat .bar{left:15px;right:15px}}
+@media(max-width:1024px){.playing.nav2 .head{padding:0!important;gap:0!important}.playing.nav2 .head .stats{padding:6px 0!important;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}.playing.nav2 .head .stat{height:44px;padding:0 15px!important;scroll-snap-align:start}.playing.nav2 .head .stat:first-child{margin-left:0;border-left:0!important}.playing.nav2 .head .stat:last-child{margin-right:36px}.playing.nav2 .head .stat svg{width:20px!important;height:20px!important}.playing.nav2 .head .stat b{font-size:19px!important}.playing.nav2 .head .stat small{max-width:none}.playing.nav2 .head .stat #s-next{width:126px}.playing.nav2 .head .stat .bar{left:15px;right:15px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=257"></script>
+<script src="ui.js?v=258"></script>
 </body>
 </html>
