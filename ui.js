@@ -1492,6 +1492,17 @@ function myNext3(){
 }
 function lgNextHtml(){const n=MYN&&MYN.next;return n?`<div class="vs"><div class="vs-t">${crest(n.h,1)}${esc(n.h)}</div><div class="vs-m"><b class="num">${LGD.format(n.ko)}, ${LGT.format(n.ko)}</b><span class="note">${n.cup?LGC[MYN.lg]:LGN[MYN.lg]} · trwa 15 minut, obejrzysz go na żywo w zakładce Rozgrywki</span></div><div class="vs-t">${crest(n.a,1)}${esc(n.a)}</div></div>`:`<p class="note">${MYN?'Twój klub nie ma już meczów w tym sezonie.':'Terminarz Twojego klubu jest w zakładce Rozgrywki. Jeśli klub dopiero powstał, wejdzie do ligi w ciągu kilku minut.'}</p>`}
 const LGZ={timeZone:'Europe/Warsaw'},LGF=new Intl.DateTimeFormat('pl-PL',{...LGZ,weekday:'long',day:'numeric',month:'long'}),LGT=new Intl.DateTimeFormat('pl-PL',{...LGZ,hour:'2-digit',minute:'2-digit'}),LGD=new Intl.DateTimeFormat('pl-PL',{...LGZ,day:'numeric',month:'numeric'});
+// Mała tabela do Przeglądu klubu: pięć miejsc wokół mojego klubu, z danych mojej ligi (także gdy gracz ogląda akurat inną).
+function myTable5(){
+  const my=LG&&LG.mine;if(!my)return '';
+  let D=LG;if(my.lg!==LG.lg){const mem=LGMEM[my.lg];D=mem&&mem.d&&Array.isArray(mem.d.m)?mem.d:null}
+  if(!D||!Array.isArray(D.clubs))return '';
+  const T={};for(const c of D.clubs)T[c.id]={c,m:0,gf:0,ga:0,p:0};
+  for(const x of D.m||[]){if(x[5]==null)continue;const h=T[x[3]],a=T[x[4]];if(!h||!a)continue;h.m++;a.m++;h.gf+=x[5];h.ga+=x[6];a.gf+=x[6];a.ga+=x[5];if(x[5]>x[6])h.p+=3;else if(x[5]<x[6])a.p+=3;else{h.p++;a.p++}}
+  const rows=Object.values(T).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.c.n.localeCompare(b.c.n,'pl')),i=rows.findIndex(r=>r.c.id===my.id);if(i<0)return '';
+  const a=Math.max(0,Math.min(rows.length-5,i-2));
+  return `<section class="panel kmt"><h2>Tabela <span>${LGN[D.lg]||'liga'}</span></h2><div class="in"><div class="mt5">${rows.slice(a,a+5).map((r,k)=>`<div class="${r.c.id===my.id?'me':''}"><span class="num">${a+k+1}.</span>${clubCrest(r.c)}<b>${lgLink(r.c)}</b><span class="num">${r.m} m.</span><b class="num">${r.p} pkt</b></div>`).join('')}</div><button class="lnk" type="button" data-act="ctab" data-id="l">Cała tabela</button></div></section>`;
+}
 function lgTable(){
   const T={};for(const c of LG.clubs)T[c.id]={c,m:0,w:0,d:0,l:0,gf:0,ga:0,p:0};
   for(const x of LG.m){if(x[5]==null)continue;const h=T[x[3]],a=T[x[4]];if(!h||!a)continue;h.m++;a.m++;h.gf+=x[5];h.ga+=x[6];a.gf+=x[6];a.ga+=x[5];if(x[5]>x[6]){h.w++;a.l++;h.p+=3}else if(x[5]<x[6]){a.w++;h.l++;a.p+=3}else{h.d++;a.d++;h.p++;a.p++}}
@@ -2381,7 +2392,7 @@ function vKlub(){
     ${MYN&&MYN.s!=null?kstInfo(MYN.s):''}
     <h3 class="sec evh">Wydarzenia klubowe <span class="evnav"><span class="seg">${[['','Wszystkie'],['m','Mecze'],['i','Klub']].map(f=>`<button class="btn ghost" data-act="evf" data-id="${f[0]}" aria-pressed="${evF===f[0]}">${f[1]}</button>`).join('')}</span><button class="btn ghost ico" data-act="evpg" data-id="-1" ${pg>0?'':'disabled'} aria-label="Nowsze wydarzenia">${CHL}</button><em class="num">${pg+1} / ${pages}</em><button class="btn ghost ico" data-act="evpg" data-id="1" ${pg<pages-1?'':'disabled'} aria-label="Starsze wydarzenia">${CHR}</button></span></h3>
     <div class="evt">${evs.length?evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${evLink(e)}</span></div>`).join(''):`<p class="empty">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}</div>
-    </div></section><section class="panel knx">${myNext3().replace('<h3 class="sec">','<h2>').replace('</h3>','</h2><div class="in">')}</div></section>`;
+    </div></section><section class="panel knx">${myNext3().replace('<h3 class="sec">','<h2>').replace('</h3>','</h2><div class="in">')}</div></section>${myTable5()}`;
   }
   return own?`<div class="trv3 klv">${tabs}<div class="cols">${body}</div></div>`:tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
 }

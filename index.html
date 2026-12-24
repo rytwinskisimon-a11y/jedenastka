@@ -1768,9 +1768,17 @@ body:not(.playing)::before{background-image:url(img/start/tlo.webp)}
 @media(max-width:560px){.kst{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kst b{font-size:23px}.khn{font-size:28px}.khc .crest,.khc .crestimg{width:64px;height:76px}.kh>.btn{flex:1 1 100%}}
 /* Miejsce na pasek przewijania jest zarezerwowane zawsze, żeby układ nie przesuwał się między krótką a długą stroną */
 html{scrollbar-gutter:stable}
+/* Klub, Przegląd: mała tabela pod najbliższymi meczami */
+.klv .kmt{grid-column:1/-1;min-width:0}
+@media(min-width:1240px){.klv .cols:has(>.kov)>.kov{grid-row:1/span 2}.klv .cols:has(>.kov)>.kmt{grid-column:2;align-self:start}.klv .cols:has(>.kov)>.knx{align-self:start}}
+.mt5{display:grid;gap:2px;margin:0 0 8px}
+.mt5>div{display:grid;grid-template-columns:24px 24px minmax(0,1fr) auto 52px;align-items:center;gap:10px;padding:6px 6px;font-size:14px;color:var(--muted);border-radius:3px}
+.mt5>div.me{color:var(--ink);background:rgba(147,217,125,.12)}
+.mt5 .crest,.mt5 .crestimg{width:22px;height:26px;object-fit:contain}
+.mt5 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.mt5 b.num{text-align:right;color:#fff}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=277"></script>
+<script src="ui.js?v=278"></script>
 </body>
 </html>
