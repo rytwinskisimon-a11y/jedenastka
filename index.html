@@ -1468,7 +1468,7 @@ button.rzm{cursor:pointer}button.rzm:hover{background:rgba(233,239,228,.05)}
 .rzmore{display:none;width:100%;min-height:44px;padding:10px;font:600 14px/1 var(--body);color:var(--accent);background:none;border:0;cursor:pointer}
 .rzseg{margin:0 0 12px}
 .lgst .fm{display:inline-flex;gap:3px;vertical-align:middle}.lgst .fm i{width:9px;height:9px;border-radius:50%;background:var(--dim)}.lgst .fm i.w{background:var(--accent)}.lgst .fm i.l{background:var(--bad)}.lgst .fmc{text-align:right;color:var(--dim);white-space:nowrap}
-.lgt td:first-child,.lgt th:first-child{min-width:0}.lgt.lgst tr.rec td{background-color:rgba(147,217,125,.16)}.lgt.lgst td:first-child,.lgt.lgst th:first-child{width:58px}.lgt.lgst th:nth-child(2),.lgt.lgst td:nth-child(2){width:99%}.lgt.lgst td:nth-child(n+3),.lgt.lgst th:nth-child(n+3){white-space:nowrap}
+.lgt.lgst td:first-child,.lgt.lgst th:first-child{min-width:0}.lgt.lgst tr.rec td{background-color:rgba(147,217,125,.16)}.lgt.lgst td:first-child,.lgt.lgst th:first-child{width:58px}.lgt.lgst th:nth-child(2),.lgt.lgst td:nth-child(2){width:99%}.lgt.lgst td:nth-child(n+3),.lgt.lgst th:nth-child(n+3){white-space:nowrap}
 .rznag td:nth-child(n+2),.rznag th:nth-child(n+2){text-align:right}.rznag td .note{margin-left:8px}
 @media(max-width:1560px){.lgt.lgst td,.lgt.lgst th{padding-left:7px;padding-right:7px}.lgt.lgst td:first-child,.lgt.lgst th:first-child{width:44px}}
 @media(max-width:1430px) and (min-width:1341px){.lgst .fmc{display:none}}
@@ -1522,10 +1522,27 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 }
 @media(min-width:1025px) and (max-width:1439px){.playing.nav2 .head .stat{padding:0 12px!important;column-gap:8px!important}.playing.nav2 .head .stat small{max-width:92px}.playing.nav2 .head .stat #s-next{width:92px}.playing.nav2 .head .stat .bar{left:12px;right:12px}.playing.nav2 .head .stat b{font-size:19px!important}}
 @media(min-width:1025px) and (max-width:1279px){.playing.nav2 .head>.who .note,.playing.nav2 .head>.who #acc-go{display:none}.playing.nav2 .head>.who b{max-width:120px;overflow:hidden;text-overflow:ellipsis}.playing #hico{margin-left:0;padding:0 2px 0 8px;gap:0}.playing #hico a{width:38px;height:40px}.playing.nav2 .head .stat{padding:0 10px!important;column-gap:7px!important}.playing.nav2 .head .stat small{display:none}.playing.nav2 .head .stat b{font-size:18px!important}.playing.nav2 .head .stat .bar{left:10px;right:10px}}
-@media(max-width:1024px){.playing.nav2 .head{padding:0!important;gap:0!important}.playing.nav2 .head .stats{padding:6px 0!important;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}.playing.nav2 .head .stat{height:44px;padding:0 15px!important;scroll-snap-align:start}.playing.nav2 .head .stat:first-child{margin-left:0;border-left:0!important}.playing.nav2 .head .stat:last-child{margin-right:36px}.playing.nav2 .head .stat svg{width:20px!important;height:20px!important}.playing.nav2 .head .stat b{font-size:19px!important}.playing.nav2 .head .stat small{max-width:none}.playing.nav2 .head .stat #s-next{width:126px}.playing.nav2 .head .stat .bar{left:15px;right:15px}}
+@media(max-width:1024px){.playing.nav2 .head .brand,.playing.nav2 .head #navtoggle{display:none!important}.playing.nav2 .head{padding:0!important;gap:0!important}.playing.nav2 .head .stats{padding:6px 0!important;scroll-snap-type:x proximity}.playing.nav2 .head .stats.hmore{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}.playing.nav2 .head .stat{height:44px;padding:0 15px!important;scroll-snap-align:start}.playing.nav2 .head .stat:first-child{margin-left:0;border-left:0!important}.playing.nav2 .head .stat:last-child{margin-right:8px}.playing.nav2 .head .stat svg{width:20px!important;height:20px!important}.playing.nav2 .head .stat b{font-size:19px!important}.playing.nav2 .head .stat small{max-width:none}.playing.nav2 .head .stat #s-next{width:126px}.playing.nav2 .head .stat .bar{left:15px;right:15px}}
+/* ===== Telefon i tablet: dopracowanie (24 grudnia) ===== */
+/* przewijane w bok paski zakładek: prawa krawędź gaśnie, gdy dalej są kolejne pozycje */
+.vmenu.hmore{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+@media(min-width:1025px){.playing.nav2 .head .stats.hmore{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}}
+@media(max-width:1100px){.qt .btn{min-width:88px;padding:6px 8px}}
+@media(max-width:700px){#view table.hont{min-width:0;width:100%}#view table.hont th,#view table.hont td{white-space:normal;padding-left:6px;padding-right:6px;font-size:13px}}
+@media(max-width:700px){#view table.nkt{width:100%;min-width:0}#view table.nkt td:first-child,#view table.nkt th:first-child{width:auto;min-width:0;white-space:nowrap}#view table.nkt td:first-child .crs{display:inline-block;vertical-align:middle;margin:0 8px 0 0}#view table.nkt td:first-child b{display:inline;vertical-align:middle;white-space:normal}#view table.nkt td:last-child{width:1%;text-align:right;white-space:nowrap}}
+/* zadania na telefonie: każde zadanie jako karta, bez przesuwania tabeli w bok */
+@media(max-width:700px){
+#view table.qt,#view table.qt tbody{display:block;width:100%}#view table.qt thead{display:none}
+#view table.qt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:11px 12px;border-top:1px solid rgba(233,239,228,.1)}
+#view table.qt tr.rec{background:rgba(147,217,125,.1)}
+#view table.qt td{display:block!important;width:auto!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;text-align:left!important;white-space:normal!important}
+#view table.qt td:nth-child(1){grid-area:1/1}#view table.qt td:nth-child(2){grid-area:2/1;font-size:13.5px;color:var(--muted)}#view table.qt td:nth-child(3){grid-area:3/1;align-self:center}
+#view table.qt td:nth-child(4){grid-area:3/2;align-self:center;text-align:right!important}#view table.qt td:nth-child(5){grid-area:1/2/3/3;align-self:center;text-align:right!important}
+#view table.qt .btn{min-width:92px}#view table.qt .qpr{margin:4px 0 0}
+}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=258"></script>
+<script src="ui.js?v=259"></script>
 </body>
 </html>
