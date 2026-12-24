@@ -425,3 +425,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Szatnia w stylu kafli
 - `vSzatnia`: z lewej zawodnik w szafkach (bez zmian w grafice), z prawej suma um i sześć kafli `.sktile.pttl.shtl`, pod spodem „W zapasie” (tylko gdy coś jest). Puste miejsce ma przycisk „Do sklepu”, który otwiera właściwy rodzaj sprzętu (`szbuy`). „Lepsze” oznacza zapas lepszy od założonego. Wysokość sceny wyznaczają kafle, dlatego manekin w `.szm` jest pozycjonowany bezwzględnie.
+
+## 2026-12-24 Postać, Sponsor i Kariera w stylu kafli
+- `vStatystyki`: karta zawodnika (avatar klika się do zmiany), umiejętności z ikonami (kluczowe pierwsze i zielone, dwunaste miejsce to Talent), ten sezon z karierą w opisie, z prawej zawodnik w szatni z „Zmień sprzęt”. Bramkarz widzi puszczone gole i mecze bez straty gola zamiast goli i asyst.
+- `sponsorView`: karty `.dcard.spc2`, najpierw firmy dostępne od razu. `vKariera`: liczby razem i dwie krótkie tabele `.drk` (na telefonie bez kolumn `.kdt`).
+- Manekin w `.szm` skaluje się do wysokości i szerokości ramki (container query).

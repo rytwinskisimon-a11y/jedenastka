@@ -1887,16 +1887,32 @@ html{scrollbar-gutter:stable}
 .mkn>p{margin:0;padding:0 14px;font-size:12.5px;line-height:1.45;color:var(--muted)}.mkn .dfoot{justify-content:flex-start;flex-wrap:wrap;padding:0 14px}.mkwhy{color:var(--muted)}.mkwhy+span{margin-left:auto}
 .dfoot .skx{padding:6px 11px;font:600 13px/1.2 var(--body);color:var(--ink);background:rgba(8,28,18,.7);border:1px solid var(--line);border-radius:4px;cursor:pointer}.dfoot .skx:hover{border-color:var(--ink)}
 /* ===== Szatnia: zawodnik z lewej, sprzęt jako kafle z prawej ===== */
-.szg{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px}.szm{min-width:0;border:0;border-radius:4px}.lock-scene.szm .mnq{position:absolute;left:50%;top:18px;bottom:16px;height:auto;max-height:none;transform:translateX(-50%)}#view .toptabs.sztb{grid-template-columns:repeat(2,minmax(0,1fr))}
+.szg{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px}.szm{min-width:0;border:0;border-radius:4px}.lock-scene.szm{container-type:size}.lock-scene.szm .mnq{position:absolute;left:50%;top:auto;bottom:16px;height:min(100cqh - 34px,186cqw);max-height:none;transform:translateX(-50%)}#view .toptabs.sztb{grid-template-columns:repeat(2,minmax(0,1fr))}
 .szt{display:grid;grid-template-rows:auto 1fr;gap:12px;min-width:0}.szt .sktiles{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;align-content:start}.szt .kst.jobn{grid-template-columns:repeat(3,minmax(0,1fr))}
 .szn{min-width:0;overflow:hidden;text-overflow:ellipsis}.sktile .skl .szp{font-size:18px;color:var(--muted)}.sktile.off>i .iico{opacity:.35;filter:grayscale(1)!important}
 .szs .sktiles{margin-top:12px}.szs .subtabs{margin:0;justify-content:flex-start;flex-wrap:wrap}
 @media(min-width:1001px) and (max-width:1239px){.szt .sktile .skl{padding-top:0}.szt .sktile .skw{padding-top:2px}.szt .sktile .skc{padding:4px 8px 3px 0}.szt .sktile .skl strong{font-size:21px}}
 @media(max-width:1000px){.szg{grid-template-columns:minmax(0,1fr)}.szm{height:460px}}
 @media(max-width:640px){.szt .sktiles{grid-template-columns:minmax(0,1fr)}.szt .sktiles{gap:10px}}
+/* ===== Postać: karta zawodnika, umiejętności i sezon z lewej, zawodnik w szatni z prawej ===== */
+#view .toptabs.ptt3p{grid-template-columns:repeat(3,minmax(0,1fr))}
+.szg.pog{grid-template-columns:minmax(0,1fr) minmax(0,32%)}.poz{display:grid;gap:12px;min-width:0;align-content:start}
+.poav{flex:none;width:96px;height:96px;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;overflow:hidden}.poav img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.poav:hover img{filter:brightness(1.15)}
+.posv .jobh p .flag{margin:0 6px 0 2px;vertical-align:-2px}.jobh p.pocl{margin-top:4px;font-size:13.5px;font-weight:500;color:var(--muted)}.posv .jobm .kst.jobn{margin:18px 0 12px}
+.skm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;margin:6px 0 2px}.skm>div{display:flex;align-items:center;gap:10px;min-width:0}.skm img{flex:none;width:44px;height:44px;object-fit:contain}.skm p{margin:0;min-width:0}.skm b{display:block;font:800 20px/1.1 var(--display);letter-spacing:.02em;color:#fff;white-space:nowrap}.skm b i{margin-left:5px;font:600 12.5px/1 var(--body);font-style:normal;color:var(--gold)}.skm span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}.skm .key b{color:var(--accent)}
+.pose i{font-style:normal;opacity:.8}
+.pozs{position:absolute;left:50%;bottom:14px;z-index:2;transform:translateX(-50%)}
+.spc2 .splogo{display:block;width:170px;height:60px;margin:4px auto 0;border-radius:3px}.spc2.off .splogo{opacity:.5;filter:saturate(.7)}.spc2 .dfoot{justify-content:space-between;padding:0 14px}.spc2 .dfoot b{font:800 18px/1 var(--display);letter-spacing:.02em;color:var(--gold)}.spc2.off .dfoot b{color:var(--muted)}
+.spk{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.spk .splogo{flex:none;width:142px;height:50px;border-radius:3px}.spk>div{flex:1 1 180px;min-width:0}.spk b{display:block;font:800 21px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}.spk span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}.spk strong{font:800 24px/1 var(--display);color:var(--gold)}
+.kst.kar1{grid-template-columns:repeat(8,minmax(0,1fr));margin:2px 0}.drk td.num:first-child{text-align:left}.drk th:first-child{text-align:left}
+@media(max-width:1239px){.skm{grid-template-columns:repeat(3,minmax(0,1fr))}.kst.kar1{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.szg.pog{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.skm{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}.skm img{width:36px;height:36px}.skm b{font-size:18px}.poav{width:76px;height:76px}.kdt{display:none}.drk td,.drk th{padding-left:5px;padding-right:5px}.drk{font-size:13.5px}}
+@media(max-width:560px){.kst.kar1{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pog .lock-scene.szm .mnq{bottom:58px;height:min(100cqh - 74px,186cqw)}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=293"></script>
+<script src="ui.js?v=294"></script>
 </body>
 </html>
