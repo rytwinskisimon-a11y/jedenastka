@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=57;
+const CORE_V=58;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -210,7 +210,7 @@ function formK(){return .5+.5*form()/100}
 function tire(x){form();S.form=Math.max(0,Math.min(100,S.form-x))}
 // Nici zapisują się od razu, razem z resztą stanu. Wcześniej powstawały dopiero przy pierwszym użyciu, więc samo zaglądanie do fabryki
 // pokazywało zawsze 30. Konta sprzed poprawki (mają fabrykę, a nie mają nici) dostają pełny magazyn, czyli tyle, ile fabryka zdążyła uprząść.
-function ensureTrain(){if(!S.quests)S.quests={};fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
+function ensureTrain(){if(!S.quests)S.quests={};if(S.fs==null)S.fs=um()>=300?FS.length:0;fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
 function bestKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]/S.sk[b]-w[a]/S.sk[a])[0]}
 function weakest(){return Object.keys(POS[S.pos].w).sort((a,b)=>S.sk[a]-S.sk[b])[0]}
 function rewEur(){return Math.round(50*wage()/100)*100}
@@ -221,7 +221,10 @@ function jobRate(j){return Math.round(j.ppm*prodMult())}
 function bestJob(){const u=um();let b=0;for(const j of JOBS)if(u>=j.req)b=j.i;return b}
 function fixJob(){const J=S.job;if(J){S.eur+=J.pay!=null?J.pay:({ulotki:400,juniorzy:2000,reklama:6000}[J.id]||400);S.job=null}}
 function house(){return HOUSES[S.house||0]}
-function tMs(){return T_MS*(1-house().cut)}
+// Nowy gracz trenuje cztery razy szybciej, dopóki nie dojdzie do 100 um, czyli do progu własnego klubu
+const FAST_UM=100,FAST_K=.25;
+function fastStart(){return um()<FAST_UM}
+function tMs(){return T_MS*(1-house().cut)*(fastStart()?FAST_K:1)}
 function car(){return CARS[S.car||0]||CARS[0]}
 function plane(){return PLANES[S.plane||0]||PLANES[0]}
 function prestige(){return (S.house||0)*10+(S.car||0)*10+(S.plane||0)*15}
@@ -372,11 +375,30 @@ function leave(){
   settleMatch();S.cup=null;S.eu=null;S.typ=null;const C=cur();if(C.sm)C.seasons.push({no:S.lg.season,level:S.lg.level,place:null,m:C.sm,g:C.sg,a:C.sa});
   C.sm=C.sg=C.sa=0;C.to=now();S.club=null;S.lg=null;toast('Odszedłeś z klubu '+C.club+'. Historia została w Karierze.');
 }
+// Pierwsze kroki: krótka lista celów dla nowego gracza, po kolei. Każdy daje nagrodę, głównie energię, żeby pierwsza wizyta nie skończyła się po kilku minutach.
+// S.fs to numer bieżącego kroku. Konta, które miały już co najmniej 300 um przed wprowadzeniem listy, mają ją od razu zakończoną.
+const FS=[
+  {id:'t1',n:'Zrób pierwszy trening',d:'Każdy trening dodaje um, czyli punkty umiejętności.',v:()=>um(),t:20,r:['en',20]},
+  {id:'u50',n:'Dojdź do 50 um',d:'Do 100 um trenujesz cztery razy szybciej. Do kolejki dodasz pięć treningów naraz.',v:()=>um(),t:50,r:['en',30]},
+  {id:'u100',n:'Dojdź do 100 um',d:'Ze 100 um możesz za darmo przejąć własny klub.',v:()=>um(),t:100,r:['en',40]},
+  {id:'klub',n:'Weź klub',d:'Przejmij wolny klub albo dołącz do klubu innego gracza. Mecze ligi gra się codziennie.',v:()=>S.club||S.team?1:0,t:1,r:['bud',400]},
+  {id:'kadra',n:'Wytrenuj kadrę',d:'Trening kadry wzmacnia wszystkich zawodników w Twoim klubie.',v:()=>S.club?Math.min(1,sqt()):S.team?1:0,t:1,r:['en',40]},
+  {id:'u250',n:'Dojdź do 250 um',d:'Im mocniejszy jesteś, tym mocniejsza cała drużyna.',v:()=>um(),t:250,r:['los',3]}];
+// Zawodnik w cudzym klubie nie ma budżetu klubu, więc dostaje czwartą część kwoty na własne konto
+function fsAmt(r){return r[0]==='bud'?Math.round(r[1]*(S.team&&!S.club?.25:1)*wage()/100)*100:r[1]}
+function fsText(r){return r[0]==='en'?'+'+r[1]+' energii':r[0]==='los'?pl(r[1],LOS)+' kart':'+'+fmt(fsAmt(r))+' €'+(S.team&&!S.club?'':' do budżetu klubu')}
+function fsCur(){return Number.isInteger(S.fs)&&S.fs>=0&&S.fs<FS.length?S.fs:-1}
+function fsDone(){const i=fsCur();return i>=0&&FS[i].v()>=FS[i].t}
+function fsClaim(){
+  ensureTrain();if(!fsDone())return toast(fsCur()<0?'Pierwsze kroki są już za Tobą.':'Ten krok nie jest jeszcze gotowy.');const got=[];
+  while(fsDone()){const r=FS[S.fs].r,a=fsAmt(r);got.push(fsText(r));if(r[0]==='en'){energy();S.en+=a}else if(r[0]==='los')addDraw(a);else if(S.club){ensureClub();S.club.budget+=a}else S.eur+=a;S.fs++}
+  toast('Nagroda: '+got.join(', ')+'.'+(S.fs>=FS.length?' To koniec pierwszych kroków, dalej prowadzą Cię Zadania.':''));
+}
 function newPlayer(name,pos,nat){
   // Nowy piłkarz zaczyna od 10 um: po 1 w każdej umiejętności piłkarskiej, Produkcja od zera
   const sk={};for(const k in SK)sk[k]=1;sk.produkcja=0;
   const pot=Math.round(80+(Math.random()+Math.random())*40);
-  S={v:2,pv:1,name,pos,nat:NAT[nat]?nat:'PL',pot,sk,en:100,enAt:now(),eur:3000,job:null,items:{},club:null,lg:null,age:17,camps:0,ti:'n',career:[],draws:3};
+  S={v:2,pv:1,name,pos,nat:NAT[nat]?nat:'PL',pot,sk,en:100,enAt:now(),eur:3000,job:null,items:{},club:null,lg:null,age:17,camps:0,ti:'n',career:[],draws:3,fs:0};
   ensureTrain();
 }
 function ensureKitSafe(){if(S&&!S.inv)ensureKit()}
@@ -394,7 +416,7 @@ function cancelTrain(i){
 }
 function processQueue(){
   ensureTrain();let n=0,last='',card=null;
-  qCost();while(S.q.length&&now()>=S.qAt+tMs()){const k=S.q.shift(),g=trainGain();S.qc.shift();S.sk[k]+=g;S.pot+=1;S.day.done+=T_EN;S.qAt+=tMs();n++;last=SK[k]+' +'+g+' um';if(Math.random()<.02){addDraw(1);card=1}}
+  qCost();while(S.q.length&&now()>=S.qAt+tMs()){const tm=tMs(),k=S.q.shift(),g=trainGain();S.qc.shift();S.sk[k]+=g;S.pot+=1;S.day.done+=T_EN;S.qAt+=tm;n++;last=SK[k]+' +'+g+' um';if(Math.random()<.02){addDraw(1);card=1}}
   if(n)toast((n===1?'Trening ukończony: '+last:'Ukończone treningi: '+n)+(card?'. Zdobyto losowanie karty':''));
   return n;
 }
@@ -1270,6 +1292,7 @@ const ACT={
   train:{v:a=>skT(a[0]),f:a=>train(a[0])},
   cancel:{v:a=>isInt(a[0],0,Q_MAX-1),f:a=>cancelTrain(a[0])},
   claim:{v:a=>own(REW,a[0]),f:a=>claim(a[0])},
+  fsClaim:{f:()=>fsClaim()},
   // Trening ekspresowy jest wyłączony: rozwój idzie przez zwykły trening w kolejce
   express:{f:()=>toast('Trening ekspresowy został wyłączony. Trenuj w zwykłej kolejce.')},
   coach:{v:a=>byId(COACH,a[0])&&skT(a[1]),f:a=>coach(a[0],a[1])},
@@ -1372,6 +1395,7 @@ function pub(){
 function sane(){
   const ok=x=>typeof x==='number'&&Number.isFinite(x),pos=x=>ok(x)&&x>=0;
   if(!pos(S.eur)||!pos(S.en)||!ok(S.pot))return false;
+  if(S.fs!=null&&!pos(S.fs))return false;
   for(const k in SK)if(!pos(S.sk[k]))return false;
   for(const k in S.sk)if(!own(SK,k))return false;
   if(S.draws!=null&&!pos(S.draws))return false;
