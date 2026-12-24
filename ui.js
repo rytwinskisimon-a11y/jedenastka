@@ -388,7 +388,7 @@ function mgrView(){
   ${row('Szpital','pojawi się razem z kontuzjami','<span class="tag">wkrótce</span>')}</div></section>`;
 }
 function giftStrip(){const d=S.day.gift||[],dn=S.day.done||0;return `<div class="gifts">${GIFTS.map(g=>{const got=g.t<400?d.includes(g.t):!!S.day.bonus,rdy=!got&&dn>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span class="note">${g.t>=400?'nagroda do wyboru':g.n}</span>${got?'<span class="tag on">odebrane</span>':g.t>=400?`<span class="tag">${rdy?'wybierz nagrodę':'próg'}</span>`:`<button class="btn" data-act="gift" data-id="${g.t}" ${rdy?'':'disabled'}>Odbierz</button>`}</div>`}).join('')}</div>`}
-let rewOpen=false,trHow=false,trRew=false,coachSel='';
+let rewOpen=false,trHow=false,trRew=false,coachSel='',klGrp=0;
 let starPg=-1,starTab='d';
 function starChance(st){return starCh(st.pot,st.i)}
 function starsView(back){
@@ -2253,7 +2253,7 @@ function vKlub(){
   if(!S.club){
     // gracz bez klubu: menu z boku i jeden panel, tak jak w Treningu
     const U=um(),okU=U>=CLUB_UM,okE=S.eur>=5000,chk=(ok,a,b)=>`<div class="kv ${ok?'ok':'no'}"><span>${a}</span><b class="num">${b} ${ok?'<i class="tag on">spełnione</i>':'<i class="tag">brakuje</i>'}</b></div>`;
-    const menu=`<section class="panel"><h2>Klub</h2><nav class="vmenu" aria-label="Klub">${[['z','Przejmij klub',CRK?CRK.filter(r=>!r[3]&&!r[5]).length+' wolnych':''],['s','Dołącz do klubu gracza',CRK?klubN(CRK.filter(r=>r[3]&&!r[6]).length):''],['i','Co daje klub','']].map(t=>`<button type="button" data-act="nktab" data-id="${t[0]}" aria-pressed="${nkTab===t[0]}"><span>${t[1]}</span>${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('')}<button type="button" data-act="nkrank"><span>Ranking klubów</span></button></nav></section>`;
+    const menu=`<nav class="toptabs" aria-label="Klub">${[['z','Przejmij klub','Przejmij'],['s','Dołącz do klubu gracza','Dołącz'],['i','Co daje klub','Co daje']].map(t=>`<button type="button" data-act="nktab" data-id="${t[0]}" aria-pressed="${nkTab===t[0]}"><span class="lbf">${t[1]}</span><span class="lbs">${t[2]}</span></button>`).join('')}</nav>`;
     const body=nkTab==='s'?(()=>{
       // Szukaj klubu: wszystkie kluby z serwera (te same dane co ranking klubów), z filtrem i wyszukiwaniem po nazwie, właścicielu albo lidze
       crkNeed();if(!CRK)return `<section class="panel span"><h2>Szukaj klubu</h2><div class="in"><p class="empty">Wczytuję kluby z serwera.</p></div></section>`;
@@ -2275,7 +2275,7 @@ function vKlub(){
       <div class="tbl"><table class="t1 tt trt lgt lgk nkt"><thead><tr><th>Klub</th><th>Siła drużyny</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${crS({id:r[0],n:r[2]})}<b><button class="lnk" type="button" data-act="clubname" data-id="${esc(r[2])}">${esc(r[2])}</button></b></td><td class="num"><b>${f1(+r[4])}</b></td><td>${okU?`<button class="btn" type="button" data-act="lgJoin" data-id="${r[0]}">Przejmij</button>`:`<span class="tag">od ${CLUB_UM} um</span>`}</td></tr>`).join('')}</tbody></table></div>
       <p class="note">Czterech najmocniejszych klubów każdej ligi nie ma na liście: prowadzi je komputer i nie da się ich przejąć. To rywale, których trzeba dogonić.</p><p class="note">Kluby są ułożone od najsłabszego. Siła klubu bez właściciela to jego dzisiejszy poziom, a po przejęciu drużyna będzie tak mocna, jak Ty i Twój rozwój klubu, więc wybierz ligę i nazwę, które Ci się podobają. Nazwę, opis i herb zmienisz później w Zarządzie.</p>`}
       ${okU?'':`<div class="row nkgo"><div class="grow"><b>Brakuje Ci ${fmt(CLUB_UM-U)} um</b><div class="note">Zrób kilka treningów i wróć po klub.</div></div><a class="btn" href="#trening">Idź na trening</a></div>`}</div></section>`})();
-    return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
+    return `<div class="trv3">${menu}<div class="cols">${body}</div></div>`;
   }
   ensureClub();
   const L=S.lg,K=S.club;L.t[0].s=strength();
@@ -2283,8 +2283,10 @@ function vKlub(){
   const vm=(list,lab)=>`<nav class="vmenu" aria-label="${lab}">${list.map(t=>`<button type="button" data-act="ctab" data-id="${t[0]}" aria-pressed="${clubTab===t[0]}"><span>${t[1]}</span>${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('')}</nav>`;
   // menu klubu w jednym panelu, podzielone na cztery krótkie grupy zamiast jednej długiej listy
   const NAVL={l:'Tabela ligi',t:'Terminarz',r:'Puchar kraju',eu:'Puchary europejskie',rk:'Ranking klubów'};for(const t of CLUBNAV.klub.t)NAVL[t[0]]=t[1];
-  const NAVH={rz:Math.round(aiShare()*100)+'%',sk:K.fm||'4-4-2',rt:MK&&MK.club?(MK.mine||[]).length+' z '+MK.slots:'',l:MYN?MYN.place+'. miejsce':'',sp:spInv().in.length?spInv().in.length+' do decyzji':''},grp=[['Klub',['g','pm','sp','kk']],['Drużyna',['sk','rz','rt']],['Stadion i finanse',['s','bd','mt','fi']],['Rozgrywki',['l','t','r','eu','rk']]];
-  const tabs=tab==='klub'?`<section class="panel"><h2>${esc(K.name)}</h2><nav class="vmenu grp" aria-label="Menu klubu">${grp.map(g=>`<p class="vg">${g[0]}</p>`+g[1].map(id=>`<button type="button" data-act="ctab" data-id="${id}" aria-pressed="${clubTab===id}"><span>${NAVL[id]}</span>${NAVH[id]?`<small${id==='sp'&&spInv().in.length?` class="rdy" data-n="${spInv().in.length}"`:''}>${esc(NAVH[id])}</small>`:''}</button>`).join('')).join('')}</nav></section>`
+  // Menu klubu: trzy grupy jako zakładki u góry, pod nimi krótki rząd podzakładek wybranej grupy. Treść ma całą szerokość.
+  const spN=spInv().in.length,grp=[['Klub','Klub',['g','pm','sp','kk']],['Drużyna','Drużyna',['sk','rz','rt']],['Stadion i finanse','Stadion',['s','bd','mt','fi']]];
+  let gi=grp.findIndex(g=>g[2].includes(clubTab));if(gi<0)gi=klGrp;else klGrp=gi;
+  const own=tab==='klub',tabs=own?`<nav class="toptabs" aria-label="Menu klubu">${grp.map((g,i)=>`<button type="button" data-act="ctab" data-id="${g[2][0]}" aria-pressed="${i===gi}"><span class="lbf">${g[0]}</span><span class="lbs">${g[1]}</span>${i===0&&spN&&gi!==0?'<i class="trdot" role="img" aria-label="zaproszenia na sparing"></i>':''}</button>`).join('')}</nav><nav class="subtabs" aria-label="${grp[gi][0]}">${grp[gi][2].map(id=>`<button type="button" data-act="ctab" data-id="${id}" aria-pressed="${clubTab===id}">${NAVL[id]}${id==='sp'&&spN?`<small class="num" aria-label="do decyzji">${spN}</small>`:''}</button>`).join('')}</nav>`
     :G.t.length>1?`<section class="panel"><h2>${{liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>`:'';
   const NR=L.t.length-1,ZK=zoneK(),opp=L.t[1+(L.round%NR)],kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
   let body;
@@ -2377,7 +2379,7 @@ function vKlub(){
     <div class="evt">${evs.length?evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(e=>`<div class="ev ${e.k}"><time>${day(e.t)}</time><span>${evLink(e)}</span></div>`).join(''):`<p class="empty">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}</div>
     ${myNext3()}</div></section>`;
   }
-  return tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
+  return own?`<div class="trv3 klv">${tabs}<div class="cols">${body}</div></div>`:tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
 }
 const CLUBNAV={klub:{t:[['g','Przegląd'],['s','Stadion'],['bd','Budynki klubowe'],['mt','Materiały'],['fi','Finanse i sponsor'],['sk','Skład i taktyka'],['rz','Rozwój drużyny'],['rt','Rynek transferowy'],['pm','Zarząd'],['sp','Sparingi'],['kk','Karty klubowe']]},
   mecz:{t:[['m','Mecz']]},

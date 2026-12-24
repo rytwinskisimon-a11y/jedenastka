@@ -1645,9 +1645,20 @@ body.playing::before{background-image:url(img/stadion-zima.webp)}
 .coachi{display:none}
 @media(max-width:900px){.wk2{grid-template-columns:minmax(0,1fr)}.wk2>div{justify-content:space-between}}
 @media(max-width:700px){.coachs{gap:8px;margin-bottom:8px}.coachc{flex-direction:column;gap:6px;padding:10px 4px;text-align:center}.coachc img{width:56px;height:56px}.coachc>span{justify-items:center}.coachc b{font-size:15px}.coachc .stars{font-size:11px;letter-spacing:1px}.coachc small{display:none}.coachi{display:block;margin:0 0 10px;padding:8px 12px;font-size:13.5px;color:var(--ink);background:rgba(8,20,14,.88);border-radius:4px;text-align:center}}
+/* ===== Klub: grupy jako zakładki u góry i rząd podzakładek ===== */
+.toptabs .lbs{display:none}
+@media(max-width:700px){#view .toptabs:not(.trtabs) .lbf{display:none}#view .toptabs:not(.trtabs) .lbs{display:inline}}
+.subtabs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;justify-self:center;max-width:100%;margin:-4px auto 0}
+.subtabs button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 14px;font:600 13.5px/1.2 var(--body);color:var(--muted);background:rgba(8,20,14,.82);border:0;border-radius:4px;cursor:pointer;white-space:nowrap}
+.subtabs button:hover{color:var(--ink)}.subtabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.subtabs button[aria-pressed="true"]{color:#fff;background:var(--acc)}
+.subtabs small{min-width:18px;padding:2px 5px;font:700 11.5px/1 var(--body);text-align:center;color:#1a1400;background:var(--gold);border-radius:9px}
+@media(max-width:700px){.subtabs{gap:5px}.subtabs button{padding:6px 10px;font-size:13px}}
+/* Materiały na wąskim telefonie: pole ilości i przycisk jedno pod drugim, żeby karta nie wystawała */
+.matc{min-width:0}@media(max-width:420px){.matbuy{flex-wrap:wrap}.matbuy input{flex:1 1 100%;width:auto}.matbuy .btn{flex:1 1 100%;min-width:0;padding-left:6px;padding-right:6px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=272"></script>
+<script src="ui.js?v=273"></script>
 </body>
 </html>

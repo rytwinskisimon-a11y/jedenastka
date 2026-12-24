@@ -354,3 +354,11 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Weekend: jeden pasek `.trday` z wyborem umiejętności i trzema pakietami (`.wk2`).
 - Wspólne klocki kafla w `vTrening`: `tile()`, `wline()`, `lvl()`, `en()`. Funkcja `skTable` jest już nieużywana.
 - Następne w kolejce minimalistycznej przebudowy: Klub (menu boczne na zakładki u góry), wnętrza Miasta od Pracy, Zadania, lewa kolumna Rozgrywek.
+
+## 2026-12-24 Klub: zakładki u góry zamiast bocznego menu
+- Właściciel: trzy grupy jako `.toptabs` (Klub, Drużyna, Stadion i finanse), pod nimi rząd podzakładek `.subtabs` wybranej grupy; układ `.trv3 klv`, treść na całą szerokość. Ostatnia grupa zapamiętana w `klGrp` (dla widoków spoza grup, np. mecz).
+- Z menu klubu zniknęła grupa Rozgrywki (tabela, terminarz, puchary, ranking): to samo jest w głównym menu w Rozgrywkach i Toplistach.
+- Podpowiedzi przy pozycjach menu usunięte, została tylko liczba zaproszeń na sparing (żółta plakietka) i kropka na zakładce Klub.
+- Gracz bez klubu: trzy zakładki u góry (Przejmij klub, Dołącz do klubu gracza, Co daje klub).
+- Materiały na telefonie do 420 px: pole ilości i przycisk jedno pod drugim (wcześniej karta wystawała przy 360 px).
+- Znane, sprzed zmiany: tabele w Składzie, Stadionie i Finansach przewijają się w bok na telefonie.
