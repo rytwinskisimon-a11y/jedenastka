@@ -2,17 +2,20 @@
  {
   "d": "24.12.2026",
   "t": "Nowe menu i górny pasek",
-  "x": "Menu z boku jest teraz wąskim paskiem ikon, który zostaje na miejscu, gdy przewijasz stronę, więc na ekranie mieści się więcej. Poczta, Czat i Kalendarz przeniosły się na górę jako ikony z licznikami, obok Twojego awatara, a Zadania są w menu pod Treningiem. „Na żywo” znajdziesz w Rozgrywkach, w belce u góry. Na telefonie liczby u góry są w jednym wierszu, który przesuwasz palcem, a dolny pasek został bez zmian."
+  "x": "Menu z boku jest teraz wąskim paskiem ikon, który zostaje na miejscu, gdy przewijasz stronę, więc na ekranie mieści się więcej. Poczta, Czat i Kalendarz przeniosły się na górę jako ikony z licznikami, obok Twojego awatara, a Zadania są w menu pod Treningiem. „Na żywo” znajdziesz w Rozgrywkach, w belce u góry. Na telefonie liczby u góry są w jednym wierszu, który przesuwasz palcem, a dolny pasek został bez zmian.",
+  "img": "nowe-menu"
  },
  {
   "d": "24.12.2026",
   "t": "Nowa zakładka Rozgrywki",
-  "x": "Liga, Puchar kraju, Puchar Mistrzów i Puchar Europejski są teraz w jednym miejscu: w menu jest jedna pozycja Rozgrywki, a rozgrywki wybierasz w belce u góry. W lidze z lewej strony jest terminarz z paskiem dni, a mecz Twojego klubu jest podświetlony. Z prawej tabela z nową kolumną Forma i zakładkami Statystyki, Nagrody i Kluby. W zakładce Nagrody widać, ile dostajesz za mecz i za miejsce na koniec sezonu."
+  "x": "Liga, Puchar kraju, Puchar Mistrzów i Puchar Europejski są teraz w jednym miejscu: w menu jest jedna pozycja Rozgrywki, a rozgrywki wybierasz w belce u góry. W lidze z lewej strony jest terminarz z paskiem dni, a mecz Twojego klubu jest podświetlony. Z prawej tabela z nową kolumną Forma i zakładkami Statystyki, Nagrody i Kluby. W zakładce Nagrody widać, ile dostajesz za mecz i za miejsce na koniec sezonu.",
+  "img": "rozgrywki-ligowe"
  },
  {
   "d": "23.12.2026",
   "t": "Możesz dołączyć do klubu innego gracza",
-  "x": "Kto nie chce prowadzić klubu sam, może teraz zagrać u innego gracza. W profilu klubu, który ma właściciela, kliknij „Poproś o dołączenie”, a właściciel przyjmie albo odrzuci prośbę w zakładce Kadra. Przyjęty gracz wchodzi do składu na swojej pozycji i dostaje za mecze te same nagrody co właściciel. Na start w klubie gra właściciel i jeden gracz, z czasem miejsc będzie więcej. Własny klub nadal przejmujesz od razu, wybierając klub komputera."
+  "x": "Kto nie chce prowadzić klubu sam, może teraz zagrać u innego gracza. W profilu klubu, który ma właściciela, kliknij „Poproś o dołączenie”, a właściciel przyjmie albo odrzuci prośbę w zakładce Kadra. Przyjęty gracz wchodzi do składu na swojej pozycji i dostaje za mecze te same nagrody co właściciel. Na start w klubie gra właściciel i jeden gracz, z czasem miejsc będzie więcej. Własny klub nadal przejmujesz od razu, wybierając klub komputera.",
+  "img": "wspolny-klub"
  },
  {
   "d": "23.12.2026",

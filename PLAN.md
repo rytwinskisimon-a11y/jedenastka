@@ -362,3 +362,12 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Gracz bez klubu: trzy zakładki u góry (Przejmij klub, Dołącz do klubu gracza, Co daje klub).
 - Materiały na telefonie do 420 px: pole ilości i przycisk jedno pod drugim (wcześniej karta wystawała przy 360 px).
 - Znane, sprzed zmiany: tabele w Składzie, Stadionie i Finansach przewijają się w bok na telefonie.
+
+## 2026-12-24 Nowa strona główna
+- Układ `.land2`: ekran powitalny `.lhero` (tekst po lewej, dwóch piłkarzy po prawej), sekcje w `.lbody` na półprzezroczystej ciemnej warstwie. Tłem całej strony głównej jest `img/start/tlo.webp` (telefon: `tlo-tel.webp`) przypięte do okna przez `body:has(.land2)::before`.
+- Konto w okienku: formularz (`authPanel`) jest zawsze w dokumencie w `#lauth`, a klasa `.on` go odsłania. Stan trzyma `authOpen`; otwiera `authClick`, zamyka `authShut` (krzyżyk, Esc, klik w tło). Okienko otwiera się samo, gdy jest komunikat (`authMsg`) albo ustawianie nowego hasła.
+- W górnym pasku strony publicznej są przyciski „Zaloguj się” i „Załóż konto” (`#pubnav .pna`, na telefonie ukryte, bo są w ekranie powitalnym).
+- Aktualności na stronie głównej to trzy kafle z banerem. Baner wybiera pole `img` we wpisie `news.json` (`nowe-menu`, `rozgrywki-ligowe`, `wspolny-klub`), bez pola idzie `ogolny`.
+- Grafiki od właściciela w `img/start/` (tła, piłkarze, 4 ilustracje, 4 banery). Postacie są wymyślone, bez herbów i znaków marek.
+- Testy: w całym zestawie `wait_for_selector('#authform')` czeka teraz na obecność w dokumencie, a nie na widoczność; strona główna to `.land2`.
+- Po publikacji sprawdzić na żywej stronie, czy weryfikacja antybotowa pokazuje się w okienku rejestracji.
