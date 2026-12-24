@@ -935,7 +935,7 @@ function bodyTop(SK1){return `  <path d="M100 106Q84 112 80 150L76 196 96 198 10
 const NKIT={PL:['#f2f2f2','#d4213d',7],BR:['#f4d35e','#1f7a3a',11],IT:['#1f55b5','#f2f2f2',11],ES:['#b8202a','#f2c230',11],DE:['#f2f2f2','#1c1c1c',9],AR:['#f2f2f2','#74acdf',1],FR:['#1f3a8a','#d4213d',9]};
 const rarTag=c=>c.r?` <span class="tag rar r${c.r}">${RAR_N[c.r]}</span>`:'';
 // Karta legendy: rysowany piłkarz przypisany do numeru karty (img/legendy/N.webp, mniejszy Ns.webp). To wymyślone postacie, nie podobizny.
-function kcFig(c,big){return `<img class="lgfig" src="img/legendy/${c.no}${big?'':'s'}.webp?v=2" alt="" loading="lazy" decoding="async">`}
+function kcFig(c,big){return `<img class="lgfig" src="img/legendy/${c.no}${big?'':'s'}.webp?v=3" alt="" loading="lazy" decoding="async">`}
 // Rzadkości, które mają malowany szablon karty (plik img/karty/kN.webp i mniejszy kNs.webp); pozostałe rysuje sam styl strony
 const KTP={0:1,1:1,2:1,3:1};
 function kCard(c,own,o){
