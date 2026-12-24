@@ -1564,7 +1564,7 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .trmin .trz>.qlist{margin:0 0 12px;padding:4px 14px;background:rgba(8,28,18,.92);border:1px solid var(--line);border-radius:3px}
 .trmin .trz>.trstop{margin:0 0 12px;background:rgba(8,28,18,.92)}
 .trmin .trhow{margin:12px 0 0}.trmin .trhow summary{padding:7px 12px;color:var(--ink);background:rgba(8,28,18,.86);border-radius:3px}.trmin .trhow[open]{padding:0 0 12px;background:rgba(8,28,18,.92);border-radius:3px}.trmin .trhow[open] summary{background:none;margin:0}.trmin .trhow p{padding:0 12px;max-width:110ch}
-.sktile{position:relative;display:grid;grid-template-columns:32.5% minmax(0,1fr);grid-template-rows:auto 1fr auto 1fr;min-width:0;padding:0;overflow:hidden;isolation:isolate;text-align:left;color:var(--ink);background:#081c12;border:1px solid var(--line);border-radius:3px;cursor:pointer}
+.sktile{position:relative;display:grid;grid-template-columns:32.5% minmax(0,1fr);grid-template-rows:auto 1fr auto 1fr;min-width:0;padding:0;overflow:hidden;isolation:isolate;text-align:left;color:var(--ink);background:#081c12;border:1px solid var(--line);border-radius:3px}
 .sktile>b{grid-area:1/1/2/3;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:4px 12px;font:800 19px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#17251d;border-left:4px solid var(--c,var(--accent));border-bottom:1px solid var(--line)}
 .sktile>b .tag{font:600 11.5px/1 var(--body);letter-spacing:0;text-transform:none}
 .sktile>i{grid-area:2/1/5/3;position:relative;z-index:-1;width:100%;aspect-ratio:575/174;align-self:start;background:url(img/trening/kafel.webp) left top/100% auto no-repeat;transition:filter .2s}
@@ -1575,19 +1575,24 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .sktile .skw{grid-area:3/2;display:flex;align-items:center;gap:8px;min-width:0;padding:6px 10px 0 0;font:500 12.5px/1.2 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sktile .skw .wbar{display:block;flex:none;width:40px;height:5px;background:rgba(233,239,228,.16);border-radius:3px;overflow:hidden}.sktile .skw .wbar i{display:block;height:100%}
 .sktile .skc{grid-area:4/2;align-self:start;display:flex;align-items:center;gap:9px;min-width:0;padding:7px 10px 6px 0;font:600 13px/1.2 var(--body);color:var(--ink);white-space:nowrap}
-.sktile .skbt{flex:none;padding:6px 14px;font:600 13.5px/1.2 var(--body);color:var(--on-acc);background:var(--acc);border-radius:4px}
+.sktile .skbt{flex:none;display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 13px;font:600 13.5px/1.2 var(--body);color:var(--on-acc);background:var(--acc);border:0;border-radius:4px;cursor:pointer}
+.sktile .skbt::after{content:"";position:absolute;inset:0}
+.sktile .sken{display:inline-flex;align-items:center;gap:1px;padding-left:8px;border-left:1px solid rgba(0,0,0,.22)}.sktile .sken svg{width:13px;height:13px}.sktile .sken em{font-style:normal}
+.sktile .skx{position:relative;z-index:1;flex:none;padding:5px 11px;font:600 13px/1.2 var(--body);color:var(--ink);background:rgba(8,28,18,.7);border:1px solid var(--line);border-radius:4px;cursor:pointer}.sktile .skx:hover{border-color:var(--ink)}
+.sktile .skrun{gap:9px;color:var(--ink)}.sktile .skbar{flex:1;min-width:0;height:6px;background:rgba(233,239,228,.16);border-radius:3px;overflow:hidden}.sktile .skbar i{display:block;width:0;height:100%;background:var(--accent);border-radius:3px;transition:width .4s linear}
+.sktile.run{border-color:var(--accent)}
 .sktile .skp{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.sktile:hover:not(:disabled) .skbt{filter:brightness(1.12)}.sktile:disabled .skbt{color:var(--dim);background:var(--s1)}.sktile:disabled .skp{color:var(--dim)}
-.sktile:hover:not(:disabled){border-color:var(--accent)}.sktile:hover:not(:disabled)>i{filter:brightness(1.15)}.sktile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* bez filter: filtr na przycisku zawęziłby jego ::after, który rozciąga klik na cały kafel */.sktile:hover:not(.off) .skbt{background:var(--acc-hi)}.sktile .skbt:disabled{color:var(--dim);background:var(--s1);cursor:not-allowed}.sktile.off .skp{color:var(--dim)}
+.sktile:hover:not(.off){border-color:var(--accent)}.sktile:hover:not(.off)>i{filter:brightness(1.15)}.sktile .skbt:focus-visible,.sktile .skx:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sktile.rec{border-color:var(--accent)}
-.sktile:disabled{cursor:not-allowed}.sktile:disabled>i{filter:saturate(.6) brightness(.82)}
+.sktile.off>i{filter:saturate(.6) brightness(.82)}
 @media(max-width:1339px){.sktiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1340px) and (max-width:1599px){.sktile>b{font-size:17px;min-height:34px}.sktile .skl strong{font-size:21px}.sktile .skw,.sktile .skl em{font-size:12px}.sktile .skc{font-size:12.5px;gap:7px;padding-top:5px}.sktile .skbt{padding:5px 11px;font-size:13px}.sktile .skw{padding-top:4px}.sktile .skw .wbar{width:28px}}
+@media(min-width:1340px) and (max-width:1599px){.sktile>b{font-size:17px;min-height:34px}.sktile .skl strong{font-size:21px}.sktile .skw,.sktile .skl em{font-size:12px}.sktile .skc{font-size:12.5px;gap:7px;padding-top:5px}.sktile .skbt{padding:5px 8px 5px 10px;font-size:13px;gap:6px}.sktile .sken{padding-left:6px}.sktile .skx{padding:4px 9px;font-size:12.5px}.sktile .skw{padding-top:4px}.sktile .skw .wbar{width:28px}}
 @media(max-width:640px){.sktiles{grid-template-columns:minmax(0,1fr);gap:10px}}
-@media(max-width:400px){.sktile>b{min-height:34px;font-size:17px}.sktile .skl{padding-top:3px}.sktile .skw{padding-top:4px}.sktile .skc{padding:5px 10px 4px 0}.sktile .skbt{padding:5px 12px}}
+@media(max-width:400px){.sktile>b{min-height:34px;font-size:17px}.sktile .skl{padding-top:3px}.sktile .skw{padding-top:4px}.sktile .skc{padding:5px 10px 4px 0}.sktile .skbt{padding:5px 9px 5px 12px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=269"></script>
+<script src="ui.js?v=270"></script>
 </body>
 </html>

@@ -331,3 +331,5 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Opis zasad i talentu siedzi w zwiniętym „Jak działa trening” (stan otwarcia trzyma zmienna `trHow`, nasłuch `toggle` na dokumencie, bo CSP nie pozwala na zdarzenia w znacznikach).
 - Grafiki od właściciela: `img/trening/um/*.webp` (11 umiejętności), `img/trening/tryb/*.webp` (5 rodzajów treningu, w menu treningu), tło kafla `img/trening/kafel.webp` (szablon z paczki Miasta).
 - Pozostałe rodzaje treningu (ośrodek, triki, weekend) dalej korzystają z tabeli `skTable`.
+- Postęp treningu jest na kaflu trenowanej umiejętności (pasek i odliczanie, `#q-bar`/`#q-left`), nie w pasku nad kaflami. Znacznik na belce: „trening”, „w kolejce”. „Anuluj” na kaflu zdejmuje ostatni trening tej umiejętności z kolejki.
+- Koszt energii stoi na przycisku Trenuj (błyskawica i liczba). Kafel to `div`, a klik w cały kafel daje `::after` przycisku. Uwaga: `filter` na przycisku zawęża ten `::after`, więc efekt najechania zmienia tylko tło.
