@@ -14,8 +14,8 @@
 @font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:#0b2113;--panel:rgba(7,22,12,.93);--line:rgba(233,239,228,.17);--row:rgba(233,239,228,.08);--ink:#e9efe4;--muted:#a8b9a6;--accent:#93d97d;--acc:#27792f;--acc-hi:#2f8a38;--gold:#f2c230;--display:"Big Shoulders Display","Arial Narrow",Arial,sans-serif;--body:"Barlow","Segoe UI",Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;color:var(--ink);font:17px/1.6 var(--body);background:var(--bg)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg) url(/img/stadion.webp) center/cover no-repeat}
-@media(max-width:900px){body::before{background-image:url(/img/stadion-1280.webp)}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg) url(/img/start/tlo.webp) center/cover no-repeat}
+@media(max-width:900px){body::before{background-image:url(/img/start/tlo-tel.webp)}}
 a{color:var(--accent);text-decoration:none}a:hover{color:#fff}a:focus-visible,.cta:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 20px;background:rgba(4,14,8,.9);border-bottom:2px solid rgba(233,239,228,.3)}
 .sbrand{font:900 32px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-decoration:none}.sbrand em{font-style:normal;color:var(--accent)}

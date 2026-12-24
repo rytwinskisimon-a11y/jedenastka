@@ -1660,9 +1660,9 @@ body.playing::before{background-image:url(img/stadion-zima.webp)}
 #view:has(>.land2){padding:0}
 .pubnav .pna{margin-left:10px;padding:8px 14px;font:700 14px/1.1 var(--body);letter-spacing:.02em;text-transform:none;color:var(--ink);background:rgba(233,239,228,.08);border:0;border-radius:4px}.pubnav .pna:hover{background:rgba(233,239,228,.16)}
 .pubnav .pna.pri{margin-left:6px;color:var(--on-acc);background:var(--acc)}.pubnav .pna.pri:hover{background:var(--acc-hi)}
-/* Tłem całej strony głównej jest stadion z paczki, przypięty do okna. Ekran powitalny go odsłania, a sekcje niżej leżą na półprzezroczystej ciemnej warstwie. */
-body:has(.land2)::before{background-image:url(img/start/tlo.webp)}
-@media(max-width:900px){body:has(.land2)::before{background-image:url(img/start/tlo-tel.webp);background-position:center top}}
+/* Tłem strony głównej i wszystkich stron przed zalogowaniem jest stadion z paczki, przypięty do okna. Ekran powitalny go odsłania, a sekcje niżej leżą na półprzezroczystej ciemnej warstwie. */
+body:not(.playing)::before{background-image:url(img/start/tlo.webp)}
+@media(max-width:900px){body:not(.playing)::before{background-image:url(img/start/tlo-tel.webp);background-position:center top}}
 .lhero{position:relative;overflow:hidden}
 .lhi{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:0 16px;max-width:1320px;min-height:min(760px,calc(100vh - 72px));margin:0 auto;padding:0 24px}
 .lht{position:relative;z-index:2;align-self:center;padding:clamp(28px,6vh,64px) 0}

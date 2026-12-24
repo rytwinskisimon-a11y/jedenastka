@@ -372,3 +372,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Testy: w całym zestawie `wait_for_selector('#authform')` czeka teraz na obecność w dokumencie, a nie na widoczność; strona główna to `.land2`.
 - Po publikacji sprawdzić na żywej stronie, czy weryfikacja antybotowa pokazuje się w okienku rejestracji.
 - Sekcje strony głównej to osobne pasy na całą szerokość, każdy z własnym tłem (`.lwhy`, `.lco` z czterema pasami `.lf`, `.lnw`, `.lrk`, `.lgl`, `.startp`, `.lmr`). W pasach „Co robisz w grze” ilustracja wypełnia połowę pasa i wtapia się w kolor tła (`--b`). Odstęp boczny liczy zmienna `--lp`.
+- Nowe tło stadionu (`img/start/tlo.webp`, telefon `tlo-tel.webp`) jest na wszystkich stronach przed zalogowaniem (`body:not(.playing)::before`) oraz na stronach poradników i SEO (`strony.css`, źródło w `seo/strony.py`). Stare `img/stadion.webp` nie jest już używane, zostaje w repo.
