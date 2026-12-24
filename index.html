@@ -1502,7 +1502,7 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .playing.nav2 #nav a:hover{color:var(--ink)!important;background:rgba(233,239,228,.05)!important}
 .playing.nav2 #nav a[aria-current=page]{color:#fff!important;background:rgba(147,217,125,.12)!important;border-left-color:var(--accent)!important}
 .playing.nav2 #nav a[aria-current=page] svg{color:var(--accent)}
-.playing.nav2 #nav a em{position:absolute;top:5px;right:12px;margin:0}
+.playing.nav2 #nav a em{position:absolute;top:6px;left:calc(50% + 5px);right:auto;display:grid;place-items:center;min-width:18px;height:18px;margin:0;padding:0 5px;font:700 11px/1 var(--body);font-style:normal;color:var(--on-gold);background:var(--gold);border-radius:9px;box-shadow:0 0 0 2px #07130b}
 .playing.nav2 #nav a[href="#statystyki"]{order:1}.playing.nav2 #nav a[href="#szatnia"]{order:2}.playing.nav2 #nav a[href="#trening"]{order:3}.playing.nav2 #nav a[href="#osiagniecia"]{order:4}.playing.nav2 #nav a[href="#miasto"]{order:5}.playing.nav2 #nav a[href="#klub"]{order:6}.playing.nav2 #nav a[href="#mecz"]{order:7}.playing.nav2 #nav a[href="#liga"]{order:8}.playing.nav2 #nav a[href="#toplisty"]{order:9}
 .playing.nav2 .side{position:sticky!important;top:var(--hh,77px);align-self:start;max-height:calc(100vh - var(--hh,77px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,239,228,.25) transparent}
 .playing.nav2 .head{align-items:center!important;flex-wrap:nowrap!important;gap:10px!important;padding:8px 14px!important}
@@ -1517,8 +1517,8 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .playing #hico a:hover{background:rgba(233,239,228,.07)}.playing #hico a[aria-current=page]{color:var(--accent)}
 .playing #hico a svg{width:25px;height:25px;margin:0}
 .playing #hico a>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.playing #hico a em,.playing #hico a .mb{position:absolute;top:-2px;right:-5px;margin:0}
-.playing #hico a em{padding:1px 6px;font:700 11px/1.5 var(--body);font-style:normal;color:var(--on-gold);background:var(--gold);border-radius:9px}
+.playing #hico a em,.playing #hico a .mb{position:absolute;top:1px;left:calc(50% + 4px);right:auto;display:grid;place-items:center;min-width:18px;height:18px;margin:0;padding:0 5px;font:700 11px/1 var(--body);font-style:normal;color:var(--on-gold);background:var(--gold);border-radius:9px;box-shadow:0 0 0 2px #07130b}
+.playing #hico a em:empty,.playing #hico a .mb:empty,.playing #hico a em[hidden],.playing #hico a .mb[hidden]{display:none}
 }
 @media(min-width:1025px) and (max-width:1439px){.playing.nav2 .head .stat{padding:0 12px!important;column-gap:8px!important}.playing.nav2 .head .stat small{max-width:92px}.playing.nav2 .head .stat #s-next{width:92px}.playing.nav2 .head .stat .bar{left:12px;right:12px}.playing.nav2 .head .stat b{font-size:19px!important}}
 @media(min-width:1025px) and (max-width:1279px){.playing.nav2 .head>.who .note,.playing.nav2 .head>.who #acc-go{display:none}.playing.nav2 .head>.who b{max-width:120px;overflow:hidden;text-overflow:ellipsis}.playing #hico{margin-left:0;padding:0 2px 0 8px;gap:0}.playing #hico a{width:38px;height:40px}.playing.nav2 .head .stat{padding:0 10px!important;column-gap:7px!important}.playing.nav2 .head .stat small{display:none}.playing.nav2 .head .stat b{font-size:18px!important}.playing.nav2 .head .stat .bar{left:10px;right:10px}}
@@ -1545,6 +1545,6 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=260"></script>
+<script src="ui.js?v=261"></script>
 </body>
 </html>
