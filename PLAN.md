@@ -341,3 +341,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Uwaga na nazwy klas: `.ts` i `.tl` są już zajęte (kafle statystyk), dlatego etykiety zakładek to `.lbf` i `.lbs`.
 - Ikony rodzajów treningu (`img/trening/tryb/`) zostają w repo, ale nie są teraz używane (właściciel wolał zakładki bez grafik).
 - Znane, sprzed tej zmiany: tabela Trików przewija się w bok na telefonie, tabele Ośrodka przy 360 px.
+
+## 2026-12-24 Zimowe tło w grze
+- W grze (po zalogowaniu, `body.playing`) tłem jest zimowy stadion od właściciela: `img/stadion-zima.webp` i `img/stadion-zima-1280.webp`. Strona główna, strony publiczne i poradniki zostają przy `img/stadion.webp` (stadion nocą).
+- Powrót do starego tła w grze: usunąć dwie reguły `body.playing::before` na końcu stylów w `index.html`.
+- Jasne tło wymaga ciemnego podkładu pod każdym tekstem, który stoi bezpośrednio na tle. W grze wszystko siedzi w panelach lub kaflach.
+- Do zrobienia: przebudowa strony głównej z nowymi grafikami od właściciela.

@@ -1624,6 +1624,9 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 #view .toptabs.trtabs button,#view .toptabs.rzt button{min-height:40px;padding:5px 10px;font-size:13.5px;letter-spacing:.03em;border-bottom:0}
 #view .toptabs.trtabs button[aria-pressed="true"],#view .toptabs.rzt button[aria-pressed="true"]{background:rgba(147,217,125,.1)}
 }
+/* Tło zimowe tylko w grze (po zalogowaniu). Strona główna i strony publiczne zostają przy stadionie nocą. Powrót do starego tła w grze: usunąć te dwie reguły. */
+body.playing::before{background-image:url(img/stadion-zima.webp)}
+@media (max-width:900px){body.playing::before{background-image:url(img/stadion-zima-1280.webp)}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
