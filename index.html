@@ -1735,10 +1735,12 @@ body:not(.playing)::before{background-image:url(img/start/tlo.webp)}
 .lf{display:block;min-height:0;padding:0 0 30px}.lf>img,.lf.rev>img{position:static;width:100%;height:auto;aspect-ratio:3/2}.lf::after{display:none}
 .lft,.lf.rev .lft{padding:20px var(--lp) 0}}
 /* ===== Klub: zakładki jako jeden blok, Przegląd w dwóch kolumnach na szerokim ekranie ===== */
-/* Stała szerokość bloku, żeby nie skakał przy zmianie grupy: najdłuższy rząd podzakładek ma ok. 450 px */
-.ktabs{justify-self:center;display:grid;width:min(100%,500px);background:rgba(8,20,14,.9);border-radius:4px;overflow:hidden}
-#view .ktabs .toptabs{width:auto;margin:0;background:none;border-radius:0;justify-content:space-around}
-.ktabs .subtabs{margin:0;padding:8px 10px 10px;gap:4px;justify-self:stretch;min-height:52px;align-items:center}
+/* Stała szerokość bloku, żeby nie skakał przy zmianie grupy: najdłuższy rząd podzakładek ma ok. 430 px */
+.ktabs{justify-self:center;display:grid;width:min(100%,444px);background:rgba(8,20,14,.9);border-radius:4px;overflow:hidden}
+#view .ktabs .toptabs{width:auto;margin:0;background:none;border-radius:0;justify-content:center;justify-self:center;padding:0}
+#view .ktabs .toptabs button{min-height:38px;padding:4px 14px}
+.ktabs .subtabs{margin:0;padding:5px 6px 7px;gap:2px;justify-content:center;justify-self:stretch;min-height:42px;align-items:center}
+.ktabs .subtabs button{min-height:30px;padding:5px 11px}
 .ktabs .subtabs button{background:none}.ktabs .subtabs button:hover{background:rgba(233,239,228,.07)}.ktabs .subtabs button[aria-pressed="true"]{background:var(--acc)}
 .klv .kov,.klv .knx{grid-column:1/-1;min-width:0}
 @media(min-width:1240px){
