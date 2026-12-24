@@ -1904,7 +1904,7 @@ html{scrollbar-gutter:stable}
 .pozs{position:absolute;left:50%;bottom:14px;z-index:2;transform:translateX(-50%)}
 .spc2 .splogo{display:block;width:170px;height:60px;margin:4px auto 0;border-radius:3px}.spc2.off .splogo{opacity:.5;filter:saturate(.7)}.spc2 .dfoot{justify-content:space-between;padding:0 14px}.spc2 .dfoot b{font:800 18px/1 var(--display);letter-spacing:.02em;color:var(--gold)}.spc2.off .dfoot b{color:var(--muted)}
 .spk{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.spk .splogo{flex:none;width:142px;height:50px;border-radius:3px}.spk>div{flex:1 1 180px;min-width:0}.spk b{display:block;font:800 21px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}.spk span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}.spk strong{font:800 24px/1 var(--display);color:var(--gold)}
-.kst.kar1{grid-template-columns:repeat(8,minmax(0,1fr));margin:2px 0}.drk td.num:first-child{text-align:left}.drk th:first-child{text-align:left}
+.kst.kar1{grid-template-columns:repeat(8,minmax(0,1fr));margin:2px 0}.drk td:first-child{text-align:left}.drk th:first-child{text-align:left}
 @media(max-width:1239px){.skm{grid-template-columns:repeat(3,minmax(0,1fr))}.kst.kar1{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1000px){.szg.pog{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.skm{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}.skm img{width:36px;height:36px}.skm b{font-size:18px}.poav{width:76px;height:76px}.kdt{display:none}.drk td,.drk th{padding-left:5px;padding-right:5px}.drk{font-size:13.5px}}
@@ -1925,9 +1925,26 @@ html{scrollbar-gutter:stable}
 .pocl .lnk{margin:0;padding:0}.kst.prk span::first-letter{text-transform:uppercase}.kst.prk span{display:block}
 @media(max-width:700px){.posv .jobh{flex-wrap:wrap}.posv .jobh>div{flex:1 1 calc(100% - 100px)}.jobh .prm{margin:0;width:100%;justify-content:center}}
 .drk .lnk{margin:0;padding:0;font-size:inherit;text-align:left}
+/* ===== Klub: stadion, budynki, materiały, finanse i rozwój jako kafle ===== */
+.jobic>svg:not(.crest){position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);fill:none;stroke:#e9f7e2;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dcard.clc{--k:var(--accent);gap:10px}.dcard.clc h3{border-left-color:var(--k)}.dcard.clc.off h3{border-left-color:var(--line)}.clc .dfoot{justify-content:flex-start;padding:0 14px}.clc .dfoot a.skx{text-decoration:none}.clc .mknf span{line-height:1.35}
+.clne{padding:0 14px;min-height:28px}.jobx .clne{padding:0;margin:14px 0 4px}.clne .chips{justify-content:flex-start;margin:0}.clne .chip{border-radius:3px}
+.clmt{grid-column:span 3;display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap}.clmt>span{display:inline-flex;align-items:center;gap:8px;margin:0;color:#fff}.clmt svg{width:32px;height:32px}.clmt b{display:inline;font-size:24px}
+.clm4{grid-template-columns:repeat(4,minmax(0,1fr))!important}.clm3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.clg{margin-top:12px}.trmin>.clg:first-child{margin-top:0}
+.matbuy.dfoot input{width:74px;min-width:0;height:32px;padding:4px 8px;font:600 14px/1 var(--body);color:#fff;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:4px}.matbuy .skbt:disabled{color:var(--dim);background:var(--s1);cursor:not-allowed}
+.aidev2 .devbar{margin:4px 0 0}.jobx .kst.gwd b{font-size:23px}.trmin .trhow .drk{width:calc(100% - 24px);margin:4px 12px 12px}
+@media(max-width:1239px){.clm4,.clm3{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:640px){.clm3{grid-template-columns:minmax(0,1fr)!important}.clm4{gap:8px!important}.clm4 .mknf{flex-direction:column;align-items:flex-start;gap:8px}.clm4 h3{font-size:16px}.clm4 h3 span{display:none}.clm4 .mknf span{min-height:36px}.clmt{grid-column:1/-1;justify-content:space-between;gap:8px}}
+/* Zarząd i karty klubowe */
+.clcr img{width:72px!important;height:72px!important;object-fit:contain}.clhu{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 0 0;font-size:13.5px;color:var(--muted)}.clhu button{width:28px;height:28px;padding:0;border:2px solid transparent;border-radius:50%;cursor:pointer}.clhu button[aria-pressed="true"]{border-color:#fff}.clhu span{margin-right:4px}
+.cldf{display:grid;gap:10px;justify-items:start}.cldf textarea,.clrn input{width:100%;min-width:0;padding:8px 10px;font:500 14px/1.4 var(--body);color:#fff;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:4px;resize:vertical}.cldf+.tdn{margin:10px 0 0!important}.clrn{flex-wrap:nowrap!important}.clrn input{flex:1;height:34px;padding:4px 10px}
+.dcard .cldg{border-color:#c0473a;color:#ffb3a8}
+.clnu{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:0 0 16px;max-width:none}.clnu button{min-width:0;width:auto;height:36px}.clkd .tdb{flex:none}.clkc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;text-align:center}.clkc .crest{width:110px;height:132px;margin:0 0 10px}.clkc .pm{display:grid;place-items:center;width:110px;height:132px;margin:0 0 10px;font:900 60px/1 var(--display);color:var(--dim)}.clkc b{font:800 21px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}.clkc span{font-size:13px;color:var(--muted)}
+.clc .mknf>div{flex:1}.clc .mknf .bar{margin:8px 0 6px}
+@media(max-width:700px){.clnu{grid-template-columns:repeat(8,minmax(0,1fr))}.clkd .tdb{flex:1 1 40%;justify-content:center}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=296"></script>
+<script src="ui.js?v=297"></script>
 </body>
 </html>

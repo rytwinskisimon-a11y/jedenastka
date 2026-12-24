@@ -437,3 +437,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Profil innego gracza w stylu kafli
 - `playerProfile`: ten sam układ co własna Postać (`.szg.pog`), powrót „‹ Toplisty” i zakładki w jednym pasku. Majątek ze zdjęciami i wyzwania w jednym pasku; szczegóły sprzętu (kafle) przeszły do Statystyk, prowadzi do nich „Zobacz sprzęt”. Wiadomość wysyła przycisk „Napisz” (zastąpił kopertę).
+
+## 2026-12-24 Klub w stylu kafli (część 1: Stadion, Budynki, Materiały, Finanse, Rozwój, Zarząd, Karty klubowe)
+- Kafle `.dcard.clc` (ikona w sześciokącie, duża liczba, przycisk albo powód blokady), pasek trwającej budowy `buildBox()` nad treścią, `upWhy(k)` zwraca powód, dla którego nie można budować. `clSt` = liczba z podpisem, `clHow` = rozwijane zasady.
+- Zarząd połączył wizytówkę i sprawy klubu; obóz szkoleniowy jest tylko w Rozwoju, sponsor tylko w Finansach. Usunięty nieużywany ekran kontraktów (`konView`).
+- Stadion w profilu innego klubu ma te same kafle. Budynki mają na razie ikony rysowane kreską; własne grafiki do dostarczenia przez właściciela.
