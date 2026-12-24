@@ -2364,13 +2364,13 @@ function squadBoard(){
   const cn=T.c||[4,4,2],PN={BR:'bramkarz',OBR:'obrońca',POM:'pomocnik',NAP:'napastnik'},X=[7,28,53,79],sn=n=>esc(String(n).split(' ').slice(-1)[0]),lines=[[0],[],[],[]];
   for(let i=1;i<11;i++)lines[i<=cn[0]?1:i<=cn[0]+cn[1]?2:3].push(i);
   const sel=sqSel?sqSel.split(':'):null,selPos=sel?(sel[0]==='x'?lineOf(cn,+sel[1]):((T.bench||[])[+sel[1]]||{}).p):null,potOf=p=>{const q=p.n&&plOf(c,p.n);return q&&q.pot!=null?+q.pot:+p.r||0};
-  const ball=(p,pos,nm,st,id)=>{const inXi=id[0]==='x',me=sqSel===id,can=sel&&(sel[0]==='x')!==inXi&&selPos===pos;return `<button type="button" class="ball${p.n?(p.n===S.name?' me':' real'):''}${can?' ok':''}" data-act="sqsel" data-id="${id}" aria-pressed="${me}" style="${st}--pc:${PCOL[pos]}" title="${esc(nm)}, ${PN[pos]}, potencjał ${fmt(potOf(p))}${(p.n?', gracz':', zawodnik komputera')+(p.f!=null?', forma '+p.f+'%':'')}${p.x?', gra poza swoją pozycją':''}"><i class="num"><b${potOf(p)>=10000?' class="s5"':''}>${fmt(potOf(p))}</b><em>pot.</em></i><span>${sn(nm)}</span></button>`};
+  const ball=(p,pos,nm,st,id)=>{const inXi=id[0]==='x',me=sqSel===id,can=sel&&(sel[0]==='x')!==inXi&&selPos===pos;return `<button type="button" class="ball${pos==='BR'?' gk':''}${p.n?(p.n===S.name?' me':' real'):''}${can?' ok':''}" data-act="sqsel" data-id="${id}" aria-pressed="${me}" style="${st}--pc:${PCOL[pos]}" title="${esc(nm)}, ${PN[pos]}, potencjał ${fmt(potOf(p))}${(p.n?', gracz':', zawodnik komputera')+(p.f!=null?', forma '+p.f+'%':'')}${p.x?', gra poza swoją pozycją':''}"><i class="num"><b${potOf(p)>=10000?' class="s5"':''}>${fmt(potOf(p))}</b><em>pot.</em></i><span>${sn(nm)}</span>${inXi?'':`<small>${PN[pos]}</small>`}</button>`};
   let balls='';lines.forEach((ix,li)=>ix.forEach((i,j)=>{const p=T.xi[i]||{},pos=['BR','OBR','POM','NAP'][li];balls+=ball(p,pos,p.n||bNm(LG.lg,c,p,i),`left:${X[li]}%;top:${Math.round(1000*(j+1)/(ix.length+1))/10}%;`,'x:'+i)}));
   const B=T.bench||[],bots=T.xi.map((p,i)=>[p||{},i]),fresh=T.man?B.filter(b=>b&&T.xi.some((p,i)=>p&&!p.x&&lineOf(cn,i)===b.p&&(+p.r||0)<(+b.r||0))).length:0;
   let tk=0;bots.forEach(([p,i])=>{if(((p.k||{}).d||0)>(((T.xi[tk]||{}).k||{}).d||0))tk=i});const fk=T.xi[tk]||{};
-  return `<section class="panel jobm skb"><div class="board sqb"><svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"><rect x="6" y="6" width="988" height="508"/><path d="M500 6v508M6 120h140v280H6M994 120H854v280h140M6 200h50v120H6M994 200h-50v120h50"/><circle cx="500" cy="260" r="76"/></g></svg>${balls}</div></section>
+  return `<section class="panel jobm skb"><div class="board sqb">${pitchLn()}${balls}</div></section>
   <section class="panel jobx"><h2>Ławka rezerwowych</h2><div class="in"><div class="benchrow sqb skbr">${B.length?B.map((p,bi)=>ball(p,p.p,p.n||bNm(LG.lg,c,p,p.q),'','b:'+bi)).join(''):'<p class="tdn">Ławka jest pusta.</p>'}</div>
-    <p class="tdn">${sqSel?'<b>Wybrany: '+(POS[selPos]?POS[selPos].n.toLowerCase():'')+'.</b> Kliknij teraz '+(sel[0]==='x'?'rezerwowego':'zawodnika na boisku')+' z białą obwódką.':'<b>Zamiana:</b> kliknij zawodnika na boisku, a potem rezerwowego z tej samej pozycji.'}</p>${fresh?`<p class="tdn"><b>Na ławce ${fresh===1?'siedzi ktoś mocniejszy':'siedzą mocniejsi'} od kogoś z jedenastki.</b></p>`:''}${banNote(T).replace('class="note"','class="tdn"')}
+    <p class="tdn">${sqSel?'<b>Wybrany: '+(POS[selPos]?POS[selPos].n.toLowerCase():'')+'.</b> Kliknij teraz '+(sel[0]==='x'?'rezerwowego':'zawodnika na boisku')+' z podświetloną koszulką.':'<b>Zamiana:</b> kliknij zawodnika na boisku, a potem rezerwowego z tej samej pozycji.'}</p>${fresh?`<p class="tdn"><b>Na ławce ${fresh===1?'siedzi ktoś mocniejszy':'siedzą mocniejsi'} od kogoś z jedenastki.</b></p>`:''}${banNote(T).replace('class="note"','class="tdn"')}
     <p class="tdn">Stałe fragmenty: ${esc(fk.n||bNm(LG.lg,c,fk,tk))}.</p><div>${T.man?'<button class="tdb gh" type="button" data-act="xiauto">Ustaw skład automatycznie</button>':'<span class="dok">Skład ustawia się sam</span>'}</div></div></section>`;
 }
 // Skład i taktyka: dwa widoki w jednej zakładce. Skład = kto gra, Taktyka = jak gramy z najbliższym rywalem.
@@ -2434,6 +2434,14 @@ function tacLive(){
   ${box('Pułapka ofsajdowa','o',tx[4],[['0','Wyłączona'],['1','Włączona']],{0:'bez ryzyka',1:'łapie co dziesiątą akcję, ale strzał po wyrwaniu groźniejszy o 30%'})}</div>
   ${clHow('Jak działa taktyka','<p class="note">Każda zmiana zapisuje się od razu i działa w lidze, pucharze i sparingu. Paski pokazują, kto wygrywa pojedynek linii: zielone to Ty, niebieskie rywal. W trakcie meczu taktykę i zawodników zmieniasz na stronie meczu, najwyżej trzy razy.</p><p class="note">Więcej zawodników w linii to mocniejsza linia. Skrzydłami dostajesz +3% ataku za każdego obrońcę, którego rywalowi brakuje do czterech, a −3% za każdego ponad czterech; środkiem tak samo liczą się pomocnicy.</p><p class="note">Ze słabszym składem gra defensywna i wolna zmniejsza rozmiar porażki, a z mocniejszym ofensywna i szybka daje więcej goli. Pułapka opłaca się na rywala ze słabym atakiem.</p>')}</div>`;
 }
+// Linie boiska: pola karne i koło trzymają proporcje do wysokości (68 m), więc nie spłaszczają się na szerokim ekranie
+function pitchLn(){
+  const half='<path d="M0 138.500H165V541.500H0M0 248.500H55V431.500H0M165 266.900A91.500 91.500 0 0 1 165 413.100M0 10A10 10 0 0 0 10 0M0 670A10 10 0 0 1 10 680"/><path class="gl" d="M0 303.400H-18V376.600H0"/><circle class="dt" cx="110" cy="340" r="3.500"/>';
+  return `<svg class="pln" aria-hidden="true"><rect width="100%" height="100%"/><line x1="50%" x2="50%" y1="0" y2="100%"/>
+    <svg width="50%" height="100%" viewBox="0 0 300 680" preserveAspectRatio="xMinYMid meet">${half}</svg>
+    <svg x="50%" width="50%" height="100%" viewBox="0 0 300 680" preserveAspectRatio="xMaxYMid meet"><g transform="matrix(-1 0 0 1 300 0)">${half}</g></svg>
+    <svg width="100%" height="100%" viewBox="0 0 200 680"><circle cx="100" cy="340" r="91.500"/><circle class="dt" cx="100" cy="340" r="3.500"/></svg></svg>`;
+}
 function skSplit(){return `<div class="split span"><div>${boardPanel()}</div><div>${tacPanel()}</div></div>`}
 function clubHue(){if(!S||!S.club)return null;if(S.club.hue!=null)return S.club.hue;let x=0;for(const ch of S.club.name)x=(x*31+ch.charCodeAt(0))>>>0;return x%360}
 
@@ -2441,14 +2449,14 @@ function boardPanel(){
   const K=S.club,M=S.match,live=M&&!M.done,T=matchTeam(live?M:null),B=bench(),on=benchOn(live?M:null),zg=1+(K.zg||0)/400,L=lineIdx(T,fmOf(K.fm)),sn=n=>esc(String(n).split(' ').slice(-1)[0]),X=[7,28,53,79],PN={BR:'bramkarz',OBR:'obrońca',POM:'pomocnik',NAP:'napastnik'};
   if(xiSel!=null&&(!B[xiSel]||on.has(xiSel)))xiSel=null;
   let balls='';[[L[0]],L[1],L[2],L[3]].forEach((ix,li)=>ix.forEach((i,j)=>{const q=T[i],ok=xiSel!=null&&!q.me&&B[xiSel].pos===q.pos;
-    balls+=`<button type="button" class="ball${q.me?' me':''}${ok?' ok':''}" style="left:${X[li]}%;top:${Math.round(1000*(j+1)/(ix.length+1))/10}%;--pc:${PCOL[q.pos]}" data-act="bput" data-id="${i}" data-s="${i}" data-pos="${q.me?'':q.pos}" aria-label="${esc(q.n)}, ${PN[q.pos]}, potencjał ${fmt(q.r/zg)}${q.me?', to Ty':''}"><i class="num">${fmt(q.r/zg)}</i><span>${sn(q.n)}</span></button>`}));
+    balls+=`<button type="button" class="ball${q.pos==='BR'?' gk':''}${q.me?' me':''}${ok?' ok':''}" style="left:${X[li]}%;top:${Math.round(1000*(j+1)/(ix.length+1))/10}%;--pc:${PCOL[q.pos]}" data-act="bput" data-id="${i}" data-s="${i}" data-pos="${q.me?'':q.pos}" aria-label="${esc(q.n)}, ${PN[q.pos]}, potencjał ${fmt(q.r/zg)}${q.me?', to Ty':''}"><i class="num">${fmt(q.r/zg)}</i><span>${sn(q.n)}</span></button>`}));
   const bn=B.map((b,bi)=>{const used=on.has(bi),slot=Object.keys(K.xi||{}).find(k=>K.xi[k]===bi);
-    return `<button type="button" class="ball${used?' used':''}" style="--pc:${PCOL[b.pos]}" ${used?(live||slot==null?'disabled':`data-act="xi" data-id="${slot}:-1"`):`data-act="bsel" data-id="${bi}" data-b="${bi}" data-pos="${b.pos}" aria-pressed="${xiSel===bi}"`} aria-label="${esc(b.n)}, ${PN[b.pos]}, potencjał ${fmt(b.r/zg)}${used?', gra w pierwszym składzie':''}"><i class="num">${fmt(b.r/zg)}</i><span>${sn(b.n)}</span></button>`}).join('');
+    return `<button type="button" class="ball${b.pos==='BR'?' gk':''}${used?' used':''}" style="--pc:${PCOL[b.pos]}" ${used?(live||slot==null?'disabled':`data-act="xi" data-id="${slot}:-1"`):`data-act="bsel" data-id="${bi}" data-b="${bi}" data-pos="${b.pos}" aria-pressed="${xiSel===bi}"`} aria-label="${esc(b.n)}, ${PN[b.pos]}, potencjał ${fmt(b.r/zg)}${used?', gra w pierwszym składzie':''}"><i class="num">${fmt(b.r/zg)}</i><span>${sn(b.n)}</span></button>`}).join('');
   return `<section class="panel span"><h2>${live?'Zmiany zawodników':'Pierwsza jedenastka'} <span>${live?'zmiany: '+(M.subs||[]).length+' z 3':'ustawienie '+(K.fm||'4-4-2')}</span></h2><div class="in">
-  <div class="board" id="board"><svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"><rect x="6" y="6" width="988" height="508"/><path d="M500 6v508M6 120h140v280H6M994 120H854v280h140M6 200h50v120H6M994 200h-50v120h50"/><circle cx="500" cy="260" r="76"/></g></svg>${balls}</div>
-  <div class="legend">${Object.keys(PN).map(k=>`<span><i style="--pc:${PCOL[k]}"></i>${PN[k]}</span>`).join('')}<span>liczba w kulce to potencjał</span></div>
+  <div class="board" id="board">${pitchLn()}${balls}</div>
+  <p class="note">Liczba na koszulce to potencjał.</p>
   <p class="zh">Ławka rezerwowych</p><div class="benchrow">${bn}</div>
-  <p class="note">${live?'Przeciągnij rezerwowego na zawodnika z tej samej pozycji, żeby zrobić zmianę.':'Przeciągnij rezerwowego na zawodnika z tej samej pozycji. Wyblakła kulka na ławce cofa zamianę.'}</p></div></section>`;
+  <p class="note">${live?'Przeciągnij rezerwowego na zawodnika z tej samej pozycji, żeby zrobić zmianę.':'Przeciągnij rezerwowego na zawodnika z tej samej pozycji. Wyblakła koszulka na ławce cofa zamianę.'}</p></div></section>`;
 }
 function boardDown(e){const el=e.target.closest&&e.target.closest('.ball[data-b]');if(el&&S&&!(e.button>0))dragB={el,bi:+el.dataset.b,pos:el.dataset.pos,x:e.clientX,y:e.clientY,on:false}}
 function boardMove(e){
@@ -2889,7 +2897,7 @@ async function logout(){pending=[];S=null;try{await sb.auth.signOut()}catch(e){}
 const MKPOS={NAP:['Kończy akcje i strzela gole.',[30,104]],POM:['Rozgrywa piłkę i łączy obronę z atakiem.',[104,178]],OBR:['Odbiera piłkę i zatrzymuje ataki rywala.',[178,232]],BR:['Broni strzały. W jedenastce gra jeden.',[232,266]]};
 function mkPitch(){
   let z='';for(const k of ['NAP','POM','OBR','BR']){const [y0,y1]=MKPOS[k][1];z+=`<g class="mkz" data-pos="${k}"><rect x="12" y="${y0}" width="176" height="${y1-y0}"/><text x="100" y="${(y0+y1)/2+5}" text-anchor="middle">${POS[k].n}</text></g>`}
-  return `<svg class="mkpitch" viewBox="0 0 200 280" role="img" aria-label="Boisko ze strefą wybranej pozycji"><rect class="g0" width="200" height="280"/>${[0,2,4,6].map(i=>`<rect class="g1" x="12" y="${14+i*31.5}" width="176" height="31.5"/>`).join('')}
+  return `<svg class="mkpitch" viewBox="0 0 200 280" role="img" aria-label="Boisko ze strefą wybranej pozycji"><image href="img/murawa-pion.webp" width="200" height="280" preserveAspectRatio="none"/>
   <g class="ln"><rect x="12" y="14" width="176" height="252"/><path d="M12 140H188"/><circle cx="100" cy="140" r="24"/><rect x="52" y="14" width="96" height="40"/><rect x="76" y="14" width="48" height="16"/><rect x="52" y="226" width="96" height="40"/><rect x="76" y="250" width="48" height="16"/><path d="M82 54a20 20 0 0 0 36 0M82 226a20 20 0 0 1 36 0"/></g>${z}<text class="mkdir" x="100" y="10" text-anchor="middle">bramka rywala</text><text class="mkdir" x="100" y="277" text-anchor="middle">Twoja bramka</text></svg>`;
 }
 function showCreate(){

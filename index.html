@@ -2116,9 +2116,23 @@ html{scrollbar-gutter:stable}
 .dgrid.qkset{grid-template-columns:repeat(3,minmax(0,1fr))}.qkset .dcard{display:flex;flex-direction:column;padding-left:14px;padding-right:14px}.qkset .dcard>h3{margin-left:-14px;margin-right:-14px}.qkset .dfoot{margin-top:auto}
 @media(max-width:1100px){.dgrid.qkset{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.dgrid.qkset{grid-template-columns:minmax(0,1fr)}.qkf{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}.qkl,.qkd .kgal{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}}
 @media(prefers-reduced-motion:reduce){.qk{transition:none}}
+/* Murawa i linie boiska */
+.board{background:#184c16 url(img/murawa.webp) center/cover}
+.board>svg.pln{inset:auto;left:16px;top:12px;width:calc(100% - 32px);height:calc(100% - 24px)}
+.pln,.pln svg{overflow:visible}.pln{fill:none;stroke:rgba(255,255,255,.72);stroke-width:2}
+.pln *{vector-effect:non-scaling-stroke}.pln .dt{fill:rgba(255,255,255,.8);stroke:none}.pln .gl{fill:rgba(255,255,255,.14)}
+@media (max-width:600px){.board>svg.pln{left:10px;top:7px;width:calc(100% - 20px);height:calc(100% - 14px)}.pln{stroke-width:1.5}}
+/* Zawodnicy na boisku: koszulki zamiast kółek */
+.ball{gap:1px}.ball i,.ball.me i,.ball.real i{width:52px;height:56px;padding:0 0 1px;color:#141b17;background:url(img/sprzet/bo-biala.webp) center/contain no-repeat;border:0;border-radius:0;outline:0;box-shadow:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.ball.gk i{color:#fff;background-image:url(img/sprzet/bo-bramkarz.webp)}.ball.me i{color:#2a1a02;background-image:url(img/sprzet/bo-ty.webp)}
+.sqb .ball i em,.sqb .ball.me i em{color:inherit;opacity:.75}.ball span{padding:0 4px;background:none;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.85)}
+.ball.real span,.ball.me span{color:var(--gold)}.ball small{font:500 11px/1.2 var(--body);color:var(--muted)}
+.sqb .ball.ok i,.ball.ok i{outline:0;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #fff)}.sqb .ball[aria-pressed="true"] i,.ball[aria-pressed="true"] i{outline:0;filter:drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 8px var(--gold))}
+.sqb .ball i b{font-size:15px}.sqb .ball i b.s5{font-size:11px}
+@media (max-width:620px){.ball{gap:0}.ball i,.ball.me i,.ball.real i{width:40px;height:42px}.sqb .ball i b{font-size:12.5px}.sqb .ball i b.s5{font-size:9px}.ball span{line-height:1.1}.skb .board.sqb{min-height:340px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=68"></script>
-<script src="ui.js?v=315"></script>
+<script src="ui.js?v=316"></script>
 </body>
 </html>

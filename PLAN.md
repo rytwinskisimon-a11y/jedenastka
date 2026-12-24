@@ -519,3 +519,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Kolekcje `KSETS` (20: zwykłe, rzadkie i cała liga po 6, epickie, legendarne), każda raz w sezonie kart (`K.kx`). Powtórki za materiały: 4 / 12 / 45 / 150 (`kcRecycle`, akcja `kcrec`, ostatnia sztuka zostaje).
 - Symulacja 90 dni: przy 5 kupionych dziennie dodatkowe losowanie oddaje około 17 stawek za 15, udział kadry rośnie o około 3 punkty procentowe po 6 sezonach (limit 6 bez zmian).
 - Grafiki właściciela w `img/kk`: `rN` ramki z wyciętym oknem, `tN` tła lig, `hNR` herby (1–60 jak `KCARDS.no`); `s` na końcu to mała wersja. Karta to trzy obrazy i teksty (`kkCard`, klasy `.qk*`).
+
+## Boisko w składzie (24.12.2026)
+- Murawa z grafiki właściciela: `img/murawa.webp` (skład) i `img/murawa-pion.webp` (tworzenie piłkarza). Linie rysuje `pitchLn()` w proporcjach 105 × 68 m, bez spłaszczania.
+- Zamiast kółek koszulki `img/sprzet/bo-*.webp` (biała – pole, czarna – bramkarz, złota – Ty) zrobione z szarej koszulki ze sprzętu. Podmiana grafiki = te same nazwy plików + `?v=` w CSS.
