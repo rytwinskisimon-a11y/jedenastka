@@ -650,9 +650,20 @@ function sponsorView(){
 }
 // Trofea (grafiki od właściciela, img/puchary): duże w gablocie i nagłówkach, małe (-m) przy wpisach
 const TROF=[['liga','Mistrzostwo ligi'],['kraj','Puchar kraju'],['mistrzow','Puchar Mistrzów'],['europejski','Puchar Europejski']];
-const trI=(k,m)=>`<img class="trf-i" src="img/puchary/${k}${m?'-m':''}.webp" alt="" loading="lazy" decoding="async">`;
+const trI=(k,m)=>`<img class="trf-i" src="img/puchary/${k}${m?'-m':''}.webp?v=2" alt="" loading="lazy" decoding="async">`;
 const trKey=t=>/Mistrzów/.test(t)?'mistrzow':/Europejsk/.test(t)?'europejski':/puchar/i.test(t)?'kraj':'liga';
-function trCase(n){const all=n.reduce((a,b)=>a+b,0);return `<section class="trday"><div class="tdh"><b>Gablota</b><span>${all?'zdobyte trofea: '+all:'jeszcze pusta'}</span></div><div class="trcase">${TROF.map((x,i)=>`<figure class="${n[i]?'':'no'}">${trI(x[0])}<figcaption><b class="num">${n[i]?'×'+n[i]:'0'}</b><span>${x[1]}</span></figcaption></figure>`).join('')}</div></section>`}
+const MEDN=[['l1','Złoto w lidze'],['l2','Srebro w lidze'],['l3','Brąz w lidze'],['k1','Złoto w pucharze kraju'],['k2','Srebro w pucharze kraju'],['m1','Złoto Pucharu Mistrzów'],['m2','Srebro Pucharu Mistrzów'],['e1','Złoto Pucharu Europejskiego'],['e2','Srebro Pucharu Europejskiego']];
+const mdI=k=>`<img class="md-i" src="img/medale/${k}.webp" alt="" loading="lazy" decoding="async">`;
+// Gablota z danych gracza albo z serwera: przepuszczamy tylko znane klucze i liczby. Wynik: suma i podział na kraje.
+function honRead(h,part){const o={};const x=h&&typeof h==='object'&&h[part]&&typeof h[part]==='object'?h[part]:{};
+  for(const k in x){const m=(part==='t'?/^([lkme])([A-Z]{2})?$/:/^([lkme][123])([A-Z]{2})?$/).exec(k),n=Math.min(999,Math.floor(+x[k]||0));if(!m||n<1)continue;const e=o[m[1]]=o[m[1]]||{n:0,c:[]};e.n+=n;if(m[2]&&NAT[m[2]])e.c.push([m[2],n])}return o}
+const honFl=e=>e&&e.c.length?`<small class="hfl">${e.c.sort((a,b)=>b[1]-a[1]).map(c=>`<i title="${NAT[c[0]][0]}">${flag(c[0])}${e.c.length>1?'×'+c[1]:''}</i>`).join('')}</small>`:'';
+function trCase(h){const T=honRead(h,'t'),M=honRead(h,'m'),K=['l','k','m','e'],sum=o=>Object.values(o).reduce((a,e)=>a+e.n,0),nt=sum(T),nm=sum(M),
+    fig=(im,e,l)=>`<figure class="${e?'':'no'}">${im}<figcaption><b class="num">${e?'×'+e.n:'0'}</b><span>${l}</span>${honFl(e)}</figcaption></figure>`;
+  return `<section class="trday"><div class="tdh"><b>Trofea</b><span>${nt?'zdobyte z klubem: '+nt:'jeszcze żadnego'}</span></div><div class="trcase">${TROF.map((x,i)=>fig(trI(x[0]),T[K[i]],x[1])).join('')}</div></section>
+  <section class="trday"><div class="tdh"><b>Medale</b><span>${nm?'zdobyte: '+nm:'jeszcze żadnego'}</span></div><div class="trcase mds">${MEDN.map(x=>fig(mdI(x[0]),M[x[0]],x[1])).join('')}</div></section>`}
+// Krótki pasek zdobytych medali pod wizytówką zawodnika
+function medRow(h){const M=honRead(h,'m'),L=MEDN.filter(x=>M[x[0]]);return L.length?`<div class="mdrow" aria-label="Medale">${L.map(x=>`<span title="${x[1]}">${mdI(x[0])}<b class="num">×${M[x[0]].n}</b></span>`).join('')}</div>`:''}
 function vKariera(){
   const H=S.career;
   if(!H.length)return `<div class="trv3 jobv">${postacTabs('k')}<section class="trday"><p class="tdn"><b>Nie grałeś jeszcze w żadnym klubie.</b> Przejmij klub albo dołącz do innego gracza, a historia pojawi się tutaj.</p><div><a class="tdb" href="#liga">Przejdź do Rozgrywek</a></div></section></div>`;
@@ -661,7 +672,7 @@ function vKariera(){
   H.forEach(e=>{e.seasons.forEach(x=>rows.push({...x,club:e.club}));if(!e.to&&(S.club||S.team))rows.push({no:(MYN&&MYN.season)||(S.lg&&S.lg.season)||1,lg:MYN?MYN.lg:'',place:'trwa',m:e.sm,g:e.sg,a:e.sa,club:e.club})});
   const st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
   return `<div class="trv3 jobv">${postacTabs('k')}<section class="trday"><div class="kst kar1">${st(fmt(sum('m')),'Mecze')}${st(fmt(sum('g')),'Gole')}${st(fmt(sum('a')),'Asysty')}${st(sum('w')+'-'+sum('d')+'-'+sum('l'),'Bilans W-R-P')}${st(done,'Sezony')}${st(H.length,'Kluby')}</div></section>
-  ${trCase([sum('titles'),sum('cups'),0,0])}
+  ${trCase(S.hon)}
   <section class="trday"><div class="tdh"><b>Kluby</b></div><table class="drk"><thead><tr><th>Od</th><th>Klub</th><th class="kdt">Bilans</th><th class="kdt">Bramki</th><th>Mecze</th><th>Gole</th><th>Asysty</th></tr></thead><tbody>
   ${H.slice().reverse().map(e=>`<tr class="${e.to?'':'me'}"><td class="num">${day(e.from)}</td><td>${esc(e.club)}</td><td class="num kdt">${e.w}-${e.d}-${e.l}</td><td class="num kdt">${e.gf}:${e.ga}</td><td class="num">${e.m}</td><td class="num">${e.g}</td><td class="num">${e.a}</td></tr>`).join('')}</tbody></table></section>
   <section class="trday"><div class="tdh"><b>Sezon po sezonie</b></div><table class="drk"><thead><tr><th>Sezon</th><th>Klub</th><th class="kdt">Liga</th><th>Miejsce</th><th class="kdt">Mecze</th><th>Gole</th><th>Asysty</th></tr></thead><tbody>
@@ -2070,6 +2081,7 @@ function playerProfile(pr,rows){
     // Kariera innego gracza: kluby po kolei, od najnowszego. Z serwera przychodzą nazwy klubów, daty i liczby; wszystko jest tu czyszczone przed pokazaniem
     const H=(Array.isArray(pr.kar)?pr.kar:[]).filter(e=>e&&typeof e==='object'&&typeof e.c==='string'),sum=k=>H.reduce((a,e)=>a+num(e[k]),0);
     body=H.length?`<section class="trday"><div class="kst prs">${st(fmt(sum('m')),'Mecze')}${st(fmt(sum('g')),'Gole')}${st(fmt(sum('a')),'Asysty')}${st(sum('w')+'-'+sum('d')+'-'+sum('l'),'Bilans W-R-P')}${st(fmt(sum('sz')),'Sezony')}${st(H.length,'Kluby')}</div></section>
+    ${trCase(pr.hon)}
     <section class="trday"><div class="tdh"><b>Kluby</b><span>liga i puchar</span></div><table class="drk"><thead><tr><th>Od</th><th>Klub</th><th class="kdt">Bilans</th><th class="kdt">Bez straty</th><th>Mecze</th><th>Gole</th><th>Asysty</th></tr></thead><tbody>
     ${H.slice().reverse().map(e=>`<tr class="${e.t?'':'me'}"><td class="num">${day(e.f)}</td><td>${e.t?esc(e.c):`<button class="lnk" type="button" data-act="clubname" data-id="${esc(e.c)}">${esc(e.c)}</button>`}</td><td class="num kdt">${num(e.w)}-${num(e.d)}-${num(e.l)}</td><td class="num kdt">${fmt(num(e.cs))}</td><td class="num">${fmt(num(e.m))}</td><td class="num">${fmt(num(e.g))}</td><td class="num">${fmt(num(e.a))}</td></tr>`).join('')}</tbody></table></section>`
     :'<section class="trday"><p class="tdn">Ten zawodnik nie grał jeszcze w żadnym klubie.</p></section>'}
@@ -2079,7 +2091,7 @@ function playerProfile(pr,rows){
     body=`<div class="szg pog"><div class="poz">
     <section class="panel jobm"><div class="in"><div class="jobh"><span class="poav"><img src="${av}" alt="Avatar"></span><div><h2>${esc(pr.n)}</h2><p>${POS[pr.pos].n}${pr.age?' · '+num(pr.age)+' lat':''}${NAT[pr.nat]?' · '+flag(pr.nat)+NAT[pr.nat][0]:''}</p><p class="pocl">${pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Bez klubu'}${pr.sp?' · sponsor: '+esc(pr.sp):''}</p></div>
       ${pr.me?'':`<button class="tdb gh prm" type="button" data-act="mailto" data-id="${esc(pr.n)}">Napisz</button>`}</div>
-      <div class="kst jobn">${st(rk?rk+'.':'–','Miejsce w rankingu')}${st(fmt(num(pr.um)),'Um łącznie')}${st(fmt(num(pr.pot)),'Potencjał')}${st(short(num(pr.val))+' €','Wartość')}</div>
+      <div class="kst jobn">${st(rk?rk+'.':'–','Miejsce w rankingu')}${st(fmt(num(pr.um)),'Um łącznie')}${st(fmt(num(pr.pot)),'Potencjał')}${st(short(num(pr.val))+' €','Wartość')}</div>${medRow(pr.hon)}
       <p class="tdn">${on?'<span class="pfon"><i></i>online</span>':pr.onl===false?'offline':''}${num(pr.since)>0?`${on||pr.onl===false?' · ':''}w grze od ${day(num(pr.since))}`:''}${pr.pid?' · ID '+num(pr.pid):''}${pr.me?' · to Twój profil, tak widzą go inni':''}</p></div></section>
     <section class="trday" aria-label="Umiejętności"><div class="tdh"><b>Umiejętności</b><span>${num(pr.ui)>0?'w tym '+fmt(num(pr.ui))+' um ze sprzętu':''}</span></div>
       <div class="skm">${ks.map(k=>`<div class="${w[k]?'key':''}"><img src="img/trening/um/${k}.webp" alt="" width="44" height="44" loading="lazy"><p><b class="num">${sk&&sk[k]!=null?fmt(num(sk[k])):'…'}</b><span>${SK[k]}</span></p></div>`).join('')}<div><img src="img/trening/tal/talent.webp" alt="" width="44" height="44" loading="lazy"><p><b class="num">${fmt(num(pr.tal))}</b><span>Talent</span></p></div></div></section>

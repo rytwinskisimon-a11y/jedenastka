@@ -534,7 +534,13 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## Trofea (24.12.2026)
 - `img/puchary/`: `liga`, `kraj`, `mistrzow`, `europejski` (400 px) i małe `-m` (120 px). Gablota w Karierze (`trCase`), nagłówki pucharów, nagrody ligi, tytuły w profilu klubu, zadania „Mistrz ligi” i „Zdobywca pucharów”.
-- Gdy ruszą puchary europejskie, w `vKariera` podać ich liczbę w dwóch ostatnich miejscach `trCase([...])`.
+- Puchar Mistrzów nie ma kuli z gwiazd (za bardzo przypominała znak prawdziwych rozgrywek), sama czara ze szmaragdami.
 
 ## Ikony trików (24.12.2026)
 - `img/triki/<id>.webp`: komplet 14 ikon (grafiki od właściciela), id takie jak w `TRICKS`.
+
+## Trofea i medale z krajem (25.12.2026, rdzeń 60)
+- `S.hon = {t:{lPL:2,...}, m:{l1PL:1,...}}`: `t` trofea klubu, `m` medale zawodnika. Klucz: rozgrywki (`l` liga, `k` puchar kraju, `m` Puchar Mistrzów, `e` Puchar Europejski), w medalach miejsce, na końcu kraj (tylko liga i puchar kraju). Zapisuje `honAdd()`.
+- Liga: medal za miejsca 1–3 od `MED_MIN` = 5 meczów w sezonie, z pola `sez`. Puchary: miejsca 1–2 z pola `fin` = `{c,pl,lg,ok}`, które dla finału pucharu kraju wysyła `match_reward`; `ok` = zawodnik zagrał w tej edycji choć raz.
+- Puchary europejskie: serwer ma po finale wysłać obu drużynom `fin` z `c` = `m` albo `e`. Reszta (gablota, profil, obrazki) już działa.
+- `hon` jest w wizytówce (`pubCard`), więc widać go w profilach innych graczy. Obrazki: `img/medale/{l1,l2,l3,k1,k2,m1,m2,e1,e2}.webp`.
