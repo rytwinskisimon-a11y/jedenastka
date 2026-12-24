@@ -387,7 +387,7 @@ function mgrView(){
   ${row('Szpital','pojawi się razem z kontuzjami','<span class="tag">wkrótce</span>')}</div></section>`;
 }
 function giftStrip(){const d=S.day.gift||[],dn=S.day.done||0;return `<div class="gifts">${GIFTS.map(g=>{const got=g.t<400?d.includes(g.t):!!S.day.bonus,rdy=!got&&dn>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span class="note">${g.n}</span>${got?'<span class="tag on">odebrane</span>':g.t>=400?`<span class="tag">${rdy?'wybierz niżej':'próg'}</span>`:`<button class="btn" data-act="gift" data-id="${g.t}" ${rdy?'':'disabled'}>Odbierz</button>`}</div>`}).join('')}</div>`}
-let rewOpen=false;
+let rewOpen=false,trHow=false;
 let starPg=-1,starTab='d';
 function starChance(st){return starCh(st.pot,st.i)}
 function starsView(back){
@@ -711,7 +711,8 @@ const TRICO={
 // Zdjęcie w panelu: pas z prawdziwą fotografią podbarwioną na zieleń gry, z tytułem i jednym zdaniem.
 function scene(k,t,s){return `<div class="pscene" style="--ph:url(img/sceny/${k}.webp)"><div><b>${t}</b>${s?`<span>${s}</span>`:''}</div></div>`}
 function skIco(k){return `<svg class="ski" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SKICO[k]||''}</svg>`}
-function trIco(k){return `<svg class="ski" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${TRICO[k]||''}</svg>`}
+const TRIMG={z:'zwykly',o:'osrodek',t:'triki',g:'legenda',w:'weekend'};
+function trIco(k){return TRIMG[k]?`<img class="ski trim" src="img/trening/tryb/${TRIMG[k]}.webp" width="26" height="26" alt="">`:`<svg class="ski" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${TRICO[k]||''}</svg>`}
 function vTrening(){
   ensureTrain();if(trainTab==='e')trainTab='z';
   const w=POS[S.pos].w,g=trainGain(),best=bestKey(),D=S.day;
@@ -788,13 +789,14 @@ function vTrening(){
     const q=S.q.map((k,i)=>`<div class="row"><div class="grow"><b>${SK[k]}</b> <span class="note">${i?'czeka w kolejce':'<span id="q-left"></span>'}</span>${i?'':'<div class="bar"><i id="q-bar"></i></div>'}</div><button class="btn ghost" data-act="cancel" data-id="${i}" aria-label="Anuluj trening: ${SK[k]}">Anuluj</button></div>`).join('');
     const sec=Math.round(tMs()/1000);
     const left=D.used+T_EN>DAY_CAP?'Dzienny limit treningu jest wykorzystany. Wróć jutro.':S.q.length>=Q_MAX?'Kolejka jest pełna. Poczekaj, aż skończy się trening, albo anuluj jeden z kolejki.':'';
-    body=`<section class="panel span"><h2>Zwykły trening <span>${POS[S.pos].n}</span></h2><div class="in trz">
-    <div class="trfacts"><div><span>Jeden trening · ${T_EN} energii</span><b class="num">+${g} um</b></div><div><span>Trwa</span><b class="num">${sec} s</b></div><div><span>Dziś</span><b class="num">${D.done} / ${DAY_CAP} energii</b></div><div><span>Talent</span><b class="num">${fmt(S.pot)} pkt · ×${f2(potMult())}</b></div></div>
-    <p class="talinfo"><b>Co daje talent:</b> mnoży um z każdego treningu, teraz ×${f2(potMult())}, czyli +${Math.round((potMult()-1)*100)}%. Rośnie o 1 po każdym treningu, a szybciej u trenerów w ośrodku szkoleniowym, w meczach, pojedynkach i z nagród.</p>
-    ${q?`<h3 class="sec">W kolejce <span class="num">${S.q.length} / ${Q_MAX}</span></h3><div class="qlist">${q}</div>`:''}${left?`<p class="trstop">${left}</p>`:''}
-    ${skTable(k=>`<button class="btn" data-act="train" data-id="${k}" ${blocked?'disabled':''} aria-label="Trenuj: ${SK[k]}, +${g} um, ${fmt(tEur(k))} €">Trenuj<span class="tpr"><em>${T_EN} energii</em><i> · </i><span>${fmt(tEur(k))} €</span></span></button>`)}
-    <p class="note">Kliknij „Trenuj”, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i euro: ${T_EUR} € plus pół euro za każdy punkt trenowanej umiejętności${tCut()?', z Twoim domem o '+Math.round(tCut()*100)+'% taniej':''}. Koszt stoi na przycisku przy każdej umiejętności. Trening trwa ${sec} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. W kolejce mieści się ${Q_MAX} treningów. Wykonują się po kolei, także gdy gra jest zamknięta. Waga pokazuje, jak mocno umiejętność liczy się w meczu na Twojej pozycji, a „U Ciebie” jaką część Twoich umiejętności z tej pozycji stanowi dziś. Potencjał, czyli Twoja siła w meczu, jest najwyższy, gdy oba procenty są zbliżone, dlatego umiejętności kluczowe i pomocnicze warto rozwijać równo, w proporcji do wag. Umiejętności z grupy Pozostałe nie liczą się w meczu na Twojej pozycji: gra traktuje je jak u przeciętnego zawodnika z tej pozycji, więc ich brak nie szkodzi. Kondycja powiększa zapas energii.</p>
-    </div></section>`;
+    // Kafel umiejętności: belka z nazwą, ikona w sześciokącie, poziom, waga na pozycji i koszt. Kliknięcie kafla dodaje trening do kolejki.
+    const skTile=k=>{const p=PSH[k];return `<button type="button" class="sktile${k===best?' rec':''}" data-act="train" data-id="${k}" ${blocked?'disabled':''} style="--c:${stripe(k)}" aria-label="Trenuj: ${SK[k]}, +${g} um, ${fmt(tEur(k))} €"><b>${SK[k]}${k===best?'<span class="tag on">polecane</span>':''}</b><i aria-hidden="true"><img src="img/trening/um/${k}.webp" alt="" loading="lazy"></i><span class="skl"><strong class="num">${fmt(S.sk[k])}</strong>${p?`<em class="mst ${p.st}">${PST[p.st].toLowerCase()}</em>`:''}</span><span class="skw">${w[k]?`<span class="wbar"><i style="width:${Math.round(w[k]/wmax*100)}%;background:${stripe(k)}"></i></span>waga ${Math.round(w[k]*100)}%${p?' · u Ciebie '+p.mine+'%':''}`:k==='kondycja'?'zwiększa maks. energię':'bez wpływu na mecz'}</span><span class="skc"><span class="skbt">Trenuj</span><span class="skp">+${g} um · ${fmt(tEur(k))} €</span></span></button>`};
+    // Jak w Mieście: same kafle na tle stadionu, bez panelu i belki nad nimi. Kolejka i komunikat o limicie pokazują się tylko wtedy, gdy są potrzebne.
+    body=`<div class="span trmin"><div class="trz">
+    ${q?`<div class="qlist">${q}</div>`:''}${left?`<p class="trstop">${left}</p>`:''}
+    <div class="sktiles">${order.map(skTile).join('')}</div>
+    <details class="hint trhow" ${trHow?'open':''}><summary>Jak działa trening</summary><p class="note">Kliknij kafel umiejętności, żeby dodać trening do kolejki. Jeden trening kosztuje ${T_EN} energii i euro: ${T_EUR} € plus pół euro za każdy punkt trenowanej umiejętności${tCut()?', z Twoim domem o '+Math.round(tCut()*100)+'% taniej':''}. Koszt stoi na każdym kaflu. Trening trwa ${sec} s i daje +${g} um (${T_EN} × mnożnik talentu ${f2(potMult())}) oraz +1 talentu. W kolejce mieści się ${Q_MAX} treningów. Wykonują się po kolei, także gdy gra jest zamknięta. Waga pokazuje, jak mocno umiejętność liczy się w meczu na Twojej pozycji, a „U Ciebie” jaką część Twoich umiejętności z tej pozycji stanowi dziś. Potencjał, czyli Twoja siła w meczu, jest najwyższy, gdy oba procenty są zbliżone, dlatego umiejętności kluczowe i pomocnicze warto rozwijać równo, w proporcji do wag. Umiejętności z dopiskiem „bez wpływu na mecz” nie liczą się w meczu na Twojej pozycji: gra traktuje je jak u przeciętnego zawodnika z tej pozycji, więc ich brak nie szkodzi. Kondycja powiększa zapas energii.</p><p class="note"><b>Co daje talent:</b> mnoży um z każdego treningu, teraz ×${f2(potMult())}, czyli +${Math.round((potMult()-1)*100)}%. Rośnie o 1 po każdym treningu, a szybciej u trenerów w ośrodku szkoleniowym, w meczach, pojedynkach i z nagród.</p></details>
+    </div></div>`;
   }
   return `<div class="trn trv"><div class="trside">${tabs}${side}</div><div class="cols">${body}</div></div>`;
 }
@@ -3133,3 +3135,4 @@ function admMark(){
 }
 let admT=0;
 try{new MutationObserver(()=>{if(!admT)admT=requestAnimationFrame(()=>{admT=0;try{admMark()}catch(e){}})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('trhow'))trHow=e.target.open},true);

@@ -324,3 +324,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Ikony górnego paska (24 grudnia): sześć ikon od właściciela (paczka `ikony.json`, klucz to identyfikator liczby, np. `#s-um`) wstawione w `#status`. Lekcja: przy podmianie SVG wyrażeniem regularnym nie używać `.*?` przez kilka elementów naraz, tylko wzorca, który nie przechodzi przez `</svg>`, i sprawdzać, czy zestaw identyfikatorów się nie zmienił.
 - Miasto, nowe kafle (24 grudnia): 11 grafik od właściciela w `img/kafle/` (te same nazwy plików co wcześniej, stare zdjęcia zostały w historii repozytorium). Układ: tytuł na belce u góry, z lewej ikona w sześciokącie, z prawej opis i zielona linijka ze stanem. Trzy kolumny na komputerze, dwie do 1180 px, jedna do 640 px. Style w bloku „Miasto: kafle z ikoną w sześciokącie” (pod `#view .city`), z zapasem dla przeglądarek bez jednostek `cqw`. Układ treści podejrzany u konkurencji, grafiki własne.
 - Miasto (24 grudnia, decyzja właściciela): same kafle prosto na tle stadionu, bez ramki panelu i bez banera „Centrum miasta”; Szpital zdjęty z listy do czasu, aż będzie gotowy (zostaje w `CITY`, odfiltrowany w widoku). Grafiki kafli mają w adresie `?v=2`; przy każdej podmianie pliku pod tą samą nazwą trzeba podnieść ten numer, inaczej przeglądarki pokazują stare obrazki.
+
+## 2026-12-24 Trening: kafle umiejętności
+- Zwykły trening to same kafle na tle stadionu (jak Miasto): bez panelu, bez czterech rubryk i bez belek grup. Kolejność kafli według wagi na pozycji, pasek koloru na belce kafla mówi o grupie.
+- Na kaflu: poziom, waga i „u Ciebie”, przycisk Trenuj, zysk um i koszt w euro. Cały kafel jest klikalny (`data-act="train"`).
+- Opis zasad i talentu siedzi w zwiniętym „Jak działa trening” (stan otwarcia trzyma zmienna `trHow`, nasłuch `toggle` na dokumencie, bo CSP nie pozwala na zdarzenia w znacznikach).
+- Grafiki od właściciela: `img/trening/um/*.webp` (11 umiejętności), `img/trening/tryb/*.webp` (5 rodzajów treningu, w menu treningu), tło kafla `img/trening/kafel.webp` (szablon z paczki Miasta).
+- Pozostałe rodzaje treningu (ośrodek, triki, weekend) dalej korzystają z tabeli `skTable`.
