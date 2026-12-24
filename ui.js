@@ -1073,7 +1073,7 @@ function vMiasto(){
     return `<div class="cols">${back}${ktabs}${{m:pM+kol,l:pL+rr+pS,a:pA,k:pK,w:pW}[karTab]||pM+kol}</div>`;
   }
   return `<div class="cols"><section class="panel span"><h2>Miasto</h2><div class="in">${scene('miasto','Centrum miasta','Tu zarabiasz, kupujesz sprzęt i mierzysz się z innymi graczami.')}
-  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
+  <div class="city">${CITY.map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp?v=2)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div></div></section></div>`;
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
 let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,cupTab='k',lgClubSel=0;
