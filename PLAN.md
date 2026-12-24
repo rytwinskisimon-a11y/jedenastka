@@ -408,3 +408,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Ikony prac i fabryki
 - `img/praca/01..25.webp` (176 px, kolejność jak `JOBS`), `img/fabryka/fabryka.webp` na głównym kaflu, szpulka `nici.webp` na kaflu Nici. Z buta nr 17 usunięte białe paski na boku, żeby nie przypominał prawdziwej marki.
 - Zakładki `.toptabs` w całej grze bez podkreślenia (życzenie właściciela): wybraną wyróżnia zielony napis i lekkie tło.
+
+## 2026-12-24 Dom i majątek w stylu kafli
+- `propView`: zakładki Mój dom / Domy / Pojazdy / Samoloty (domyślnie Mój dom). Mój dom: obecny dom z odpoczynkiem, następny dom, kafle pojazdu i samolotu, pasek „Co daje Twój majątek”. Listy: kafle `.sktile.mjt` ze zdjęciem zamiast sześciokąta, tylko to, co masz, i lepsze; gorszych rzeczy nie pokazujemy.
+- Kupuje tylko przycisk „Kup” (stary dom przepada bez zwrotu). `eurK` skraca kwoty od miliona.
