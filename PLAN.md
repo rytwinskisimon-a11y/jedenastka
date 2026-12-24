@@ -500,3 +500,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Pomiar: pełna Kondycja kontra żadna u gracza 5 razy mocniejszego od kolegów: POM +0,09 gola na mecz, NAP +0,07, OBR +0,07, BR około 0.
 - Pogromy: prowadzący strzela z mnożnikiem 0,62 / 0,28 / 0,14 / 0,08 / 0,05 przy 2 / 3 / 4 / 5 / 6+ golach przewagi, a przewaga linii ponad 1,25 rośnie z potęgą 0,12. Mecze gracz–komputer: 3,65 → 3,2 gola, różnica 4+ goli 28% → 18%, faworyt wygrywa 95% jak wcześniej. Komputer–komputer 2,6 gola, 18% remisów.
 - Karne w pucharze: `match_pens` po ostatnim gwizdku, `pen` i `pt` w zapisie meczu, strzał co 8 sekund, mecz kończy się po serii.
+
+## 2026-12-24 Kluby komputera, rynek i rozwój kadry: przegląd (CORE_V 57)
+- Symulacja 24 sezonów (400 powtórzeń): kluby komputera nie odskakują. Najmocniejszy ma mnożnik średnio 1,21–1,24, sufit 1,40 prawie nigdy nie jest osiągany, z pierwszej czwórki po 12 sezonach zostają średnio 2,6 kluby.
+- Szansa na pierwsze miejsce w sile: lider ligi wśród graczy wyprzedza najmocniejszy klub komputera przy udziale kolegów 38–43% (zależnie od zgrania). Aktywny właściciel dochodzi tam w około 1–2 tygodnie, spokojny w 2–3, a kto nic nie robi w klubie, zostaje w tyle przez około 3 miesiące. Po pełnej rozbudowie lider jest około 1,9 raza mocniejszy od komputera, wtedy rywalami są już inni gracze.
+- Naprawione: przy potencjale właściciela poniżej 733 trening kadry i ośrodek treningowy kosztowały, a nie podnosiły siły (`aiQ` brało większą z dwóch liczb: 220 albo potencjał × udział). Teraz rozwój mnoży podstawę max(220, 30% potencjału). Drabina ligi się przez to nie podnosi, bo liczy się z samego potencjału.
+- Rynek sprawdzony w bazie z wycofaniem na trzech klubach: zakup, blokady (za słaby klub, zawodnik słabszy od obecnych), sprzedaż ze zwrotem połowy. Granit Zalesie 191 → 215 po Rezerwowym; Unia Kalinowo 703 → 704 / 710 / 725 po Ligowcu, Solidnym, Czołowym.

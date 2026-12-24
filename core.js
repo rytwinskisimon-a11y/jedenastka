@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=56;
+const CORE_V=57;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -272,12 +272,14 @@ function sqtUp(){
   ensureClub();const K=S.club;if(sqt()>=SQT_MAX)return toast('Kadra jest już wyszkolona na najwyższym poziomie.');
   if(sqtWait()>0)return toast('Zawodnicy odpoczywają po ostatnim treningu kadry. Następny za '+wkDur(sqtWait())+'.');
   const c=sqtCost();if(K.budget<c)return toast('Trening kadry kosztuje '+fmt(c)+' € z budżetu klubu.');
-  K.budget-=c;K.sqt=sqt()+1;K.sqtAt=now();clubLog('info','Trening kadry: poziom '+K.sqt+'. Zawodnicy komputera mają teraz '+Math.round(aiShare()*1000)/10+'% potencjału właściciela.');
-  toast('Trening kadry: poziom '+K.sqt+' z '+SQT_MAX+'. Zawodnicy komputera mocniejsi o '+(SQT_STEP*100).toLocaleString('pl-PL')+'% Twojego potencjału.');
+  K.budget-=c;K.sqt=sqt()+1;K.sqtAt=now();clubLog('info','Trening kadry: poziom '+K.sqt+'. Siła zawodników komputera: '+fmt(Math.round(aiQ()))+'.');
+  toast('Trening kadry: poziom '+K.sqt+' z '+SQT_MAX+'. Każdy z zawodników komputera ma teraz siłę '+fmt(Math.round(aiQ()))+'.');
 }
 function aiParts(){const K=S.club;return {base:.30,a:.012*bld('a'),d:.012*bld('d'),q:Math.max(0,Math.min(.06,((K.q||220)/220-1)*.1)),t:SQT_STEP*sqt(),x:SQX_STEP*sqx()}}
 function aiShare(){const p=aiParts();return p.base+p.a+p.d+p.q+p.t+p.x}
-function aiQ(){const K=S.club;return Math.max((K.q||220)*(1+.03*bld('d')),potential()*aiShare())}
+// Podstawa to 30% potencjału właściciela, ale nie mniej niż 220. Rozwój (trening kadry, ośrodek, akademia, obóz, ogranie) mnoży podstawę,
+// więc działa od pierwszego poziomu także u gracza z małym potencjałem. Przy potencjale powyżej 733 wynik jest dokładnie taki jak: potencjał × aiShare.
+function aiQ(){const K=S.club;return Math.max((K.q||220)*(1+.03*bld('d')),Math.max(220,potential()*.30)*aiShare()/.30)}
 function strength(){return (4*potential()+10*aiQ())/14}
 const PU=10;
 function ensurePot(){if(!S||S.pv)return;if(S.club)S.club.q=Math.round(S.club.q*PU*10)/10;if(S.lg)for(const t of S.lg.t)t.s*=PU;if(S.match&&S.match.os)S.match.os*=PU;S.pv=1}
