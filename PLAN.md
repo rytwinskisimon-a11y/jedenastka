@@ -404,3 +404,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Sklep w stylu kafli
 - `shopPanel` (ten sam w Mieście i w Szatni): pasek `.shopbar` z rodzajem sprzętu, wyborem um i stroną (po 12 klas), pod nim kafle `.sktile.pttl.shtl`. Baner i tabela usunięte. „Polecane” = najwyższa klasa, na którą gracz ma um i karty, jeśli jest lepsza od założonej.
 - Kupuje tylko przycisk „Kup”, nie cały kafel, bo zakupu i wybranej umiejętności nie da się cofnąć. Kupione rzeczy można założyć i zdjąć prosto ze sklepu.
+
+## 2026-12-24 Ikony prac i fabryki
+- `img/praca/01..25.webp` (176 px, kolejność jak `JOBS`), `img/fabryka/fabryka.webp` na głównym kaflu, szpulka `nici.webp` na kaflu Nici. Z buta nr 17 usunięte białe paski na boku, żeby nie przypominał prawdziwej marki.
+- Zakładki `.toptabs` w całej grze bez podkreślenia (życzenie właściciela): wybraną wyróżnia zielony napis i lekkie tło.

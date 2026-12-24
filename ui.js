@@ -170,7 +170,7 @@ function casView(back){
 // Praca: menu z boku, w środku wybrana praca z kalkulatorem wypłaty albo drabinka ofert
 let workTab='p',workN=0,jobManual=false;
 // Ikona pracy: numery z JOB_ICO mają własną grafikę img/praca/NN.webp, reszta wspólną teczkę
-const JOB_ICO=[];
+const JOB_ICO=JOBS.map((j,i)=>i+1);
 function jobImg(i){return 'img/praca/'+(JOB_ICO.includes(i+1)?String(i+1).padStart(2,'0'):'praca')+'.webp'}
 function workPay(J,n){return Math.round(jobRate(J)*n*(evToday('pay')?1.25:1))}
 function wkLeftTxt(){const W=S&&S.shift;if(!W)return '';const l=Math.max(0,Math.ceil((W.end-now())/1000)),m=Math.floor(l/60),h=Math.floor(m/60);return (h?h+':'+String(m%60).padStart(2,'0'):m)+':'+String(l%60).padStart(2,'0')}
@@ -245,11 +245,11 @@ function fabView(back){
     ${how('Jak działają łatki',`<p class="note">Każdy przedmiot ze sklepu mieści jedną łatkę, a sprzętu legendy nie da się łatać. Odprucie kosztuje nici, a łatka wraca tutaj. Wolną łatkę możesz spruć i odzyskać część nici albo połączyć z drugą tej samej klasy w jedną wyższej. Masz ${P.list.length} z ${PT_MAX} miejsc.</p>`)}</div>`;
   }else{
     const sk=fabStock(),cap=fabRate()*8,mx=Math.min(TIERS.length-1,2*S.fab.lv+1),nb=NICI_BUY-(S.day.nici||0);
-    body=`<section class="panel jobm"><div class="in"><div class="jobh"><i class="jobic" aria-hidden="true"><img src="img/fabryka/nici.webp" alt=""></i><div><h2>Fabryka łatek</h2><p>poziom ${S.fab.lv} z 10</p></div></div>
+    body=`<section class="panel jobm"><div class="in"><div class="jobh"><i class="jobic" aria-hidden="true"><img src="img/fabryka/fabryka.webp" alt=""></i><div><h2>Fabryka łatek</h2><p>poziom ${S.fab.lv} z 10</p></div></div>
     <div class="kst jobn ptn">${st(fmt(sk)+' €','W magazynie')}${st(fmt(fabRate())+' €','Zarobek na godzinę')}${st(niciRate(),'Nici na godzinę')}${st(mx+1+' z '+TIERS.length,'Klasy łatek do uszycia')}</div>
     <div class="bar"><i style="width:${Math.min(100,sk/cap*100)}%"></i></div><p class="tdn">${sk>=cap?'<b>Magazyn jest pełny i przestał rosnąć.</b>':'Magazyn mieści 8 godzin zarobku, czyli '+fmt(cap)+' €.'}</p>
     <div class="ptgo"><button class="btn big" type="button" data-act="fabCollect" ${sk?'':'disabled'}>Odbierz ${fmt(sk)} €</button>${S.fab.lv<10?`<button class="btn ghost big" type="button" data-act="fabUp">Rozbuduj za ${fmt(fabCost())} €</button><span>+25% zarobku, +2 nici na godzinę, dwie klasy łatek</span>`:'<span>Fabryka jest rozbudowana do końca.</span>'}</div></div></section>
-    <section class="panel jobx"><h2>Nici</h2><div class="in"><div class="kst ptnc">${st(fmt(n),'z '+fmt(niciCap())+' w magazynie')}</div><div class="bar"><i style="width:${Math.min(100,n/niciCap()*100)}%"></i></div><p class="tdn">Fabryka przędzie je sama, także gdy nie grasz.</p><div><button class="tdb gh" type="button" data-act="buyNici" ${nb>0?'':'disabled'}>Kup ${NICI_PACK} za ${fmt(niciPrice())} €</button></div><p class="tdn ptnb">Dziś jeszcze ${Math.max(0,nb)} z ${NICI_BUY} paczek.</p></div></section>
+    <section class="panel jobx"><h2>Nici</h2><div class="in"><div class="ptnr"><i class="jobic" aria-hidden="true"><img src="img/fabryka/nici.webp" alt=""></i><div class="kst ptnc">${st(fmt(n),'z '+fmt(niciCap())+' w magazynie')}</div></div><div class="bar"><i style="width:${Math.min(100,n/niciCap()*100)}%"></i></div><p class="tdn">Fabryka przędzie je sama, także gdy nie grasz.</p><div><button class="tdb gh" type="button" data-act="buyNici" ${nb>0?'':'disabled'}>Kup ${NICI_PACK} za ${fmt(niciPrice())} €</button></div><p class="tdn ptnb">Dziś jeszcze ${Math.max(0,nb)} z ${NICI_BUY} paczek.</p></div></section>
     <section class="trday span" aria-label="Szycie"><div class="tdh"><b>${cur?'Szyje się łatka':'Szycie'}</b><span>${cur?'klasy '+TNAME[cur.t]:'nic się teraz nie szyje'}</span></div>
     ${cur?`<div class="ptcur">${patchIcon(cur.t)}<div><p class="ksub"><b>+${fmt(ptB(cur.t))} um</b> do przedmiotu</p>${prog}</div></div>`:'<div><button type="button" class="tdb" data-act="fabtab" data-id="s">Szyj łatkę</button></div>'}
     ${free?`<div class="tdcamp"><span><b>${free===1?'Jedna łatka czeka':'Wolne łatki: '+free}</b> przyszyj do przedmiotu, wtedy zacznie dodawać um</span><button type="button" class="tdb" data-act="fabtab" data-id="m">Przyszyj</button></div>`:''}
