@@ -1779,6 +1779,16 @@ html{scrollbar-gutter:stable}
 .mt5>div.me{color:var(--ink);background:rgba(147,217,125,.12)}
 .mt5 .crest,.mt5 .crestimg{width:22px;height:26px;object-fit:contain}
 .mt5 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.mt5 b.num{text-align:right;color:#fff}
+/* ===== Paski zakładek i odnośniki „wróć” stojące prosto na tle: ciemny pasek, żeby były czytelne także na jasnym tle ===== */
+#view .seg.span{justify-self:center;width:max-content;max-width:100%;margin:0 auto;padding:0 6px;gap:2px;background:rgba(8,20,14,.9);border:0;border-radius:4px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+#view .seg.span::-webkit-scrollbar{display:none}
+#view .seg.span .btn.ghost{flex:none;display:inline-flex;align-items:center;gap:6px;margin:0;min-height:42px;padding:6px 14px;font:700 13.5px/1.15 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;color:var(--muted);background:none;border:0;border-radius:0}
+#view .seg.span .btn.ghost:hover{color:var(--ink)}
+#view .seg.span .btn.ghost[aria-pressed="true"]{color:var(--accent)}
+/* sam odnośnik powrotu (jeden przycisk bez stanu): mały ciemny przycisk z lewej */
+#view .seg.span:not([role]){justify-self:start;margin:0;padding:0}
+#view .seg.span:not([role]) .btn.ghost{min-height:34px;padding:5px 12px 5px 8px;font:600 13.5px/1.15 var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}
+@media(max-width:700px){#view .seg.span[role]{justify-self:stretch;width:auto;margin:0;flex-wrap:wrap;justify-content:center;padding:2px 4px}#view .seg.span[role] .btn.ghost{min-height:36px;padding:5px 10px;font-size:12.5px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>

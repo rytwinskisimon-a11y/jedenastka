@@ -380,3 +380,5 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Przegląd klubu: pod „Najbliższymi meczami” jest mała tabela `.kmt` (`myTable5()`): pięć miejsc wokół klubu gracza z danych jego ligi, odnośnik „Cała tabela”. Na szerokim ekranie lewy panel zajmuje dwa wiersze siatki.
 - Przegląd klubu to cztery kafle 2 × 2 (od 1240 px): `.kov` klub, `.knx` najbliższe mecze, `.kev` wydarzenia klubowe (własna belka z filtrem i stronami), `.kmt` tabela. Kafle w wierszu mają tę samą wysokość; niżej stoją jeden pod drugim.
 - Uwaga na nazwy klas: `.wkf` to formularz Pracy. Pole wyboru w treningu weekendowym dostało przez pomyłkę tę samą klasę i zwęziło Pracę do 320 px (naprawione, pole nazywa się `.wksel`). Przed dodaniem nowej klasy sprawdzić, czy nazwa nie jest już używana w `index.html`.
+- Paski zakładek `.seg.span` (Karty, Szatnia) i odnośniki powrotu („‹ Miasto”, „‹ Tabela”) mają ciemne tło jak `.toptabs`, bo na jasnym zimowym tle nie było ich widać. Test `bare_ui.py` przechodzi 30 ekranów i szuka tekstu stojącego prosto na tle.
+- Decyzja właściciela (24.12.2026): zmiany publikować od razu po testach, bez pytania o zgodę.
