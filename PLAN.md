@@ -430,3 +430,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `vStatystyki`: karta zawodnika (avatar klika się do zmiany), umiejętności z ikonami (kluczowe pierwsze i zielone, dwunaste miejsce to Talent), ten sezon z karierą w opisie, z prawej zawodnik w szatni z „Zmień sprzęt”. Bramkarz widzi puszczone gole i mecze bez straty gola zamiast goli i asyst.
 - `sponsorView`: karty `.dcard.spc2`, najpierw firmy dostępne od razu. `vKariera`: liczby razem i dwie krótkie tabele `.drk` (na telefonie bez kolumn `.kdt`).
 - Manekin w `.szm` skaluje się do wysokości i szerokości ramki (container query).
+
+## 2026-12-24 Zadania w stylu kafli
+- `vOsiagniecia`: zakładki Do zrobienia / Zakończone, kategorie jako `.subtabs` z kropką, gdy czeka nagroda. Karty `.dcard.qst` (`questCard`): gotowe do odbioru pierwsze, dalej według postępu. Ikony zadań (`QICO`, `qImg`) to gotowe grafiki z treningu, pracy i fabryki.
+- Samouczek: kroki Zadania i Rynek wskazują teraz `.trday`, bo te ekrany nie mają już `.panel>h2`.
