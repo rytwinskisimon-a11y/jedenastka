@@ -1,6 +1,12 @@
 [
  {
   "d": "25.12.2026",
+  "t": "Mecz na żywo na prawdziwym boisku",
+  "x": "Ekran meczu jest zbudowany od nowa. Na boisku widać obie drużyny w koszulkach, piłkę i podania, a zawodnicy ruszają się zgodnie z relacją. Pod wynikiem jest oś czasu z golami, kartkami i zmianami, a każde ważne zdarzenie ma swoją ikonę. Po meczu możesz kliknąć „Obejrzyj skrót” i zobaczyć wszystkie strzały i gole. Działa to tak samo w lidze, pucharze i sparingach.",
+  "img": "ogolny"
+ },
+ {
+  "d": "25.12.2026",
   "t": "Nowe nagrody w lidze i pucharach",
   "x": "Nagrody są ułożone od nowa, zanim ruszy pierwszy sezon. Za miejsce w lidze i mecze pucharu premię dostają teraz właściciel i drugi gracz w drużynie, każdy pełną, a osobna premia trafia do budżetu klubu. Lepiej płatny jest też finał pucharu, także dla przegranego. Pełna premia za sezon należy się od 15 kolejek w klubie. Znane są już też nagrody w Pucharze Mistrzów i Pucharze Europejskim. Tabele znajdziesz w Rozgrywkach.",
   "img": "ogolny"

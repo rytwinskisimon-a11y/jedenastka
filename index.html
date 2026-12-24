@@ -2123,8 +2123,8 @@ html{scrollbar-gutter:stable}
 .pln *{vector-effect:non-scaling-stroke}.pln .dt{fill:rgba(255,255,255,.8);stroke:none}.pln .gl{fill:rgba(255,255,255,.14)}
 @media (max-width:600px){.board>svg.pln{left:10px;top:7px;width:calc(100% - 20px);height:calc(100% - 14px)}.pln{stroke-width:1.5}}
 /* Zawodnicy na boisku: koszulki zamiast kółek */
-.ball{gap:1px}.ball i,.ball.me i,.ball.real i{width:52px;height:56px;padding:0 0 1px;color:#141b17;background:url(img/sprzet/bo-biala.webp) center/contain no-repeat;border:0;border-radius:0;outline:0;box-shadow:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
-.ball.gk i{color:#fff;background-image:url(img/sprzet/bo-bramkarz.webp)}.ball.me i{color:#2a1a02;background-image:url(img/sprzet/bo-ty.webp)}
+.ball{gap:1px}.ball i,.ball.me i,.ball.real i{width:52px;height:56px;padding:0 0 1px;color:#141b17;background:url(img/mecz/k-biala.webp) center/contain no-repeat;border:0;border-radius:0;outline:0;box-shadow:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.ball.gk i{color:#fff;background-image:url(img/mecz/k-czarna.webp)}.ball.me i{color:#2a1a02;background-image:url(img/mecz/k-zlota.webp)}
 .sqb .ball i em,.sqb .ball.me i em{color:inherit;opacity:.75}.ball span{padding:0 4px;background:none;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.85)}
 .ball.real span,.ball.me span{color:var(--gold)}.ball small{font:500 11px/1.2 var(--body);color:var(--muted)}
 .sqb .ball.ok i,.ball.ok i{outline:0;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #fff)}.sqb .ball[aria-pressed="true"] i,.ball[aria-pressed="true"] i{outline:0;filter:drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 8px var(--gold))}
@@ -2154,9 +2154,44 @@ html{scrollbar-gutter:stable}
 .drk.pzt{margin:10px 0 12px}.drk.pzt th:first-child,.drk.pzt td:first-child{width:99%;white-space:normal}.drk.pzt th:nth-child(2),.drk.pzt td:nth-child(2){width:auto;text-align:right;white-space:nowrap}.drk.pzt td{vertical-align:middle}.pzt th:first-child,.pzt td:first-child{text-align:left}.pzt td{vertical-align:middle;padding:8px}.pzt td.num{font:800 18px/1 var(--display);color:var(--gold);text-align:right;white-space:nowrap}.pzt td.num+td.num{color:#fff}.pzt th+th{text-align:right}
 .pzn{display:flex;align-items:center;gap:10px;min-width:0}.pzn i{flex:none;display:grid;place-items:center;width:38px}.pzn .md-i{height:44px;margin:0;filter:none}.pzn p{margin:0;min-width:0}.pzn b{display:block;font-weight:600;color:#fff}.pzn small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}.rznw .tdh span .flag{margin-right:7px}
 @media(max-width:700px){.pzt td{padding:7px 4px}.pzt td.num{font-size:15px}.pzt th{white-space:normal}.pzn{gap:7px}.pzn i{width:30px}.pzn .md-i{height:36px}}
+/* ===== Mecz: boisko na żywo, oś czasu, mapa piłki ===== */
+.mpitch{padding:0;overflow:hidden}.mpt{position:relative;aspect-ratio:1000/470;overflow:hidden}.mpf{position:absolute;inset:0;background:#184c16 url(img/murawa.webp) center/cover}.mpf::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 50% 45%,transparent 45%,rgba(3,12,5,.5))}
+.mpt>.pln,.hpit>.pln{position:absolute;left:26px;top:20px;width:calc(100% - 52px);height:calc(100% - 40px)}.mpfld{position:absolute;left:26px;top:20px;width:calc(100% - 52px);height:calc(100% - 40px)}
+.mpp{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}.mpp i{position:absolute;left:-19px;top:-22px;width:38px;height:41px;display:grid;place-items:center;font-style:normal;background:url(img/mecz/k-biala.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.mpp.s1 i{background-image:url(img/mecz/k-niebieska.webp)}.mpp.s0.gk i{background-image:url(img/mecz/k-czarna.webp)}.mpp.s1.gk i{background-image:url(img/mecz/k-pomaranczowa.webp)}.mpp.me i{background-image:url(img/mecz/k-zlota.webp)}
+.mpp b{font:800 14px/1 var(--display);color:#131a16}.mpp.s1 b,.mpp.gk b{color:#fff}.mpp.me b{color:#2a1a02}
+.mpp span{position:absolute;left:0;top:20px;transform:translateX(-50%);font:600 11px/1.15 var(--body);white-space:nowrap;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8)}.mpp.re span{color:var(--gold)}
+.mpp.hb{z-index:2}.mpp.hb i{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,255,255,.9))}.mpp.hb span{font-size:13px;font-weight:700;color:#fff}
+.mpball{position:absolute;left:0;top:0;width:0;height:0;z-index:3;will-change:transform}.mpball::before{content:"";position:absolute;left:-7px;top:3px;width:16px;height:7px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(1.5px)}.mpball i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#d8dcd6 60%,#8d948c)}
+.mptr{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mptr path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mpcap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;min-height:64px;padding:10px 18px}.mpcap>b{font:800 24px/1 var(--display);color:var(--gold)}.mpcap>b:empty{display:none}.mpcap p{margin:0;font-size:16px;line-height:1.35;color:var(--ink)}.mpcap p b{color:#fff}.mpcap .yc,.mpcap .rcd,.mpcap .inj{margin-right:7px}
+.mpgol{position:absolute;inset:0;z-index:4;display:grid;align-content:center;justify-items:start;gap:4px;padding:0 7%;background:linear-gradient(90deg,rgba(4,16,8,.94),rgba(4,16,8,.72) 55%,rgba(4,16,8,.25));animation:mpin .35s ease-out}.mpgol[hidden]{display:none}.mpgol b{font:900 clamp(44px,8vw,104px)/.9 var(--display);letter-spacing:.02em;color:#fff}.mpgol span{font:800 clamp(20px,2.6vw,34px)/1.1 var(--display);text-transform:uppercase;color:var(--gold)}.mpgol em{font:500 15px var(--body);font-style:normal;color:var(--ink)}.mpgol.r b{font-size:clamp(28px,4.6vw,58px);color:#ff8d7e}
+@keyframes mpin{from{opacity:0;transform:scale(1.04)}}
+.mpplay{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);padding:13px 24px;font:700 16px var(--body);color:var(--on-acc);background:var(--acc);border:0;border-radius:4px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5)}.mpplay:hover{background:var(--acc-hi)}
+.mtl{position:relative;height:52px;margin:14px 4px 0}.mtb{position:absolute;left:0;right:0;top:23px;height:6px;border-radius:3px;background:rgba(233,239,228,.14)}.mtb i{display:block;height:100%;border-radius:3px;background:var(--accent)}.mtb u{position:absolute;top:-4px;width:2px;height:14px;background:rgba(233,239,228,.4)}
+.mtl span{position:absolute;display:grid;place-items:center;width:18px;height:18px;margin-left:-9px}.mtl .k0{top:2px}.mtl .k1{top:32px}.mtl .gl{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#d8dcd6 60%,#8d948c)}.mtl .yc,.mtl .rcd{margin:0}.mtl .ch{width:0;height:0;border:5px solid transparent;border-bottom:7px solid var(--accent);border-top:0;opacity:.8}.mtl .tg{z-index:2}
+.hpit{position:relative;aspect-ratio:1000/430;max-width:760px;margin:10px auto 0;overflow:hidden;border-radius:4px}.hpz{position:absolute;left:26px;top:20px;width:calc(100% - 52px);height:calc(100% - 40px);display:grid;grid-template-columns:14fr 24fr 24fr 24fr 14fr}.hpz>div{display:grid;align-content:end;padding-bottom:9%;justify-items:center;gap:4px;text-align:center;background:rgba(214,240,170,calc(var(--a)*.62))}.hpz b{font:800 24px/1 var(--display);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}.hpz .top b{color:var(--gold)}.hpz span{font-size:12px;line-height:1.2;color:#fff;text-shadow:0 1px 3px #000}
+.mpst .dl2 .bar.two{background:#2e70d6}.mpst .dl2 .bar.two i{background:#eef1ec}
+@media(max-width:1100px){.mpp span{display:none}.mpp.hb span,.mpp.re span{display:block}}
+@media(max-width:700px){.mpt{aspect-ratio:1000/680}.mpt>.pln,.mpfld{left:14px;top:12px;width:calc(100% - 28px);height:calc(100% - 24px)}.mpp i{left:-12px;top:-14px;width:24px;height:26px}.mpp b{font-size:9.5px}.mpp span{top:12px;font-size:10px}.mpp.hb span{font-size:11.5px}.mpball i{left:-6.5px;top:-6.5px;width:13px;height:13px}.mpball::before{left:-5px;top:2px;width:11px;height:5px}.mpcap{gap:12px;min-height:84px;padding:10px 12px}.mpcap p{font-size:14.5px}.mpcap>b{font-size:20px}
+.hpit{aspect-ratio:1000/620}.hpit>.pln,.hpz{left:12px;top:10px;width:calc(100% - 24px);height:calc(100% - 20px)}.hpz b{font-size:18px}.hpz span{font-size:10px}}
+/* Ikony zdarzeń w meczu */
+.mpg .gl,.mpg .yc,.mpg .rcd,.mpg .inj{display:inline-block;width:18px;height:18px;border:0;border-radius:0;box-shadow:none;background:url(img/mecz/pilka.webp) center/contain no-repeat;vertical-align:-3px}.mpg .yc{background-image:url(img/mecz/zolta.webp)}.mpg .rcd{background-image:url(img/mecz/czerwona.webp)}.mpg .inj{background-image:url(img/mecz/apteczka.webp)}.mpg .inj::before,.mpg .inj::after{display:none}
+.mpg .score .tev .gl{width:16px;height:16px;border-radius:0;background:url(img/mecz/pilka.webp) center/contain no-repeat}.mtl .gl{width:18px;height:18px}.mtl span img{width:15px;height:15px}
+.mpball i{background:url(img/mecz/pilka.webp) center/contain no-repeat;border-radius:0}
+.mrel .ev{grid-template-columns:104px 34px minmax(0,1fr);align-items:center}.mrel .ev .evi{display:grid;place-items:center;width:34px;height:30px}.evi img{width:30px;height:30px;object-fit:contain}
+.mrel .ev.evg{padding-top:12px;padding-bottom:12px;background:rgba(147,217,125,.1)}.mrel .ev.evg.loss{background:rgba(216,64,47,.12)}.mrel .ev.evg span{font-size:16px}
+.mlu .yc,.mlu .rcd{align-self:center;width:15px;height:15px}.mpti{width:26px;height:26px;margin:-6px 9px -7px 0}
+@media(min-width:1000px){.mpct>.in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;align-items:start}.mpct .tdh,.mpct .in>details,.mpct .in>p{grid-column:1/-1}.mpct .form{margin:0}}
+@media(max-width:700px){.mrel .ev{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}.mrel .ev time{grid-column:2}.mrel .ev .evi{grid-row:1/3;grid-column:1;width:28px;align-self:start}.mrel .ev .evi:empty{display:none}.mrel .ev:has(.evi:empty) time,.mrel .ev:has(.evi:empty) span{grid-column:1/-1}.evi img{width:26px;height:26px}}
+.mpplay.on{left:auto;right:14px;top:auto;bottom:12px;transform:none;padding:8px 14px;font-size:14px;color:#fff;background:rgba(4,16,8,.72);z-index:5}.mpplay.on:hover{background:rgba(4,16,8,.9)}
+.mpball i{top:4px}.mpball::before{top:17px}@media(max-width:700px){.mpball i{top:2px}.mpball::before{top:12px}}
+.mhd{background:linear-gradient(rgba(3,10,8,.62),rgba(3,10,8,.35) 40%,rgba(3,12,7,.72)),#06120c url(img/mecz/tlo-stadion.webp) center/cover!important}.mhd .score .tm .tstr,.mhd>.tdn{color:#d4ddd2}
+@media(max-width:700px){.mhd{background:linear-gradient(rgba(3,10,8,.6),rgba(3,10,8,.4) 40%,rgba(3,12,7,.75)),#06120c url(img/mecz/tlo-stadion-tel.webp) center/cover!important}}
+.mpgol.g{background:linear-gradient(90deg,rgba(2,12,6,.9),rgba(2,12,6,.45) 45%,rgba(2,12,6,0) 70%),#04140a url(img/mecz/tlo-gol.webp) right center/cover}.mpgol b,.mpgol span,.mpgol em{text-shadow:0 2px 10px rgba(0,0,0,.7)}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=71"></script>
-<script src="ui.js?v=327"></script>
+<script src="ui.js?v=328"></script>
 </body>
 </html>

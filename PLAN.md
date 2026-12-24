@@ -522,7 +522,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## Boisko w składzie (24.12.2026)
 - Murawa z grafiki właściciela: `img/murawa.webp` (skład) i `img/murawa-pion.webp` (tworzenie piłkarza). Linie rysuje `pitchLn()` w proporcjach 105 × 68 m, bez spłaszczania.
-- Zamiast kółek koszulki `img/sprzet/bo-*.webp` (biała – pole, czarna – bramkarz, złota – Ty) zrobione z szarej koszulki ze sprzętu. Podmiana grafiki = te same nazwy plików + `?v=` w CSS.
+- Zamiast kółek koszulki `img/mecz/k-*.webp` (biała – pole, czarna – bramkarz, złota – Ty) zrobione z szarej koszulki ze sprzętu. Podmiana grafiki = te same nazwy plików + `?v=` w CSS.
 
 ## Karty legend z rysowanymi piłkarzami (24.12.2026)
 - `img/legendy/N.webp` (duża karta) i `Ns.webp` (galeria), N = numer karty. Grafiki od właściciela, wymyślone postacie, białe koszulki pokolorowane na barwy krajów. Rysuje je `kcFig()`.
@@ -551,3 +551,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Ranga (razem dla zwycięzcy: gracz / klub / talent): Puchar Mistrzów 1760 / 4300 / 74, liga z meczami 1478 / 1800 / 87, Puchar Europejski 1050 / 1620 / 49, puchar kraju 600 / 1010 / 25. Środek tabeli zbiera około 560 stawek na sezon (12% dnia pracy dziennie), mistrz 1478 (33%), trzy tytuły naraz 3838 (85%). Dzień pracy = około 300 stawek.
 - Koniec sezonu: pełna premia od `PRZ_FULL` = 15 kolejek w klubie, za krótszy czas proporcjonalnie, żeby nie opłacało się przejmować klubu albo dołączać na ostatnią kolejkę.
 - Puchary europejskie: serwer ma brać kwoty z `public.prize('m'|'e', 'in','w','d','x','r1'..'r4','f')` i wysyłać `w`, `pot`, `los`, a właścicielowi także `kb`.
+
+## Ekran meczu (25.12.2026)
+- Kolejność w `lgMatchPage`: tablica wyniku z osią czasu (`mTime`), boisko na żywo (`mPitch`), karne, decyzje, relacja, statystyki, składy z mapą piłki (`zonesSvg`).
+- Boisko rysuje przebieg z `mStory`: `trk[m]={w:[[czas,strona,zawodnik,opis]],z,on,off}` i `txt[m]`. To tylko obraz, wynik i zdarzenia dalej liczy rdzeń. `mpFrame(M,T)` zwraca pozycje 22 zawodników i piłki dla czasu T, `mpTick` rysuje klatkę.
+- Zawodnik przy piłce: średnia ważona wszystkich bliskich zdarzeń, żeby nikt nie przeskakiwał po boisku. Test ruchu: największy krok na 1/300 minuty ma być poniżej 2 m.
+- Po meczu „Obejrzyj skrót” (`mpRep`, `mpKey`): minuty ze strzałem, golem, karnym albo czerwoną kartką, 4,6 s na minutę.
+- Gospodarze zawsze na biało, goście na niebiesko, bramkarze czarny i pomarańczowy, Twój zawodnik złoty (`img/mecz/k-*.webp`, te same koszulki są w Składzie). Ikony zdarzeń i tła: `img/mecz/`.
