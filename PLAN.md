@@ -490,3 +490,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Dzień meczowy: `match_reward` daje w niedzielę +25% premii za mecz ligowy (wcześniej działało tylko w dawnej lidze offline).
 - „Skąd brać losowania” poprawione według prawdziwych nagród.
 - DO ZROBIENIA: Puchar Mistrzów i Puchar Europejski nie mają jeszcze serwera, a gra zapowiada je na sezon 2 (start 10 stycznia 2027).
+
+## 2026-12-24 Profil gracza: sprzęt przy zawodniku
+- Założony sprzęt stoi w pionie po prawej stronie zawodnika (`.gvs` w `playerProfile`), z premią i umiejętnością. Kafle sprzętu zniknęły z zakładki Statystyki, żeby nie pokazywać tego samego dwa razy.
