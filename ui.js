@@ -854,17 +854,18 @@ function vTrening(){
 // Umiejętność wybrana w sklepie dla danego rodzaju sprzętu. Na start ta, którą ten rodzaj dawał dotąd.
 function shopSk(){const d=ITEM[shopCat+'_0'].sk;return shopSkBy[shopCat]||(d==='top'?'key':d)}
 function skOpts(cur){return `<option value="key" ${cur==='key'?'selected':''}>Kluczowe um, według wag</option>`+Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}" ${cur===k?'selected':''}>${SK[k]}</option>`).join('')}
-const SHOP_CATS=[['ko','Koszulki'],['sp','Spodenki'],['ge','Getry'],['kr','Korki'],['op','Opaski'],['pi','Piłki']],SHOP_PER=6;
+const SHOP_CATS=[['ko','Koszulki'],['sp','Spodenki'],['ge','Getry'],['kr','Korki'],['op','Opaski'],['pi','Piłki']],SHOP_PER=12;
 function shopPanel(){
   const U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),list=ITEMS.filter(it=>!it.x&&it.id.startsWith(shopCat+'_')),pages=Math.ceil(list.length/SHOP_PER),pg=Math.max(0,Math.min(pages-1,shopPg==null?Math.floor(top/SHOP_PER):shopPg));
-  const cats=`<div class="shopcats" role="group" aria-label="Rodzaj sprzętu">${SHOP_CATS.map(c=>`<button type="button" data-act="shopcat" data-id="${c[0]}" aria-pressed="${shopCat===c[0]}">${itemIcon(ITEM[c[0]+'_'+top],1)}<span>${c[1]}</span></button>`).join('')}</div>`;
-  const sk=shopSk(),rows=list.slice(pg*SHOP_PER,pg*SHOP_PER+SHOP_PER).map(it=>{const on=S.items[it.slot]===it.id,has=S.inv.includes(it.id),lock=U<it.req,c=itemCost(it),have=colCount(c.col);
-    return `<div class="shoprow ${lock?'lock':''}">${itemIcon(it,1)}<div class="grow"><b>${it.n}</b><span class="note">Minimalny poziom um: ${fmt(it.req)}${lock?' · brakuje '+fmt(it.req-U):''}</span></div><div class="sc"><span class="note">Umiejętności</span><b>${has?itemText(it):(sk==='key'?'kluczowe um':SK[sk])+' +'+fmt(it.b)+' um'+(sk==='key'?' łącznie, według wag':'')}</b></div><div class="sc"><span class="note">Koszt</span><b><i class="dot" style="--cc:${COLS[c.col].c}"></i>${pl(c.n,KARTN)} · ${COLS[c.col].n}</b><span class="note">masz ${have} z tej kolekcji</span></div><div class="sa">${on?'<span class="tag on">Założone</span>':has?'<span class="tag">Masz w Szatni</span>':lock?'<span class="tag">Zablokowane</span>':`<button class="btn" data-act="buy" data-id="${it.id}" ${have>=c.n?'':'disabled'}>${have>=c.n?'Kup':'Brakuje kart'}</button>`}</div></div>`}).join('');
-  return `<section class="panel span"><h2>Sklep <span class="num">Twoja klasa sprzętu: ${top+1} z ${TIERS.length}</span></h2><div class="in">${scene('sklep','Sklep sportowy','Sprzęt dodaje um do wybranej umiejętności.')}${cats}
-  <div class="form"><label class="field">${SHOP_CATS.find(c=>c[0]===shopCat)[1]}: kupowany przedmiot ma dawać um do<select id="f-shopsk">${skOpts(sk)}</select></label><p class="note">Wybierz przed zakupem. Kupiony przedmiot daje już tylko tę umiejętność i nie da się tego zmienić.</p></div>
-  <div class="pager" role="group" aria-label="Strony listy">${Array.from({length:pages},(_,i)=>`<button class="btn ghost" data-act="shoppg" data-id="${i}" aria-pressed="${i===pg}">Klasy ${i*SHOP_PER+1}–${Math.min(list.length,i*SHOP_PER+SHOP_PER)}</button>`).join('')}</div>
-  <div class="shoplist">${rows}</div>
-  <p class="note">Sprzęt kupujesz za karty legend, które losujesz w Mieście. Każdy przedmiot kosztuje karty z jednej kolekcji: Snajperzy, Rozgrywający, Żelazna defensywa albo Ludzie z bramki. Im wyższa klasa, tym więcej kart: od 1 w pierwszej klasie do 11 w ostatniej. Przy zakupie oddajesz najpierw zwykłe karty, których masz najwięcej sztuk, a rzadkie dopiero na końcu. Kolejne klasy odblokowują się wraz z Twoim łącznym um (teraz ${fmt(U)}). Kupione rzeczy zostają w Szatni.</p></div></section>`;
+  // Sklep w stylu kafli: pasek z rodzajem sprzętu, wyborem um i stroną, pod nim kafle klas. Kupuje tylko przycisk, nie cały kafel, bo zakupu nie da się cofnąć.
+  const sk=shopSk(),skN=k=>k==='key'?'kluczowe um':k==='top'?SK[topKey()]:SK[k],slot=list[0].slot,worn=ITEM[S.items[slot]];
+  const rec=list.filter(it=>U>=it.req&&!S.inv.includes(it.id)&&colCount(itemCost(it).col)>=itemCost(it).n&&(!worn||itemRank(it)>itemRank(worn))).pop();
+  const tiles=list.slice(pg*SHOP_PER,pg*SHOP_PER+SHOP_PER).map(it=>{const on=S.items[it.slot]===it.id,has=S.inv.includes(it.id),lock=U<it.req,c=itemCost(it),have=colCount(c.col),ok=!has&&!lock&&have>=c.n;
+    return `<div class="sktile pttl shtl${on||it===rec?' run':''}${!has&&!ok?' off':''}" style="--c:${has?'var(--gold)':lock?'var(--line)':'var(--accent)'}"><b>Klasa ${TNAME[it.t].replace(/i?ej$/,'a')}${on?'<span class="tag on">założone</span>':it===rec?'<span class="tag on">polecane</span>':''}</b><i aria-hidden="true">${itemIcon(it,1)}</i><span class="skl"><strong class="num">+${fmt(has?itemAmt(it):it.b)}</strong><em class="mst hi">${has?skN(itemSk(it)):sk==='key'?'um łącznie':skN(sk)}</em></span><span class="skw">${has?'masz w Szatni':`<i class="dot" style="--cc:${COLS[c.col].c}"></i>${pl(c.n,KARTN)} ${COLS[c.col].n} · masz ${have}`}</span><span class="skc">${on?`<button type="button" class="skx" data-act="unwear" data-id="${it.slot}">Zdejmij</button>`:has?`<button type="button" class="skbt" data-act="wear" data-id="${it.id}">Załóż</button>`:lock?`<span class="skp">od ${fmt(it.req)} um · brakuje ${fmt(it.req-U)}</span>`:ok?`<button type="button" class="skbt" data-act="buy" data-id="${it.id}" aria-label="Kup: ${it.n}, ${pl(c.n,KARTN)}">Kup</button>`:`<span class="skp">brakuje ${pl(c.n-have,KARTN)}</span>`}</span></div>`}).join('');
+  return `<section class="trday span shopbar" aria-label="Sklep"><div class="shopcats" role="group" aria-label="Rodzaj sprzętu">${SHOP_CATS.map(c=>`<button type="button" data-act="shopcat" data-id="${c[0]}" aria-pressed="${shopCat===c[0]}">${itemIcon(ITEM[c[0]+'_'+top],1)}<span>${c[1]}</span></button>`).join('')}</div>
+  <div class="shopset"><label for="f-shopsk">Nowy przedmiot ma dawać</label><select id="f-shopsk">${skOpts(sk)}</select><div class="subtabs" role="group" aria-label="Strony listy">${Array.from({length:pages},(_,i)=>`<button type="button" data-act="shoppg" data-id="${i}" aria-pressed="${i===pg}">Klasy ${i*SHOP_PER+1}–${Math.min(list.length,i*SHOP_PER+SHOP_PER)}</button>`).join('')}</div></div></section>
+  <div class="span trmin"><div class="sktiles">${tiles}</div>
+  <details class="hint trhow" ${trHow?'open':''}><summary>Jak działa sklep</summary><p class="note">Sprzęt kupujesz za karty legend, które losujesz w Mieście. Umiejętność wybierasz przed zakupem: kupiony przedmiot daje już tylko ją i nie da się tego zmienić. „Kluczowe um” dzielą się między umiejętności Twojej pozycji według wag.</p><p class="note">Każdy przedmiot kosztuje karty z jednej kolekcji: od 1 w pierwszej klasie do 11 w ostatniej. Najpierw oddajesz zwykłe karty, których masz najwięcej, a rzadkie na końcu. Kolejne klasy odblokowują się z Twoim łącznym um: teraz ${fmt(U)}, czyli klasa ${top+1} z ${TIERS.length}.</p></details></div>`;
 }
 // ===== Wygląd sprzętu =====
 // Każdy przedmiot ma własny wygląd: klasa sprzętu wyznacza dwie barwy i wzór, osobny dla koszulek, spodenek, getrów, korków, opasek i piłek.
@@ -1031,7 +1032,7 @@ document.body.insertAdjacentHTML('beforeend',kitDefs());
 function vSzatnia(){
   ensureTrain();
   const tabs=`<div class="seg span" role="group" aria-label="Szatnia"><button class="btn ghost" data-act="sztab" data-id="s" aria-pressed="${szTab==='s'}">Szatnia</button><button class="btn ghost" data-act="sztab" data-id="k" aria-pressed="${szTab==='k'}">Sklep</button></div>`;
-  if(szTab==='k')return `<div class="cols">${tabs}${shopPanel()}</div>`;
+  if(szTab==='k')return `<div class="trv3">${tabs}<div class="cols">${shopPanel()}</div></div>`;
   const worn=SLOT.map(s=>ITEM[S.items[s]]).filter(Boolean),tot=worn.reduce((a,it)=>a+itemAmt(it),0),spare=S.inv.map(id=>ITEM[id]).filter(it=>it&&S.items[it.slot]!==it.id).sort((a,b)=>itemRank(b)-itemRank(a)),shown=spare.filter(it=>!szFilter||it.slot===szFilter);
   return `<div class="cols">${tabs}
   <section class="panel span"><h2>Szatnia <span class="num">${worn.length} z ${SLOT.length} założone</span></h2><div class="lock szl">
@@ -1067,7 +1068,7 @@ function vMiasto(){
   if(cityTab==='gwiazdy')return starsView(back);
   if(cityTab==='skaut'){cityTab=null;achTab='n';achCat='';goTab('osiagniecia');return vOsiagniecia()}
   if(cityTab==='dom')return propView(back);
-  if(cityTab==='sklep')return `<div class="cols">${back}${shopPanel()}</div>`;
+  if(cityTab==='sklep')return `<div class="trv3">${back}<div class="cols">${shopPanel()}</div></div>`;
   if(cityTab==='bank')return bankView(back);
   if(cityTab==='fabryka')return fabView(back);
   if(cityTab==='pojedynek')return pvpView(back);

@@ -400,3 +400,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `fabView`: trzy zakładki u góry (Fabryka, Szyj łatkę, Moje łatki; zielona kropka = wolna łatka do przyszycia). Dawne „Magazyn i rozbudowa” i panele boczne Nici oraz Magazyn są w zakładce Fabryka: kafel `.jobm` z odbiorem i rozbudową, kafel Nici, pasek szycia z odliczaniem (`#pt-bar`, `#pt-left`).
 - Szycie i łatki to kafle `.sktile.pttl` z obrazkiem łatki w sześciokącie. Na zablokowanym kaflu stoi powód (um, poziom fabryki, karty, nici, euro). W kaflach łatek klika się tylko przyciski, nie cały kafel, bo jest tam lista przedmiotów.
 - Ikona fabryki to na razie szpulka z Miasta (`img/fabryka/nici.webp`).
+
+## 2026-12-24 Sklep w stylu kafli
+- `shopPanel` (ten sam w Mieście i w Szatni): pasek `.shopbar` z rodzajem sprzętu, wyborem um i stroną (po 12 klas), pod nim kafle `.sktile.pttl.shtl`. Baner i tabela usunięte. „Polecane” = najwyższa klasa, na którą gracz ma um i karty, jeśli jest lepsza od założonej.
+- Kupuje tylko przycisk „Kup”, nie cały kafel, bo zakupu i wybranej umiejętności nie da się cofnąć. Kupione rzeczy można założyć i zdjąć prosto ze sklepu.
