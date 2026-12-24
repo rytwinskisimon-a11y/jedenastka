@@ -470,3 +470,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Toplisty w stylu kafli
 - Zakładki Gracze / Kluby / Top tygodnia, pod nimi rodzaj rankingu; „Atut pozycji” łączy cztery rankingi głównych umiejętności. `topPod`: pierwsza trójka jako kafle, awatary z `chat_avatars` (`topAvLoad`), dalej tabela od 4. miejsca. Ranking Asyst, Odbiorów i Obron pokazuje tylko graczy z wynikiem powyżej zera.
+
+## 2026-12-24 Skład: numery kupionych zawodników
+- `aiId`: zawodnicy z rynku mają numery 50–53, więc odejmowanie 30 dotyczy tylko 30–40. Wcześniej zamiana z kupionym zawodnikiem mogła wysłać cudzy numer. Sprawdzone: opis klubu zapisuje się na serwerze poprawnie.

@@ -2323,7 +2323,8 @@ function ensureMyLg(){const m=LG&&LG.mine;if(!m||!m.lg||LG.lg===m.lg)return;lgSe
 function xiClub(){ensureMyLg();return LG&&LG.mine&&LG.mine.r==='o'&&LG.lg===LG.mine.lg?LG.clubs.find(x=>x.id===LG.mine.id):null}
 const AIC=999999000;let sqSel=null;
 function lineOf(cn,i){return i===0?'BR':i<=cn[0]?'OBR':i<=cn[0]+cn[1]?'POM':'NAP'}
-function aiId(p,slot){return p.q==null?slot:(p.q>=30?p.q-30:p.q)}
+// Numery zawodników komputera: 0-10 jedenastka (na ławce o 30 wyższe), 20-26 ławka, 50-53 kupieni na rynku
+function aiId(p,slot){return p.q==null?slot:(p.q>=30&&p.q<=40?p.q-30:p.q)}
 // Atak, obrona i pomoc z pierwszej jedenastki: ten sam wzór co na serwerze, żeby po zamianie od razu było widać nową siłę
 function teamLines(xi,cn,zg){let gk=0,df=0,md=0,fw=0;xi.forEach((p,i)=>{const r=+(p&&p.r)||0,L=lineOf(cn,i);if(L==='BR')gk+=r;else if(L==='OBR')df+=r;else if(L==='POM')md+=r;else fw+=r});
   const all=(gk+df+md+fw)/11,zk=(.8+.002*(+zg||0))/2,r1=v=>Math.round(v*10)/10;return {A:r1(((fw+.25*md)/3.75+all)*zk),D:r1(((df+.25*md+1.2*gk)/5.95+all)*zk),M:r1(((md+.2*(df+fw))/4.4+all)*zk)}}
