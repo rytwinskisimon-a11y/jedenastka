@@ -512,3 +512,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `FS` w core: sześć kroków (pierwszy trening, 50 um, 100 um, klub, trening kadry, 250 um), nagrody łącznie +130 energii, 400 stawek do budżetu klubu (zawodnik cudzego klubu dostaje 100 stawek na konto) i 3 losowania. Akcja `fsClaim` odbiera wszystkie gotowe kroki naraz. `S.fs` to numer kroku; konta z co najmniej 300 um mają listę zakończoną.
 - Do 100 um trening trwa 15 zamiast 60 sekund (`FAST_UM`, `FAST_K`). Symulacja: klub po 2–3 minutach, 250 um po około 15 minutach, energia kończy się przy około 280–300 um.
 - `fsBar` w `render()`: pasek nad każdą zakładką. Gdy energia się skończy, mówi, kiedy wróci. Nowy gracz widzi trzy dymki (`TUTN`), pełny samouczek zostaje w Ustawieniach konta.
+
+## 2026-12-24 Karty klubowe od nowa (CORE_V 59)
+- Wcześniej losowanie za 20 stawek oddawało najwyżej około 12 i wszystkie karty miały tę samą szansę.
+- Rzadkości (`KRAR`): w lidze 5 zwykłych, 3 rzadkie, 1 epicka, 1 legendarna. Szanse `KRW` 70 / 22 / 6,5 / 1,5%, gwarancja rzadkiej co `KPITY`=15 (`K.kp`). Losowania: 2 za wygraną, 1 za remis; kupno 15 stawek, 5 dziennie.
+- Kolekcje `KSETS` (20: zwykłe, rzadkie i cała liga po 6, epickie, legendarne), każda raz w sezonie kart (`K.kx`). Powtórki za materiały: 4 / 12 / 45 / 150 (`kcRecycle`, akcja `kcrec`, ostatnia sztuka zostaje).
+- Symulacja 90 dni: przy 5 kupionych dziennie dodatkowe losowanie oddaje około 17 stawek za 15, udział kadry rośnie o około 3 punkty procentowe po 6 sezonach (limit 6 bez zmian).
+- Grafiki właściciela w `img/kk`: `rN` ramki z wyciętym oknem, `tN` tła lig, `hNR` herby (1–60 jak `KCARDS.no`); `s` na końcu to mała wersja. Karta to trzy obrazy i teksty (`kkCard`, klasy `.qk*`).

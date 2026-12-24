@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=58;
+const CORE_V=59;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -741,29 +741,52 @@ function weekendTrain(i,k){
 function itemAmt(it){return it.pu?Math.round(um()*it.pu/100):itemB(it)}
 const KLIG=[['Liga Północna',['Fiord Nordvik','Sztorm Halden','Polarni Tromvik','Zorza Lumia','Lodowiec Skare','Renifer Kalvik','Wiking Borgsund','Mewa Ostervik','Sosna Furudal','Szkwał Hamnes']],['Liga Wyspiarska',['Mgła Ashford Vale','Latarnia Port Eryn','Klif Dunmore','Wrzos Kilbray','Kotwica Seahaven','Dąb Oakmere','Rycerze Wexcombe','Żagiel Braymouth','Torfowisko Glenfar','Młot Irondale']],['Liga Słoneczna',['Sol Marbena','Oliwa Castera','Torres del Viento','Azul Bahia Clara','Fuego Monteroja','Toro Valdemar','Estrella Almenar','Naranja Costaluz','Leones Villasol','Puerto Dorado']],['Liga Alpejska',['Szczyt Hochwald','Lawina Gratzen','Kryształ Sankt Luis','Jodła Tannberg','Orzeł Felsbruck','Kozica Steinhorn','Lodospad Eisental','Dzwon Glockenau','Świstak Almdorf','Potok Wildbach']],['Liga Stepowa',['Step Karabash','Sokół Zarechny','Kurhan Vysoky','Burza Tarnograd','Żubr Belovar','Kozak Dikopol','Wilk Stepnogor','Bursztyn Yantarsk','Młyn Zernovka','Kometa Zvezdny']],['Liga Tropikalna',['Palma Rio Verde','Tukan Santa Lua','Koral Porto Sol','Jaguar Selvara','Fala Maracai','Papuga Ilha Azul','Trzcina Canavial','Słońce Bela Praia','Kajman Pantanar','Mango Costa Doce']]];
 const KCARDS=[];
-KLIG.forEach((l,li)=>l[1].forEach(n=>KCARDS.push({no:KCARDS.length+1,n,lg:li})));
-const KSETS=[...KLIG.map((l,i)=>({id:'l'+i,n:'Kluby: '+l[0],f:c=>c.lg===i,r:[['bud',6],['fans',5],['zg',15],['bud',6],['fans',5],['q',3]][i]})),{id:'par',n:'Karty o numerach parzystych',f:c=>c.no%2===0,r:['bud',15]},{id:'npar',n:'Karty o numerach nieparzystych',f:c=>c.no%2===1,r:['fans',10]},{id:'all',n:'Wszystkie kluby świata',f:()=>true,r:['big',0]}];
-const KBUY_MAX=10,GW=[{n:'Gwiazdy Regionu',f:1.1,d:2},{n:'Gwiazdy Kraju',f:1.8,d:4},{n:'Gwiazdy Świata',f:3,d:8}];
+// Rzadkość kart klubowych: w każdej lidze pięć zwykłych, trzy rzadkie, jedna epicka i jedna legendarna. Kolejność cyfr to kolejność klubów w KLIG.
+const KRAR=['0012013001','0100113002','2010110030','0120311000','0100113002','0103010210'];
+KLIG.forEach((l,li)=>l[1].forEach((n,i)=>KCARDS.push({no:KCARDS.length+1,n,lg:li,r:+KRAR[li][i]})));
+// Szanse na rzadkość, gwarancja rzadkiej karty co KPITY losowań i ile materiałów budowlanych daje oddana powtórka
+const KRW=[.70,.22,.065,.015],KPITY=15,KRM=[4,12,45,150];
+// Kolekcje: każdą można wymienić raz w sezonie (sezon kart, ten sam co przy kartach legend). bud = stawki do budżetu, mat = materiały, fans = % kibiców,
+// zg = zgranie (przy pełnym zgraniu zamiast niego idzie budżet), q = poziom kadry w %, los = losowania kart legend, pot = talent właściciela
+const KSETS=[...KLIG.map((l,i)=>({id:'z'+i,k:'z',lg:i,n:l[0]+': zwykłe',f:c=>c.lg===i&&c.r===0,r:[[['bud',60]],[['fans',5],['mat',30]],[['zg',12]],[['bud',60]],[['mat',60]],[['zg',12]]][i]})),
+  ...KLIG.map((l,i)=>({id:'r'+i,k:'r',lg:i,n:l[0]+': rzadkie',f:c=>c.lg===i&&c.r===1,r:[['bud',100],['mat',40]]})),
+  ...KLIG.map((l,i)=>({id:'l'+i,k:'l',lg:i,n:l[0]+': cała liga',f:c=>c.lg===i,r:[['bud',400],['q',10]]})),
+  {id:'ep',k:'s',n:'Epickie kluby świata',f:c=>c.r===2,r:[['bud',350],['los',3]]},{id:'lg',k:'s',n:'Legendarne kluby świata',f:c=>c.r===3,r:[['bud',1000],['los',5],['pot',25]]}];
+const KBUY_MAX=5,KDRAW_MAX=25,GW=[{n:'Gwiazdy Regionu',f:1.1,d:2},{n:'Gwiazdy Kraju',f:1.8,d:4},{n:'Gwiazdy Świata',f:3,d:8}];
 function kc(){ensureClub();const K=S.club;if(!K.kc)K.kc={};if(K.kd==null)K.kd=3;return K}
 function kcAdd(n){if(S.club)kc().kd+=n}
-function kcPrice(){return Math.max(100,Math.round(20*wage()/100)*100)}
+function kcPrice(){return Math.max(100,Math.round(15*wage()/100)*100)}
 function kcCount(){return Object.values(kc().kc).reduce((a,b)=>a+b,0)}
 function kcDraw(n){
-  const K=kc();n=Math.min(n,K.kd);if(!(n>=1))return toast('Klub nie ma losowań. Zdobędziesz je za wygraną z drużyną gwiazd.');kLast=[];
-  for(let i=0;i<n;i++){const c=KCARDS[Math.floor(Math.random()*KCARDS.length)];kLast.push({c,isNew:!K.kc[c.no]});K.kc[c.no]=(K.kc[c.no]||0)+1}
-  K.kd-=n;kSel=kLast[kLast.length-1].c.no;toast('Wylosowano: '+pl(n,['kartę','karty','kart']));
+  const K=kc();n=Math.min(n,K.kd,KDRAW_MAX);if(!(n>=1))return toast('Klub nie ma losowań. Dostaje dwa za wygraną i jedno za remis w lidze i pucharze.');kLast=[];
+  for(let i=0;i<n;i++){
+    let x=Math.random(),r=0;while(r<3&&x>=KRW[r]){x-=KRW[r];r++}
+    K.kp=(K.kp||0)+1;if(!r&&K.kp>=KPITY)r=1;if(r)K.kp=0;
+    const L=KCARDS.filter(c=>c.r===r),c=L[Math.floor(Math.random()*L.length)];kLast.push({c,isNew:!K.kc[c.no]});K.kc[c.no]=(K.kc[c.no]||0)+1}
+  K.kd-=n;const top=kLast.reduce((a,b)=>b.c.r>a.c.r?b:a);kSel=top.c.no;toast('Wylosowano: '+pl(n,['kartę','karty','kart'])+(top.c.r?', najlepsza to '+top.c.n+' ('+RAR_N[top.c.r]+')':'')+'.');
 }
+// Powtórki: klub oddaje nadmiarowe sztuki za materiały budowlane. Ostatnia sztuka zawsze zostaje w kolekcji.
+function kcDup(){const K=kc();let n=0,m=0;for(const c of KCARDS){const x=(K.kc[c.no]||0)-1;if(x>0){n+=x;m+=x*KRM[c.r]}}return {n,m}}
+function kcRecycle(a){
+  const K=kc();let n=0,m=0;for(const c of KCARDS){const x=(K.kc[c.no]||0)-1;if(x<1||(a!=='all'&&+a!==c.no))continue;const k=a==='all'?x:1;K.kc[c.no]-=k;n+=k;m+=k*KRM[c.r]}
+  if(!n)return toast('Klub nie ma powtórek do oddania.');kcMats(m);clubLog('info','Oddane powtórki kart: '+n+'. Materiały: +'+m+'.');toast('Oddano powtórki: '+n+'. Klub dostaje '+m+' materiałów budowlanych.');
+}
+function kcMats(m){const K=S.club,x=matMix(m);for(const t in MATS)K.mats[t]=(K.mats[t]||0)+(x[t]||0)}
 function kcBuy(n){
   ensureTrain();const K=kc(),left=KBUY_MAX-(S.day.kbuy||0);if(!(n>=1))return;if(n>left)return toast(left>0?'Dziś klub może kupić jeszcze tylko '+pl(left,LOS)+'.':'Dzienny limit kupionych losowań klubu jest wykorzystany.');
   const c=kcPrice()*n;if(K.budget<c)return toast('Za mało w budżecie klubu. Potrzeba '+fmt(c)+' €.');K.budget-=c;K.kd+=n;S.day.kbuy=(S.day.kbuy||0)+n;toast('Klub kupił: '+pl(n,LOS));
 }
 function ksCards(s){return KCARDS.filter(s.f)}
 function ksMiss(s){const K=kc();return ksCards(s).filter(c=>!(K.kc[c.no]>0))}
-function ksText(s){const r=s.r;return r[0]==='bud'?'budżet klubu +'+fmt(r[1]*kcPrice())+' €':r[0]==='fans'?'kibice +'+r[1]+'%':r[0]==='zg'?'zgranie +'+r[1]:r[0]==='q'?'kadra +'+r[1]+'%':'kadra +8% i kibice +15%'}
+function ksUsed(s){const x=S.club&&S.club.kx;return !!(x&&x.s===cardSeason()&&Array.isArray(x.d)&&x.d.includes(s.id))}
+function ksRew(s){return s.r.map(r=>r[0]==='zg'&&S.club.zg>=100?['bud',60]:r)}
+function ksText(s){return ksRew(s).map(r=>r[0]==='bud'?'budżet +'+fmt(Math.round(r[1]*wage()/100)*100)+' €':r[0]==='mat'?'materiały +'+r[1]:r[0]==='fans'?'kibice +'+r[1]+'%':r[0]==='zg'?'zgranie +'+r[1]:r[0]==='q'?'poziom kadry +'+r[1]+'%':r[0]==='los'?pl(r[1],LOS)+' kart legend':'talent +'+r[1]).join(', ')}
 function ksExchange(id){
-  const K=kc(),s=KSETS.find(x=>x.id===id);if(!s||ksMiss(s).length)return;const r=s.r,txt=ksText(s);ksCards(s).forEach(c=>{if(--K.kc[c.no]<=0)delete K.kc[c.no]});
-  if(r[0]==='bud')K.budget+=r[1]*kcPrice();else if(r[0]==='fans')K.fans=Math.round(K.fans*(1+r[1]/100));else if(r[0]==='zg')K.zg=Math.min(100,K.zg+r[1]);else if(r[0]==='q')K.q=Math.round(K.q*(100+r[1]))/100;else{K.q=Math.round(K.q*108)/100;K.fans=Math.round(K.fans*1.15)}
-  K.kdone=(K.kdone||0)+1;clubLog('info','Kolekcja kart klubowych wymieniona: '+s.n+'. Nagroda: '+txt+'.');toast('Wymieniono: '+s.n+'. Nagroda: '+txt);
+  const K=kc(),s=KSETS.find(x=>x.id===id);if(!s||ksMiss(s).length)return;
+  if(ksUsed(s)){const n=cardSeasonNext();return toast('Ta kolekcja jest już wymieniona w tym sezonie. Kolejna wymiana od '+n.d+'.'+(n.m<10?'0':'')+n.m+'.')}
+  const txt=ksText(s),R=ksRew(s),k=cardSeason();ksCards(s).forEach(c=>{if(--K.kc[c.no]<=0)delete K.kc[c.no]});if(!K.kx||K.kx.s!==k||!Array.isArray(K.kx.d))K.kx={s:k,d:[]};K.kx.d.push(s.id);
+  for(const r of R){if(r[0]==='bud')K.budget+=Math.round(r[1]*wage()/100)*100;else if(r[0]==='mat')kcMats(r[1]);else if(r[0]==='fans')K.fans=Math.round(K.fans*(1+r[1]/100));else if(r[0]==='zg')K.zg=Math.min(100,K.zg+r[1]);else if(r[0]==='q')K.q=Math.round(K.q*(100+r[1]))/100;else if(r[0]==='los')addDraw(r[1]);else S.pot+=r[1]}
+  K.kdone=(K.kdone||0)+1;clubLog('info','Kolekcja kart klubowych wymieniona: '+s.n+'. Nagroda: '+txt+'.');toast('Wymieniono: '+s.n+'. Nagroda: '+txt+'.');
 }
 function playStars(i){
   ensureTrain();const g=GW[i];if(!g||!S.club)return;if(S.day.gw)return toast('Mecz z drużyną gwiazd jest raz dziennie. Wróć jutro.');
@@ -1017,7 +1040,7 @@ function inboxApply(rows){
         const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=shopInc();let mat=win?12:draw?5:2;
         if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);mat+=Math.max(0,Math.min(500,Math.round(+K.sponsor.mat||0)));if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
         const up=1+.25*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);matAdd(matMix(mat));K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
-        const xg=win?SQX_WIN:draw?SQX_DRAW:0;K.xp=Math.min(SQX_MAX,sqx()+xg);K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(1)}club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+(xg?', ogranie kadry +'+xg:'')+'.'}}
+        const xg=win?SQX_WIN:draw?SQX_DRAW:0;K.xp=Math.min(SQX_MAX,sqx()+xg);K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(2)}else if(draw)kcAdd(1);club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+(xg?', ogranie kadry +'+xg:'')+'.'}}
     // sparing: bilety są tańsze niż na meczu o stawkę. Gospodarz dostaje ćwierć zwykłych wpływów z biletów, gość dziesiątą część swoich
     if(d.sp&&S.club&&!d.st){ensureClub();const tk=Math.round(homeInc()*(+d.sp===1?.25:.1)/10)*10;if(tk>0){S.club.budget+=tk;club+=' Bilety ze sparingu: budżet klubu +'+fmt(tk)+' €.'}}
     if(typeof d.tc==='string'){const c=TCARDS.find(x=>x.id===d.tc);if(c){if(tcN(c.id)>0)S.tc[c.id]--;if(S.tcOn===c.id)S.tcOn=null;club+=' Zagrana karta taktyczna: '+c.n+'.'}}
@@ -1362,6 +1385,7 @@ const ACT={
   matBuy:{c:1,v:a=>typeof a[0]==='string'&&Object.prototype.hasOwnProperty.call(MATS,a[0])&&isInt(a[1],1,1000),f:a=>matBuy(a[0],a[1])},
   kdraw:{c:1,v:a=>isInt(a[0],1,1000),f:a=>kcDraw(a[0])},
   kbuy:{c:1,v:a=>isInt(a[0],1,KBUY_MAX),f:a=>kcBuy(a[0])},
+  kcrec:{c:1,v:a=>a[0]==='all'||isInt(a[0],1,KCARDS.length),f:a=>kcRecycle(a[0])},
   ksx:{c:1,v:a=>byId(KSETS,a[0]),f:a=>ksExchange(a[0])},
   bld:{c:1,v:a=>own(BLD,a[0]),f:a=>bldUp(a[0])},
   hue:{c:1,v:a=>HUES.includes(a[0]),f:a=>{S.club.hue=a[0]}},
@@ -1400,7 +1424,7 @@ function sane(){
   for(const k in S.sk)if(!own(SK,k))return false;
   if(S.draws!=null&&!pos(S.draws))return false;
   if(S.bank&&!pos(S.bank.amt))return false;
-  if(S.club){const K=S.club;if(!ok(K.q)||(K.budget!=null&&(!pos(K.budget)||!pos(K.fans)||!ok(K.zg)))||(K.kd!=null&&!pos(K.kd))||(K.mats&&Object.keys(MATS).some(t=>K.mats[t]!=null&&!pos(K.mats[t]))))return false}
+  if(S.club){const K=S.club;if(!ok(K.q)||(K.budget!=null&&(!pos(K.budget)||!pos(K.fans)||!ok(K.zg)))||(K.kd!=null&&!pos(K.kd))||(K.kp!=null&&!pos(K.kp))||(K.mats&&Object.keys(MATS).some(t=>K.mats[t]!=null&&!pos(K.mats[t]))))return false}
   return true;
 }
 // Jedno żądanie gracza. state to zapis z bazy (albo null, gdy gracz nie ma jeszcze piłkarza), t to czas serwera.
