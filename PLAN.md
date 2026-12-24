@@ -451,3 +451,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Górny pasek
 - Bez pionowych kresek i pasków, podpisy jednowyrazowe (Um, Potencjał, Energia z odliczaniem, Forma, Euro, Talent); szczegóły w dymku po najechaniu. Ustawienia konta i wylogowanie to na komputerze dwie ikony obok kalendarza, poczty i czatu (`#acc-go`, `#logout` przenosi `nav2Place`), na telefonie odnośniki w menu.
 - Na telefonie wszystkie sześć liczb mieści się bez przewijania; miliony w skrócie (`big`).
+
+## 2026-12-24 Sparing w stylu kafli
+- `vMecz`: pasek z liczbami, wybór Wszyscy / Kluby komputera / Kluby graczy (`sparWho`) i rywale jako `.dcard.clc` z porównaniem siły (±10% to „równy Wam”). Zaproszenia (`sparInvPanel`) są kaflami, tak samo w Sparingu i w Klubie.
+- `sparPrepPage`: odliczanie z herbami i pełna taktyka pod rywala. Trwający mecz pokazuje dalej wspólny ekran meczu (`lgMatchPage`), jeszcze w starym wyglądzie.

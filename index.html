@@ -1981,9 +1981,13 @@ html{scrollbar-gutter:stable}
 }
 #s-next i{font-style:normal}
 .playing.nav2 .head .stat small{line-height:1.3!important}
+/* ===== Sparing ===== */
+.spft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.spft .subtabs{margin:0;justify-content:flex-start}.spft .lnk{margin:0;padding:0}
+.spcu{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;padding:8px 0}.spcu>span{display:flex;align-items:center;gap:12px;min-width:0}.spcu>span:first-child{flex-direction:row-reverse;text-align:right}.spcu>span b{font:800 21px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff;overflow-wrap:anywhere}.spcu .crest{flex:none;width:54px;height:65px;margin:0}.spcu>div{text-align:center}.spcu .spcd{display:block;font:900 46px/1 var(--display);letter-spacing:.02em;color:var(--gold)}.spcu small{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+@media(max-width:700px){.spcu{gap:8px}.spcu>span,.spcu>span:first-child{flex-direction:column;gap:6px;text-align:center}.spcu>span b{font-size:15px}.spcu .crest{width:42px;height:50px}.spcu .spcd{font-size:34px}.spcu small{max-width:120px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=299"></script>
+<script src="ui.js?v=300"></script>
 </body>
 </html>
