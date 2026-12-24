@@ -492,4 +492,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - DO ZROBIENIA: Puchar Mistrzów i Puchar Europejski nie mają jeszcze serwera, a gra zapowiada je na sezon 2 (start 10 stycznia 2027).
 
 ## 2026-12-24 Profil gracza: sprzęt przy zawodniku
-- Założony sprzęt stoi w pionie po prawej stronie zawodnika (`.gvs` w `playerProfile`), z premią i umiejętnością. Kafle sprzętu zniknęły z zakładki Statystyki, żeby nie pokazywać tego samego dwa razy.
+- Założony sprzęt stoi w pionie po prawej stronie zawodnika (`.gvs` w `playerProfile`), z nazwą, premią i umiejętnością. Zawsze widać wszystkie sześć miejsc, puste jako jasny cień danej rzeczy z dopiskiem „puste”. Kafle sprzętu zniknęły z zakładki Statystyki, żeby nie pokazywać tego samego dwa razy.
