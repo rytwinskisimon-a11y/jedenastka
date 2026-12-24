@@ -639,7 +639,15 @@ const SPI=[
  c=>`<g fill="#fff"><rect x="3.500" y="28" width="6.500" height="9" rx="1"/><rect x="12.500" y="21" width="6.500" height="16" rx="1"/><rect x="21.500" y="13" width="6.500" height="24" rx="1"/><rect x="30.500" y="4" width="6.500" height="33" rx="1"/></g>`
 ];
 const SP_BALL=c=>`<circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 12l7 5-2.700 8.200h-8.600L13 17z" fill="#fff"/>`;
+// Logo sponsorów zawodnika: gotowe grafiki od właściciela (img/sponsorzy/zawodnik). Dla nazwy spoza listy zostaje dawne logo rysowane w kodzie.
+// Sponsorzy klubu zostają samym tekstem (decyzja właściciela).
+const SP_IMG={'Warzywniak Burak':'zawodnik/warzywniak-burak','Myjnia Bąbel':'zawodnik/myjnia-babel','Meble Sęk':'zawodnik/meble-sek','Radio Trybuna':'zawodnik/radio-trybuna','Napoje Źródło':'zawodnik/napoje-zrodlo','Bank Skarbonka':'zawodnik/bank-skarbonka','Linie Bocian':'zawodnik/linie-bocian','Piekarnia Kłos':'zawodnik/piekarnia-klos','Wulkanizacja Bieżnik':'zawodnik/wulkanizacja-bieznik','Drukarnia Czcionka':'zawodnik/drukarnia-czcionka','Mleczarnia Łaciata':'zawodnik/mleczarnia-laciata','Hurtownia Paleta':'zawodnik/hurtownia-paleta','Telefonia Zasięg':'zawodnik/telefonia-zasieg'};
 function spLogo(o){
+  const nm=String((o&&o.n)||'');
+  if(Object.prototype.hasOwnProperty.call(SP_IMG,nm))return `<img class="splogo" src="img/sponsorzy/${SP_IMG[nm]}.svg" width="170" height="60" alt="${esc(nm)}" loading="lazy">`;
+  return spLogoGen(o||{n:nm,c:'#2f3a46'});
+}
+function spLogoGen(o){
   const n=String(o.n||''),k=n.indexOf(' '),cat=k>0?n.slice(0,k):'',brand=k>0?n.slice(k+1):n,L=brand.length,fs=L<=4?31:L<=5?29:L<=6?26:L<=7?23.500:L<=8?21:18.500,ic=(SPI[o.i]||SP_BALL)(o.c);
   return `<svg class="splogo" viewBox="0 0 170 60" role="img" aria-label="${esc(n)}"><rect width="170" height="60" fill="${o.c}"/><path d="M0 0H62L50 60H0z" fill="rgba(0,0,0,.3)"/><path d="M62 0h2.500L52.500 60H50z" fill="rgba(255,255,255,.3)"/><path d="M96 60 170 34V60z" fill="rgba(0,0,0,.14)"/><g transform="translate(8 10)">${ic}</g>${cat?`<text x="68" y="17.500" fill="#fff" fill-opacity=".82" style="font:700 9.500px var(--display);letter-spacing:.2em;text-transform:uppercase">${esc(cat)}</text>`:''}<text x="67" y="${cat?47:41}" fill="#fff" style="font:900 ${fs}px var(--display);letter-spacing:.03em;text-transform:uppercase">${esc(brand)}</text></svg>`;
 }
