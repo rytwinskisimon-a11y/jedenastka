@@ -416,3 +416,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Pojedynek na triki w stylu kafli
 - `pvpView`: zakładki Gracze / Zestaw / Sparing / Ranking / Historia, bez bocznej kolumny. Gracze to `.sktile.dpl` (avatar, siła, nagroda, cały kafel wyzywa), pierwsze 12 i przycisk „Pokaż wszystkich”. Rywale ze sparingu to `.dcard` z trzema trikami. Rundy pokazuje `roundsHtml` w jednym wierszu: mój trik, wynik, trik rywala. Historia rozwija rundy po kliknięciu (`pvpHist`).
 - `trPic(id)` daje ikonę triku; na razie to ikona trenowanej umiejętności, więc część trików ma tę samą. Własne ikony trików: 14 sztuk do zrobienia przez właściciela.
+
+## 2026-12-24 Pojedynki z gwiazdami w stylu kafli
+- `starsView`: zakładki Drabinka / Pokonane. U góry następna gwiazda (`.jobm`) i kafel Dziś, pod nimi wybór dziesiątki i 10 kart `.gwc` (5 w rzędzie, na tablecie i telefonie 2). Złoty pasek ma lider dziesiątki i pokonane gwiazdy.
