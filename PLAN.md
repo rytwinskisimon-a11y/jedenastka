@@ -463,3 +463,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `rzTabs(cur,sub)`: rozgrywki i podzakładki ligi w jednym bloku, wybór kraju to `lgPick` (`.rzfl`). Terminarz jest tylko przy tabeli i ma jej wysokość; zasady, historia i nagrody pucharu są w „Zasady…”.
 - Statystyki: `stCard` (lider na górze, dalej lista; na telefonie pierwsza piątka). Kluby jako kafle. Puchar: drabinka `.bk2`, na wąskim ekranie jedna runda naraz (`bkR`). Klikalny też rozegrany mecz pucharu.
 - Profil klubu (`clubProfile`), zawodnik komputera (`aiProfile`) i strona meczu (`lgMatchPage`, wspólna dla ligi, pucharu, sparingu i Na żywo) w tym samym układzie. Usunięte `kstInfo`, `starscale`.
+
+## 2026-12-24 Strona główna: pokaz gry
+- Pod ekranem powitalnym „Zobacz grę” (`SHOW`, `showHtml`, `data-show`): ten sam ekran na komputerze (`img/gra/<nazwa>.webp`) i telefonie (`t-<nazwa>.webp`), na wąskim ekranie tylko telefon. Zrzuty robi `gal5.py`; po podmianie podnieść `?v=` w `showHtml` i `galHtml`.
+- Odliczanie do startu sezonu 1 znika samo 26 grudnia. Krótsze opisy, bez ramek i kresek.

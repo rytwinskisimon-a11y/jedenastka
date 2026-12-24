@@ -1,6 +1,12 @@
 [
  {
   "d": "24.12.2026",
+  "t": "Nowy wygląd całej gry",
+  "x": "Klub, Rozgrywki, Miasto, Sklep, Szatnia, Postać, Zadania i Sparing mają nowy, spokojniejszy układ: czytelne kafle, zakładki u góry i mniej tekstu na ekranie. Szczegóły zasad są pod odnośnikami „Jak to działa”. Nową stronę ma też mecz: wynik i strzelcy u góry, obok boisko i relacja, niżej statystyki i składy. Na telefonie wszystko mieści się w jednej kolumnie. Zasady gry się nie zmieniły.",
+  "img": "ogolny"
+ },
+ {
+  "d": "24.12.2026",
   "t": "Nowe menu i górny pasek",
   "x": "Menu z boku jest teraz wąskim paskiem ikon, który zostaje na miejscu, gdy przewijasz stronę, więc na ekranie mieści się więcej. Poczta, Czat i Kalendarz przeniosły się na górę jako ikony z licznikami, obok Twojego awatara, a Zadania są w menu pod Treningiem. „Na żywo” znajdziesz w Rozgrywkach, w belce u góry. Na telefonie liczby u góry są w jednym wierszu, który przesuwasz palcem, a dolny pasek został bez zmian.",
   "img": "nowe-menu"

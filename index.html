@@ -2039,9 +2039,31 @@ html{scrollbar-gutter:stable}
 @media(max-width:700px){.cpk th{font-size:11.5px!important}.cpk th,.cpk td{padding-left:3px!important;padding-right:3px!important}}
 @media(max-width:700px){.skz.cpk.all{min-width:700px}.drk.cpk.all th:first-child,.drk.cpk.all td:first-child{width:auto!important}}
 @media(max-width:380px){.cpk:not(.all) .bface{display:none}}
+/* ===== Strona główna: pokaz gry na komputerze i telefonie, spokojniejsze sekcje bez ramek i kresek ===== */
+.lht .hk{letter-spacing:.06em;font-size:17px}
+.lsoon{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:26px 0 0;color:var(--ink);font-size:15px}.lsoon b{font:900 26px/1 var(--display);letter-spacing:.02em;color:var(--gold)}
+.lshow{padding-top:56px;padding-bottom:56px;background:linear-gradient(#0b2416,#050f09)}
+.lshh{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin:0 0 26px}.lshh .lh{margin:0}.lshh .subtabs{margin:0;justify-content:flex-start}.lshh .subtabs button{min-height:40px;padding:8px 17px;font-size:15px;background:none}.lshh .subtabs button[aria-pressed="true"]{background:var(--acc)}
+#lstage{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:0 56px;align-items:end}
+.lscr{position:relative;padding:0 0 34px}.lpc{display:block;width:100%;padding:0;background:#07150e;border:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 30px 70px -20px rgba(0,0,0,.8)}.lpc img{display:block;width:100%;height:auto}.lpc:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.lph{position:absolute;right:-34px;bottom:0;width:23%;padding:6px;background:#030806;border-radius:26px;box-shadow:0 24px 50px rgba(0,0,0,.75),0 0 0 1px rgba(233,239,228,.22)}.lph img{display:block;width:100%;height:auto;border-radius:20px}
+.lcap{padding:0 0 40px}.lcap h3{margin:0 0 10px;font:900 30px/1.02 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#fff}.lcap p{margin:0 0 14px;font-size:16px;line-height:1.55;color:var(--ink)}.lcap .lnk{margin:0;padding:0;font-size:14.5px}
+.land2 .why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 36px;margin:0;padding:0;list-style:none}.land2 .why li{margin:0;padding:0;border:0;background:none;font-size:15px;line-height:1.5;color:#c3d0c2}.land2 .why li b{display:block;margin:0 0 6px;font:800 21px/1.1 var(--display);letter-spacing:.02em;color:#fff}
+.lwhy{padding-top:38px;padding-bottom:38px}
+.lf{min-height:480px}.lft h3{font-size:36px}.lft>p{font-size:17px;max-width:46ch}
+.lnews{gap:28px}.ncard img{border-radius:8px}
+.lrk .ltop{padding:0;background:none}.ptop b{font-weight:600;color:#fff}.ptop td{padding:11px 10px}
+.startp{padding-top:64px;padding-bottom:64px;background:linear-gradient(rgba(5,16,9,.72),rgba(5,16,9,.4))}.startp .lh{font-size:46px}
+.lst3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px;margin:0;padding:0;list-style:none;counter-reset:k}.lst3 li{position:relative;padding-left:50px;font-size:15.5px;line-height:1.5;color:var(--ink);counter-increment:k}.lst3 li::before{content:counter(k);position:absolute;left:0;top:-4px;font:900 46px/1 var(--display);color:var(--accent)}.lst3 b{display:block;font:800 21px/1.15 var(--display);letter-spacing:.02em;color:#fff}
+.lmr .morel li,.lmr .morel a{border:0;background:none;box-shadow:none}.lmr .morel a{display:block;padding:0}.lmr .morel{gap:22px 36px}
+@media(max-width:1240px){#lstage{grid-template-columns:minmax(0,1fr) 210px;gap:0 50px}}
+@media(max-width:1000px){#lstage{grid-template-columns:minmax(0,1fr);gap:18px}.lcap{padding:0}.lph{right:0}.lscr{padding-right:24px}.land2 .why{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.lf{min-height:0}.lft h3{font-size:28px}.lft>p{font-size:16px}.startp .lh{font-size:36px}.lst3{grid-template-columns:minmax(0,1fr);gap:22px}}
+@media(max-width:700px){.lshow{padding-top:38px;padding-bottom:38px}.lshh .subtabs{gap:4px}.lshh .subtabs button{min-height:38px;padding:7px 12px;font-size:14px}.lscr{padding:0}.lpc{display:none}.lph{position:static;width:min(270px,76%);margin:0 auto}.lcap{text-align:center}.lcap h3{font-size:26px}.lcap .lnk{margin:0 auto}.land2 .why{grid-template-columns:minmax(0,1fr);gap:20px}.lsoon b{font-size:24px}}
+.lcap{position:relative;z-index:1}#lstage{align-items:center}.lmr .morel b,.lmr .morel span{display:block}.lmr .morel b{margin:0 0 3px}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=302"></script>
+<script src="ui.js?v=303"></script>
 </body>
 </html>
