@@ -434,3 +434,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Zadania w stylu kafli
 - `vOsiagniecia`: zakładki Do zrobienia / Zakończone, kategorie jako `.subtabs` z kropką, gdy czeka nagroda. Karty `.dcard.qst` (`questCard`): gotowe do odbioru pierwsze, dalej według postępu. Ikony zadań (`QICO`, `qImg`) to gotowe grafiki z treningu, pracy i fabryki.
 - Samouczek: kroki Zadania i Rynek wskazują teraz `.trday`, bo te ekrany nie mają już `.panel>h2`.
+
+## 2026-12-24 Profil innego gracza w stylu kafli
+- `playerProfile`: ten sam układ co własna Postać (`.szg.pog`), powrót „‹ Toplisty” i zakładki w jednym pasku. Majątek ze zdjęciami i wyzwania w jednym pasku; szczegóły sprzętu (kafle) przeszły do Statystyk, prowadzi do nich „Zobacz sprzęt”. Wiadomość wysyła przycisk „Napisz” (zastąpił kopertę).
