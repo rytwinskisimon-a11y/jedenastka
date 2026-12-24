@@ -389,6 +389,8 @@ function mgrView(){
 }
 function giftStrip(){const d=S.day.gift||[],dn=S.day.done||0;return `<div class="gifts">${GIFTS.map(g=>{const got=g.t<400?d.includes(g.t):!!S.day.bonus,rdy=!got&&dn>=g.t;return `<div class="${got?'ok':rdy?'rdy':''}"><b class="num">${g.t}</b><span class="note">${g.t>=400?'nagroda do wyboru':g.n}</span>${got?'<span class="tag on">odebrane</span>':g.t>=400?`<span class="tag">${rdy?'wybierz nagrodę':'próg'}</span>`:`<button class="btn" data-act="gift" data-id="${g.t}" ${rdy?'':'disabled'}>Odbierz</button>`}</div>`}).join('')}</div>`}
 let rewOpen=false,trHow=false,trRew=false,coachSel='',klGrp=0;
+// Domyślny avatar gracza, który nie wgrał własnego (grafika od właściciela)
+const AV0='img/avatar.webp';
 let starPg=-1,starTab='d';
 function starChance(st){return starCh(st.pot,st.i)}
 function starsView(back){
@@ -583,7 +585,7 @@ function vStatystyki(){
     <div class="in"><div class="kv"><span>Sprzęt dodaje</span><b class="num">+${fmt(itemSum())} um</b></div><button class="btn ghost" type="button" data-act="gotab" data-id="szatnia">Zmień sprzęt</button></div></section>`;
   return `<div class="stv">${tabs}<div class="pf3 own"><div class="cols st2">
   <section class="panel"><h2>Informacje główne</h2><div class="in"><div class="idc">
-    <div class="idc-av"><button type="button" class="bigav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar">${av?`<img src="${S.avatar}" alt="">`:ini}</button><b>${POS[S.pos].n}</b><div class="formb">Forma <b class="num">${f}%</b><div class="bar"><i style="width:${f}%"></i></div></div>${sp&&PSP[sp.i]?`<div class="psp"><span class="note">Sponsor</span>${spLogo(PSP[sp.i])}</div>`:''}</div>
+    <div class="idc-av"><button type="button" class="bigav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar">${av?`<img src="${S.avatar}" alt="">`:`<img src="${AV0}" alt="">`}</button><b>${POS[S.pos].n}</b><div class="formb">Forma <b class="num">${f}%</b><div class="bar"><i style="width:${f}%"></i></div></div>${sp&&PSP[sp.i]?`<div class="psp"><span class="note">Sponsor</span>${spLogo(PSP[sp.i])}</div>`:''}</div>
     <div class="kvl">${kv('Imię',esc(S.name))}${kv('Pozycja',POS[S.pos].n)}${kv('Kraj',NAT[S.nat]?flag(S.nat)+NAT[S.nat][0]:'Nie wybrano')}${kv('Klub',(n=>n?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(n)}">${esc(n)}</button>`:'Bez klubu')(S.club?S.club.name:S.team&&S.team.n))}${kv('Wiek',S.age+' lat')}${kv('Wartość',fmt(value())+' €')}${kv('Sprzęt',eq.length?eq.length+' z '+SLOT.length:'Brak')}${kv('Sponsor',sp?esc(sp.n):'Brak')}</div></div>
     <details class="hint"><summary>Zmień pozycję</summary><form class="form" id="posform"><label class="field">Nowa pozycja<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form></details>
     ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
@@ -601,7 +603,7 @@ function vStatystyki(){
 function vKonto(){
   const ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar),ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
   return `<div class="acc">
-  <section class="panel"><h2>Konto</h2><div class="in"><div class="accid"><span class="badge big">${ok?`<img src="${S.avatar}" alt="">`:esc(ini)}</span><div class="kvl"><div class="kv"><span>Adres e-mail</span><b>${esc(userMail||'')}</b></div><div class="kv"><span>Nazwa piłkarza</span><b>${esc(S.name)}</b></div></div></div>
+  <section class="panel"><h2>Konto</h2><div class="in"><div class="accid"><span class="badge big">${ok?`<img src="${S.avatar}" alt="">`:`<img src="${AV0}" alt="">`}</span><div class="kvl"><div class="kv"><span>Adres e-mail</span><b>${esc(userMail||'')}</b></div><div class="kv"><span>Nazwa piłkarza</span><b>${esc(S.name)}</b></div></div></div>
     <p class="note">Adres e-mail służy tylko do logowania i odzyskiwania hasła, inni gracze go nie widzą. Avatar widzą wszyscy, gra przycina go do kwadratu.</p>
     <div class="seg acta"><button class="btn ghost" type="button" data-act="avpick">${ok?'Zmień avatar':'Dodaj avatar'}</button>${ok?'<button class="btn ghost" type="button" data-act="avdel">Usuń avatar</button>':''}<button class="btn ghost" type="button" data-act="acclogout">Wyloguj</button></div></div></section>
   <section class="panel"><h2>Hasło</h2><div class="in"><form class="form accpw" id="passform"><label class="field fpass">Nowe hasło<span class="pwrap"><input id="f-npass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" class="eye" data-eye aria-label="Pokaż hasło" aria-pressed="false">${PI.eye}</button></span></label>
@@ -1189,7 +1191,7 @@ function sgName(lg,seed){const N=LGNM[lg]||[FN,LN];seed=(+seed||0)>>>0;return N[
 function sgFace(seed,nm,big){return faceSvg(Math.imul((+seed||0)>>>0,2654435761)>>>0,clubHue(nm),big)}
 // Nazwisko i twarz zawodnika komputera z danych składu: kupiony ma swoje, pozostali wynikają z numeru
 function bNm(lg,c,p,i){return p&&p.sg?sgName(lg,p.sg):lgBot(lg,c.id,p&&p.q!=null?p.q:i)}
-function plFace(n){const me=S&&n===S.name,row=!me&&TOP&&TOP.rows?TOP.rows.find(r=>r&&r.n===n):null,src=me&&typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar)?S.avatar:row&&typeof row.av==='string'&&IMG_RE.test(row.av)?row.av:'';return src?`<img class="bface hum" src="${src}" alt="">`:`<span class="bface hum" aria-hidden="true">${esc(String(n).split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase())}</span>`}
+function plFace(n){const me=S&&n===S.name,row=!me&&TOP&&TOP.rows?TOP.rows.find(r=>r&&r.n===n):null,src=me&&typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar)?S.avatar:row&&typeof row.av==='string'&&IMG_RE.test(row.av)?row.av:'';return src?`<img class="bface hum" src="${src}" alt="">`:`<img class="bface hum" src="${AV0}" alt="">`}
 function bFc(lg,c,p,i,big){return p&&p.sg?sgFace(p.sg,c.n,big):botFace(lg,c.id,p&&p.q!=null?p.q:i,c.n,big)}
 function slotBot(c,sl){const T=c&&c.tm,p=T&&Array.isArray(T.xi)?T.xi[sl]:null;return p&&p.sg?p:null}
 function aiLink(c,q,nm){return `<button class="lnk" type="button" data-act="aipf" data-id="${c.id}|${q}">${esc(nm)}</button>`}
@@ -2030,7 +2032,7 @@ function chatHtml(){
 const CHAV={};let chavBusy=false;
 function chatAv(m){
   const own=PID&&+m.pid===+PID,u=own?(S&&S.avatar)||'':(CHAV[m.pid]&&CHAV[m.pid].u)||'',ok=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
-  return `<i class="cav" aria-hidden="true">${ok?`<img src="${u}" alt="">`:esc(String(m.name||'?').split(/\s+/).map(w=>w.charAt(0)).join('').slice(0,2).toUpperCase())}</i>`;
+  return `<i class="cav" aria-hidden="true"><img src="${ok?u:AV0}" alt=""></i>`;
 }
 function chatAvLoad(){
   if(chavBusy||!CHAT||typeof sb==='undefined'||!sb||!sb.rpc)return;
@@ -2192,7 +2194,7 @@ function playerProfile(pr,rows){
     <p class="note">Gole i asysty są zawodnika, bilans meczów jego klubu. „Bez straty” to mecze, w których drużyna nie straciła gola. Liczą się mecze ligi i pucharu.</p></div></section>`
     :`<section class="panel span"><h2>Kariera <span class="num">${esc(pr.n)}</span></h2><div class="in"><p class="empty">Ten zawodnik nie grał jeszcze w żadnym klubie.</p></div></section>`}
   else {const mk=TOPKEY.find(c=>c[5]===pr.pos),mkk=mk?mk[3].toLowerCase():'',q4=(n,v,c)=>`<div class="${c||''}"><span>${n}</span><b class="num">${v}</b></div>`;
-    body=`<div class="pf3"><div class="pf2"><section class="panel"><h2>Zawodnik <span class="num">${pr.pid?'ID '+pr.pid:''}</span></h2><div class="in"><div class="pfa"><div class="pfav">${av?`<img class="crestimg av" src="${pr.av}" alt="Avatar">`:`<span class="crestimg av ini">${esc(ini)}</span>`}${pr.me?'':`<button class="pfic" type="button" data-act="mailto" data-id="${esc(pr.n)}" aria-label="Wyślij wiadomość do: ${esc(pr.n)}" title="Wyślij wiadomość"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg></button>`}</div><b class="pfnk">${esc(pr.n)}</b><span class="pfps">${POS[pr.pos].n}</span><div class="psp"><span class="note">Sponsor</span>${psp?spLogo(psp):`<span class="pspn">${pr.sp?esc(pr.sp):'Brak'}</span>`}</div></div>
+    body=`<div class="pf3"><div class="pf2"><section class="panel"><h2>Zawodnik <span class="num">${pr.pid?'ID '+pr.pid:''}</span></h2><div class="in"><div class="pfa"><div class="pfav">${av?`<img class="crestimg av" src="${pr.av}" alt="Avatar">`:`<img class="crestimg av" src="${AV0}" alt="Avatar">`}${pr.me?'':`<button class="pfic" type="button" data-act="mailto" data-id="${esc(pr.n)}" aria-label="Wyślij wiadomość do: ${esc(pr.n)}" title="Wyślij wiadomość"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg></button>`}</div><b class="pfnk">${esc(pr.n)}</b><span class="pfps">${POS[pr.pos].n}</span><div class="psp"><span class="note">Sponsor</span>${psp?spLogo(psp):`<span class="pspn">${pr.sp?esc(pr.sp):'Brak'}</span>`}</div></div>
     <div class="pfl">${row('Narodowość',(NAT[pr.nat]?flag(pr.nat)+' '+NAT[pr.nat][0]:'brak'))}${row('Klub',pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Brak')}${row('Ranking',place(r=>r.um)?place(r=>r.um)+'. miejsce':'poza rankingiem')}${row('Status',pr.me||pr.onl===true?'<span class="pfon"><i></i>online</span>':pr.onl===false?'<span class="pfoff">offline</span>':'…')}${row('Wiek zawodnika',pr.age?num(pr.age)+' lat':'brak danych')}${row('Wartość',short(num(pr.val))+' €')}${num(pr.since)>0?row('W grze od',new Date(num(pr.since)).toLocaleDateString('pl-PL')):''}</div></div></section>
     <section class="panel"><h2>Umiejętności</h2><div class="in"><div class="pft"><div>Suma um<b class="num">${fmt(num(pr.um))}</b></div><div>Potencjał<b class="num">${fmt(num(pr.pot))}</b></div><div>Talent<b class="num">${fmt(num(pr.tal))}</b></div></div>
     <div class="pfs">${Object.keys(SK).map(k=>`<div class="pfr${k===mkk?' key':''}"><span>${SK[k]}${k===mkk?' <i>główna</i>':''}</span><b class="num">${sk&&sk[k]!=null?fmt(num(sk[k])):'…'}</b></div>`).join('')}</div>${num(pr.ui)>0?`<p class="note">W tym ${fmt(num(pr.ui))} um ze sprzętu.</p>`:''}</div></section>
@@ -2596,7 +2598,7 @@ function nextPaint(){
 }
 function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
-  b.textContent='';if(ok&&document.createElement){const im=document.createElement('img');im.src=S.avatar;im.alt='';b.appendChild(im)}else b.textContent=ini;
+  b.textContent='';if(document.createElement){const im=document.createElement('img');im.src=ok?S.avatar:AV0;im.alt='';b.appendChild(im)}else b.textContent=ini;
   const s=$('#av-set'),d=$('#av-del');if(s)s.textContent=ok?'Zmień avatar':'Dodaj avatar';if(d)d.hidden=!ok;
   if(S&&(!MAIL||Date.now()-mailAt>300000))mailFetch();const mb=$('#mailb');if(mb){const u=(tab==='poczta'?0:mailUnread())+(tab==='poczta'&&mailBox==='in'?0:PM?+PM.unread||0:0);mb.hidden=!u;mb.textContent=u;if(mb.parentNode&&mb.parentNode.classList)mb.parentNode.classList.toggle('hasn',!!u)}
   nextPaint();
@@ -2995,7 +2997,7 @@ function showCreate(){
     <p class="note">Talent jest losowy, od 80 do 160 punktów. Im wyższy, tym więcej um daje każdy trening, a w grze da się go podnosić.</p></div></aside></div>
   <p class="note mkout"><button type="button" class="lnk" data-auth="logout">Wyloguj</button></p>`;
   const f=$('#create'),sync=()=>{const pos=(f.querySelector('input[name=pos]:checked')||{}).value||'NAP',nat=$('#f-nat').value,nm=$('#f-name').value.trim(),w=POS[pos].w;
-    $('#f-pos').value=pos;$('#mk-name').textContent=nm||'Twój piłkarz';$('#mk-ini').textContent=nm?nm.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase():'?';
+    $('#f-pos').value=pos;$('#mk-name').textContent=nm||'Twój piłkarz';{const mi=$('#mk-ini');if(mi&&!mi.firstChild){const im=document.createElement('img');im.src=AV0;im.alt='';mi.appendChild(im)}}
     $('#mk-flag').innerHTML=flag(nat);$('#mk-meta').innerHTML=flag(nat)+esc(NAT[nat]?NAT[nat][0]:'')+' · '+POS[pos].n+' · 17 lat';
     $('#mk-w').innerHTML=Object.keys(w).sort((x,y)=>w[y]-w[x]).map(k=>`<div class="mkwr"><span>${SK[k]}</span><i><b style="width:${Math.round(w[k]/.6*100)}%"></b></i><em>${Math.round(w[k]*100)}%</em></div>`).join('');
     document.querySelectorAll('.mkz').forEach(g=>g.classList.toggle('on',g.dataset.pos===pos))};
