@@ -259,7 +259,7 @@ function vOsiagniecia(){
   const cnt=g=>open.filter(x=>x.q.g===g).length,head='<thead><tr><th>Zadanie</th><th>Opis</th><th>Postęp</th><th>Nagroda</th><th></th></tr></thead>';
   const menu=`<section class="panel"><h2>Zadania</h2><nav class="vmenu" aria-label="Zadania"><button type="button" data-act="achtab" data-id="n" aria-pressed="${achTab!=='z'&&!achCat}"><span>Lista zadań</span><small${rdy.length?` class="rdy" data-n="${rdy.length}"`:''}>${rdy.length?'do odebrania: '+rdy.length:open.length}</small></button><button type="button" data-act="achtab" data-id="z" aria-pressed="${achTab==='z'}"><span>Zakończone zadania</span><small>${done}</small></button></nav></section>
   <section class="panel"><h2>Kategorie</h2><nav class="vmenu" aria-label="Kategorie zadań">${(innerWidth<=1240?QCAT.slice().sort((a,b)=>(rdy.some(x=>x.q.g===b[0])?1:0)-(rdy.some(x=>x.q.g===a[0])?1:0)):QCAT).map(c=>{const r=rdy.filter(x=>x.q.g===c[0]).length;return `<button type="button" data-act="achcat" data-id="${c[0]}" aria-pressed="${achTab!=='z'&&achCat===c[0]}"><span>${c[1]}</span><small${r?` class="rdy" data-n="${r}"`:''}>${r?'do odebrania: '+r:cnt(c[0])}</small></button>`}).join('')}</nav></section>
-  <section class="panel"><h2>Punkty <span class="num">${fmt(achPts())}</span></h2><div class="in"><div class="bar"><i style="width:${done/QTOT*100}%"></i></div><p class="note">Wykonane poziomy: ${done} z ${QTOT}. Każdy daje ${ACH_PTS} punktów.</p></div></section>`;
+  <section class="panel achpts"><h2>Punkty <span class="num">${fmt(achPts())}</span></h2><div class="in"><div class="bar"><i style="width:${done/QTOT*100}%"></i></div><p class="note">Wykonane poziomy: ${done} z ${QTOT}. Każdy daje ${ACH_PTS} punktów.</p></div></section>`;
   let body;
   if(achTab==='z'){
     const day=t=>new Date(t).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}),full=st.filter(x=>x.s.end);
@@ -269,14 +269,14 @@ function vOsiagniecia(){
   }else{
     const cats=QCAT.filter(c=>!achCat||c[0]===achCat),tbl=rows=>`<div class="tbl"><table class="t1 tt trt qt">${head}<tbody>${rows.map(x=>questTr(x.q)).join('')}</tbody></table></div>`;
     const rd=rdy.filter(x=>!achCat||x.q.g===achCat);
-    body=`<section class="panel span"><h2>Lista dostępnych zadań <span>${achCat?QCAT.find(c=>c[0]===achCat)[1]:'wszystkie kategorie'}</span></h2><div class="in">
+    body=`<section class="panel span achl"><h2>Lista dostępnych zadań <span>${achCat?QCAT.find(c=>c[0]===achCat)[1]:'wszystkie kategorie'}</span></h2><div class="in">
     <p class="lead">Każde zadanie ma poziomy o rosnącym progu. Gdy spełnisz warunek, odbierz nagrodę, a zadanie przejdzie na kolejny poziom.</p>
     ${rd.length?`<h3 class="sec">Do odebrania <span>${rd.length}</span></h3>${tbl(rd)}`:''}
     ${cats.map(c=>{const rows=open.filter(x=>x.q.g===c[0]&&!x.s.ok);return rows.length?`<h3 class="sec">${c[1]} <span>${rows.length}</span></h3>${tbl(rows)}`:''}).join('')}
     ${open.length?'':'<p class="empty">Wszystkie zadania wykonane. Gratulacje.</p>'}
     <p class="note">W każdej kategorii zadania stoją w stałej kolejności, a gotowe do odbioru są zawsze na górze. Nagrody w euro przy meczach, pracy i trikach liczą się od Twojej stawki w najlepszej dostępnej pracy, więc rosną razem z Tobą. Nagroda w um trafia do najważniejszej umiejętności Twojej pozycji.</p></div></section>`;
   }
-  return `<div class="trn"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
+  return `<div class="trn achv"><div class="trside">${menu}</div><div class="cols">${body}</div></div>`;
 }
 const MON=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'],MONG=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'],WD=['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'],WDN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 let calOff=0,calSel=null,calTab='m';
