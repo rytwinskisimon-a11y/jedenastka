@@ -347,3 +347,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Powrót do starego tła w grze: usunąć dwie reguły `body.playing::before` na końcu stylów w `index.html`.
 - Jasne tło wymaga ciemnego podkładu pod każdym tekstem, który stoi bezpośrednio na tle. W grze wszystko siedzi w panelach lub kaflach.
 - Do zrobienia: przebudowa strony głównej z nowymi grafikami od właściciela.
+
+## 2026-12-24 Trening: ośrodek, triki i weekend w stylu kafli
+- Ośrodek: trzy karty trenerów (`.coachc`, wybór w zmiennej `coachSel`, akcja `coachsel`), pod spodem kafle umiejętności z ceną wybranego trenera. Przełącznik „moja pozycja / wszystkie” usunięty (zmienna `coachAll` nieużywana).
+- Triki: lista jako kafle, trwająca nauka pokazuje pasek na kaflu (`#tr-bar`, `#tr-left`). Formularz nauki triku bez zmian.
+- Weekend: jeden pasek `.trday` z wyborem umiejętności i trzema pakietami (`.wk2`).
+- Wspólne klocki kafla w `vTrening`: `tile()`, `wline()`, `lvl()`, `en()`. Funkcja `skTable` jest już nieużywana.
+- Następne w kolejce minimalistycznej przebudowy: Klub (menu boczne na zakładki u góry), wnętrza Miasta od Pracy, Zadania, lewa kolumna Rozgrywek.
