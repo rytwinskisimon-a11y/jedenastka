@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=55;
+const CORE_V=56;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -189,6 +189,9 @@ function devPct(){const w=POS[S.pos].w;let g=0,u=0;for(const k in w)g+=w[k]*Math
 function potential(){return Math.round(2*(um()-S.sk.produkcja+itemSum())*devPct())}
 // Mnożnik talentu. Współczynnik ustawiony tak, żeby gracz wykorzystujący wszystko (pełny trening, najlepszy trener w ośrodku, karty, triki) dochodził do miliona um po około 180 dniach
 function potMult(){return 1+.43*Math.pow(S.pot/400,.9)}
+// Kondycja w meczu: ile trzeba jej mieć (część potencjału), żeby prawie nie tracić sił w drugiej połowie. Te same liczby są w bazie (fat_coef).
+const KND={BR:.0125,OBR:.045,POM:.06,NAP:.045},KNL={BR:.10,OBR:.40,POM:.50,NAP:.40};
+function kondNeed(){return Math.max(1,Math.round(potential()*KND[S.pos]))}
 function enMax(){return Math.min(600,100+Math.floor(eff('kondycja')/15))+plane().en}
 function energy(){const mx=enMax();if(S.en>=mx){S.enAt=now();return S.en}const g=Math.floor((now()-S.enAt)/EN_MS);if(g>0){S.en=Math.min(mx,S.en+g);S.enAt+=g*EN_MS}return S.en}
 function value(){return Math.round((um()*150+S.pot*400)/100)*100}
@@ -919,8 +922,8 @@ function pubCard(){
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
     fm:K?(FORMS.includes(K.fm)?K.fm:'4-4-2'):null,tx:K?(TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0):null,zg:K?Math.round(+K.zg||0):null,
     f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0,
-    // umiejętności do pojedynków w meczu (atak, obrona, podania, bronienie, celność, strzały, dośrodkowania, skuteczność, szybkość) i ręcznie wybrana jedenastka
-    sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc'].map(k=>Math.round((+S.sk[k]||0)+bonus(k))),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
+    // umiejętności do pojedynków w meczu (atak, obrona, podania, bronienie, celność, strzały, dośrodkowania, skuteczność, szybkość, kondycja) i ręcznie wybrana jedenastka
+    sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc','kondycja'].map(k=>Math.round((+S.sk[k]||0)+bonus(k))),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
 }
 function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.nav=null;

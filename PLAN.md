@@ -493,3 +493,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Profil gracza: sprzęt przy zawodniku
 - Założony sprzęt stoi w pionie po prawej stronie zawodnika (`.gvs` w `playerProfile`), z nazwą, premią i umiejętnością. Zawsze widać wszystkie sześć miejsc, puste jako jasny cień danej rzeczy z dopiskiem „puste”. Kafle sprzętu zniknęły z zakładki Statystyki, żeby nie pokazywać tego samego dwa razy.
+
+## 2026-12-24 Silnik meczu: zmęczenie, karne, mniej pogromów (CORE_V 56)
+- Zmęczenie od 45. minuty: zawodnik traci do 90. minuty najwyżej 50% (POM), 40% (OBR, NAP), 10% (BR). Pełna Kondycja zdejmuje 90% tej straty. Cel: 6% potencjału u POM, 4,5% u OBR i NAP, 1,25% u BR (`fat_coef` w bazie, `KND`, `KNL`, `kondNeed` w core, `mFit` na stronie meczu; liczby muszą być te same). Wysoki pressing ×1,25, niski ×0,85, szybkie tempo ×1,15, wolne ×0,88. Zawodnicy komputera mają 85% celu. Wizytówka gracza wysyła Kondycję jako dziesiątą umiejętność; bez niej liczy się 85%.
+- Zmęczenie działa na linie drużyny, rozegranie, straty, pojedynki, celność i wykończenie. Zmiany nie dają już stałego +1%, za to rezerwowy wchodzi świeży. Komputer zmienia tylko wtedy, gdy to się opłaca. Najwyżej pięć zmian na drużynę (kontuzje osobno). Właściciel może wpuścić zawodnika komputera z ławki na jego pozycję (`mlive`, `in` ujemne = numer z protokołu + 1).
+- Pomiar: pełna Kondycja kontra żadna u gracza 5 razy mocniejszego od kolegów: POM +0,09 gola na mecz, NAP +0,07, OBR +0,07, BR około 0.
+- Pogromy: prowadzący strzela z mnożnikiem 0,62 / 0,28 / 0,14 / 0,08 / 0,05 przy 2 / 3 / 4 / 5 / 6+ golach przewagi, a przewaga linii ponad 1,25 rośnie z potęgą 0,12. Mecze gracz–komputer: 3,65 → 3,2 gola, różnica 4+ goli 28% → 18%, faworyt wygrywa 95% jak wcześniej. Komputer–komputer 2,6 gola, 18% remisów.
+- Karne w pucharze: `match_pens` po ostatnim gwizdku, `pen` i `pt` w zapisie meczu, strzał co 8 sekund, mecz kończy się po serii.
