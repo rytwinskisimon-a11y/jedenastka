@@ -527,7 +527,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## Karty legend z rysowanymi piłkarzami (24.12.2026)
 - `img/legendy/N.webp` (duża karta) i `Ns.webp` (galeria), N = numer karty. Grafiki od właściciela, wymyślone postacie, białe koszulki pokolorowane na barwy krajów. Rysuje je `kcFig()`.
 - Nazwiska zostają (decyzja właściciela). Liczby występów i goli są wymyślone i służą tylko do wyświetlania, więc serwer nie wymagał zmiany.
-- W Argentynie 43 i 45 mają zamienione portrety względem paczki.
+- Od 25.12 portrety z drugiej paczki (różne pozy i kroje koszulek). Karta 46 ma jeszcze portret z pierwszej, bo nowy przypominał prawdziwego, grającego dziś piłkarza; czekamy na inny. Podmiana portretów = zwiększyć `?v=` w `kcFig()`.
 
 ## Ikony budynków i materiałów (24.12.2026)
 - `img/klub/`: `st` stadion, `a–g` budynki w kolejności `BLD`, `mc mm ms md` cegły, cement, stal, drewno. Wpina je `kico()` w `BLD_ICO` i `MAT_ICO`.
