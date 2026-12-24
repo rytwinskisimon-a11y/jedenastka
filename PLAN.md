@@ -392,3 +392,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Praca w stylu kafli
 - `workView`: bez bocznej kolumny. Zakładki „Idź do pracy” i „Oferty pracy” u góry (`.jobbar` razem z powrotem do Miasta), kafel pracy `.jobm`, kafel „Następna oferta” `.jobx` tej samej wysokości, pasek dnia `.trday`. Oferty to kafle `.sktile`: najpierw dostępne od najlepszej, potem zablokowane od najbliższej. Wybór oferty wraca do „Idź do pracy”.
 - Ikony prac: `img/praca/NN.webp` (01–25). Dopóki numeru nie ma na liście `JOB_ICO` w `ui.js`, pokazuje się wspólna teczka `praca.webp`. Po paczce od właściciela wystarczy dodać pliki i numery.
+
+## 2026-12-24 Bank w nowym stylu
+- `bankView`: kafel „Lokata” na całą szerokość (cztery liczby, pasek zapełnienia limitu, zasady pod „Jak działa bank”), pod nim równe kafle „Wpłać” i „Wypłać” z przyciskami 25%, 50%, Wszystko. Przyciski tylko wpisują kwotę (`bkIn`, `bkOut`, akcja `bkq`), operację robi dopiero główny przycisk. Przy wpłacie widać, o ile wzrosną dzienne odsetki. Wypłata całej kwoty idzie jako `null`, żeby nie zostały grosze z narastających odsetek. Zasady banku bez zmian.

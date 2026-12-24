@@ -1817,9 +1817,15 @@ html{scrollbar-gutter:stable}
 .jobf>.btn{min-width:200px}
 .jobx .bar{margin:16px 0 10px}.jobx .tdn{margin:0 0 10px}.jobx .lnk{align-self:flex-start;justify-self:start;margin:0;padding:0;text-align:left}.jobx>.in{display:flex;flex-direction:column}
 @media(max-width:700px){.jobbar{grid-template-columns:minmax(0,1fr)}#view .jobbar .toptabs{grid-column:1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}.jobm>.in{padding:14px}.jobh h2{font-size:24px}.jobm .jobic{zoom:.8}.kst.jobn{grid-template-columns:repeat(2,minmax(0,1fr))}.jobf>.btn{width:100%}.jobe .tdb{flex:1 1 auto;justify-content:center;padding:6px 8px}#view .jobe input{width:72px}}
+/* ===== Bank: lokata na całą szerokość, pod nią wpłata i wypłata ===== */
+@media(min-width:760px){.jobv.bankv>.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.jobv.bankv>.cols>.jobm{grid-column:1/-1}.jobv.bankv>.cols>.panel:not(.jobm){grid-column:auto}}
+.bankv .jobn b:first-child{color:#fff}.bankv .jobn>div:first-child b{color:var(--gold)}
+.jobe.bke{margin:4px 0 0}#view .jobe.bke input{flex:1 1 140px;width:auto;max-width:240px}
+.bankv .jobf .tdn{margin:12px 0 14px}.bankv .jobm .bar{margin:0 0 8px}
+@media(max-width:700px){#view .jobe.bke input{flex:1 1 calc(100% - 62px);max-width:none}.jobe.bke .tdb{flex:1 1 0}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=284"></script>
+<script src="ui.js?v=285"></script>
 </body>
 </html>
