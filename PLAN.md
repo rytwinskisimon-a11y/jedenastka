@@ -447,3 +447,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Skład: `skSwitch` (siła drużyny i przełącznik), boisko z ławką obok (`squadBoard`), krótka lista zawodników `.skz`; kolumny umiejętności pod „Pokaż umiejętności” (`skAll`). Zasady zamiany i `lineup` bez zmian.
 - Taktyka (`tacLive`): rywal i pojedynki linii, „Czego się spodziewać”, sześć kafli `.txc`; pod nazwą jest skutek wybranej opcji.
 - Bez klubu: wolne kluby i kluby graczy jako kafle; gracz w cudzym klubie ma własny ekran. Usunięte `contractBox` i `wizView`.
+
+## 2026-12-24 Górny pasek
+- Bez pionowych kresek i pasków, podpisy jednowyrazowe (Um, Potencjał, Energia z odliczaniem, Forma, Euro, Talent); szczegóły w dymku po najechaniu. Ustawienia konta i wylogowanie to na komputerze dwie ikony obok kalendarza, poczty i czatu (`#acc-go`, `#logout` przenosi `nav2Place`), na telefonie odnośniki w menu.
+- Na telefonie wszystkie sześć liczb mieści się bez przewijania; miliony w skrócie (`big`).

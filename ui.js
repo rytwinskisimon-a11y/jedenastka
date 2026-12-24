@@ -1604,7 +1604,10 @@ function nav2Place(){
   if(NAV2_MQ.matches){
     if(who.parentNode!==head)head.insertBefore(who,st);if(ico.parentNode!==head)head.insertBefore(ico,st);
     for(const h of NAV2_Q){const a=nav.querySelector(`a[href="#${h}"]`);if(!a)continue;const ph=document.createComment('skrót');a.before(ph);a._ph=ph;a.title=(a.querySelector('span')||a).textContent.trim();ico.appendChild(a)}
+    // ustawienia konta i wylogowanie to na komputerze dwie ikony obok skrótów, na telefonie zwykłe odnośniki w menu
+    for(const id of ['#acc-go','#logout']){const a=$(id);if(a)ico.appendChild(a)}
   }else{
+    {const bx=who.querySelector('div>div');if(bx)for(const id of ['#acc-go','#logout']){const a=$(id);if(a&&a.parentNode!==bx)bx.appendChild(a)}}
     if(who.parentNode!==side)side.insertBefore(who,side.firstChild);
     for(const a of [...ico.querySelectorAll('a')]){if(a._ph){a._ph.replaceWith(a);a._ph=null;a.removeAttribute('title')}}
     if(ico.parentNode)ico.remove();
@@ -2677,11 +2680,13 @@ function tick(){
   const e=energy(),mx=enMax(),ql=$('#q-left');
   {const we=$('#wk-end');if(we&&S.shift){we.textContent=wkLeftTxt();const wb=$('#wk-bar');if(wb)wb.style.width=wkPct()+'%'}}
   if(ql&&S.q.length){const left=Math.max(0,S.qAt+tMs()-now());ql.textContent='zostało '+Math.ceil(left/1000)+' s';const qb=$('#q-bar');if(qb)qb.style.width=Math.min(100,(1-left/tMs())*100)+'%'}
-  {const ib=itemSum();$('#s-um').textContent=fmt(um()+ib);$('#s-umn').textContent=ib?'UM · w tym sprzęt '+fmt(ib):'UM łącznie'}$('#s-pot').textContent=fmt(potential());$('#s-mult').textContent='Potencjał · '+Math.round(devPct()*100)+'%';
-  $('#s-en').textContent=e+' / '+mx;$('#s-enbar').style.width=Math.min(100,e/mx*100)+'%';
-  $('#s-next').textContent=e>=mx?'Energia · pełna':'Energia · +1 za '+Math.max(1,Math.ceil((EN_MS-(now()-S.enAt))/1000))+' s';
-  {const fo=form(),fe=$('#s-form');if(fe){fe.textContent=fo+'%';$('#s-formbar').style.width=fo+'%';$('#s-formn').textContent=fo>=100?'Forma · pełna':'Forma · +1% co '+Math.round(FORM_MS*(1-.05*bld('c'))/60000)+' min'}}
-  $('#s-eur').textContent=fmt(S.eur)+' €';$('#s-ovr').textContent=fmt(S.pot);$('#s-tal').textContent='Talent · trening ×'+f2(potMult());
+  // Górny pasek: krótkie podpisy, szczegóły w dymku po najechaniu; na wąskim ekranie miliony w skrócie
+  const nar=innerWidth<=700,big=n=>n>=(nar?1e6:innerWidth<1280?1e7:1e10)?eurK(n).replace(' €',''):fmt(n),tip=(id,t)=>{const x=$(id);if(x&&x.parentNode.title!==t)x.parentNode.title=t},ib=itemSum(),fo=form(),full=e>=mx,wait=Math.max(1,Math.ceil((EN_MS-(now()-S.enAt))/1000));
+  $('#s-um').textContent=big(um()+ib);$('#s-umn').textContent='Um';tip('#s-um','Suma umiejętności'+(ib?', w tym ze sprzętu '+fmt(ib):''));
+  $('#s-pot').textContent=big(potential());$('#s-mult').textContent='Potencjał';tip('#s-pot','Siła w meczu. Idealny rozwój: '+Math.round(devPct()*100)+'%');
+  $('#s-en').textContent=nar?String(e):e+' / '+mx;$('#s-enbar').style.width=Math.min(100,e/mx*100)+'%';$('#s-next').innerHTML='Energia'+(full?'':'<i> · '+wait+' s</i>');tip('#s-en',full?'Energia jest pełna':'Energia '+e+' z '+mx+', kolejna co '+Math.round(EN_MS/1000)+' s');
+  $('#s-form').textContent=fo+'%';$('#s-formbar').style.width=fo+'%';$('#s-formn').textContent='Forma';tip('#s-form',fo>=100?'Forma jest pełna':'Forma rośnie o 1% co '+Math.round(FORM_MS*(1-.05*bld('c'))/60000)+' min');
+  $('#s-eur').textContent=big(S.eur)+(nar?'':' €');$('#s-ovr').textContent=big(S.pot);$('#s-tal').textContent='Talent';tip('#s-ovr','Talent mnoży um z każdego treningu, teraz ×'+f2(potMult()));
 }
 // ===== Ekrany konta =====
 function authErr(e){
