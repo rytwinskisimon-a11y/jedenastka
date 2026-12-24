@@ -473,3 +473,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## 2026-12-24 Skład: numery kupionych zawodników
 - `aiId`: zawodnicy z rynku mają numery 50–53, więc odejmowanie 30 dotyczy tylko 30–40. Wcześniej zamiana z kupionym zawodnikiem mogła wysłać cudzy numer. Sprawdzone: opis klubu zapisuje się na serwerze poprawnie.
+
+## 2026-12-24 Karty, Rzuty karne, Kalendarz, Poczta, Czat i Konto w stylu kafli
+- Karty: Moje karty z filtrem pozycji (`kFlt`), Losuj, Awans, Kolekcje, Wymiana. Usunięty drugi spis „Moje kolekcje”. Giełda (`pG`) dalej wyłączona.
+- Karne: bramkarz to rękawice z `img/trening/um/bronienie.webp`. Kalendarz: dzień obok miesiąca, nagrody i wydarzenia jako siedem pól (`.cldy`). Poczta: foldery u góry i przycisk „Napisz wiadomość”. Zasady czatu są zwinięte.
+- Ikona oka przy haśle działa też w Koncie. Samouczek: krok „Mecze na żywo” wskazuje `.trday`.
+- W starym układzie została tylko strona regulaminu.
