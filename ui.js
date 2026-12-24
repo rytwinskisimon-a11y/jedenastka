@@ -40,9 +40,8 @@ const $=s=>document.querySelector(s);
 let PVP=null,pvpAt=0,pvpTry=0,pvpTab='g';
 function pvpFetch(){if(Date.now()-pvpTry<15000)return;pvpTry=Date.now();setTimeout(()=>srv('pvpInfo'),0)}
 function trName(id){const t=TRICKS.find(x=>x[0]===id);return t?t[1]:'brak triku'}
-// Triki z własną ikoną (img/triki); pozostałe pokazują ikonę umiejętności, którą rozwijają
-const TRK_IMG=new Set(['nozyce','kiwka','przewrotka','wolej','podcinka','szczupak','pietka','przerzut']);
-function trPic(id){const t=TRICKS.find(x=>x[0]===id);return TRK_IMG.has(id)?`img/triki/${id}.webp`:t?`img/trening/um/${t[2]}.webp`:'img/trening/tryb/triki.webp'}
+// Każdy trik ma własną ikonę (img/triki)
+function trPic(id){return TRICKS.some(x=>x[0]===id)?`img/triki/${id}.webp`:'img/trening/tryb/triki.webp'}
 // Jedna runda to jeden wiersz: mój trik, wynik, trik rywala
 function roundsHtml(rs,me){return `<div class="rnds">${(rs||[]).map(x=>{const ok=me?x.ok:!x.ok,my=me?[x.a,x.al]:[x.b,x.bl],his=me?[x.b,x.bl]:[x.a,x.al],adv=me?x.adv:-x.adv,ad='<small>przewaga rodzaju</small>';return `<div class="rnd ${ok?'ok':'no'}"><b><span>${my[0]?trName(my[0]):'bez triku'} <em class="num">${my[1]||0}</em></span>${adv>0?ad:''}</b><i>${ok?'wygrana':'przegrana'}</i><b><span><em class="num">${his[1]||0}</em> ${his[0]?trName(his[0]):'bez triku'}</span>${adv<0?ad:''}</b></div>`}).join('')}</div>`}
 let pvpMore=false,pvpHist=-1;const PVP_SHOW=12;

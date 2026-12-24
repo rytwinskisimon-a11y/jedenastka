@@ -537,4 +537,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Gdy ruszą puchary europejskie, w `vKariera` podać ich liczbę w dwóch ostatnich miejscach `trCase([...])`.
 
 ## Ikony trików (24.12.2026)
-- `img/triki/<id>.webp`: jest 8 z 14. Czekamy na: rabona, wslizg, bark, robinsonada, piastkowanie, start (w tej kolejności na drugim arkuszu, 3 × 2). Po dodaniu dopisać id do `TRK_IMG` w `ui.js`; do tego czasu te triki pokazują ikonę umiejętności.
+- `img/triki/<id>.webp`: komplet 14 ikon (grafiki od właściciela), id takie jak w `TRICKS`.
