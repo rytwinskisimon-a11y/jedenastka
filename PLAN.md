@@ -412,3 +412,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## 2026-12-24 Dom i majątek w stylu kafli
 - `propView`: zakładki Mój dom / Domy / Pojazdy / Samoloty (domyślnie Mój dom). Mój dom: obecny dom z odpoczynkiem, następny dom, kafle pojazdu i samolotu, pasek „Co daje Twój majątek”. Listy: kafle `.sktile.mjt` ze zdjęciem zamiast sześciokąta, tylko to, co masz, i lepsze; gorszych rzeczy nie pokazujemy.
 - Kupuje tylko przycisk „Kup” (stary dom przepada bez zwrotu). `eurK` skraca kwoty od miliona.
+
+## 2026-12-24 Pojedynek na triki w stylu kafli
+- `pvpView`: zakładki Gracze / Zestaw / Sparing / Ranking / Historia, bez bocznej kolumny. Gracze to `.sktile.dpl` (avatar, siła, nagroda, cały kafel wyzywa), pierwsze 12 i przycisk „Pokaż wszystkich”. Rywale ze sparingu to `.dcard` z trzema trikami. Rundy pokazuje `roundsHtml` w jednym wierszu: mój trik, wynik, trik rywala. Historia rozwija rundy po kliknięciu (`pvpHist`).
+- `trPic(id)` daje ikonę triku; na razie to ikona trenowanej umiejętności, więc część trików ma tę samą. Własne ikony trików: 14 sztuk do zrobienia przez właściciela.
