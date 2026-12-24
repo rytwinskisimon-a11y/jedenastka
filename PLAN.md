@@ -371,3 +371,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Grafiki od właściciela w `img/start/` (tła, piłkarze, 4 ilustracje, 4 banery). Postacie są wymyślone, bez herbów i znaków marek.
 - Testy: w całym zestawie `wait_for_selector('#authform')` czeka teraz na obecność w dokumencie, a nie na widoczność; strona główna to `.land2`.
 - Po publikacji sprawdzić na żywej stronie, czy weryfikacja antybotowa pokazuje się w okienku rejestracji.
+- Sekcje strony głównej to osobne pasy na całą szerokość, każdy z własnym tłem (`.lwhy`, `.lco` z czterema pasami `.lf`, `.lnw`, `.lrk`, `.lgl`, `.startp`, `.lmr`). W pasach „Co robisz w grze” ilustracja wypełnia połowę pasa i wtapia się w kolor tła (`--b`). Odstęp boczny liczy zmienna `--lp`.

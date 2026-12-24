@@ -1712,9 +1712,31 @@ body:has(.land2)::before{background-image:url(img/start/tlo.webp)}
 .pubnav .pna{margin-left:4px;padding:7px 10px;font-size:13px}
 }
 @media(max-width:700px){.land2 .mechs{grid-template-columns:minmax(0,1fr)}.lht .hbtn .btn.big{min-width:0}.pubnav .pna{display:none}}
+/* ===== Strona główna: każda sekcja to osobny pas z własnym tłem ===== */
+.lbody{background:none;--lp:max(24px,calc((100% - 1320px)/2 + 24px))}
+.lsec{max-width:none;margin:0;padding:48px var(--lp)}
+.lbody>.lsec:last-child{padding-bottom:48px}
+.lwhy{padding-top:30px;padding-bottom:30px;background:#0e2c19}
+.lco{padding:0;background:#050f09}
+.lco>.lh{margin:0;padding:44px var(--lp) 26px}
+.lfeat{display:block}
+.lf{--b:#050f09;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:center;min-height:440px;padding:40px var(--lp);background:var(--b)}
+.lf:nth-child(even){--b:#0b2113}
+.lf>img{position:absolute;top:0;right:0;width:54%;height:100%;object-fit:cover;border-radius:0}
+.lf::after{content:"";position:absolute;top:0;bottom:0;right:0;width:54%;background:linear-gradient(90deg,var(--b),transparent 42%);pointer-events:none}
+.lf.rev>img{right:auto;left:0;order:0}.lf.rev::after{right:auto;left:0;background:linear-gradient(270deg,var(--b),transparent 42%)}
+.lft{position:relative;z-index:1;grid-column:1;padding-right:36px}.lf.rev .lft{grid-column:2;padding:0 0 0 36px}
+.lnw{background:rgba(5,16,9,.55)}
+.lrk{background:#050f09}
+.lgl{background:#0b2113}
+.startp{background:rgba(5,16,9,.6)}
+.lmr{background:#050f09}
+@media(max-width:900px){.lbody{--lp:16px}.lsec{padding:34px var(--lp)}.lco{padding:0}.lco>.lh{padding:32px var(--lp) 20px}
+.lf{display:block;min-height:0;padding:0 0 30px}.lf>img,.lf.rev>img{position:static;width:100%;height:auto;aspect-ratio:3/2}.lf::after{display:none}
+.lft,.lf.rev .lft{padding:20px var(--lp) 0}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=62"></script>
-<script src="ui.js?v=274"></script>
+<script src="ui.js?v=275"></script>
 </body>
 </html>
