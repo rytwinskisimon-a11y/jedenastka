@@ -2290,13 +2290,15 @@ body.playing #nav #nav-xm{color:#fff!important;background:linear-gradient(180deg
 .lxm{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px 34px;padding:44px max(24px,calc((100% - 1272px)/2)) 26px;background:linear-gradient(90deg,rgba(9,28,44,.96) 25%,rgba(9,28,44,.66)),url(img/stadion-zima-1280.webp) center 60%/cover}.lxm>*:not(.xml):not(.xmsn){position:relative;z-index:2}.lxm h2{margin:0 0 6px;font:900 32px/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#fff}.lxm p{margin:0;max-width:640px;font-size:16px;line-height:1.5;color:#eaf2f7}.lxb{display:flex;align-items:flex-end;gap:10px}.lxb .xmbx{width:84px;height:84px}.lxb .xmbx:nth-child(2){width:104px;height:104px}
 @media(max-width:900px){.lxm{grid-template-columns:minmax(0,1fr);justify-items:start;padding:42px 18px 24px}.lxm h2{font-size:27px}.lxb{display:none}.lxm .btn{width:100%}}
 /* Boczne menu na komputerze: wysokość pozycji dopasowana do ekranu, żeby całość mieściła się bez przewijania */
-.playing.nav2 #nav{padding:2px 0!important}.playing.nav2 #nav a{min-height:clamp(42px,calc((100vh - var(--hh,77px) - 6px)/10),58px);gap:4px;padding:4px 4px!important}.playing.nav2 #nav a:not([href^="#s"]):nth-child(n) svg,.playing.nav2 #nav a svg{width:22px!important;height:22px!important}.playing.nav2 #nav a em{top:3px}.playing #nav .xmni{width:28px;height:28px;margin:-3px 0}
+.playing.nav2 #nav{padding:2px 0!important}.playing.nav2 #nav a{min-height:clamp(42px,calc((100vh - var(--hh,77px) - 44px)/10),58px);gap:4px;padding:4px 4px!important}.playing.nav2 #nav a:not([href^="#s"]):nth-child(n) svg,.playing.nav2 #nav a svg{width:22px!important;height:22px!important}.playing.nav2 #nav a em{top:3px}.playing #nav .xmni{width:28px;height:28px;margin:-3px 0}
 @media(max-height:600px){.playing.nav2 #nav a{gap:2px;font-size:11.5px!important}.playing.nav2 #nav a svg{width:18px!important;height:18px!important}.playing #nav .xmni{width:22px;height:22px}}
 /* Kalendarz: obrazki nagród i wydarzeń, terminy meczów, paczki świąteczne */
 .cldy>div>img{width:58px;height:58px;object-fit:contain;margin-bottom:2px}.cldy .got>img{opacity:.45}.cldy:not(.clwk):not(.xmg)>div:last-child{box-shadow:inset 0 0 0 1px rgba(245,196,81,.45)}
 .cal.cal2 button{position:relative}.calx{position:absolute;right:5px;top:5px;width:26px;height:26px}.cal2 .past .calx{opacity:.4}.cal2 small .cmm{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
 .clmm{display:grid;gap:4px;margin-top:14px}.clmm>b{font:800 17px/1.2 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}.clmm .tdn{margin:0}
 @media(max-width:700px){.calx{width:18px;height:18px;right:3px;top:3px}.cal2 small .cmm{font-size:9.5px;line-height:1.2}.cldy>div>img{width:46px;height:46px}}
+/* Tło bocznego menu ciągnie się od górnego paska aż do dolnej belki, także pod ostatnią pozycją */
+@media(min-width:1025px){.playing.nav2 .body{position:relative}.playing.nav2 .body::before{content:"";position:absolute;left:0;top:0;bottom:0;width:92px;background:rgba(4,14,8,.9);pointer-events:none}.playing.nav2 .side{background:none!important}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=75"></script>
