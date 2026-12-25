@@ -2199,9 +2199,13 @@ html{scrollbar-gutter:stable}
 .mp2 .mpt{aspect-ratio:1000/560}.mp2 .mpp i{left:-16px;top:-18px;width:32px;height:35px}.mp2 .mpp b{font-size:12.5px}.mp2 .mpp span{top:16px;font-size:10.5px}.mp2 .mpp.hb span{font-size:12.5px}.mp2 .mpball i{left:-9px;top:-2px;width:18px;height:18px}.mp2 .mpball::before{left:-7px;top:12px;width:15px;height:6px}.mpgol b{font-size:clamp(44px,5vw,76px)}.mpgol span{font-size:clamp(20px,1.8vw,28px)}
 .mpln:not(.span) .mpl2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.mlb .board.sqb{aspect-ratio:1000/820}.mlb .ball i,.mlb .ball.me i,.mlb .ball.real i{width:36px;height:38px}.mlb .ball i b{font-size:11px}.mlb .ball i b.s5{font-size:8px}.mlb .skbr{grid-template-columns:repeat(4,minmax(0,1fr))}.mlgo .btn{width:100%}}
+.mpduel{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}.mpduel i{position:absolute;left:-17px;top:-8px;width:34px;height:34px;box-sizing:border-box;border:2px solid rgba(255,255,255,.85);border-radius:50%;opacity:0}.mpduel.on i{animation:mpdu .5s ease-out}@keyframes mpdu{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.mpduel{display:none}}
+.mpbd{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}.mpbd[hidden]{display:none}.mpbd img{position:absolute;left:-15px;top:-52px;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));animation:mpbp .28s ease-out}@keyframes mpbp{0%{transform:translateY(10px) scale(.4);opacity:0}70%{transform:translateY(-2px) scale(1.12);opacity:1}100%{transform:none}}
+@media(max-width:700px){.mpbd img{left:-12px;top:-38px;width:24px;height:24px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=71"></script>
-<script src="ui.js?v=333"></script>
+<script src="ui.js?v=334"></script>
 </body>
 </html>
