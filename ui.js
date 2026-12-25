@@ -2201,14 +2201,31 @@ function vCzat(){
   <div class="chatmeta"><span class="chatwarn" id="chatwarn" role="alert" ${chatBad(chatDraft)?'':'hidden'}>Wiadomość zawiera wulgarne albo zakazane słowo. Popraw ją, żeby wysłać.</span><span class="num" id="chatlen">${chatDraft.length} / 200</span></div></section>
   <div class="trmin">${clHow('Zasady czatu',`<ol class="chru">${RULES.map(x=>`<li>${x}</li>`).join('')}</ol><p class="note">Między wiadomościami jest 15 sekund przerwy. Do 200 znaków, bez linków. <a class="lnk" href="#regulamin">Cały regulamin gry</a></p>`)}</div>${susPanel()}</div>`;
 }
-// Wpis o meczu w wydarzeniach klubu prowadzi do tego meczu: sparing do zakładki Sparing, liga do strony meczu, puchar do drabinki
-function evLink(e){
-  const t=esc(e.m),go='<em class="evgo">zobacz mecz</em>';
-  if(/^(Rozpoczął się sparing|Sparing umówiony|Sparing:)/.test(e.m))return `<button class="lnk evl" type="button" data-act="evspar">${t}${go}</button>`;
-  const m=/^(?:Rozpoczął się mecz ligowy, kolejka|Liga, kolejka) (\d+)/.exec(e.m);if(m)return `<button class="lnk evl" type="button" data-act="evlg" data-id="${+m[1]}">${t}${go}</button>`;
-  if(/chce dołączyć do Twojego klubu/.test(e.m))return `<button class="lnk evl" type="button" data-act="ctabgo" data-id="pr">${t}<em class="evgo">zobacz prośbę</em></button>`;
-  if(/^(Rozpoczął się mecz pucharowy|Puchar kraju)/.test(e.m))return `<a class="lnk evl" href="#rozgrywki">${t}${go}</a>`;
-  return t;
+// Wydarzenia klubu: zapis to jedno zdanie po drugim, tu rozkładamy go na plakietkę (wynik albo ikonę), tytuł, szczegóły i datę.
+// Cały wiersz prowadzi do sprawy, której dotyczy: sparing do zakładki Sparing, liga do strony meczu, puchar do drabinki, prośba do Próśb.
+const EVIC=[[/dołączyć|dołącza|odch[oó]dzi|odszedł|kontrakt|sparing/i,'zgranie'],[/sponsor|pensj|budżet|wpłaci|premia/i,'budzet'],[/stadion/i,'st'],[/Klub (przejęty|założony|zmienił)|sezonu/,'tytuly'],[/zgran/i,'zgranie'],[/trening kadry|kadra|obóz/i,'sila'],[/kart|typer/i,'sprzet']];
+function evIcon(t){
+  const mt=/^Kupiono materiały: (\S+)/.exec(t);if(mt){const k=Object.keys(MATS).find(x=>MATS[x].n.toLowerCase()===mt[1]);return 'm'+(k||'c')}
+  const b=Object.keys(BLD).find(k=>t.includes(BLD[k].n));if(b)return b;const f=EVIC.find(x=>x[0].test(t));return f?f[1]:'kibice';
+}
+const evOld=e=>/^(Sparing umówiony|Rozpoczął się)/.test(e.m)&&now()-e.t>25*60000,evIsM=e=>e.k!=='info'&&!/^W budżecie/.test(e.m);
+function evGo(t){
+  if(/^(Rozpoczął się sparing|Sparing umówiony|Sparing:)/.test(t))return ['evspar','','Zobacz mecz'];
+  const m=/^(?:Rozpoczął się mecz ligowy, kolejka|Liga, kolejka) (\d+)/.exec(t);if(m)return ['evlg',+m[1],'Zobacz mecz'];
+  if(/chce dołączyć do Twojego klubu/.test(t))return ['ctabgo','pr','Zobacz prośbę'];
+  if(/^(Rozpoczął się mecz pucharowy|Puchar kraju)/.test(t))return ['#rozgrywki','','Zobacz puchar'];
+}
+function evRow(e){
+  const t=String(e.m||''),low=x=>x.charAt(0).toLowerCase()+x.slice(1);let ti,de=[],sc='',m;
+  const cut=x=>x.split(/\.\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/).map(y=>y.trim().replace(/(\S)\.$/,(q,c)=>/godz\.$/.test(y.trim())?q:c)).filter(Boolean);
+  if(m=/^([^:]+): (.+?) (\d{1,2}):(\d{1,2}) (.+)$/.exec(t)){const p=cut(m[5]);sc=m[3]+':'+m[4];ti=m[2]+' – '+p[0];de=[low(m[1]),...p.slice(1)]}
+  else if(m=/^(.+?) z: (.+?) \((\d{1,2}):(\d{1,2})[^)]*\)\.?\s*(.*)$/.exec(t)){sc=m[3]+':'+m[4];ti=m[2];de=[low(m[1]),...cut(m[5])]}
+  else{const p=cut(t);ti=p[0]||'';de=p.slice(1).filter(x=>!/^(Prośba czeka|Odpowiedz w zakładce)/.test(x))}
+  de=de.filter(x=>x!=='Grałeś w tym meczu').map(x=>low(x.replace(/^Bilety ze sparingu: budżet klubu /,'Bilety ').replace(/^Grałeś w jedenastce: /,'')));
+  const g=evGo(t),d=LGD.format(e.t),dn=d===LGD.format(now())?'dziś':d===LGD.format(now()-864e5)?'wczoraj':d,
+    bd=sc?`<i class="evb ${['win','draw','loss'].includes(e.k)?e.k:''} num">${sc}</i>`:`<i class="evb ic"><img src="img/klub/${evIcon(t)}.webp" alt="" loading="lazy" decoding="async"></i>`,
+    body=`${bd}<span class="evx"><b>${esc(ti)}</b>${de.length?`<small>${de.map(x=>`<span>${esc(x)}</span>`).join('')}</small>`:''}</span><time class="num"><b>${LGT.format(e.t)}</b>${dn}</time>${g?'<i class="evar" aria-hidden="true"></i>':''}`;
+  return `<li>${!g?`<div class="evr">${body}</div>`:g[0][0]==='#'?`<a class="evr go" href="${g[0]}" title="${g[2]}">${body}</a>`:`<button class="evr go" type="button" data-act="${g[0]}" data-id="${g[1]}" title="${g[2]}">${body}</button>`}</li>`;
 }
 let LV=null,lvAt=0,lvTry=0,lvSel=null,LVM=null,lvmAt=0;
 function lvKey(o){return o?(o.k==='s'?'s|'+o.id:o.k+'|'+o.c+'|'+o.r+'|'+o.s):''}
@@ -2521,12 +2538,11 @@ function vKlub(){
     ${(L.done||[]).length?`<section class="panel span"><h2>Zakończone mecze <span class="sub">sezon ${L.season}</span></h2><div class="in"><div class="mlog">${L.done.map(d=>`<p class="note" style="margin-top:8px">Kolejka ${d.r+1}</p><div class="rows">${d.m.map(m=>`<div class="row"><div class="grow">${esc(m.a)} – ${esc(m.b)}</div><div class="v num">${m.ga}:${m.gb}</div></div>`).join('')}</div>`).join('')}</div></div></section>`:L.last.length?`<section class="panel span"><h2>Ostatnia kolejka</h2><div class="in"><div class="rows">${L.last.map(m=>`<div class="row"><div class="grow">${esc(m.a)} – ${esc(m.b)}</div><div class="v num">${m.ga}:${m.gb}</div></div>`).join('')}</div></div></section>`:''}
     ${(S.lgHist||[]).length?`<section class="panel span"><h2>Historia ligi</h2><div class="in"><div class="tbl"><table><thead><tr><th>Sezon</th><th>Twój klub</th><th>Liga</th><th>Mistrz ligi</th><th>Twoje miejsce</th></tr></thead><tbody>${S.lgHist.map(x=>`<tr class="${x.place===1?'me':''}"><td class="num">${x.no}</td><td>${esc(x.club)}</td><td class="num">${x.level}. liga</td><td class="num">${esc(x.champ)}</td><td class="num">${x.place} z ${x.n}</td></tr>`).join('')}</tbody></table></div></div></section>`:''}`;
   }else{
-    const day=t=>new Date(t).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(',','');
-    const evs=K.log.filter(e=>!evF||(evF==='m')===(e.k!=='info')),pages=Math.max(1,Math.ceil(evs.length/EV_PER)),pg=Math.max(0,Math.min(pages-1,evPg)),stars=Math.max(1,Math.ceil((9-L.level)*5/8));
+    const evs=K.log.filter(e=>!evOld(e)&&(!evF||(evF==='m')===evIsM(e))),pages=Math.max(1,Math.ceil(evs.length/EV_PER)),pg=Math.max(0,Math.min(pages-1,evPg)),stars=Math.max(1,Math.ceil((9-L.level)*5/8));
     const live=S.match&&!S.match.done,place=sorted().findIndex(t=>t.i===0)+1,last=L.res.slice(-5),c2=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
     // Przegląd: klub, najbliższe mecze, wydarzenia i kawałek tabeli, ten sam układ co w pozostałych zakładkach klubu
     // prawa kolumna (mecze i tabela) dostaje tyle wierszy, żeby zrównać się z wydarzeniami po lewej
-    const evn=Math.min(EV_PER,evs.length),nT=Math.max(5,Math.round(evn*1.1-.8)+(pages>1?1:0));
+    const evn=Math.min(EV_PER,evs.length),nT=Math.max(5,Math.round(evn*1.46-2+(pages>1?1.4:0)));
     const sv=+(MYN&&MYN.s)||0,m=LG&&LG.mine,cr=m?clubCrest({id:m.id,n:K.name}):crest();
     body=`<section class="panel jobm clov"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${cr}</i><div><h2${nmL(K.name)}>${esc(K.name)}</h2><p>${MYN?LGN[MYN.lg]+' · '+MYN.place+'. miejsce':'poza ligą'}</p></div>${stPic(K.st)}${m?'<button class="tdb gh prm" type="button" data-act="myclub">Profil klubu</button>':''}</div>
     <div class="kst jobn ksn">${clSi('sila',myStr(),'Siła drużyny')}${clSi('zgranie',K.zg+'%','Zgranie')}${clSi('budzet',eurK(K.budget),'Budżet klubu')}${clSi('kibice',fmt(Math.min(stCap(),K.fans)),'Kibice, miejsc '+fmt(stCap()))}</div>
@@ -2534,7 +2550,7 @@ function vKlub(){
     <div class="formrow clfr" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):''}</div></div></section>
     <div class="clrt"><section class="panel jobx clrn"><h2>Najbliższe mecze</h2><div class="in">${myNext3(evn<5?3:5)}</div></section>${myTable5(nT)}</div>
     <section class="panel jobm clev"><div class="in"><div class="tdh"><b>Wydarzenia</b><div class="subtabs" role="group" aria-label="Rodzaj wydarzeń">${[['','Wszystkie'],['m','Mecze'],['i','Klub']].map(f=>`<button type="button" data-act="evf" data-id="${f[0]}" aria-pressed="${evF===f[0]}">${f[1]}</button>`).join('')}</div></div>
-    ${evs.length?`<ul>${evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(e=>`<li class="${e.k}"><time>${day(e.t).slice(0,-3)}</time><span>${evLink(e)}</span></li>`).join('')}</ul>`:`<p class="tdn">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}
+    ${evs.length?`<ul>${evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(evRow).join('')}</ul>`:`<p class="tdn">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}
     ${pages>1?`<div class="clpg"><button class="tdb gh" type="button" data-act="evpg" data-id="-1" ${pg>0?'':'disabled'}>Nowsze</button><span class="num">${pg+1} z ${pages}</span><button class="tdb gh" type="button" data-act="evpg" data-id="1" ${pg<pages-1?'':'disabled'}>Starsze</button></div>`:''}</div></section>`;
   }
   return own?`<div class="trv3 jobv klv">${tabs}<div class="cols">${body}</div></div>`:tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
