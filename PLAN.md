@@ -565,3 +565,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Po meczu „Obejrzyj skrót” (`mpRep`, `mpKey`): minuty ze strzałem, golem, karnym albo czerwoną kartką, 4,6 s na minutę.
 - Układ od 1100 px: boisko i obok statystyki, niżej „Zmiany i taktyka” i obok relacja, na dole składy z mapą piłki (układ wybrany przez właściciela). Zmiany: (`mlBoard`, wygląd jak Skład i taktyka w Klubie: klik w zawodnika, klik w rezerwowego, „Zrób zmianę”). Bez prawa do zmian drugi rząd to relacja i składy. Na telefonie kafle idą jeden pod drugim. `mctKeep` zostawia kafel przy odświeżaniu, żeby klik nie przepadł. Reguły zmian liczy serwer (`mlive`).
 - Gospodarze zawsze na biało, goście na niebiesko, bramkarze czarny i pomarańczowy, Twój zawodnik złoty (`img/mecz/k-*.webp`, te same koszulki są w Składzie). Ikony zdarzeń i tła: `img/mecz/`.
+
+## Taktyka: odpowiedź na rywala (25.12.2026)
+- Pomiar przed zmianą (równe drużyny, 440 meczów na wariant): żadne ustawienie nie dawało nic, 1,25–1,40 pkt, bez zmian 1,40. Powód: taktyka zmieniała tylko siłę linii, a plusy i minusy się znosiły.
+- `public.tx_edge` (plik `2026-12-25_45_…`) mnoży jakość akcji w `match_sim`; suma od −0,3 do +0,3, co zyskuje jedna strona, traci druga. Siła efektu maleje, gdy drużyny różnią się siłą o więcej niż 8%.
+- Po zmianie: jedna trafna odpowiedź 1,63 pkt, dwie 1,71, trzy 1,83; zmiana w 30. minucie podnosi wygrane z 32% do 46%; drużyna słabsza o 20%: 0,73 → 0,88.
+- Te same liczby w `txEdge` (`ui.js`) służą tylko do oceny słownej w kaflu meczu, opisy ustawień w `TXH`. Zmieniać w obu miejscach naraz, razem z poradnikiem.
+- `mlTac`: wszystkie pięć ustawień w meczu, wysyłane razem jako jedna zmiana (`tx` dla każdego ustawienia, potem `mlive`). Klub komputera nie dobiera kontry pod gracza; gdyby właściciele wygrywali za łatwo, to jest pierwsze miejsce do poprawy.

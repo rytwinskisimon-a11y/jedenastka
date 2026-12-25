@@ -1,6 +1,12 @@
 [
  {
   "d": "25.12.2026",
+  "t": "Taktyka bardziej decyduje o wyniku",
+  "x": "Gdy drużyny są podobnie silne, liczy się teraz odpowiedź na taktykę rywala. Na szybkie tempo dobry jest niski pressing, na wolne wysoki, a na ofensywnego rywala gra defensywna z kontry. Zła odpowiedź działa na korzyść rywala. W trakcie meczu widzisz, jak gra przeciwnik, i od razu zmieniasz nastawienie, pressing, tempo, kierunek ataków i pułapkę ofsajdową. Kilka ustawień naraz to jedna zmiana, a masz ich trzy na mecz. Zasady są opisane w poradniku Skład i taktyka.",
+  "img": "ogolny"
+ },
+ {
+  "d": "25.12.2026",
   "t": "Mecz na żywo na prawdziwym boisku",
   "x": "Ekran meczu jest zbudowany od nowa. Na boisku widać obie drużyny w koszulkach, piłkę i podania, a akcja idzie razem z relacją: odbiory, faule, rzuty rożne i wolne, karne, obrony bramkarza, kartki i zmiany. Zmiany robisz teraz na tablicy obok, tak jak w Składzie i taktyce: klikasz zawodnika, potem rezerwowego i zatwierdzasz. Pod wynikiem jest oś czasu z golami, kartkami i zmianami. Po meczu możesz kliknąć „Obejrzyj skrót” i zobaczyć wszystkie strzały i gole. Działa to tak samo w lidze, pucharze i sparingach.",
   "img": "ogolny"
