@@ -12,8 +12,11 @@ const G = (globalThis as any).JEDENASTKA_SERVER as {
   pvp: (op: string, state: unknown, data: unknown, now: number) => any;
   CORE_V: number;
 };
+// Serwer rozmawia tylko ze strony gry. Kopia strony pod innym adresem nie dostanie od niego odpowiedzi
+const SITE = "https://www.mojajedenastka.pl";
+const SITES = new Set([SITE, "https://mojajedenastka.pl", "http://www.mojajedenastka.pl", "http://mojajedenastka.pl"]);
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": SITE, "Vary": "Origin",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   // Przeglądarka pamięta zgodę na zapytania przez 2 godziny i nie pyta o nią przed każdą akcją
@@ -213,7 +216,8 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
 
 // Hamulec na zalew zapytań z jednego konta. Każde konto ma zapas 60 zapytań, który odnawia się o 1,5 na sekundę.
 // Zwykła gra zużywa ułamek tego, skrypt wysyłający zapytania bez przerwy dostaje odmowę, zanim dotknie bazy.
-const buckets = new Map<string, { t: number; at: number }>();
+// Kto mimo odmów wysyła dalej (40 odmów z rzędu), jest odcięty na 10 minut, a administrator dostaje wiadomość.
+const buckets = new Map<string, { t: number; at: number; no?: number; till?: number }>();
 function allow(uid: string, now: number): boolean {
   let b = buckets.get(uid);
   if (!b) {
@@ -221,14 +225,51 @@ function allow(uid: string, now: number): boolean {
     b = { t: 60, at: now };
     buckets.set(uid, b);
   }
+  if (b.till && now < b.till) return false;
   b.t = Math.min(60, b.t + (now - b.at) * 0.0015);
   b.at = now;
-  if (b.t < 1) return false;
+  if (b.t < 1) {
+    b.no = (b.no ?? 0) + 1;
+    if (b.no >= 40) {
+      b.no = 0;
+      b.till = now + 600_000;
+      admin.rpc("guard_flood", { p_uid: uid }).then(({ error }: any) => { if (error) console.error("guard", error); }, () => {});
+    }
+    return false;
+  }
+  if (b.t > 20) b.no = 0;
   b.t -= 1;
   return true;
 }
 
+// Treść zapytania czytana kawałkami: po przekroczeniu limitu przerywamy, zanim zajmie pamięć
+async function readBody(req: Request, max: number): Promise<string | null> {
+  const rd = req.body?.getReader();
+  if (!rd) return "";
+  const parts: Uint8Array[] = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    n += value.length;
+    if (n > max) { rd.cancel().catch(() => {}); return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n);
+  let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.length; }
+  return new TextDecoder().decode(all);
+}
+
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin");
+  if (origin && !SITES.has(origin)) return new Response(JSON.stringify({ ok: false, err: "Graj na stronie www.mojajedenastka.pl." }), { status: 403, headers: { "Content-Type": "application/json" } });
+  const res = await handle(req);
+  if (origin && origin !== SITE) res.headers.set("Access-Control-Allow-Origin", origin);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, err: "Nieprawidłowe żądanie.", v: G.CORE_V }, 405);
   try {
@@ -242,8 +283,10 @@ Deno.serve(async (req: Request) => {
     const uid = claims.sub;
     if (!allow(uid, Date.now())) return json({ ok: false, err: "Za dużo zapytań naraz. Odczekaj kilka sekund.", now: Date.now() }, 429);
     if (Number(req.headers.get("content-length") ?? 0) > 100_000) return json({ ok: false, err: "Za duże żądanie." }, 413);
+    const raw = await readBody(req, 100_000);
+    if (raw === null) return json({ ok: false, err: "Za duże żądanie." }, 413);
     let body: any;
-    try { body = await req.json(); } catch (_) { return json({ ok: false, err: "Nieprawidłowe żądanie." }, 400); }
+    try { body = JSON.parse(raw); } catch (_) { return json({ ok: false, err: "Nieprawidłowe żądanie." }, 400); }
     let act = body?.a;
     const args = Array.isArray(body?.p) ? body.p : [];
     if (act === "pvp" || act === "pvpClaim") {
@@ -318,4 +361,4 @@ Deno.serve(async (req: Request) => {
     console.error("game", e);
     return json({ ok: false, err: "Błąd serwera gry. Spróbuj ponownie za chwilę." }, 500);
   }
-});
+}

@@ -3085,6 +3085,8 @@ function authErr(e){
 }
 function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if(n0){n0._h='';n0.hidden=true}}S=null;MAIL=null;PM=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;LGX=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
+// Gra nie działa wstawiona w ramkę na cudzej stronie: ktoś mógłby podłożyć niewidoczne przyciski
+try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
 const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.71';

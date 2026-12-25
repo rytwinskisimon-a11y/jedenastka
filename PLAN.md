@@ -628,3 +628,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## Szatnia (25.12.2026)
 - Tło za manekinem to grafika właściciela `img/sprzet/szatnia.webp` (`lockerBg`, `.szbg`), kwadrat przycinany po bokach; na szerokim polu (tablet) ma szerokość 124% wysokości i gaśnie na boki. W profilu gracza (`gvon`) przesunięte razem z manekinem. Test `szb_ui.py`, `gv_ui.py`.
 - Czeka: 96 herbów klubów komputera (6 arkuszy po 16, tekst dla ligi polskiej podany właścicielowi 25.12).
+
+## Serwer: porządek w zapytaniach (25.12.2026, migracja 53, funkcja `game` v71)
+- `game` odpowiada tylko stronie gry (`SITES`), czyta treść kawałkami do 100 kB i po 40 odmowach z rzędu odcina konto na 10 minut. Po zmianie domeny dopisać ją do `SITES`.
+- `has_link` to wspólny filtr linków (czat, wiadomości). `guard_tick` (co 10 minut) i `guard_note` piszą do administratora przez pocztę w grze.
+- Gra nie działa wstawiona w ramkę na innej stronie.
