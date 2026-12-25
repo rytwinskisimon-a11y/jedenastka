@@ -1301,10 +1301,10 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
     else if(isAct&&to!==from){const Tn=nm(k,to);
       say(pre?`${F} ${pre}, piłkę dostaje ${Tn}.`:one('lp',[`${F} zagrywa do partnera, piłkę ma ${Tn}.`,`${F} podaje, przyjmuje ${Tn}.`,`${F} oddaje piłkę, dostaje ją ${Tn}.`,`${F} rozgląda się i gra do boku. Tam jest ${Tn}.`,`Krótkie podanie: ${F} oddaje piłkę, przejmuje ją ${Tn}.`,`${F} wypatrzył wolnego partnera. Piłkę ma ${Tn}.`]));pre='';h=to;named=true;passDone=true}
     else{h=from;named=fNamed}
-    if(h!==from||k!==p0)wp(.28,k,h);
+    if(h!==from||k!==p0)wp(.2,k,h);
     let rt=0,fk=false,pen=false,played=false,ek=k,ep=h,et='';
     // sytuacja pod bramką: to samo zdanie niezależnie od tego, jak akcja się skończy, żeby wynik był niewiadomą do końca
-    const setup=(s,x,kd)=>{const X=nm(s,x),Xs=X.split(' ').pop();stg=2;wp(.6,s,x,'d'+(kd===0?0:kd===2?2:1));
+    const setup=(s,x,kd)=>{const X=nm(s,x),Xs=X.split(' ').pop();stg=2;wp(.49,s,x,'d'+(kd===0?0:kd===2?2:1));
       say(kd===0?one('sk0',[`${X} nie ma komu podać, więc próbuje z dystansu…`,`${X} uderza z ponad dwudziestu metrów…`,`Nikt nie atakuje strzelca: ${X} przymierza zza pola karnego…`,`${X} schodzi z piłką do środka i decyduje się na strzał z daleka…`,`Piłka odbija się przed polem karnym, dopada do niej ${X} i uderza bez przyjęcia…`])
         :kd===2?one('sk2',[`${X} ucieka obrońcom i jest sam na sam z bramkarzem…`,`Błąd w ustawieniu obrony! ${X} ma przed sobą tylko bramkarza…`,`Stuprocentowa sytuacja: ${X} dostaje piłkę na piątym metrze…`,`${X} wychodzi czysto za plecy obrońców, bramkarz zostaje na linii…`,`Świetne podanie rozcina obronę. ${X} jest w polu karnym zupełnie sam…`])
         :x===h?one('su0',[`${Xs} widzi lukę w obronie i rusza na bramkę…`,`${Xs} nie ogląda się na partnerów, składa się do strzału…`,`${Xs} mija jednego rywala, jest na skraju pola karnego…`,`${Xs} ma trochę miejsca, podnosi głowę i uderza…`])
@@ -1324,25 +1324,25 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
       else if(t==='k'){const c=TCARDS.find(x=>x.id===e[3]);if(c)notes.push(`${tn(s)} zagrywa kartę taktyczną: <b>${esc(c.n)}</b> (${esc(c.d.charAt(0).toLowerCase()+c.d.slice(1))}).`)}
       else if(t==='z')notes.push(`Zmiana w drużynie ${tn(s)}: schodzi ${nm(s,e[3])}, wchodzi ${nm(s,e[4])}.`);
       else if(t==='o'){played=true;const Hn=hn();say((pre?`${Hn} ${pre}. `:'')+one('o1',[`${pre?'Od razu':Hn} posyła długie podanie za linię obrony…`,`${pre?'Szybko':Hn} zagrywa prostopadle do napastnika…`,`${pre?'Bez namysłu':Hn} szuka napastnika zagraniem nad obrońcami…`]));pre='';stg=3;say(one('o2',['Sędzia liniowy podnosi chorągiewkę. Spalony.',`Spalony, pułapka ofsajdowa ${TMG[o]} zadziałała.`,'Gwizdek, napastnik ruszył za wcześnie. Spalony.']));ek=o;ep=pick(o,[1]);et='o';wp(.6,k,on[k][10],'d1')}
-      else if(t==='b'){played=true;rt=e[3]?1:0;const s2=ok(k,e[5])?e[5]:pick(k,[2],h),S2=nm(k,s2),Hn=hn();if(s2!==h)wp(.42,k,s2,'a');
+      else if(t==='b'){played=true;rt=e[3]?1:0;const s2=ok(k,e[5])?e[5]:pick(k,[2],h),S2=nm(k,s2),Hn=hn();if(s2!==h)wp(.34,k,s2,'a');
         if(s2===h)say(pre?`${Hn} ${pre} i sam rusza z piłką do przodu.`:one('b0',[`${Hn} sam rusza z piłką do przodu.`,`${Hn} nie szuka partnera, tylko prowadzi piłkę w stronę bramki rywala.`,`${Hn} przyspiesza z piłką przy nodze, rywale cofają się pod własne pole karne.`,`${Hn} bierze grę na siebie i wchodzi z piłką na połowę rywala.`]));
         else say(pre?one('bp',[`${Hn} ${pre}, piłkę w środku pola przyjmuje ${S2}.`,`${Hn} ${pre}. Akcję ${TMG[k]} rozprowadza ${S2}.`,`${Hn} ${pre}, a w środku boiska czeka już ${S2}.`])
           :h===gkOf(k)?one('bg',[`${Hn} zagrywa krótko od bramki, piłkę w środku pola przyjmuje ${S2}.`,`${Hn} wyrzuca piłkę ręką do partnera. Akcję ${TMG[k]} rozprowadza ${S2}.`,`${Hn} gra długą piłkę na środek boiska, opanowuje ją ${S2}.`])
           :one('bb',[`${Hn} rusza z piłką i podaje do środka, gdzie przyjmuje ją ${S2}.`,`${Hn} podnosi głowę i zagrywa do partnera. Akcję ${TMG[k]} rozprowadza ${S2}.`,`${G} przyspieszają: ${Hn} oddaje piłkę, ma ją ${S2}.`,`${Hn} gra krótko do najbliższego partnera. Z piłką rusza ${S2}.`,`${Hn} mija rywala i odgrywa do tyłu. Tempo akcji nadaje ${S2}.`,`${Hn} zagrywa między liniami, piłkę przyjmuje ${S2} i obraca się w stronę bramki.`,`Dwa szybkie podania i ${G.toLowerCase()} są pod polem karnym rywala. Piłkę ma ${S2}.`]));
         pre='';h=s2;ep=h}
-      else if(t==='u'){played=true;const FO=nm(s,e[3]),vi=ok(1-s,e[4])?e[4]:h,V=nm(1-s,vi);wp(.56,1-s,vi,e[5]===2?'d2':e[5]===1?'d0':null);
+      else if(t==='u'){played=true;const FO=nm(s,e[3]),vi=ok(1-s,e[4])?e[4]:h,V=nm(1-s,vi);wp(.46,1-s,vi,e[5]===2?'d2':e[5]===1?'d0':null);
         if(e[5]===2){stg=2;say(one('u2',[`${V} wpada z piłką w pole karne i pada po wejściu rywala. Faulował ${FO}. Sędzia wskazuje na jedenasty metr!`,`${FO} spóźnia się z wślizgiem w polu karnym i podcina rywala. Poszkodowany ${V}, będzie rzut karny dla ${TMG[1-s]}!`,`Zamieszanie w szesnastce, ${FO} ciągnie rywala za koszulkę. Gwizdek! Rzut karny dla ${TMG[1-s]}.`]),myK==null?'info':1-s===myK?'win':'loss')}
         else if(e[5]===1){stg=2;say(one('u1',[`${rt?'Po zagraniu na skrzydło':'Po podaniu środkiem'} przy piłce jest ${V}, ale tuż przed polem karnym fauluje go ${FO}. Rzut wolny dla ${TMG[1-s]}.`,`${V} wpada z piłką pod pole karne i pada po wejściu rywala. Faulował ${FO}, rzut wolny dla ${TMG[1-s]}.`,`${FO} ratuje się faulem tuż przed szesnastką. Poszkodowany ${V}, będzie rzut wolny z groźnej pozycji.`]))}
         else{const Hn=hn();stg=1;say(vi===h?`${Hn} ${pre?pre+', prowadzi piłkę':'prowadzi piłkę'} ${rel===1?'na własnej połowie':rel===3?'na połowie rywala':'w środku pola'}.`:`${Hn} ${pre?pre+' i podaje':'podaje'} do przodu, piłkę przyjmuje ${V}.`);stg=2;
           say(one('u0',[`${FO} spóźnia się z wejściem i fauluje.`,`${FO} ciągnie rywala za koszulkę. Gwizdek.`,`${FO} zatrzymuje go nieprzepisowo.`,`${FO} zahacza go od tyłu, faul.`,`Ostre wejście: ${FO} trafia w nogi rywala.`,`${FO} przerywa akcję faulem taktycznym.`])+` Rzut wolny dla ${TMG[1-s]}.`);pre='';ek=1-s;ep=vi;et='u'}
         h=vi}
       else if(t==='j'){say(`<i class="inj" role="img" aria-label="kontuzja"></i>${one('kj',['nie podnosi się z murawy, na boisko wbiegają masażyści.','trzyma się za nogę i daje znak, że nie jest w stanie grać dalej.','po tym starciu długo leży na boisku. Wygląda to na kontuzję.'].map(x=>nm(s,e[3])+' '+x))}`,'red')}
-      else if(t==='p'){played=true;pen=true;stg=2;const X=nm(s,e[3]);wp(.62,s,e[3],'pk');say(one('pk',[`Piłkę na jedenastym metrze ustawia ${X}. Krótki rozbieg…`,`Do rzutu karnego podchodzi ${X}. Bramkarz tańczy na linii…`,`${X} bierze piłkę i sam ustawia ją na wapnie. Gwizdek sędziego…`]));stg=3;h=e[3]}
+      else if(t==='p'){played=true;pen=true;stg=2;const X=nm(s,e[3]);wp(.5,s,e[3],'pk');say(one('pk',[`Piłkę na jedenastym metrze ustawia ${X}. Krótki rozbieg…`,`Do rzutu karnego podchodzi ${X}. Bramkarz tańczy na linii…`,`${X} bierze piłkę i sam ustawia ją na wapnie. Gwizdek sędziego…`]));stg=3;h=e[3]}
       else if(t==='y'){say(`<i class="yc" role="img" aria-label="żółta kartka"></i>${one('yc',['Żółta kartka:','Sędzia sięga po żółtą kartkę. Ukarany:','Jest żółta kartka, dostaje ją'])} ${nm(s,e[3])}.`,'yel');ycN++;if(ycN===4||ycN===7)say(`To już ${ycN}. żółta kartka w tym meczu, sędzia ma sporo pracy.`,'yel')}
       else if(t==='r'){say(`<i class="rcd" role="img" aria-label="czerwona kartka"></i>${e[4]===2?'Druga żółta kartka, a więc czerwona!':'Czerwona kartka za brutalny faul!'} ${nm(s,e[3])} schodzi z boiska, ${TM[s]} grają dalej w osłabieniu.`,'red');off[s][e[3]]=1}
-      else if(t==='f'){played=true;fk=true;stg=2;const T=nm(s,e[3]);wp(.46,s,e[3],e[4]===0?'co':'fk');
+      else if(t==='f'){played=true;fk=true;stg=2;const T=nm(s,e[3]);wp(.44,s,e[3],e[4]===0?'co':'fk');
         say(e[4]===1?one('f1',[`Do piłki podchodzi ${T} i dośrodkowuje w pole karne…`,`Piłkę ustawia ${T}. Wrzutka na piąty metr…`,`${T} bierze krótki rozbieg i posyła piłkę w tłum zawodników…`]):e[4]===0?one('f0',[`${rt?'Dośrodkowanie ze skrzydła':'Strzał sprzed pola karnego'} blokują obrońcy, piłka wychodzi za linię końcową. Rzut rożny dla ${TMG[s]}, dośrodkowuje ${T}…`,`Obrońca wybija piłkę za linię końcową. Do narożnika idzie ${T} i wrzuca w pole karne…`,`Będzie rzut rożny dla ${TMG[s]}. Dośrodkowuje ${T}, piłka leci na bliższy słupek…`,`Bramkarz paruje piłkę za linię końcową. Rzut rożny, w narożniku ustawia ją ${T}…`,`Piłka po rykoszecie wychodzi na rzut rożny. ${T} wrzuca na dalszy słupek…`,`Kolejny rzut rożny dla ${TMG[s]}. ${T} tym razem gra krótko i dopiero potem dośrodkowuje…`,`Rzut rożny. ${T} podnosi rękę, to sygnał dla partnerów, i posyła piłkę w pole karne…`]):`Stały fragment gry dla ${TMG[s]}. Dośrodkowuje ${T}…`);h=e[3];stg=3}
-      else if(t==='i'){played=true;const d=nm(s,e[3]),wi=()=>wp(fk||e[4]!=null?.7:.55,s,e[3],fk||e[4]!=null?'b':null);
+      else if(t==='i'){played=true;const d=nm(s,e[3]),wi=()=>wp(fk||e[4]!=null?.7:.32,s,e[3],fk||e[4]!=null?'b':null);
         if(fk)say(one('if',[`${d} wygrywa pojedynek w powietrzu i wybija piłkę.`,`${d} jest pierwszy przy piłce i oddala zagrożenie.`,`Dośrodkowanie jest za długie, piłkę spokojnie przejmuje ${d}.`,`Zamieszanie w polu karnym, ale ${d} wybija piłkę jak najdalej od bramki.`,`${d} wyskakuje najwyżej i głową oddala niebezpieczeństwo.`,`Bramkarz wychodzi do dośrodkowania i piąstkuje, a piłkę zbiera ${d}.`,`Piłka przelatuje nad wszystkimi, po drugiej stronie ma ją już ${d}.`,`${d} ubiega napastnika na bliższym słupku i wybija piłkę.`]));
         else if(e[4]==null)say(`${d} odbiera piłkę i przerywa akcję rywali.`);
         else{setup(1-s,e[4]);say(one('ib',[`${d} rzuca się pod nogi i blokuje strzał!`,`${d} w ostatniej chwili wybija mu piłkę spod nogi.`,`${d} zdążył z interwencją, strzał zablokowany.`,`Nic z tego: ${d} wygrywa pojedynek i zabiera piłkę.`,`${d} czyta zamiar rywala i czystym wślizgiem kończy akcję.`,`${d} ustawia się idealnie i nie daje się minąć.`,`${d} dogania rywala i w pełnym biegu wybija mu piłkę.`,`${d} wchodzi barkiem, czysto, i akcja się kończy.`,`${d} przewiduje podanie i ucina je w zarodku.`])+tnote(s,e[3],['o','v']))}
@@ -1359,7 +1359,7 @@ function mStory(D,H,A,mn,seed,fin,myK,phase){
     }
     stg=1;
     if(!played&&passDone){const Hn=hn();say(one('tq',[`${Hn} uspokaja grę i rozgląda się za partnerami.`,`${Hn} od razu szuka podania do przodu, ale nie ma komu zagrać.`,`${Hn} osłania piłkę i czeka, aż partnerzy wyjdą na pozycje.`,`${Hn} wyprowadza piłkę spod pressingu i uspokaja tempo.`,`${Hn} cofa piłkę do obrońców, ${TM[k]} zaczynają budować akcję.`,`${Hn} ma przed sobą wolne pole, ale woli poczekać na kolegów.`]));ep=h}
-    else if(!played){const b=to,B=nm(k,b),Hn=hn();if(b!==h)wp(.5,k,b);
+    else if(!played){const b=to,B=nm(k,b),Hn=hn();if(b!==h)wp(.3,k,b);
       say(pre?(b===h?`${Hn} ${pre} i sam prowadzi piłkę.`:`${Hn} ${pre}, piłkę ${rel===2?'w środku pola ':rel===3?'na połowie rywala ':''}dostaje ${B}.`)
         :b===h?one('p0',[`${Hn} prowadzi piłkę i szuka miejsca do podania.`,`${Hn} holuje piłkę wzdłuż linii, nikt go nie atakuje.`,`${Hn} zwalnia grę i czeka na ruch partnerów.`,`${Hn} przekłada piłkę z nogi na nogę, ${TM[o]} cofają się na własną połowę.`,`${Hn} próbuje minąć rywala, ale musi się wycofać. Piłka zostaje przy nim.`,`${Hn} osłania piłkę ciałem i rozgląda się po boisku.`])
         :h===gkOf(k)?one('pg',[`${Hn} wprowadza piłkę do gry krótkim podaniem, dostaje ją ${B}.`,`${Hn} wybija piłkę od bramki, opanowuje ją ${B}.`,`${Hn} rozgląda się i zagrywa do najbliższego partnera. Przy piłce ${B}.`,`${Hn} czeka, aż rywale się cofną, i podaje. Piłkę ma ${B}.`])
@@ -1410,7 +1410,7 @@ function mpBuild(trk,D){
       else{const b=mpBase(cn[k],Math.max(0,j));x=mpL(ax(b[0]+.06),zx+(h-.5)*.1,.72);y=mpL(k?1-b[1]:b[1],.5,.12)+(h2-.5)*.14}
       // ten sam zawodnik z piłką w następnej minucie zaczyna tam, gdzie skończył
       if(f===0&&last&&last[3]===k&&last[4]===q&&o!=='ko'){x=last[1];y=last[2]}
-      const mv=f===0&&last&&(last[3]!==k||last[4]!==q||last[1]!==x||last[2]!==y);last=[m-1+(mv?.13:f),Math.max(-.018,Math.min(1.018,x)),Math.max(.015,Math.min(.985,y)),k,q,o,mv?1:0];P.push(last)}}
+      const mv=f===0&&last&&(last[3]!==k||last[4]!==q||last[1]!==x||last[2]!==y);last=[m-1+(mv?.09:f),Math.max(-.018,Math.min(1.018,x)),Math.max(.015,Math.min(.985,y)),k,q,o,mv?1:0];P.push(last)}}
   return {P,cn}}
 // zawodnik prowadzi piłkę: rusza z nią kawałek w stronę bramki rywala i wraca do miejsca, z którego poda (d od 0 do 1)
 function mpHold(P,i,d){const p=P[i],n=P[i+1],end=n?n[0]:Math.floor(p[0])+1,amp=p[4]<0||['co','fk','pk','ko','S','G','M'].includes(p[5])?0:Math.min(.045,(end-p[0])*.085),b=Math.sin(Math.PI*d)*amp,go=n&&!mpSame(p,n)&&!n[6]?.1*d:0;
@@ -1418,7 +1418,7 @@ function mpHold(P,i,d){const p=P[i],n=P[i+1],end=n?n[0]:Math.floor(p[0])+1,amp=p
 const mpSame=(p,n)=>p[3]===n[3]&&p[4]===n[4]&&p[1]===n[1]&&p[2]===n[2];
 // [x, y, punkt, postęp lotu, wysokość, ile trzyma]
 function mpBall(P,T){if(!P.length)return [.5,.5,-1,0,0,0];let a=0,b=P.length-1;if(T<=P[0][0])return [P[0][1],P[0][2],0,0,0,0];while(a<b){const c=(a+b+1)>>1;if(P[c][0]<=T)a=c;else b=c-1}
-  const p=P[a],n=P[a+1],end=n?n[0]:Math.floor(p[0])+1,gap=end-p[0],fly=!n||mpSame(p,n)?0:n[6]?.13:Math.min(gap*.62,.17),st=end-fly;if(T<=st||!n||!fly){const d=Math.max(0,Math.min(1,(T-p[0])/Math.max(.02,st-p[0]))),h=mpHold(P,a,d);return [h[0],h[1],a,0,0,d]}
+  const p=P[a],n=P[a+1],end=n?n[0]:Math.floor(p[0])+1,gap=end-p[0],fly=!n||mpSame(p,n)?0:n[6]?.09:Math.min(gap*.62,.17),st=end-fly;if(T<=st||!n||!fly){const d=Math.max(0,Math.min(1,(T-p[0])/Math.max(.02,st-p[0]))),h=mpHold(P,a,d);return [h[0],h[1],a,0,0,d]}
   const u=Math.min(1,(T-st)/fly),e=n[5]==='G'||n[5]==='M'||n[5]==='S'?u:mpE(u),h=mpHold(P,a,1),d=Math.hypot(n[1]-p[1],n[2]-p[2]);return [mpL(h[0],n[1],e),mpL(h[1],n[2],e),a,u,Math.min(1,d*1.6)*4*u*(1-u),1]}
 // klatka boiska w chwili T (w minutach meczu)
 function mpFrame(M,T){
@@ -1428,7 +1428,7 @@ function mpFrame(M,T){
     let x=b[0],y=b[1];if(j===0){x=.04+.045*Math.max(0,obx-.3);y=.5+(oby-.5)*.16}else{x=b[0]+(obx-.5)*.42+(att-.5)*.13;x=Math.max(.07+b[0]*.12,Math.min(.6+b[0]*.52,x));y=b[1]+(oby-.5)*.2;x+=Math.sin(T*2.1+j*1.7+k*2.9)*.006;y+=Math.cos(T*1.7+j*2.3+k)*.009}
     if(k){x=1-x;y=1-y}
     // zawodnik biegnie do miejsca, w którym dostaje piłkę albo z niej strzela
-    let w=0,sw=0,wx=0,wy=0;const add=p=>{if(p[3]!==k||p[4]!==q)return;const d=T-p[0],c=d<0?mpE(1+d/.44):mpE(1-Math.max(0,d-.05)/.55);if(c<=0)return;const v=c*c*c,z=p===P[i]?mpHold(P,i,B[5]):p;w=Math.max(w,c);sw+=v;wx+=(p===P[i]?z[0]:p[1])*v;wy+=(p===P[i]?z[1]:p[2])*v};for(let n=i;n>=0&&T-P[n][0]<.62;n--)add(P[n]);for(let n=i+1;n<P.length&&P[n][0]-T<.46;n++)add(P[n]);if(sw>0){wx/=sw;wy/=sw}
+    let w=0,sw=0,wx=0,wy=0;const add=p=>{if(p[3]!==k||p[4]!==q)return;const d=T-p[0],c=d<0?mpE(1+d/.44):mpE(1-Math.max(0,d-.05)/.55);if(c<=0)return;const v=c*c*c,z=p===P[i]?mpHold(P,i,B[5]):p.z||(p.z=mpHold(P,P.indexOf(p),1));w=Math.max(w,c);sw+=v;const pst=p[0]<=T;wx+=(pst?z[0]:p[1])*v;wy+=(pst?z[1]:p[2])*v};for(let n=i;n>=0&&T-P[n][0]<.62;n--)add(P[n]);for(let n=i+1;n<P.length&&P[n][0]-T<.46;n++)add(P[n]);if(sw>0){wx/=sw;wy/=sw}
     if(w>0){const s=j===0?Math.min(w,.8):w;x=mpL(x,wx,s);y=mpL(y,wy,s)}
     pl.push([k,j,q,x,y])}
   const cur=P[i],nx=P[i+1],hold=B[3]>.6&&nx&&nx[4]>=0?nx:cur&&cur[4]>=0?cur:null;
