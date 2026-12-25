@@ -637,9 +637,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## Karty legend: nowe szablony (25.12.2026)
 k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion nocą. Układ pól taki sam we wszystkich. Rozmiar nazwiska: `--kn` liczone w `kCard`. Przy podmianie grafiki podnieść `?v=`.
 
-## Laboratorium formy (25.12.2026, wersja próbna)
-- Tryb w Mieście widoczny i dostępny tylko dla konta o nazwie ADMIN (`labOn()` w core.js, sprawdza też serwer). Żeby włączyć wszystkim: `labOn` ma zwracać `!!S`, potem zwykłe wydanie zasad.
+## Laboratorium formy (25.12.2026, dla wszystkich)
+- Pierwszy kafel w Mieście. Wyłącznik: `labOn()` w core.js (sprawdza go też serwer).
 - Codziennie 8 ćwiczeń z nazwy gracza i daty (`labDay`), gracz wybiera 5 i kolejność. Zasady w `labCalc`: limit zmęczenia 50, szybkość po sile +30%, powtórka rodzaju −30%, odnowa −40, warunek dnia `LAB_W`. Najlepszy plan liczy `labBest` (6720 układów).
-- Symulacja 1500 dni: losowy plan ma medianę 72% najlepszego i 90% osiąga w 4% dni; branie najmocniejszych ćwiczeń od góry nigdy nie daje 90%. Koszt planu 32–72 stawki.
-- Nagroda w zwykłych treningach: 3 za 100%, 2,5 od 90%, 1,5 od 80%, 0,5 niżej; 5 dni od 90% z rzędu daje losowanie karty. Przed włączeniem wszystkim policzyć ekonomię na pół roku.
+- Symulacja 1500 dni: losowy plan ma medianę 72% najlepszego i 90% osiąga w 4% dni; branie najmocniejszych ćwiczeń od góry nigdy nie daje 90%. Budżet dnia 32–72 punkty kosztu.
+- Nagroda w zwykłych treningach: 3 za 100%, 2,5 od 90%, 1,5 od 80%, 0,5 niżej; 5 dni od 90% z rzędu daje losowanie karty.
+- Cena: punkt kosztu to 15% stawki (`labEur`). Symulacja 180 dni najbardziej aktywnego gracza (po kilka przebiegów): przy pełnej stawce idealne plany dawały około 11% um mniej niż gra bez trybu, bo euro lepiej pracuje u trenera; przy 15% po 90 dniach idealne plany dają około +6%, losowe około +1,5%, po 180 dniach obie grupy około +2–3%, czyli w granicach rozrzutu.
 - Wyjaśnienie trybu: przykład krok po kroku (`LAB_EX`, `labExView`, pokazany raz, znacznik `jd-lab`), zasady w obrazkach (`labRules`), zdanie pod planem (`labHint`). Klasy stylów trybu zaczynają się od `lb`/`lab`; `lbf` i `lbs` należą do zakładek i nie wolno ich używać gdzie indziej. Przed publikacją nowego ekranu puścić `tabs_ui.py`.

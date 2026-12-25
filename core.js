@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=66;
+const CORE_V=67;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1359,11 +1359,11 @@ function xmGift(i){
   const x=xmTxt(g);X.g.push(i);xmGive(g);toast('Prezent: '+x+'.');
 }
 // Laboratorium formy: codzienna łamigłówka treningowa. Gracz wybiera pięć z ośmiu ćwiczeń i układa ich kolejność; liczy się kolejność, zmęczenie i budżet.
-// Zestaw dnia wynika z nazwy gracza i daty, więc strona i serwer liczą to samo, a każdy gracz ma inne zadanie. Na razie tryb widzi i gra tylko konto ADMIN.
+// Zestaw dnia wynika z nazwy gracza i daty, więc strona i serwer liczą to samo, a każdy gracz ma inne zadanie.
 const LAB_N=5,LAB_LIM=50,LAB_REST=40,LAB_K={s:['Siła',['Przysiady ze sztangą','Skoki na skrzynię','Bieg pod górę','Praca z gumami','Wykroki z obciążeniem']],z:['Szybkość',['Sprinty na 30 metrów','Drabinka koordynacyjna','Slalom między tyczkami','Bieg ze zmianą tempa','Starty na sygnał']],t:['Technika',['Podania w trójkącie','Przyjęcie pod presją','Drybling w kwadracie','Strzały z woleja','Żonglerka w ruchu']],o:['Odnowa',['Rozciąganie i rolowanie','Basen','Masaż']]},
   LAB_W=[['Świeże nogi','Pierwsze ćwiczenie dnia daje o 30% więcej.'],['Mocny finisz','Ostatnie ćwiczenie dnia daje o 40% więcej.'],['Upał','Odnowa zdejmuje dziś 30 zmęczenia zamiast 40.'],['Lekka głowa','Technika zaraz po odnowie daje o 50% więcej.'],['Ciężka murawa','Szybkość męczy dziś o 6 bardziej.']],
   LAB_G=[[100,3],[90,2.5],[80,1.5],[0,.5]],LAB_RUN=5;
-function labOn(){return !!S&&S.name==='ADMIN'}
+function labOn(){return !!S}
 function labRnd(txt){let h=2166136261;for(let i=0;i<txt.length;i++){h^=txt.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return()=>{h=(h+0x6D2B79F5)>>>0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 // Wynik planu: punkty, koszt w stawkach i przebieg krok po kroku. fm to zmęczenie po ćwiczeniu, m to lista powodów zmiany punktów
 function labCalc(D,ids){
@@ -1398,7 +1398,8 @@ function labDay(){
 }
 function labPct(D,pts){return Math.min(100,Math.floor(100*pts/D.best.pts+1e-9))}
 function labMul(pc){return LAB_G.find(g=>pc>=g[0])[1]}
-function labEur(c){return Math.round(c*wage()/10)*10}
+// Cena jednego punktu kosztu: 15% stawki z pracy. Przy pełnej stawce nawet idealne plany spowalniały gracza, bo te euro dawały więcej u trenera
+function labEur(c){return c*Math.max(5,Math.round(.15*wage()/5)*5)}
 function labRun(){const L=S.lab;return L&&(L.last===today()||L.last===dayKey(wday(now()),-1))?L.run||0:0}
 function lab(ids,k,d){
   ensureTrain();if(!labOn())return toast('Laboratorium formy jest w przygotowaniu.');
