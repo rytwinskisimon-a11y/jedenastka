@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=64;
+const CORE_V=65;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -201,7 +201,7 @@ function tCut(){return house().cut/2}
 function tEur(k){return Math.max(T_EUR,Math.round((T_EUR+.5*Math.max(0,S.sk[k]||0))*(1-tCut())/5)*5)}
 function qCost(){if(!Array.isArray(S.qc)||S.qc.length!==S.q.length)S.qc=S.q.map(()=>T_EUR);return S.qc}
 let evDay=null;
-const WEEK={1:{id:'rest',n:'Dzień odnowy',d:'Odpoczynek w domu oddaje o połowę więcej energii.',w:'Miasto, Dom'},3:{id:'coach',n:'Szkółka treningowa',d:'Trening w Ośrodku szkoleniowym daje o 25% więcej um.',w:'Trening, Ośrodek szkoleniowy'},5:{id:'pay',n:'Dzień wypłaty',d:'Każda praca płaci o 25% więcej.',w:'Miasto, Praca'},6:{id:'cards',n:'Dzień kolekcjonera',d:'Możesz kupić 8 losowań kart zamiast 5. Trwa też trening weekendowy.',w:'Miasto, Karty'},0:{id:'match',n:'Dzień meczowy',d:'Premia za mecz ligowy jest o 25% wyższa. Trwa też trening weekendowy.',w:'Klub i liga'}};
+const WEEK={1:{id:'rest',n:'Dzień odnowy',d:'Odpoczynek w domu oddaje o połowę więcej energii.',w:'Miasto, Dom'},2:{id:'duel',n:'Dzień pojedynków',d:'Wygrany sparing na triki płaci o połowę więcej.',w:'Miasto, Pojedynki'},3:{id:'coach',n:'Szkółka treningowa',d:'Trening w Ośrodku szkoleniowym daje o 25% więcej um.',w:'Trening, Ośrodek szkoleniowy'},4:{id:'pen',n:'Dzień karnych',d:'Każdy gol z rzutów karnych daje dwa razy więcej euro.',w:'Miasto, Rzuty karne'},5:{id:'pay',n:'Dzień wypłaty',d:'Każda praca płaci o 25% więcej.',w:'Miasto, Praca'},6:{id:'cards',n:'Dzień kolekcjonera',d:'Możesz kupić 8 losowań kart zamiast 5. Trwa też trening weekendowy.',w:'Miasto, Karty'},0:{id:'match',n:'Dzień meczowy',d:'Premia za mecz ligowy jest o 25% wyższa. Trwa też trening weekendowy.',w:'Klub i liga'}};
 function evToday(id){const e=WEEK[evNow()];return !!e&&e.id===id}
 function dkey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 const FORM_MS=90*60000;
@@ -213,7 +213,7 @@ function tire(x){form();S.form=Math.max(0,Math.min(100,S.form-x))}
 function ensureTrain(){if(!S.quests)S.quests={};if(S.fs==null)S.fs=um()>=300?FS.length:0;fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
 function bestKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]/S.sk[b]-w[a]/S.sk[a])[0]}
 function weakest(){return Object.keys(POS[S.pos].w).sort((a,b)=>S.sk[a]-S.sk[b])[0]}
-function rewEur(){return Math.round(50*wage()/100)*100}
+function rewEur(){return Math.round(80*wage()/100)*100}
 // Produkcja podnosi stawki coraz wolniej i najwyżej dwukrotnie. Bez tej granicy zarobki rosły z każdym dniem pracy
 // i po miesiącu euro przestawało mieć znaczenie przy cenach trenerów, łatek czy domów.
 function prodMult(){const p=S.sk.produkcja||0;return 1+p/(p+20000)}
@@ -625,7 +625,7 @@ function spin(){if(!casBet||(casBet[0]!=='n'&&!BETN[casBet]))return toast('Najpi
 function dice(){const x=casStakeOk();if(!x)return;const r=()=>1+Math.floor(Math.random()*6),a=[r(),r()],b=[r(),r()],sa=a[0]+a[1],sb=b[0]+b[1];casEnd('d',x,sa>sb?CAS_PAY:sa===sb?1:0,{a,b})}
 function coin(side){const x=casStakeOk();if(!x)return;const res=Math.random()<.5?'o':'r';casEnd('c',x,res===side?CAS_PAY:0,{res,side})}
 const PEN_MAX=5;
-function penPrize(){return Math.round(4*wage()/10)*10}
+function penPrize(){return Math.round(4*wage()*(evToday('pen')?2:1)/10)*10}
 // Pola bramki: 0-2 góra (lewy, środek, prawy), 3-5 dół. Bramkarz rzuca się w jedną z trzech stron; górny strzał trudniej obronić, ale może polecieć nad poprzeczką.
 // Bramkarz pamięta dzisiejsze strzały gracza: każda strona ma wagę 2 plus liczbę strzałów, które już w nią poszły, więc powtarzanie tego samego rogu jest coraz bardziej ryzykowne
 function penShot(z){
@@ -677,10 +677,13 @@ const QUESTS=[
   {id:'talent',g:'roz',n:'Urodzony talent',d:t=>'Zdobądź '+fmt(t)+' punktów talentu',v:()=>S.pot,t:[200,500,1500,4000,8000,12000],r:['los',[1,2,3,5,8,12]]},
   {id:'dev',g:'roz',n:'Wzorowy rozwój',d:t=>'Miej idealny rozwój '+t+'% przy co najmniej 2.000 um',v:()=>um()>=2000?Math.floor(devPct()*100):0,t:[80,90,97],r:['pot',[30,80,200]]},
   ...Object.keys(SK).filter(k=>k!=='produkcja').map(k=>({id:'m_'+k,g:'sk',n:'Mistrz '+GEN[k],d:t=>'Zdobądź '+fmt(t)+' '+GEN[k],v:()=>S.sk[k],t:[500,2500,10000,25000,50000,100000,200000,300000],r:['eur',[2500,12500,50000,125000,250000,500000,1000000,1500000]]})),
-  {id:'mecz',g:'mecz',n:'Weteran boisk',d:t=>'Rozegraj '+pl(t,['mecz ligowy','mecze ligowe','meczów ligowych']),v:()=>careerSum('m'),t:[5,25,100,300,750],r:['pot',[10,25,60,120,250]]},
-  {id:'wygr',g:'mecz',n:'Seryjny zwycięzca',d:t=>'Wygraj '+pl(t,['mecz ligowy','mecze ligowe','meczów ligowych']),v:()=>careerSum('w'),t:[5,25,100,250,600],r:['w',[50,120,300,600,1200]]},
-  {id:'gole',g:'mecz',n:'Łowca bramek',d:t=>'Strzel '+pl(t,['gola','gole','goli'])+' w lidze',v:()=>careerSum('g'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
-  {id:'asy',g:'mecz',n:'Mózg drużyny',d:t=>'Zalicz '+pl(t,['asystę','asysty','asyst'])+' w lidze',v:()=>careerSum('a'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
+  {id:'mecz',g:'mecz',n:'Weteran boisk',d:t=>'Rozegraj '+pl(t,['mecz','mecze','meczów'])+' ligi lub pucharu',v:()=>careerSum('m'),t:[5,25,100,300,750],r:['pot',[10,25,60,120,250]]},
+  {id:'wygr',g:'mecz',n:'Seryjny zwycięzca',d:t=>'Wygraj '+pl(t,['mecz','mecze','meczów'])+' ligi lub pucharu',v:()=>careerSum('w'),t:[5,25,100,250,600],r:['w',[50,120,300,600,1200]]},
+  {id:'gole',g:'mecz',n:'Łowca bramek',d:t=>'Strzel '+pl(t,['gola','gole','goli'])+' w lidze lub pucharze',v:()=>careerSum('g'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
+  {id:'asy',g:'mecz',n:'Mózg drużyny',d:t=>'Zalicz '+pl(t,['asystę','asysty','asyst'])+' w lidze lub pucharze',v:()=>careerSum('a'),t:[5,25,100,300,750],r:['los',[1,2,4,6,10]]},
+  // obrońcy i bramkarze mają swoje odpowiedniki; progi z symulacji: obrońca około 2,5 odbioru na mecz, bramkarz około 4,5 obrony
+  {id:'odb',g:'mecz',n:'Mur obronny',d:t=>'Zalicz '+pl(t,['odbiór','odbiory','odbiorów'])+' w lidze lub pucharze',v:()=>careerSum('iv'),t:[12,60,250,750,1900],r:['los',[1,2,4,6,10]]},
+  {id:'obr',g:'mecz',n:'Pewne ręce',d:t=>'Obroń '+pl(t,['strzał','strzały','strzałów'])+' w lidze lub pucharze',v:()=>careerSum('sv'),t:[20,110,450,1350,3400],r:['los',[1,2,4,6,10]]},
   {id:'awans',g:'mecz',n:'Czołówka ligi',d:t=>'Zakończ '+QN(t,'sezon','sezony','sezonów')+' w pierwszej ósemce ligi',v:()=>careerSum('promo'),t:[1,3,5,7],r:['w',[150,400,800,1500]]},
   {id:'tyt',g:'mecz',n:'Mistrz ligi',d:t=>t===1?'Wygraj ligę':'Wygraj ligę '+t+' razy',v:()=>S.titles||0,t:[1,3,10],r:['w',[300,800,2000]]},
   {id:'puchar',g:'mecz',n:'Zdobywca pucharów',d:t=>t===1?'Zdobądź Puchar Krajowy':'Zdobądź Puchar Krajowy '+t+' razy',v:()=>S.trophies||0,t:[1,3,10],r:['pot',[50,150,400]]},
@@ -740,7 +743,7 @@ function fabUp(){
 function checkAch(){if(!S)return 0;let n=0;if(S.ach){delete S.ach;n=1}if(S.qv!==2){S.quests={};S.qlog=[];S.qv=2;n=1}return n}
 function achPts(){return questDone()*ACH_PTS}
 function questState(q){const l=S.quests[q.id]||0,end=l>=q.t.length,v=q.v();return {l,end,v,ok:!end&&v>=q.t[l]}}
-const LOGIN=[['en',30],['eur',30],['en',50],['eur',60],['pot',5],['en',80],['los',2]];
+const LOGIN=[['en',30],['eur',30],['en',50],['eur',60],['pot',10],['en',80],['los',2]];
 function loginText(i){const r=LOGIN[i];return r[0]==='en'?'+'+r[1]+' energii':r[0]==='eur'?'+'+fmt(Math.round(r[1]*wage()/10)*10)+' €':r[0]==='pot'?'+'+r[1]+' talentu':pl(r[1],LOS)+' kart i +10 talentu'}
 function loginClaim(){
   ensureTrain();const L=loginState(),t=today();if(L.last===t)return toast('Dzisiejsza nagroda jest już odebrana. Wróć jutro.');const i=L.streak%7,r=LOGIN[i],txt=loginText(i);
@@ -902,7 +905,7 @@ function starDuel(i){
 }
 // Sparing uliczny: trzy rundy Twoim zestawem przeciw jawnemu zestawowi rywala, na tych samych zasadach co pojedynek z graczem.
 // Nagrody są mniejsze niż z graczami. Euro rośnie z poziomem rywala, talent jest tylko za rywala, który nie odstaje od Ciebie (co najmniej 60% Twojej siły zestawu).
-function duelPrize(r){return Math.round((1+.4*r.lv)*wage()/10)*10}
+function duelPrize(r){return Math.round((1+.4*r.lv)*wage()*(evToday('duel')?1.5:1)/10)*10}
 function duelPot(r){const p=setPow(mySet());return r.pow>=.6*p?1:0}
 function duel(i){
   ensureTrain();const r=RIVALS[i];if(!r)return;

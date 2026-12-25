@@ -597,3 +597,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Trzy zadania dziennie (`xmTasks`), postęp z liczników dnia `S.day`; akcje serwera `xmt` (gwiazdka i +20 energii, komplet daje paczkę dnia `xmPak`) i `xmg` (prezenty za 5, 12, 20, 28 i 36 gwiazdek, `XM_G`). Stan w `S.xm` = {st,d,c,g,k}. Po 6 stycznia wszystko znika samo (`xmDay()` = -1).
 - Ekonomia: kto zrobi całość, dostanie około 640 stawek w euro (16% zarobku z samej pracy przez 13 dni), 15 losowań, 77 talentu i 60 energii dziennie. Pierwsza wersja (19 losowań) była za hojna.
 - Interfejs: pozycja Święta w menu (`#swieta`, zakładka kalendarza), pasek w Postaci, okno raz dziennie (`xmPop`, `jd-xm`). Kod można usunąć po 6 stycznia.
+
+## Przegląd nagród i kalendarza (25.12.2026, CORE_V 65)
+- `WEEK`: doszły wtorek (`duel`, `duelPrize` ×1,5) i czwartek (`pen`, `penPrize` ×2). `rewEur` 50 → 80 stawek, bo euro było najsłabszym wyborem za 400 energii. `LOGIN` dzień 5: 10 talentu zamiast 5.
+- Zadania `odb` (odbiory) i `obr` (obrony), bo zadania za gole i asysty nie miały odpowiednika dla obrońcy i bramkarza.
+- Kalendarz: `calMatches` pokazuje mecze klubu z terminarza ligi, `calXm` świąteczne paczki. Boczne menu dopasowuje wysokość pozycji do ekranu.
