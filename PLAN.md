@@ -602,3 +602,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `WEEK`: doszły wtorek (`duel`, `duelPrize` ×1,5) i czwartek (`pen`, `penPrize` ×2). `rewEur` 50 → 80 stawek, bo euro było najsłabszym wyborem za 400 energii. `LOGIN` dzień 5: 10 talentu zamiast 5.
 - Zadania `odb` (odbiory) i `obr` (obrony), bo zadania za gole i asysty nie miały odpowiednika dla obrońcy i bramkarza.
 - Kalendarz: `calMatches` pokazuje mecze klubu z terminarza ligi, `calXm` świąteczne paczki. Boczne menu dopasowuje wysokość pozycji do ekranu.
+
+## Start ligi: odporność i wydajność (25.12.2026, migracja 49)
+- `sim_safe`: błąd w jednym meczu nie zatrzymuje kolejki (trzy próby, potem sami zawodnicy komputera). Nagrody i kartki każdego meczu w osobnym bloku.
+- `league_info` rozgrywa mecze tylko, gdy `tick_due()`, i nie czeka na blokadę. Szczegóły meczów zakończonych ponad 40 minut temu zastępuje znacznik `[1, karne, karne]` (`match_pub_l`); strona pobiera je po otwarciu (`livematch`, `mdFetch`, `MDC`).
+- W funkcji `game` `live` i `livematch` są w `API_READ`: oglądanie na żywo nie odświeża całej ligi.
+- Próba generalna z cofnięciem: 8 kolejek, puchar, koniec sezonu, terminarz sezonu 2 bez błędów; kolejka 48 meczów liczy się około 2,5 s.

@@ -126,7 +126,7 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
 // Pozostałe akcje ligowe (podania do klubów, kadra) obsługuje baza w funkcji player_api. Najpierw pytamy, czy akcja jest możliwa
 // i ile kosztuje, potem pobieramy opłatę ze stanu gracza, a na końcu baza wykonuje akcję.
 // Akcje, które tylko czytają dane (profil gracza, profil klubu, ranking): wystarcza jedno zapytanie do bazy zamiast dwóch.
-const API_READ = new Set(["find", "clubinfo", "clubfind", "clubrank", "sparinfo", "admsus", "mydata", "mkinfo"]);
+const API_READ = new Set(["find", "clubinfo", "clubfind", "clubrank", "sparinfo", "admsus", "mydata", "mkinfo", "live", "livematch"]);
 // Akcje, które niczego nie zmieniają w danych ligi: po nich nie czytamy całej ligi od nowa.
 const API_NO_LG = new Set([...API_READ, "mail", "chat", "msg", "block", "report", "del", "chatrep", "chatdel", "chatmute", "delacc"]);
 async function api(uid: string, args: unknown[]): Promise<any> {
