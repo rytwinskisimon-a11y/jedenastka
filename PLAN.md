@@ -619,3 +619,5 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Po golu ok. 1 s radości, potem plansza z wynikiem do wznowienia gry; kartka po faulu przed stałym fragmentem o czasie `trk[m].rt`.
 - `BOTN`: 72 nazwiska na ligę, dwa kluby mają najwyżej 5 wspólnych; przy powtórce na koszulce jest inicjał. `LGNM` zostaje dla `sgName` (podpisani zawodnicy).
 - Test: `lvm_ui.py` (20 meczów: podpis, wyjścia poza boisko, zgodność relacji z piłką), `lv_ui.py` (klatki scen).
+- Rzut wolny bezpośredni: `['f', q, 2]`, potem `m/s/g` z rodzajem 4 albo `i` (mur). Dobitka: `s` i w tej samej minucie `m/s/g` z rodzajem 5. Migracja 51. Goli tyle samo co wcześniej (2,85 na mecz).
+- `mRate(D,mn,fin)`: oceny 1–10 i zawodnik meczu, liczone w przeglądarce z zapisu meczu. Test `oc_ui.py`; `zg_ui.py` porównuje każde dotknięcie piłki z relacją.
