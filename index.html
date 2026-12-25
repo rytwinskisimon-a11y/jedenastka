@@ -2219,7 +2219,7 @@ html{scrollbar-gutter:stable}
 @media(max-width:620px){.sqb .ball i b,.mlb .ball i b{font-size:13px;margin-top:9px}.sqb .ball .plt{margin-top:-13px;font-size:12px;padding:1px 4px}.mlb .ball .plt{margin-top:-12px;font-size:11.5px}}
 @media(min-width:1381px){.mlb .board.sqb{aspect-ratio:1000/640}}
 /* Ośrodek klubu: makieta */
-.osrh{padding:0!important;overflow:hidden}.osrv{position:relative}.osrw{overflow:auto;scrollbar-width:none;height:min(calc(100dvh - 96px),56vw,820px);cursor:grab;user-select:none;-webkit-user-select:none}.osrw::-webkit-scrollbar{display:none}.osrw.ciag{cursor:grabbing}@media(hover:hover) and (pointer:fine){.osrw{overflow:hidden}}.osr{position:relative;width:2400px;aspect-ratio:2400/1440;background:#4c7034 url(img/osrodek/teren.webp?v=3) center/100% 100%}
+.osrh{padding:0!important;overflow:hidden}.osrv{position:relative}.osrw{overflow:auto;scrollbar-width:none;height:min(calc(100dvh - 96px),56vw,820px);cursor:grab;user-select:none;-webkit-user-select:none}.osrw::-webkit-scrollbar{display:none}.osrw.ciag{cursor:grabbing}@media(hover:hover) and (pointer:fine){.osrw{overflow:hidden}}.osr{position:relative;width:2800px;aspect-ratio:2800/1700;background:#4c7034 url(img/osrodek/teren.webp?v=4) center/100% 100%}
 .osrb{position:absolute;padding:0;background:none;border:0;pointer-events:none;touch-action:manipulation}.osrb>img{position:absolute;height:auto;max-width:none;transition:filter .15s}.osrb:hover>img,.osrb:focus-visible>img{filter:brightness(1.12) saturate(1.05)}.osrb:focus-visible{outline:0}.osrb:focus-visible .osrl{outline:2px solid #fff}
 .osrq,.osrb .osrp,.osrl{pointer-events:auto;cursor:pointer}.osrq{position:absolute;clip-path:polygon(0 24%,24% 0,76% 0,100% 24%,100% 66%,50% 100%,0 66%)}.ciag .osrq,.ciag .osrp,.ciag .osrl{cursor:grabbing}
 .osrp{position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:none}.osrf .osrp{background:#a39c90}.osrb .osrp{box-shadow:none}.osrb .osrp::after,.osrf .osrp::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;background:linear-gradient(#fff,#fff) center/100% 5px no-repeat,linear-gradient(#fff,#fff) center/5px 100% no-repeat;opacity:.9}.osrb.puste:hover .osrp,.osrb.puste:focus-visible .osrp{background:rgba(147,217,125,.4)}
@@ -2232,10 +2232,13 @@ html{scrollbar-gutter:stable}
 body.osron{overflow:hidden}
 @media(max-width:700px){.osrw{height:62dvh}.osrl b{font-size:12px}.osrl small{font-size:12px}.osrl{padding:3px 7px;gap:5px}.osrm{padding:0;place-items:end stretch}.osrc{width:100%;max-height:88dvh;border-radius:12px 12px 0 0;border-width:1px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.osrf figure img{height:112px}.osrf figure>.osrp{width:130px;height:75px;margin:18px 0}.osrc .ptgo .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.osrb>img{transition:none}}
-.osr{isolation:isolate}.osrl{z-index:3}.osrb:is(div) *{cursor:inherit}.osrb:is(div):hover>img{filter:none}
+.osr{isolation:isolate}@media(max-width:700px){.osr{background-image:url(img/osrodek/teren-m.webp?v=4)}}
+.osau{position:absolute;left:0;top:0;width:2800px;height:1700px;transform-origin:0 0;pointer-events:none}.osau i{position:absolute;left:0;top:0;width:0;height:0;animation:osj 84s linear infinite}.osau i.w{animation-name:osw}.osau b{position:absolute;left:-55px;top:-40px;width:110px;height:80px;background:url(img/osrodek/auta.webp?v=1) calc(var(--k)*-110px) 0/660px 320px no-repeat;animation:osjk 84s step-end infinite}.osau i.w b{animation-name:oswk}@media(prefers-reduced-motion:reduce){.osau{display:none}}
+@keyframes osj{0.00%{transform:translate(1350px,1251px)}26.56%{transform:translate(2202px,825px)}50.00%{transform:translate(1450px,449px)}76.56%{transform:translate(598px,875px)}100.00%{transform:translate(1350px,1251px)}}@keyframes osjk{0.00%{background-position-y:0px}26.56%{background-position-y:-240px}50.00%{background-position-y:-160px}76.56%{background-position-y:-80px}100%{background-position-y:-80px}}@keyframes osw{0.00%{transform:translate(642px,875px)}26.65%{transform:translate(1450px,471px)}50.00%{transform:translate(2158px,825px)}76.65%{transform:translate(1350px,1229px)}100.00%{transform:translate(642px,875px)}}@keyframes oswk{0.00%{background-position-y:0px}26.65%{background-position-y:-80px}50.00%{background-position-y:-160px}76.65%{background-position-y:-240px}100%{background-position-y:-240px}}
+.osrl{z-index:3}.osrb:is(div) *{cursor:inherit}.osrb:is(div):hover>img{filter:none}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=71"></script>
-<script src="ui.js?v=341"></script>
+<script src="ui.js?v=342"></script>
 </body>
 </html>
