@@ -128,9 +128,9 @@ function labSk(){return SK[labK]&&labK!=='produkcja'?labK:topKey()}
 function labTap(i){const D=labDay(),n=labP.indexOf(i);if(n>=0)labP.splice(n,1);else if(labP.length>=LAB_N)showToast('Plan ma już '+LAB_N+' ćwiczeń. Usuń jedno, żeby dodać inne.');else if(D.x[i])labP.push(i)}
 function labRow(D,ids,ed){
   const r=labCalc(D,ids);let h='';
-  for(let n=0;n<LAB_N;n++){const i=ids[n];if(i==null){h+=`<li class="lbs no"><i class="lbn">${n+1}</i><span>${n===ids.length?'wybierz ćwiczenie niżej':'puste'}</span></li>`;continue}
+  for(let n=0;n<LAB_N;n++){const i=ids[n];if(i==null){h+=`<li class="labs no"><i class="lbn">${n+1}</i><span>${n===ids.length?'wybierz ćwiczenie niżej':'puste'}</span></li>`;continue}
     const e=D.x[i],s=r.st[n],hot=s.f>=LAB_LIM;
-    h+=`<li class="lbs" style="--c:${LAB_C[e.k]}"><i class="lbn">${n+1}</i><b>${labNm(e)}</b>${labIc(e)}<strong class="num${s.q>1?' up':s.q<1?' dn':''}">+${s.p}</strong><em>${s.m.join(', ')||'&nbsp;'}</em><span class="lbf${hot?' hot':''}"><i style="width:${Math.min(100,s.f/90*100).toFixed(1)}%"></i></span><small>${hot&&n<LAB_N-1?`zmęczenie ${s.f}, <b>następne za pół</b>`:'zmęczenie '+s.f}</small>${ed?`<span class="lbb"><button type="button" data-act="labup" data-id="${n}" ${n?'':'disabled'} aria-label="Przesuń wcześniej: ${labNm(e)}">${CHL}</button><button type="button" data-act="labrm" data-id="${n}" aria-label="Usuń z planu: ${labNm(e)}">×</button></span>`:''}</li>`}
+    h+=`<li class="labs" style="--c:${LAB_C[e.k]}"><i class="lbn">${n+1}</i><b>${labNm(e)}</b>${labIc(e)}<strong class="num${s.q>1?' up':s.q<1?' dn':''}">+${s.p}</strong><em>${s.m.join(', ')||'&nbsp;'}</em><span class="labf${hot?' hot':''}"><i style="width:${Math.min(100,s.f/90*100).toFixed(1)}%"></i></span><small>${hot&&n<LAB_N-1?`zmęczenie ${s.f}, <b>następne za pół</b>`:'zmęczenie '+s.f}</small>${ed?`<span class="lbb"><button type="button" data-act="labup" data-id="${n}" ${n?'':'disabled'} aria-label="Przesuń wcześniej: ${labNm(e)}">${CHL}</button><button type="button" data-act="labrm" data-id="${n}" aria-label="Usuń z planu: ${labNm(e)}">×</button></span>`:''}</li>`}
   return `<ol class="lbp">${h}</ol>`;
 }
 function labView(back){
