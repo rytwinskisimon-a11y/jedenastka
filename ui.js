@@ -1632,32 +1632,33 @@ function lgTake(d){
   else if(d.my){const C={};d.clubs.forEach(c=>C[c.id]=c);const all=d.m.filter(x=>x[5]==null).map(x=>({ko:x[2],h:x[3],a:x[4],cup:0,x})).concat((d.cup||[]).filter(x=>x[5]==null&&x[3]&&x[4]).map(x=>({ko:x[2],h:x[3],a:x[4],cup:1,x}))).filter(x=>x.h===d.my||x.a===d.my).sort((a,b)=>a.ko-b.ko)[0];
     const T=lgTable();const mc=C[d.my]||{},mt=mc.tm||{};MYN={lg:d.lg,season:d.season,s:mc.s,adm:mt.A!=null?[mt.A,mt.M,mt.D]:null,real:Array.isArray(mt.xi)?mt.xi.concat(mt.bench||[]).filter(p=>p&&p.n).length:null,place:T.findIndex(r=>r.c.id===d.my)+1,next:all&&C[all.h]&&C[all.a]?{h:C[all.h].n,a:C[all.a].n,ko:all.ko*1000,cup:all.cup,x:all.x}:null}}
 }
-// Trzy najbliższe mecze mojego klubu (liga i puchar) w panelu klubu; nazwa rywala prowadzi do jego profilu
+// Najbliższe mecze mojego klubu (n sztuk, liga i puchar) w panelu klubu; nazwa rywala prowadzi do jego profilu
 let myLgTry=0;
-function myNext3(){
+function myNext3(n){
   const my=LG&&LG.mine;if(!LG||Date.now()-lgAt>300000||(my&&my.lg!==LG.lg&&!lgSel))lgFetch();
   // gracz ogląda akurat inną ligę: trzy mecze biorę z zapamiętanych danych jego własnej ligi, a gdy ich nie ma, dociągam je w tle
   let D=LG;
   if(my&&my.lg!==LG.lg){const mem=LGMEM[my.lg];D=mem&&mem.d&&Array.isArray(mem.d.m)?mem.d:null;
     if((!mem||Date.now()-mem.at>300000)&&!lgBg&&Date.now()-myLgTry>15000){myLgTry=Date.now();lgBg=my.lg;setTimeout(()=>srv('lgInfo',my.lg).then(()=>{lgBg=null;if(tab==='klub'&&clubTab==='g')render()}),0)}}
   if(!my||!D){const n=MYN&&MYN.next;return n?`<div class="clvs"><span>${crest(n.h,1)}<b>${esc(n.h)}</b></span><span>${crest(n.a,1)}<b>${esc(n.a)}</b></span></div><p class="tdn">${LGD.format(n.ko)}, ${LGT.format(n.ko)}</p>`:'<p class="tdn">Terminarz pojawi się, gdy klub wejdzie do ligi. Trwa to do kilku minut.</p>'}
-  const C={};D.clubs.forEach(c=>C[c.id]=c);const mine=x=>x[5]==null&&x[3]&&x[4]&&(x[3]===my.id||x[4]===my.id),nx=(D.m||[]).filter(mine).map(x=>({x,cup:0})).concat((D.cup||[]).filter(mine).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2]).slice(0,3),t=now();
-  const row=(o,big)=>{const x=o.x,home=x[3]===my.id,opp=C[home?x[4]:x[3]],live=x[2]*1000<=t&&mDet(x),go=live?`<button class="tdb" type="button" data-act="lgmatch" data-id="${o.cup?'c':'l'}|${x[0]}|${x[1]}">Oglądaj</button>`:'';
-    return `<div class="clnx${big?' big':''}">${big?`<i class="jobic clcr" aria-hidden="true">${opp?clubCrest(opp):''}</i>`:opp?clubCrest(opp):''}<div><b>${lgLink(opp)}</b><span>${live?'<em class="livesc">trwa</em>':LGD.format(x[2]*1000)+', '+LGT.format(x[2]*1000)} · ${home?'u siebie':'wyjazd'}</span>${big?`<span>${o.cup?'puchar kraju':'liga, kolejka '+x[0]}</span>`:''}</div>${go}</div>`};
-  return nx.length?nx.map((o,k)=>row(o,!k)).join(''):'<p class="tdn">Twój klub nie ma już meczów w tym sezonie.</p>';
+  const C={};D.clubs.forEach(c=>C[c.id]=c);const mine=x=>x[5]==null&&x[3]&&x[4]&&(x[3]===my.id||x[4]===my.id),nx=(D.m||[]).filter(mine).map(x=>({x,cup:0})).concat((D.cup||[]).filter(mine).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2]).slice(0,n||3),t=now();
+  const dn=v=>{const d=LGD.format(v);return d===LGD.format(t)?'dziś':d===LGD.format(t+864e5)?'jutro':d};
+  const row=o=>{const x=o.x,home=x[3]===my.id,opp=C[home?x[4]:x[3]],v=x[2]*1000,live=v<=t&&mDet(x);
+    return `<div class="nxr">${opp?clubCrest(opp):'<i></i>'}<div><b>${lgLink(opp)}</b><span>${o.cup?'puchar kraju':'liga, kolejka '+x[0]}, ${home?'u siebie':'wyjazd'}</span></div>${live?`<button class="tdb" type="button" data-act="lgmatch" data-id="${o.cup?'c':'l'}|${x[0]}|${x[1]}">Oglądaj</button>`:`<div class="nxt"><b class="num">${LGT.format(v)}</b><span class="num">${dn(v)}</span></div>`}</div>`};
+  return nx.length?nx.map(row).join(''):'<p class="tdn">Twój klub nie ma już meczów w tym sezonie.</p>';
 }
 function lgNextHtml(){const n=MYN&&MYN.next;return n?`<div class="vs"><div class="vs-t">${crest(n.h,1)}${esc(n.h)}</div><div class="vs-m"><b class="num">${LGD.format(n.ko)}, ${LGT.format(n.ko)}</b><span class="note">${n.cup?LGC[MYN.lg]:LGN[MYN.lg]} · trwa 15 minut, obejrzysz go na żywo w zakładce Rozgrywki</span></div><div class="vs-t">${crest(n.a,1)}${esc(n.a)}</div></div>`:`<p class="note">${MYN?'Twój klub nie ma już meczów w tym sezonie.':'Terminarz Twojego klubu jest w zakładce Rozgrywki. Jeśli klub dopiero powstał, wejdzie do ligi w ciągu kilku minut.'}</p>`}
 const LGZ={timeZone:'Europe/Warsaw'},LGF=new Intl.DateTimeFormat('pl-PL',{...LGZ,weekday:'long',day:'numeric',month:'long'}),LGT=new Intl.DateTimeFormat('pl-PL',{...LGZ,hour:'2-digit',minute:'2-digit'}),LGD=new Intl.DateTimeFormat('pl-PL',{...LGZ,day:'numeric',month:'numeric'});
-// Mała tabela do Przeglądu klubu: pięć miejsc wokół mojego klubu, z danych mojej ligi (także gdy gracz ogląda akurat inną).
-function myTable5(){
+// Mała tabela do Przeglądu klubu: n miejsc wokół mojego klubu, z danych mojej ligi (także gdy gracz ogląda akurat inną).
+function myTable5(n){
   const my=LG&&LG.mine;if(!my)return '';
   let D=LG;if(my.lg!==LG.lg){const mem=LGMEM[my.lg];D=mem&&mem.d&&Array.isArray(mem.d.m)?mem.d:null}
   if(!D||!Array.isArray(D.clubs))return '';
   const T={};for(const c of D.clubs)T[c.id]={c,m:0,gf:0,ga:0,p:0};
   for(const x of D.m||[]){if(x[5]==null)continue;const h=T[x[3]],a=T[x[4]];if(!h||!a)continue;h.m++;a.m++;h.gf+=x[5];h.ga+=x[6];a.gf+=x[6];a.ga+=x[5];if(x[5]>x[6])h.p+=3;else if(x[5]<x[6])a.p+=3;else{h.p++;a.p++}}
   const rows=Object.values(T).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.c.n.localeCompare(b.c.n,'pl')),i=rows.findIndex(r=>r.c.id===my.id);if(i<0)return '';
-  const a=Math.max(0,Math.min(rows.length-5,i-2));
-  return `<section class="panel jobx kmt"><h2>Tabela</h2><div class="in"><div class="mt5">${rows.slice(a,a+5).map((r,k)=>`<div class="${r.c.id===my.id?'me':''}"><span class="num">${a+k+1}.</span>${clubCrest(r.c)}<b>${lgLink(r.c)}</b><span class="num">${r.m} m.</span><b class="num">${r.p} pkt</b></div>`).join('')}</div><button class="lnk" type="button" data-act="ctab" data-id="l">Cała tabela</button></div></section>`;
+  n=Math.min(n||5,rows.length);const a=Math.max(0,Math.min(rows.length-n,i-(n>>1)));
+  return `<section class="panel jobx kmt"><h2>Tabela</h2><div class="in"><div class="mt5">${rows.slice(a,a+n).map((r,k)=>`<div class="${r.c.id===my.id?'me':''}"><span class="num">${a+k+1}.</span>${clubCrest(r.c)}<b>${lgLink(r.c)}</b><span class="num">${r.m} m.</span><b class="num">${r.p} pkt</b></div>`).join('')}</div><button class="lnk" type="button" data-act="ctab" data-id="l">Cała tabela</button></div></section>`;
 }
 function lgTable(){
   const T={};for(const c of LG.clubs)T[c.id]={c,m:0,w:0,d:0,l:0,gf:0,ga:0,p:0};
@@ -2524,15 +2525,17 @@ function vKlub(){
     const evs=K.log.filter(e=>!evF||(evF==='m')===(e.k!=='info')),pages=Math.max(1,Math.ceil(evs.length/EV_PER)),pg=Math.max(0,Math.min(pages-1,evPg)),stars=Math.max(1,Math.ceil((9-L.level)*5/8));
     const live=S.match&&!S.match.done,place=sorted().findIndex(t=>t.i===0)+1,last=L.res.slice(-5),c2=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
     // Przegląd: klub, najbliższe mecze, wydarzenia i kawałek tabeli, ten sam układ co w pozostałych zakładkach klubu
+    // prawa kolumna (mecze i tabela) dostaje tyle wierszy, żeby zrównać się z wydarzeniami po lewej
+    const evn=Math.min(EV_PER,evs.length),nT=Math.max(5,Math.round(evn*1.1-.8)+(pages>1?1:0));
     const sv=+(MYN&&MYN.s)||0,m=LG&&LG.mine,cr=m?clubCrest({id:m.id,n:K.name}):crest();
     body=`<section class="panel jobm clov"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${cr}</i><div><h2${nmL(K.name)}>${esc(K.name)}</h2><p>${MYN?LGN[MYN.lg]+' · '+MYN.place+'. miejsce':'poza ligą'}</p></div>${stPic(K.st)}${m?'<button class="tdb gh prm" type="button" data-act="myclub">Profil klubu</button>':''}</div>
     <div class="kst jobn ksn">${clSi('sila',myStr(),'Siła drużyny')}${clSi('zgranie',K.zg+'%','Zgranie')}${clSi('budzet',eurK(K.budget),'Budżet klubu')}${clSi('kibice',fmt(Math.min(stCap(),K.fans)),'Kibice, miejsc '+fmt(stCap()))}</div>
     ${starLine(sv)}
     <div class="formrow clfr" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):''}</div></div></section>
-    <section class="panel jobx"><h2>Najbliższe mecze</h2><div class="in clnxs">${myNext3()}</div></section>
+    <div class="clrt"><section class="panel jobx clrn"><h2>Najbliższe mecze</h2><div class="in">${myNext3(evn<5?3:5)}</div></section>${myTable5(nT)}</div>
     <section class="panel jobm clev"><div class="in"><div class="tdh"><b>Wydarzenia</b><div class="subtabs" role="group" aria-label="Rodzaj wydarzeń">${[['','Wszystkie'],['m','Mecze'],['i','Klub']].map(f=>`<button type="button" data-act="evf" data-id="${f[0]}" aria-pressed="${evF===f[0]}">${f[1]}</button>`).join('')}</div></div>
     ${evs.length?`<ul>${evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(e=>`<li class="${e.k}"><time>${day(e.t).slice(0,-3)}</time><span>${evLink(e)}</span></li>`).join('')}</ul>`:`<p class="tdn">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}
-    ${pages>1?`<div class="clpg"><button class="tdb gh" type="button" data-act="evpg" data-id="-1" ${pg>0?'':'disabled'}>Nowsze</button><span class="num">${pg+1} z ${pages}</span><button class="tdb gh" type="button" data-act="evpg" data-id="1" ${pg<pages-1?'':'disabled'}>Starsze</button></div>`:''}</div></section>${myTable5()}`;
+    ${pages>1?`<div class="clpg"><button class="tdb gh" type="button" data-act="evpg" data-id="-1" ${pg>0?'':'disabled'}>Nowsze</button><span class="num">${pg+1} z ${pages}</span><button class="tdb gh" type="button" data-act="evpg" data-id="1" ${pg<pages-1?'':'disabled'}>Starsze</button></div>`:''}</div></section>`;
   }
   return own?`<div class="trv3 jobv klv">${tabs}<div class="cols">${body}</div></div>`:tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
 }
