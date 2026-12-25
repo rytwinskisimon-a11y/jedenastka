@@ -624,3 +624,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## Czat w pokojach (25.12.2026, migracja 52)
 - Pokoje `CHROOM`: Ogólny, Kluby, Mecze, Pomoc (`chat.room`). Kropka = nowe wpisy innych (`jd-chs` w przeglądarce), ostatni pokój w `jd-chr`. Przerwa 15 s jest wspólna dla wszystkich pokoi. Test `chr_ui.py`.
+
+## Szatnia (25.12.2026)
+- Tło za manekinem to grafika właściciela `img/sprzet/szatnia.webp` (`lockerBg`, `.szbg`), kwadrat przycinany po bokach; na szerokim polu (tablet) ma szerokość 124% wysokości i gaśnie na boki. W profilu gracza (`gvon`) przesunięte razem z manekinem. Test `szb_ui.py`, `gv_ui.py`.
+- Czeka: 96 herbów klubów komputera (6 arkuszy po 16, tekst dla ligi polskiej podany właścicielowi 25.12).
