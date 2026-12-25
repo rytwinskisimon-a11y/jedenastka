@@ -1,10 +1,10 @@
 -- Zgłoszenie gracza (25.12): powiadomienie odsyłało do zakładki „Kadra” w profilu klubu, a właściciel szukał jej w swojej zakładce Klub.
--- Prośby są teraz na górze zakładki Klub (clAppBox w ui.js). Prośby graczy, którzy mają już klub, nie są pokazywane.
+-- Prośby są teraz w Klubie, w zakładce Prośby obok Zarządu (clAppView w ui.js). Prośby graczy, którzy mają już klub, nie są pokazywane.
 do $m$
 declare d text; a text; b text;
 begin
   select pg_get_functiondef(p.oid) into d from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'player_api';
-  a := 'Prośba czeka w profilu klubu, w zakładce Kadra.'; b := 'Prośba czeka na górze zakładki Klub, tam ją przyjmiesz albo odrzucisz.';
+  a := 'Prośba czeka w profilu klubu, w zakładce Kadra.'; b := 'Prośba czeka w Klubie, w zakładce Prośby.';
   if (length(d) - length(replace(d, a, ''))) / length(a) <> 1 then raise exception 'player_api: brak tekstu'; end if;
   execute replace(d, a, b);
   select pg_get_functiondef(p.oid) into d from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'league_info';
