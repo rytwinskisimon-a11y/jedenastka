@@ -1496,7 +1496,7 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 .playing.nav2 #nav a[aria-current=page] svg{color:var(--accent)}
 .playing.nav2 #nav a em{position:absolute;top:6px;left:calc(50% + 5px);right:auto;display:grid;place-items:center;min-width:18px;height:18px;margin:0;padding:0 5px;font:700 11px/1 var(--body);font-style:normal;color:var(--on-gold);background:var(--gold);border-radius:9px;box-shadow:0 0 0 2px #07130b}
 .playing.nav2 #nav a[href="#statystyki"]{order:1}.playing.nav2 #nav a[href="#szatnia"]{order:2}.playing.nav2 #nav a[href="#trening"]{order:3}.playing.nav2 #nav a[href="#osiagniecia"]{order:4}.playing.nav2 #nav a[href="#miasto"]{order:5}.playing.nav2 #nav a[href="#klub"]{order:6}.playing.nav2 #nav a[href="#mecz"]{order:7}.playing.nav2 #nav a[href="#liga"]{order:8}.playing.nav2 #nav a[href="#toplisty"]{order:9}
-.playing.nav2 .side{position:sticky!important;top:var(--hh,77px);align-self:start;max-height:calc(100vh - var(--hh,77px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,239,228,.25) transparent}
+.playing.nav2 .side{position:sticky!important;top:var(--hh,77px);align-self:start;max-height:calc(100vh - var(--hh,77px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.playing.nav2 .side::-webkit-scrollbar{display:none}
 .playing.nav2 .head{align-items:center!important;flex-wrap:nowrap!important;gap:10px!important;padding:8px 14px!important}
 .playing.nav2 .head>.who{flex:none;display:flex;align-items:center;gap:12px;min-width:0;margin:0!important;padding:0 4px 0 0!important;background:none!important;border:0!important;box-shadow:none!important}
 .playing.nav2 .head>.who .badge{width:50px;height:50px;font-size:20px}
@@ -2282,13 +2282,16 @@ body.osron{overflow:hidden}
 .cldy.xmg{grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 12px}.cldy.xmg .tdb{margin-top:auto;align-self:flex-start}
 @media(max-width:900px){.cldy.xmg{grid-template-columns:repeat(2,minmax(0,1fr))}.cldy.xmg>div:last-child{grid-column:1/-1}.xmq.dgrid{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:700px){#view .toptabs.ptt4p button{padding:5px 3px;font-size:12px;letter-spacing:0}}
-body #nav #nav-xm{color:#fff;font-weight:700;background:linear-gradient(90deg,#8d2c26,#5d1f1c)}body #nav #nav-xm:hover{background:linear-gradient(90deg,#a3342d,#6d2522)}#nav-xm .xms{color:var(--gold);fill:var(--gold)}#nav-xm[aria-current=page]{border-left-color:var(--gold)}
+body.playing #nav #nav-xm{color:#fff!important;background:linear-gradient(180deg,#9a2f28,#651f1b)!important}body.playing #nav #nav-xm:hover{background:linear-gradient(180deg,#b03830,#782621)!important}#nav-xm .xms{color:var(--gold);fill:var(--gold)}#nav-xm[aria-current=page]{border-left-color:var(--gold)}
 .xmk{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin-top:12px}.xmk>div{display:grid;justify-items:center;align-content:start;gap:5px;padding:8px 3px;text-align:center;background:rgba(233,239,228,.04);border:1px solid transparent;border-radius:4px}.xmk .xmbx{width:36px;height:36px}.xmk span{font-size:12.5px;color:var(--muted)}.xmk b{font-weight:600;font-size:12px;line-height:1.25;color:var(--ink)}.xmk .now{border-color:var(--gold);background:rgba(245,196,81,.09)}.xmk .now span{color:var(--gold);font-weight:700}.xmk .got b{color:var(--accent)}.xmk .miss{opacity:.38}
 .xmpb{position:relative;overflow:hidden;padding-top:44px;background:linear-gradient(rgba(9,28,44,.9),rgba(9,28,44,.96)),url(img/stadion-zima-1280.webp) center/cover}.xmpb>*:not(.xml):not(.xmsn){position:relative;z-index:2}.xmpb .xmbx{width:92px;height:92px;margin:0 auto 10px;display:block}.xmpb ul{display:grid;gap:9px;width:max-content;max-width:100%;margin:0 auto 14px;padding:0;list-style:none;text-align:left;font-size:15.5px;color:#fff}.xmpb li .xms{margin-right:9px}.xmpb .btn{width:100%;min-height:48px;font-size:17px}.xmpb .pollq b{color:var(--gold)}.xmpb .lnk{margin-top:6px}
 @media(max-width:1100px){.xmk{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:700px){.xmk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Strona główna: święta */
+.lxm{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px 34px;padding:44px max(24px,calc((100% - 1272px)/2)) 26px;background:linear-gradient(90deg,rgba(9,28,44,.96) 25%,rgba(9,28,44,.66)),url(img/stadion-zima-1280.webp) center 60%/cover}.lxm>*:not(.xml):not(.xmsn){position:relative;z-index:2}.lxm h2{margin:0 0 6px;font:900 32px/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#fff}.lxm p{margin:0;max-width:640px;font-size:16px;line-height:1.5;color:#eaf2f7}.lxb{display:flex;align-items:flex-end;gap:10px}.lxb .xmbx{width:58px;height:58px}.lxb .xmbx:nth-child(2){width:78px;height:78px}
+@media(max-width:900px){.lxm{grid-template-columns:minmax(0,1fr);justify-items:start;padding:42px 18px 24px}.lxm h2{font-size:27px}.lxb{display:none}.lxm .btn{width:100%}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=74"></script>
-<script src="ui.js?v=355"></script>
+<script src="ui.js?v=356"></script>
 </body>
 </html>
