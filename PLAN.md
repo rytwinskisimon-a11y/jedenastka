@@ -608,3 +608,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `league_info` rozgrywa mecze tylko, gdy `tick_due()`, i nie czeka na blokadę. Szczegóły meczów zakończonych ponad 40 minut temu zastępuje znacznik `[1, karne, karne]` (`match_pub_l`); strona pobiera je po otwarciu (`livematch`, `mdFetch`, `MDC`).
 - W funkcji `game` `live` i `livematch` są w `API_READ`: oglądanie na żywo nie odświeża całej ligi.
 - Próba generalna z cofnięciem: 8 kolejek, puchar, koniec sezonu, terminarz sezonu 2 bez błędów; kolejka 48 meczów liczy się około 2,5 s.
+
+## Klub poza ligą (migracja 50, 25.12.2026)
+- `clubs.lg` może być puste: taki klub (id od 1001) nie ma tabeli, terminarza, pucharu ani rynku transferowego. Ma budynki, skład i sparingi.
+- W stronie: `LGX` = klub bez ligi, `LG.mine` jest wtedy puste, a skład i siła pochodzą z danych sparingów (`SP.tm`, `SP.s`).

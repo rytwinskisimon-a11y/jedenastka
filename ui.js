@@ -1139,7 +1139,7 @@ function vMiasto(){
   return `<div class="city cityx">${CITY.filter(c=>c[0]!=='szpital').map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp?v=2)" aria-hidden="true"></i><b>${c[1]}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div>`;
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
-let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,cupTab='k',lgClubSel=0;
+let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,LGX=null,cupTab='k',lgClubSel=0;
 // Kadra klubu: 11 miejsc na boisku. Gracze (właściciel i przyjęci) zajmują miejsca na swoich pozycjach, resztę obsadza AI.
 const LGNM={EN:[['James','Oliver','Harry','Jack','George','Noah','Leo','Oscar','Charlie','Henry'],['Ashby','Thorne','Whitlock','Marsh','Fenwick','Holloway','Radley','Stroud','Pemberton','Garrick','Wexford','Hale']],
 ES:[['Mateo','Hugo','Pablo','Álvaro','Diego','Javier','Sergio','Marcos','Iván','Rubén'],['Almagro','Robledo','Cifuentes','Tejada','Oropesa','Villalba','Arjona','Zurita','Peralta','Montoro','Baeza','Lorca']],
@@ -1168,7 +1168,7 @@ function devHist(v){
 }
 // ===== Rynek transferowy: wspólna dla ligi lista zawodników, zakup na stałe za własne euro =====
 let MK=null,mkAt=0,mkTry=0,mkAsk='';
-function mkNeed(){if((!MK||Date.now()-mkAt>60000)&&Date.now()-mkTry>15000){mkTry=Date.now();setTimeout(()=>srv('api','mkinfo',{lg:lgSel}),0)}}
+function mkNeed(){if(LGX)return;if((!MK||Date.now()-mkAt>60000)&&Date.now()-mkTry>15000){mkTry=Date.now();setTimeout(()=>srv('api','mkinfo',{lg:lgSel}),0)}}
 function botUm(pos,str,k){const v=skVals(null,{bot:1,pos,pot:str,k:k||{}});return ATTR.reduce((t,a)=>t+v[a[0]],0)}
 function botSkLine(pos,str,k){const v=skVals(null,{bot:1,pos,pot:str,k:k||{}});return ATTR.filter(a=>v[a[0]]>0).sort((a,b)=>v[b[0]]-v[a[0]]).slice(0,4).map(a=>a[2]+' '+fmt(v[a[0]])).join(' · ')}
 function mkEur(w){return Math.round((+w||0)*wage()/100)*100}
@@ -1197,6 +1197,7 @@ function rynekPanel(inKlub){
   const box=(x,y)=>`<section class="trday span"><p class="tdn">${x}</p>${y||''}</section>`;
   if(!S.club)return box('<b>Rynek jest dla właścicieli klubów.</b> Gdy przejmiesz klub w lidze, kupisz tu zawodników do swojej drużyny.','<div><a class="tdb" href="#liga">Przejdź do ligi</a></div>');
   mkNeed();
+  if(LGX)return box('Rynek transferowy działa dla klubów, które grają w lidze.');
   if(!MK)return box('Wczytuję listę zawodników…');
   if(!MK.club)return box('Twój klub nie gra jeszcze w lidze. Rynek otworzy się, gdy klub zajmie w niej miejsce.');
   const mine=MK.mine||[],all=MK.list||[],bud=(+S.club.budget)||0,cap=Math.max(0,Math.min(4,+MK.cap||1)),nx=MK.st<3?3:MK.st<6?6:10,nextSt=MK.slots>=4?0:nx,capNext=cap>=4?0:nx,st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
@@ -1663,7 +1664,7 @@ function lgEvents(x,C){
 // Ranking najsilniejszych klubów na serwerze: wszystkie ligi, także kluby AI. Siła to pierwsza jedenastka, tak jak w meczu
 let CRK=null,crkAt=0,crkTry=0;
 function crkNeed(){if((!CRK||Date.now()-crkAt>300000)&&Date.now()-crkTry>15000){crkTry=Date.now();setTimeout(()=>srv('api','clubrank',{lg:lgSel}),0)}}
-function myStr(){return MYN&&MYN.s!=null?f1(+MYN.s):'—'}
+function myStr(){if(LGX)return SP&&SP.s!=null?f1(+SP.s):'—';return MYN&&MYN.s!=null?f1(+MYN.s):'—'}
 function teamStrip(c,sub){
   const T=c&&c.tm;if(!T||T.A==null)return '';
   const TXN={o:'ofensywne',d:'defensywne',n:'normalne'},real=(T.xi||[]).filter(p=>p&&p.n).length+(T.bench||[]).filter(p=>p&&p.n).length,t=(k,v,cl)=>`<div class="ts${cl?' '+cl:''}"><b class="num">${v}</b><span>${k}</span></div>`;
@@ -1683,8 +1684,9 @@ function lgWarm(){
   clearTimeout(lgBgT);if(!S||!LG||!LG.leagues||lgBg)return;const nx=LG.leagues.map(l=>l.lg).find(x=>!LGMEM[x]);if(!nx)return;
   lgBgT=setTimeout(()=>{if(lgBg||!S||(tab!=='liga'&&tab!=='rozgrywki'&&tab!=='europa'))return;if(busy||pending.length||document.hidden)return lgWarm();lgBg=nx;srv('lgInfo',nx).then(()=>{lgBg=null;lgWarm()})},2500);
 }
+// Klub poza ligą (konto administracji): serwer podaje klub bez ligi. Reszta strony traktuje to jak brak klubu w lidze, a skład bierze ze sparingów
 function lgTake(d){
-  mdFill(d);
+  mdFill(d);if(d.mine&&!d.mine.lg){d.mx=d.mine;d.mine=null}LGX=d.mx||null;
   LG=d;lgAt=Date.now();lgSel=d.lg;LGMEM[d.lg]={d,at:lgAt};
   if(!d.mine)MYN=null;
   else if(d.my){const C={};d.clubs.forEach(c=>C[c.id]=c);const all=d.m.filter(x=>x[5]==null).map(x=>({ko:x[2],h:x[3],a:x[4],cup:0,x})).concat((d.cup||[]).filter(x=>x[5]==null&&x[3]&&x[4]).map(x=>({ko:x[2],h:x[3],a:x[4],cup:1,x}))).filter(x=>x.h===d.my||x.a===d.my).sort((a,b)=>a.ko-b.ko)[0];
@@ -1698,7 +1700,7 @@ function myNext3(n){
   let D=LG;
   if(my&&my.lg!==LG.lg){const mem=LGMEM[my.lg];D=mem&&mem.d&&Array.isArray(mem.d.m)?mem.d:null;
     if((!mem||Date.now()-mem.at>300000)&&!lgBg&&Date.now()-myLgTry>15000){myLgTry=Date.now();lgBg=my.lg;setTimeout(()=>srv('lgInfo',my.lg).then(()=>{lgBg=null;if(tab==='klub'&&clubTab==='g')render()}),0)}}
-  if(!my||!D){const n=MYN&&MYN.next;return n?`<div class="clvs"><span>${crest(n.h,1)}<b>${esc(n.h)}</b></span><span>${crest(n.a,1)}<b>${esc(n.a)}</b></span></div><p class="tdn">${LGD.format(n.ko)}, ${LGT.format(n.ko)}</p>`:'<p class="tdn">Terminarz pojawi się, gdy klub wejdzie do ligi. Trwa to do kilku minut.</p>'}
+  if(!my||!D){const n=MYN&&MYN.next;return n?`<div class="clvs"><span>${crest(n.h,1)}<b>${esc(n.h)}</b></span><span>${crest(n.a,1)}<b>${esc(n.a)}</b></span></div><p class="tdn">${LGD.format(n.ko)}, ${LGT.format(n.ko)}</p>`:LGX?'<p class="tdn">Klub gra poza ligą, więc nie ma terminarza. Możesz umawiać sparingi.</p><div><button class="tdb" type="button" data-act="gotab" data-id="mecz">Umów sparing</button></div>':'<p class="tdn">Terminarz pojawi się, gdy klub wejdzie do ligi. Trwa to do kilku minut.</p>'}
   const C={};D.clubs.forEach(c=>C[c.id]=c);const mine=x=>x[5]==null&&x[3]&&x[4]&&(x[3]===my.id||x[4]===my.id),nx=(D.m||[]).filter(mine).map(x=>({x,cup:0})).concat((D.cup||[]).filter(mine).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2]).slice(0,n||3),t=now();
   const dn=v=>{const d=LGD.format(v);return d===LGD.format(t)?'dziś':d===LGD.format(t+864e5)?'jutro':d};
   const row=o=>{const x=o.x,home=x[3]===my.id,opp=C[home?x[4]:x[3]],v=x[2]*1000,live=v<=t&&mDet(x);
@@ -1865,7 +1867,7 @@ function vLiga(){
   const term=`<section class="panel rzterm"><div class="in"><div class="tdh"><b>Terminarz</b><span class="rztg">${my?`<button class="tdb gh" type="button" data-act="lgmine" aria-pressed="${lgMine}">Mój klub</button>`:''}<button class="tdb gh" type="button" data-act="lgtoday" ${!lgMine&&today!=null&&lgDay===today?'disabled':''}>Dziś</button></span></div>
   ${lgMine&&my?'':strip}<div class="rzlist${rzAll||lgMine?' all':''}">${list||'<p class="tdn">Brak meczów.</p>'}</div>${hid>0&&!lgMine?`<button type="button" class="rzmore" data-act="rzall">${rzAll?'Pokaż mniej':'Wszystkie mecze dnia ('+(hid+5)+')'}</button>`:''}</div></section>`;
   const say=(b,c)=>`<section class="trday span"><p class="tdn">${b}</p>${c||''}</section>`;
-  const noClub=mineElse?say(`Oglądasz: ${LN}. Twój klub gra w: ${LGN[LG.mine.lg]}.`):!my?(S.club?say(free?'Twój klub '+esc(S.club.name)+' zajmie w lidze miejsce najsłabszego klubu bez właściciela. Trwa to do kilku minut.':'Wszystkie kluby we wszystkich ligach mają właścicieli. Kolejny poziom lig dojdzie później.'):say(`Nie masz jeszcze klubu. Wolny klub przejmiesz w zakładce Kluby, potrzebujesz co najmniej ${CLUB_UM} um.`)):'';
+  const noClub=mineElse?say(`Oglądasz: ${LN}. Twój klub gra w: ${LGN[LG.mine.lg]}.`):!my?(LGX?say('Twój klub '+esc(S.club?S.club.name:'')+' gra poza ligą. Oglądasz: '+LN+'.'):S.club?say(free?'Twój klub '+esc(S.club.name)+' zajmie w lidze miejsce najsłabszego klubu bez właściciela. Trwa to do kilku minut.':'Wszystkie kluby we wszystkich ligach mają właścicieli. Kolejny poziom lig dojdzie później.'):say(`Nie masz jeszcze klubu. Wolny klub przejmiesz w zakładce Kluby, potrzebujesz co najmniej ${CLUB_UM} um.`)):'';
   if(lgTab==='ai'&&lgAi&&C[lgAi.c])return aiProfile(C[lgAi.c],lgAi.q,LN);
   if(lgTab==='c'&&C[lgClubSel])return clubProfile(C[lgClubSel],C,M,t,my,LN);
   if(lgTab==='c'&&lgClubSel&&lgStale())return `<div class="trv3"><section class="trday"><p class="tdn">Wczytuję klub.</p></section></div>`;
@@ -2116,7 +2118,7 @@ function mailFetch(){if(Date.now()-mailTry<15000)return;mailTry=Date.now();setTi
 function clMine(){const m=LG&&LG.mine;if(!m||m.r!=='o')return null;const D=LG.lg===m.lg?LG:(LGMEM[m.lg]||{}).d,c=D&&Array.isArray(D.clubs)?D.clubs.find(x=>x.id===m.id):null;return c?{c,lg:m.lg,ap:Array.isArray(c.ap)?c.ap:[]}:null}
 function clApps(){const A=clMine();return A&&A.ap.length?A:null}
 function clAppView(){
-  if(!LG||Date.now()-lgAt>60000)lgFetch();const A=clMine();if(!A){ensureMyLg();return '<section class="trday span"><p class="tdn">Wczytuję prośby.</p></section>'}
+  if(!LG||Date.now()-lgAt>60000)lgFetch();const A=clMine();if(!A&&LGX)return '<section class="trday span"><p class="tdn">Klub poza ligą nie przyjmuje graczy.</p></section>';if(!A){ensureMyLg();return '<section class="trday span"><p class="tdn">Wczytuję prośby.</p></section>'}
   const c=A.c,mem=(c.pl||[]).filter(q=>!q.own),full=mem.length>=CLUB_GUESTS,b=(op,n,t,p)=>`<button class="tdb${p?'':' gh'}" type="button" data-act="clapp" data-id="${op}|${esc(n)}">${t}</button>`,
     row=(a,btn)=>`<div class="cpap"><div><b><button class="lnk" type="button" data-act="gracz" data-id="${esc(a.n)}">${esc(a.n)}</button></b><span>${POS[a.pos]?POS[a.pos].n:'pozycja nieznana'}, potencjał ${fmt(+a.pot||0)}</span></div>${btn}</div>`;
   return `<section class="panel span clapb"><div class="in"><div class="tdh"><b>Prośby o dołączenie</b><span class="num">${A.ap.length||''}</span></div>${A.ap.map(a=>row(a,(full?'<span class="mkwhy">brak miejsca</span>':b('accept',a.n,'Przyjmij',1))+b('reject',a.n,'Odrzuć'))).join('')}<p class="tdn">${!A.ap.length?'Nikt teraz nie czeka na decyzję. Gdy ktoś poprosi o dołączenie, dostaniesz powiadomienie, a prośba pojawi się tutaj.':full?'W klubie gra już właściciel i jeden gracz. Żeby przyjąć kogoś innego, najpierw zwolnij obecnego.':'Możesz przyjąć jednego gracza. Zajmie w kadrze miejsce zawodnika komputera ze swojej pozycji.'}</p></div></section>
@@ -2640,7 +2642,7 @@ let xiPick=null;
 // wracam do swojej: z pamięci od razu, a w tle odświeżam z serwera.
 let xiTry=0,xiWait=null;
 function ensureMyLg(){const m=LG&&LG.mine;if(!m||!m.lg||LG.lg===m.lg)return;lgSel=m.lg;lgMine=false;lgDay=-1;if(lgTab==='c')lgTab='t';const c=LGMEM[m.lg];if(c){const at=c.at;lgTake(c.d);lgAt=at;LGMEM[m.lg].at=at}lgTry=0;lgFetch()}
-function xiClub(){ensureMyLg();return LG&&LG.mine&&LG.mine.r==='o'&&LG.lg===LG.mine.lg?LG.clubs.find(x=>x.id===LG.mine.id):null}
+function xiClub(){if(LGX){if(!SP||Date.now()-spAt>45000)spFetch();return SP&&SP.own&&SP.tm&&SP.id===LGX.id?{id:SP.id,n:SP.n,o:S.name,tm:SP.tm,s:SP.s,pl:[]}:null}ensureMyLg();return LG&&LG.mine&&LG.mine.r==='o'&&LG.lg===LG.mine.lg?LG.clubs.find(x=>x.id===LG.mine.id):null}
 const AIC=999999000;let sqSel=null;
 function lineOf(cn,i){return i===0?'BR':i<=cn[0]?'OBR':i<=cn[0]+cn[1]?'POM':'NAP'}
 // Numery zawodników komputera: 0-10 jedenastka (na ławce o 30 wyższe), 20-26 ławka, 50-53 kupieni na rynku
@@ -2668,7 +2670,7 @@ function xiPanel(){
   if(!LG||Date.now()-lgAt>300000)lgFetch();
   const c=xiClub(),T=c&&c.tm;
   if(T)xiTry=0;else if((!LG||(LG.mine&&LG.mine.r==='o'))&&xiTry<6&&!xiWait){xiTry++;xiWait=setTimeout(()=>{xiWait=null;if(tab==='klub'&&clubTab==='sk'){lgTry=0;lgFetch()}},3500)}
-  if(!T)return `<section class="trday span"><p class="tdn">${!LG||(LG.mine&&(LG.lg!==LG.mine.lg||LG.mine.r==='o'))?'Wczytuję skład z serwera.':'Skład pojawi się, gdy Twój klub będzie w lidze.'}</p></section>`;
+  if(!T)return `<section class="trday span"><p class="tdn">${!LG||LGX||(LG.mine&&(LG.lg!==LG.mine.lg||LG.mine.r==='o'))?'Wczytuję skład z serwera.':'Skład pojawi się, gdy Twój klub będzie w lidze.'}</p></section>`;
   const cn=T.c||[4,4,2],posOf=i=>POS[lineOf(cn,i)].n.toLowerCase(),sel=sqSel?sqSel.split(':'):null,selPos=sel?(sel[0]==='x'?lineOf(cn,+sel[1]):(T.bench[+sel[1]]||{}).p):null;
   const rowOf=(p,inXi,idx)=>{p=p||{};const re=!!p.n,id=(inXi?'x:':'b:')+idx,me=sqSel===id,pos=inXi?lineOf(cn,idx):p.p,can=sel&&(sel[0]==='x')!==!!inXi&&selPos===pos,P={n:p.n,bot:!re,pot:p.r,pos,k:p.k},pn=re&&POS[p.p]?POS[p.p].n+(inXi&&p.x?', gra jako '+posOf(idx):''):POS[pos]?POS[pos].n:'';
     return `<tr class="${me||re&&!sel?'me':''}${inXi?'':' bn'}"><td><button class="skx${can?' can':''}" type="button" data-act="sqsel" data-id="${id}" aria-pressed="${me}">${me?'wybrany':can?(inXi?'zdejmij':'wstaw'):inXi?'gra':'ławka'}</button></td><td><span class="bfn">${re?plFace(p.n):bFc(LG.lg,c,p,idx)}<span class="skn2"><b>${re?esc(p.n):aiLink(c,p.q!=null?p.q:idx,bNm(LG.lg,c,p,idx))}</b><small>${pn}${p.sg?' · '+(MKC[p.cl]||'transfer'):''}</small></span></span></td>${upCells(c,P).replace('<td class="num">','<td class="num kdt">')}<td class="num">${p.f!=null?p.f+'%':'–'}</td>${skAll?kCells(c,P):''}</tr>`};
@@ -3038,7 +3040,7 @@ function authErr(e){
   if(/fetch|network/i.test(c))return 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.';
   return 'Nie udało się. Spróbuj ponownie.';
 }
-function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if(n0){n0._h='';n0.hidden=true}}S=null;MAIL=null;PM=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
+function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if(n0){n0._h='';n0.hidden=true}}S=null;MAIL=null;PM=null;ME=null;mailTry=0;TOP=null;topTry=0;LG=null;LGX=null;lgTry=0;lgSel='';MYN=null;shell(false);if(msg!=null)authMsg=msg;pubFromHash();renderAuth()}
 // Strona główna przed zalogowaniem: hasło, logowanie, aktualności, galeria, publiczne liczby i ranking, strony O grze i Poradnik
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
