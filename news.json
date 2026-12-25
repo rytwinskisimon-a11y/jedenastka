@@ -1,6 +1,12 @@
 [
  {
   "d": "25.12.2026",
+  "t": "Nowy wygląd kart legend",
+  "x": "Wszystkie karty mają nowe ramy i stadiony: zwykłe spokojny wieczór, rzadkie mroźną noc, epickie burzę, a legendarne złoty finał. Piłkarz na każdej karcie jest większy, a nazwisko czytelniejsze. Szanse w losowaniu i działanie kart się nie zmieniły.",
+  "img": "ogolny"
+ },
+ {
+  "d": "25.12.2026",
   "t": "Czat w czterech pokojach",
   "x": "Rozmowy są podzielone na pokoje: Ogólny, Kluby, Mecze i Pomoc. W Klubach szukasz drużyny, graczy albo rywala na sparing, w Pomocy zadasz pytanie o grę. Kropka pokazuje, gdzie pojawiło się coś nowego.",
   "img": "ogolny"

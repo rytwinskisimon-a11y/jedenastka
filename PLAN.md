@@ -633,3 +633,6 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - `game` odpowiada tylko stronie gry (`SITES`), czyta treść kawałkami do 100 kB i po 40 odmowach z rzędu odcina konto na 10 minut. Po zmianie domeny dopisać ją do `SITES`.
 - `has_link` to wspólny filtr linków (czat, wiadomości). `guard_tick` (co 10 minut) i `guard_note` piszą do administratora przez pocztę w grze.
 - Gra nie działa wstawiona w ramkę na innej stronie.
+
+## Karty legend: nowe szablony (25.12.2026)
+k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion nocą. Układ pól taki sam we wszystkich. Rozmiar nazwiska: `--kn` liczone w `kCard`. Przy podmianie grafiki podnieść `?v=`.
