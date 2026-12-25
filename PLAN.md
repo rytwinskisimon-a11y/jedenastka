@@ -572,3 +572,4 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Po zmianie: jedna trafna odpowiedź 1,63 pkt, dwie 1,71, trzy 1,83; zmiana w 30. minucie podnosi wygrane z 32% do 46%; drużyna słabsza o 20%: 0,73 → 0,88.
 - Te same liczby w `txEdge` (`ui.js`) służą tylko do oceny słownej w kaflu meczu, opisy ustawień w `TXH`. Zmieniać w obu miejscach naraz, razem z poradnikiem.
 - `mlTac`: wszystkie pięć ustawień w meczu, wysyłane razem jako jedna zmiana (`tx` dla każdego ustawienia, potem `mlive`). Klub komputera nie dobiera kontry pod gracza; gdyby właściciele wygrywali za łatwo, to jest pierwsze miejsce do poprawy.
+- Tablica składu (Klub i zmiany w meczu): na koszulce numer, pod nią ciemna plakietka `.plt` z potencjałem albo siłami (`plN`: od miliona w mln). Na samej koszulce mieszczą się najwyżej trzy cyfry (zgłoszenie gracza 25.12).
