@@ -580,7 +580,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Obrazki `img/osrodek/<budynek><poziom>.webp?v=` są już wyostrzone, z cieniem i w rozmiarze na mapie (też 1,5×). Każdy poziom stadionu ma osobno wyprostowany kąt boiska, żeby linie szły równo z krawężnikami. `OSRS`: rozmiar i środek podstawy, `OSR`: środek i rozmiar działki.
 - Dookoła stadionu jeździ 10 aut (`osrAuta`, arkusz `auta.webp`: 6 typów × 4 kierunki). Pozycja wynika z zegara.
 - Klik w budynek otwiera okno: co daje, koszt, materiały, czas, pasek poziomów. W profilu innego klubu (Stadion) ta sama mapa tylko do oglądania.
-- Czeka: mały plac budowy dla zwykłych budynków (teraz używana jest pomniejszona budowa stadionu).
+- Budowa: stadion ma `budowa.webp`, zwykłe budynki `plac.webp` (grafika właściciela, `OSRP`, skrypt `teren/plac.py`).
 
 ## Budynki klubowe: przegląd (25.12.2026, CORE_V 62)
 - Symulacja 2 mecze dziennie, 45% wygranych, bez wpłat własnych: stadion 3 po dwóch tygodniach, 6 po dwóch miesiącach, 13 po czterech, komplet po około 230 dniach. Zwrot stadionu z samych biletów od 3 dni (poziom 2) do około 200 dni (poziom 15), przy pełnych trybunach.
