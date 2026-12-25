@@ -17,7 +17,7 @@ function flag(code){
   return `<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="${n[0]}">${s}<rect x=".4" y=".4" width="29.2" height="19.2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".8"/></svg>`;
 }
 function natOptions(){return Object.keys(NAT).sort((a,b)=>a==='PL'?-1:b==='PL'?1:NAT[a][0].localeCompare(NAT[b][0],'pl')).map(c=>`<option value="${c}">${NAT[c][0]}</option>`).join('')}
-const CITY=[['lab','Laboratorium formy'],['praca','Praca'],['dom','Dom i majątek'],['sklep','Sklep'],['bank','Bank'],['fabryka','Fabryka'],['pojedynek','Pojedynek na triki'],['gwiazdy','Pojedynki z gwiazdami'],['karne','Rzuty karne'],['karty','Karty'],['szpital','Szpital',1],['rynek','Rynek transferowy']];
+const CITY=[['lab','Laboratorium formy'],['karty','Karty'],['praca','Praca'],['karne','Rzuty karne'],['pojedynek','Pojedynek na triki'],['gwiazdy','Pojedynki z gwiazdami'],['sklep','Sklep'],['fabryka','Fabryka'],['dom','Dom i majątek'],['bank','Bank'],['rynek','Rynek transferowy'],['szpital','Szpital',1]];
 const ICON={
   praca:'<rect x="3" y="8" width="18" height="11"/><path d="M9 8V5h6v3" fill="none" stroke="currentColor" stroke-width="2"/>',
   sklep:'<path d="M5 9h14l-1.5 11h-11z"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/>',
