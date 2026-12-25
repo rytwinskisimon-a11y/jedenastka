@@ -587,3 +587,8 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Marketing: +25% → +10% za poziom. Przyrost kibiców jest procentowy, więc przy +25% już trzeci poziom zapełniał każdy stadion i poziomy 4–10 nic nie dawały. Sam czas do kompletu prawie się nie zmienił (224 → 230 dni).
 - Centrum odnowy: mnożnik kosztu 2 → 1,25. Dwa mecze ligi dziennie zabierają 16% formy, tyle samo wraca bez budynku; centrum przydaje się dopiero przy pucharze i sparingach.
 - Ośrodek i akademia: +1,2 punktu rozwoju drużyny za poziom, czyli około +4% siły zawodników komputera (podstawa to 30%). Opis pokazuje teraz obie liczby.
+
+## Nagrody indywidualne ligi (25.12.2026, CORE_V 63)
+- Cztery klasyfikacje: gole (`g`), asysty (`a`), odbiory (`i`, w statystykach `iv`), czyste konta (`c`, w statystykach `cs`, bramkarz drużyny bez straconego gola). Pierwsza trójka w każdej lidze, przy równej liczbie miejsce wspólne. Zawodnicy komputera zajmują miejsca, ale nic nie dostają.
+- Wypłata: `public.league_awards(sezon)` wołana w `league_tick` przed `honours_save`, wpis w `rewards` z polem `ind` = `{c,pl,lg}`. Kwoty `public.prize('s','p1'..'p3')` = `PRZ.s`: [150,0,8,2], [100,0,5,1], [60,0,3,1].
+- Medale w `S.hon.m` pod kluczami `g1PL` itd., bez dokładania trofeum klubu. Obrazki `img/medale/{g,a,i,c}{1,2,3}.webp`; na razie złożone z medali ligi i ikon umiejętności, do podmiany na arkusz właściciela.

@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=62;
+const CORE_V=63;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -649,13 +649,16 @@ function changePos(pos){
 const PRZ={l:{w:[30,0,2,0],d:[12,0,1,0],x:[5,0,0,0],p1:[700,1800,35,5],p2:[450,1200,22,3],p3:[300,850,15,2],p4:[200,600,10,1],p5:[120,350,5,1],p9:[60,200,0,0],p13:[30,120,0,0]},
   k:{r1:[60,60,2,0],r2:[80,100,3,0],r3:[110,150,5,0],r4:[350,700,15,5],f:[150,300,8,2],x:[10,0,0,0]},
   e:{in:[0,150,0,0],w:[50,40,3,0],d:[20,15,1,0],x:[8,0,0,0],r1:[90,100,4,0],r2:[130,170,6,0],r3:[180,280,8,0],r4:[500,800,22,6],f:[230,400,11,3]},
-  m:{in:[0,400,0,0],w:[80,100,4,0],d:[32,40,2,0],x:[12,0,0,0],r1:[150,250,6,0],r2:[220,450,9,0],r3:[300,700,12,0],r4:[850,2200,35,8],f:[400,1100,18,4]}},PRZ_FULL=15;
+  m:{in:[0,400,0,0],w:[80,100,4,0],d:[32,40,2,0],x:[12,0,0,0],r1:[150,250,6,0],r2:[220,450,9,0],r3:[300,700,12,0],r4:[850,2200,35,8],f:[400,1100,18,4]},
+  // s: trzy pierwsze miejsca w golach, asystach, odbiorach i czystych kontach na koniec sezonu ligi
+  s:{p1:[150,0,8,2],p2:[100,0,5,1],p3:[60,0,3,1]}},PRZ_FULL=15;
 // Gablota: trofea klubu (t) i medale zawodnika (m) z liczbą zdobytych. Klucz to rozgrywki (l liga, k puchar kraju, m Puchar Mistrzów, e Puchar Europejski),
 // przy medalu miejsce, a na końcu kraj; puchary europejskie są bez kraju. Medal ligowy od MED_MIN meczów w sezonie, pucharowy od jednego (sprawdza serwer).
-const MED_MIN=5,HONC={l:3,k:2,m:2,e:2};
+// Medale indywidualne ligi: g gole, a asysty, i odbiory, c czyste konta. To nagroda zawodnika, więc nie dokłada trofeum klubu.
+const MED_MIN=5,HONC={l:3,k:2,m:2,e:2,g:3,a:3,i:3,c:3},HONI='gaic';
 function honAdd(c,pl,lg,med){
-  if(!HONC[c]||!Number.isInteger(pl)||pl<1||pl>HONC[c])return 0;const cc=c==='l'||c==='k'?(/^[A-Z]{2}$/.test(lg)?lg:''):'';
-  const H=S.hon&&typeof S.hon==='object'?S.hon:(S.hon={});H.t=H.t||{};H.m=H.m||{};if(pl===1)H.t[c+cc]=(H.t[c+cc]||0)+1;if(!med)return 0;H.m[c+pl+cc]=(H.m[c+pl+cc]||0)+1;return 1
+  if(!HONC[c]||!Number.isInteger(pl)||pl<1||pl>HONC[c])return 0;const ind=HONI.includes(c),cc=c==='l'||c==='k'||ind?(/^[A-Z]{2}$/.test(lg)?lg:''):'';
+  const H=S.hon&&typeof S.hon==='object'?S.hon:(S.hon={});H.t=H.t||{};H.m=H.m||{};if(pl===1&&!ind)H.t[c+cc]=(H.t[c+cc]||0)+1;if(!med)return 0;H.m[c+pl+cc]=(H.m[c+pl+cc]||0)+1;return 1
 }
 function careerSum(k){return (S.career||[]).reduce((s,e)=>s+(e[k]||0),0)}
 function questDone(){return Object.values(S.quests).reduce((a,b)=>a+b,0)}
@@ -1049,6 +1052,8 @@ function inboxApply(rows){
     if(d.tro&&S.career&&S.career.length){S.trophies=(S.trophies||0)+1;cur().cups=(cur().cups||0)+1}
     // finał pucharu: trofeum dla zwycięzcy i medal dla obu drużyn, jeśli zawodnik zagrał w tej edycji choć raz
     if(d.fin&&typeof d.fin==='object'&&honAdd(String(d.fin.c||''),+d.fin.pl,String(d.fin.lg||''),d.fin.ok===true))club+=' Medal jest w Twojej gablocie.';
+    // nagroda indywidualna na koniec sezonu ligi
+    if(d.ind&&typeof d.ind==='object'&&HONI.includes(String(d.ind.c||'-'))&&honAdd(String(d.ind.c),+d.ind.pl,String(d.ind.lg||''),true))club+=' Medal jest w Twojej gablocie.';
     if(d.st&&typeof d.st==='object'&&(S.club||S.team)&&S.career&&S.career.length){const C=cur(),gf=num(d.st.gf,20),ga=num(d.st.ga,20),sc=SCORE[S.pos]||[0,0];let g=0,a=0;
       if(d.st.g!=null){g=Math.min(gf,num(d.st.g,20));a=Math.min(gf-g,num(d.st.a,20))}else for(let i=0;i<gf;i++){const x=Math.random();if(x<sc[0])g++;else if(x<sc[0]+sc[1])a++}
       C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;C.iv=(C.iv||0)+num(d.st.iv,60);C.sv=(C.sv||0)+num(d.st.sv,60);

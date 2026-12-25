@@ -649,18 +649,21 @@ function sponsorView(){
 const TROF=[['liga','Mistrzostwo ligi'],['kraj','Puchar kraju'],['mistrzow','Puchar Mistrzów'],['europejski','Puchar Europejski']];
 const trI=(k,m)=>`<img class="trf-i" src="img/puchary/${k}${m?'-m':''}.webp?v=2" alt="" loading="lazy" decoding="async">`;
 const trKey=t=>/Mistrzów/.test(t)?'mistrzow':/Europejsk/.test(t)?'europejski':/puchar/i.test(t)?'kraj':'liga';
-const MEDN=[['l1','Złoto w lidze'],['l2','Srebro w lidze'],['l3','Brąz w lidze'],['k1','Złoto w pucharze kraju'],['k2','Srebro w pucharze kraju'],['m1','Złoto Pucharu Mistrzów'],['m2','Srebro Pucharu Mistrzów'],['e1','Złoto Pucharu Europejskiego'],['e2','Srebro Pucharu Europejskiego']];
+const MEDN=[['l1','Złoto w lidze'],['l2','Srebro w lidze'],['l3','Brąz w lidze'],['k1','Złoto w pucharze kraju'],['k2','Srebro w pucharze kraju'],['m1','Złoto Pucharu Mistrzów'],['m2','Srebro Pucharu Mistrzów'],['e1','Złoto Pucharu Europejskiego'],['e2','Srebro Pucharu Europejskiego']],
+  // nagrody indywidualne ligi: litera klasyfikacji z league_stats, nazwa
+  INDK=[['g','g','Gole'],['a','a','Asysty'],['i','iv','Odbiory'],['c','cs','Czyste konta']],INDN=[1,2,3].flatMap(p=>INDK.map(k=>[k[0]+p,k[2]+', '+p+'. miejsce']));
 const mdI=k=>`<img class="md-i" src="img/medale/${k}.webp" alt="" loading="lazy" decoding="async">`;
 // Gablota z danych gracza albo z serwera: przepuszczamy tylko znane klucze i liczby. Wynik: suma i podział na kraje.
 function honRead(h,part){const o={};const x=h&&typeof h==='object'&&h[part]&&typeof h[part]==='object'?h[part]:{};
-  for(const k in x){const m=(part==='t'?/^([lkme])([A-Z]{2})?$/:/^([lkme][123])([A-Z]{2})?$/).exec(k),n=Math.min(999,Math.floor(+x[k]||0));if(!m||n<1)continue;const e=o[m[1]]=o[m[1]]||{n:0,c:[]};e.n+=n;if(m[2]&&NAT[m[2]])e.c.push([m[2],n])}return o}
+  for(const k in x){const m=(part==='t'?/^([lkme])([A-Z]{2})?$/:/^([lkmegaic][123])([A-Z]{2})?$/).exec(k),n=Math.min(999,Math.floor(+x[k]||0));if(!m||n<1)continue;const e=o[m[1]]=o[m[1]]||{n:0,c:[]};e.n+=n;if(m[2]&&NAT[m[2]])e.c.push([m[2],n])}return o}
 const honFl=e=>e&&e.c.length?`<small class="hfl">${e.c.sort((a,b)=>b[1]-a[1]).map(c=>`<i title="${NAT[c[0]][0]}">${flag(c[0])}${e.c.length>1?'×'+c[1]:''}</i>`).join('')}</small>`:'';
-function trCase(h){const T=honRead(h,'t'),M=honRead(h,'m'),K=['l','k','m','e'],sum=o=>Object.values(o).reduce((a,e)=>a+e.n,0),nt=sum(T),nm=sum(M),
+function trCase(h){const T=honRead(h,'t'),M=honRead(h,'m'),K=['l','k','m','e'],sum=o=>Object.values(o).reduce((a,e)=>a+e.n,0),nt=sum(T),ni=INDN.reduce((a,x)=>a+(M[x[0]]?M[x[0]].n:0),0),nm=sum(M)-ni,
     fig=(im,e,l)=>`<figure class="${e?'':'no'}">${im}<figcaption><b class="num">${e?'×'+e.n:'0'}</b><span>${l}</span>${honFl(e)}</figcaption></figure>`;
   return `<section class="trday"><div class="tdh"><b>Trofea</b><span>${nt?'zdobyte z klubem: '+nt:'jeszcze żadnego'}</span></div><div class="trcase">${TROF.map((x,i)=>fig(trI(x[0]),T[K[i]],x[1])).join('')}</div></section>
-  <section class="trday"><div class="tdh"><b>Medale</b><span>${nm?'zdobyte: '+nm:'jeszcze żadnego'}</span></div><div class="trcase mds">${MEDN.map(x=>fig(mdI(x[0]),M[x[0]],x[1])).join('')}</div></section>`}
+  <section class="trday"><div class="tdh"><b>Medale</b><span>${nm?'zdobyte: '+nm:'jeszcze żadnego'}</span></div><div class="trcase mds">${MEDN.map(x=>fig(mdI(x[0]),M[x[0]],x[1])).join('')}</div></section>
+  <section class="trday"><div class="tdh"><b>Nagrody indywidualne</b><span>${ni?'zdobyte: '+ni:'pierwsza trójka klasyfikacji ligi na koniec sezonu'}</span></div><div class="trcase mds ind">${INDK.flatMap(k=>[1,2,3].map(p=>fig(mdI(k[0]+p),M[k[0]+p],k[2]+', '+p+'. miejsce'))).join('')}</div></section>`}
 // Krótki pasek zdobytych medali pod wizytówką zawodnika
-function medRow(h){const M=honRead(h,'m'),L=MEDN.filter(x=>M[x[0]]);return L.length?`<div class="mdrow" aria-label="Medale">${L.map(x=>`<span title="${x[1]}">${mdI(x[0])}<b class="num">×${M[x[0]].n}</b></span>`).join('')}</div>`:''}
+function medRow(h){const M=honRead(h,'m'),L=MEDN.concat(INDN).filter(x=>M[x[0]]);return L.length?`<div class="mdrow" aria-label="Medale">${L.map(x=>`<span title="${x[1]}">${mdI(x[0])}<b class="num">×${M[x[0]].n}</b></span>`).join('')}</div>`:''}
 function vKariera(){
   const H=S.career;
   if(!H.length)return `<div class="trv3 jobv">${postacTabs('k')}<section class="trday"><p class="tdn"><b>Nie grałeś jeszcze w żadnym klubie.</b> Przejmij klub albo dołącz do innego gracza, a historia pojawi się tutaj.</p><div><a class="tdb" href="#liga">Przejdź do Rozgrywek</a></div></section></div>`;
@@ -1730,13 +1733,14 @@ function stWho(r,C){
   const c=C[r[0]]||{id:r[0],n:''},sb=slotBot(c,r[1]),q=sb&&sb.q!=null?sb.q:r[1];
   return {f:sb&&sb.sg?sgFace(sb.sg,c.n):botFace(LG.lg,c.id,r[1],c.n),n:aiLink(c,q,sb&&sb.sg?sgName(LG.lg,sb.sg):lgBot(LG.lg,c.id,r[1]))};
 }
-function stCard(h,R,C){
+// md: litera medalu, gdy za tę klasyfikację jest nagroda na koniec sezonu; równa liczba daje wspólne miejsce, tak samo liczy serwer
+function stCard(h,R,C,md){
   R=(R||[]).filter(r=>C[r[0]]).slice(0,10);if(!R.length)return '';
-  const a=stWho(R[0],C);
-  return `<div class="dcard rzst"><h3>${h}</h3><div class="mknf"><i class="jobic" aria-hidden="true">${a.f}</i><div><b class="num">${fmt(R[0][3])}</b><span class="rznm">${a.n}</span><span>${lgLink(C[R[0][0]])}</span></div></div><ol>${R.slice(1).map((r,i)=>{const w=stWho(r,C);return `<li class="${w.me?'me':''}"><i class="num">${i+2}.</i>${w.f}<span><b>${w.n}</b><small>${lgLink(C[r[0]])}</small></span><strong class="num">${fmt(r[3])}</strong></li>`}).join('')}</ol></div>`;
+  const a=stWho(R[0],C),pc=r=>1+R.filter(x=>x[3]>r[3]).length;
+  return `<div class="dcard rzst"><h3>${h}${md?`<span class="stmd" title="Medal na koniec sezonu">${mdI(md+'1')}</span>`:''}</h3><div class="mknf"><i class="jobic" aria-hidden="true">${a.f}</i><div><b class="num">${fmt(R[0][3])}</b><span class="rznm">${a.n}</span><span>${lgLink(C[R[0][0]])}</span></div></div><ol>${R.slice(1).map((r,i)=>{const w=stWho(r,C);const pp=pc(r);return `<li class="${w.me?'me':''}"><i class="num">${md&&pp<4?mdI(md+pp):(md?pp:i+2)+'.'}</i>${w.f}<span><b>${w.n}</b><small>${lgLink(C[r[0]])}</small></span><strong class="num">${fmt(r[3])}</strong></li>`}).join('')}</ol></div>`;
 }
 function lgStatsBody(C){
-  const ST=LG.stats||{},cat=[['g','Gole'],['a','Asysty'],['iv','Odbiory'],['sv','Obrony bramkarza'],['pa','Celne podania'],['px','Przechwyty'],['yc','Żółte kartki'],['rc','Czerwone kartki']],cards=cat.map(c=>stCard(c[1],ST[c[0]],C)).join('');
+  const ST=LG.stats||{},cat=[['g','Gole'],['a','Asysty'],['iv','Odbiory'],['cs','Czyste konta'],['sv','Obrony bramkarza'],['pa','Celne podania'],['px','Przechwyty'],['yc','Żółte kartki'],['rc','Czerwone kartki']],cards=cat.map(c=>stCard(c[1],ST[c[0]],C,(INDK.find(k=>k[1]===c[0])||[])[0])).join('');
   return `<div class="span trmin">${cards?`<div class="dgrid clm4 rzsg">${cards}</div>`:'<section class="trday"><div class="tdh"><b>Statystyki</b></div><p class="tdn">Klasyfikacje pojawią się po pierwszej kolejce.</p></section>'}${clHow('Jak liczą się statystyki',`<p class="note">Liczą się mecze ligi w tym sezonie. Odbiór dostaje obrońca, który wygrał pojedynek z atakującym albo wybił piłkę po stałym fragmencie; obronę dostaje bramkarz za każdy celny strzał bez gola; asystę najczęściej pomocnik z dobrymi podaniami, a po stałym fragmencie jego wykonawca. Podanie i przechwyt silnik liczy co minutę: podanie udaje się tym częściej, im lepsze Podania ma zawodnik z piłką i im słabsza Obrona rywala. Czerwona kartka i co czwarta żółta w sezonie oznaczają pauzę gracza do najbliższego meczu ligowego jego klubu.</p>`)}</div>`
 }
 // ===== Nowe menu (podgląd): wąski pasek ikon z boku, górny pasek bez logo, na telefonie liczby w jednym przesuwanym wierszu =====
@@ -1817,6 +1821,8 @@ function vLiga(){
     <section class="panel rznw"><div class="in"><div class="tdh"><b>Za każdy mecz ligowy</b></div>${przTab('Wynik',[przRow('','Wygrana',L.w,0),przRow('','Remis',L.d,0),przRow('','Porażka',L.x,0)],0)}<p class="tdn">Dostają właściciel klubu i drugi gracz w drużynie. W niedzielę o 25% więcej.</p></div></section>
     <section class="panel rznw"><div class="in"><div class="tdh trh">${trI('liga')}<b>Za miejsce na koniec sezonu</b><span>${flag(LG.lg)}${LN}</span></div>${przTab('Miejsce',[przRow(mdI('l1'),'1. miejsce',L.p1),przRow(mdI('l2'),'2. miejsce',L.p2),przRow(mdI('l3'),'3. miejsce',L.p3),przRow('','4. miejsce',L.p4),przRow('','5–8. miejsce',L.p5),przRow('','9–12. miejsce',L.p9),przRow('','13–16. miejsce',L.p13)])}
       <p class="tdn">Premię dla zawodnika dostają właściciel i drugi gracz w drużynie, każdy pełną. Cała należy się od ${PRZ_FULL} kolejek w klubie, za krótszy czas proporcjonalnie. Medal jest od ${MED_MIN} meczów w sezonie.</p></div></section>
+    <section class="panel rznw rzind"><div class="in"><div class="tdh"><b>Statystyki indywidualne na koniec sezonu</b><span>gole, asysty, odbiory, czyste konta</span></div><div class="indp">${[1,2,3].map(p=>{const z=PRZ.s['p'+p],x=['talent +'+z[2],pl(z[3],['losowanie karty','losowania kart','losowań kart'])].join(', ');return `<div class="p${p}"><div class="indm">${INDK.map(k=>`<span title="${k[2]}, ${p}. miejsce">${mdI(k[0]+p)}</span>`).join('')}</div><b>${p}. miejsce</b><strong class="num">${eurK(z[0]*w)}</strong><small>${x}</small></div>`}).join('')}</div>
+      <p class="tdn">Nagroda jest osobno za każdą z czterech klasyfikacji ligi. Przy równej liczbie miejsce jest wspólne. Medale zobaczysz w gablocie i w profilu. <button class="lnk" type="button" data-act="lgtab" data-id="s">Klasyfikacje sezonu</button></p></div></section>
     <div class="span trmin">${clHow('Skąd te kwoty i kiedy są mecze',`<p class="note">Nagrody liczą się od Twojej płacy za punkt energii w najlepszej dostępnej pracy (teraz ${fmt(w)} €), więc rosną razem z Tobą. Dwie kolejki dziennie, o 12:00 i 18:00. W każdej 8 meczów, kolejny co 30 minut. Serwer rozgrywa je sam, a wynik pojawia się 20 minut po rozpoczęciu. Nagrody wpadają same, gdy jesteś w grze.</p>`)}</div>`;
   }else{
     const T=lgTable(),FM={};for(const x of M){if(x[5]==null)continue;(FM[x[3]]=FM[x[3]]||[]).push(x[5]>x[6]?'w':x[5]<x[6]?'l':'d');(FM[x[4]]=FM[x[4]]||[]).push(x[6]>x[5]?'w':x[6]<x[5]?'l':'d')}
