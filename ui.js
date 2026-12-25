@@ -1456,7 +1456,7 @@ function mpDraw(force){
   const W=f.clientWidth,Hh=f.clientHeight,F=mpFrame(M,T);if(!F)return;
   const el=M.el&&M.el.f===f?M.el:(M.el={f,p:{},b:f.querySelector('.mpball'),t:f.querySelector('.mptr path'),n:{},s:{}});if(!M.el.p['0-0'])f.querySelectorAll('.mpp').forEach(d=>M.el.p[d.dataset.p]=d);
   const seen={};for(const [k,j,q,x,y] of F.pl){const id=k+'-'+j,d=el.p[id];if(!d)continue;seen[id]=1;let px=x,py=y;if(still){const b=mpBase(M.cn[k],j);px=k?1-b[0]*.68:b[0]*.68;py=k?1-b[1]:b[1]}
-    const q0=el.s[id],sm=q0&&q0[2]===q&&!still?1-Math.exp(-dt/140):1;if(q0){px=mpL(q0[0],px,sm);py=mpL(q0[1],py,sm)}el.s[id]=[px,py,q];d.style.transform=`translate(${(px*W).toFixed(1)}px,${(py*Hh).toFixed(1)}px)`;const hb=!still&&F.hold&&F.hold[3]===k&&F.hold[4]===q;
+    const q0=el.s[id],sm=q0&&q0[2]===q&&!still?1-Math.exp(-dt/140):1;if(q0){const dx=(px-q0[0])*sm,dy=(py-q0[1])*sm,r=Math.hypot(dx*105,dy*68),mxs=q0[2]===q&&!still?Math.max(.4,dt*.045):1e9,c=r>mxs?mxs/r:1;px=q0[0]+dx*c;py=q0[1]+dy*c}el.s[id]=[px,py,q];d.style.transform=`translate(${(px*W).toFixed(1)}px,${(py*Hh).toFixed(1)}px)`;const hb=!still&&F.hold&&F.hold[3]===k&&F.hold[4]===q;
     if(el.n[id]!==q+':'+F.m){el.n[id]=q+':'+F.m;const u=(M.D.lu[k]||[]).concat((M.D.bb||[])[k]||[]).find((p,ix)=>p&&(p.q!=null?p.q:ix)===q),me=u&&u.n&&S&&u.n===S.name;d.lastChild.textContent=mpSn(M,k,q,F.m);d.classList.toggle('re',!!(u&&u.n));d.classList.toggle('me',!!me)}
     if(d._hb!==hb){d._hb=hb;d.classList.toggle('hb',hb)}if(d._hd){d._hd=0;d.style.visibility=''}}
   for(const id in el.p)if(!seen[id]&&!el.p[id]._hd){el.p[id]._hd=1;el.p[id].style.visibility='hidden'}
