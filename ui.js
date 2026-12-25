@@ -1711,7 +1711,7 @@ function clubProfile(c,C,M,t,my,LN){
       .sort((a,b)=>b.t-a.t).slice(0,4);
     const nx=mm.filter(x=>x[5]==null).map(x=>({x,cup:0})).concat(cupM.filter(x=>x[5]==null&&x[3]&&x[4]).map(x=>({x,cup:1}))).sort((a,b)=>a.x[2]-b.x[2]).slice(0,4),when=v=>LGD.format(v*1000)+', '+LGT.format(v*1000);
     const TXN={o:'ofensywne',d:'defensywne',n:'normalne'},dash='–';
-    body=`<section class="panel jobm"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${clubCrest(c)}</i><div><h2>${esc(c.n)}</h2><p>${LN} · ${pi+1}. miejsce</p></div></div>${dsc?`<p class="tdn cpds">${esc(dsc)}</p>`:''}
+    body=`<section class="panel jobm"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${clubCrest(c)}</i><div><h2>${esc(c.n)}</h2><p>${LN} · ${pi+1}. miejsce</p></div>${X&&X.sd?stPic(X.sd.lv):''}</div>${dsc?`<p class="tdn cpds">${esc(dsc)}</p>`:''}
     <div class="kst jobn">${clSt(f1(clubStr(c)),'Siła drużyny')}${Tm?clSt(fmt(Math.round(Tm.A)),'Atak')+clSt(fmt(Math.round(Tm.M)),'Pomoc')+clSt(fmt(Math.round(Tm.D)),'Obrona')+clSt(fmt(Tm.zg)+'%','Zgranie')+clSt(esc(Tm.fm),'Ustawienie, '+(TXN[(Tm.tx||'n')[0]]||'normalne')):''}${F&&F.f!=null?clSt(fmt(+F.f),'Kibice'):''}${Tm||F&&F.f!=null?clSt(titles.length||dash,'Tytuły'):''}</div>${starLine(clubStr(c))}</div></section>
     <section class="panel jobx"><h2>O klubie</h2><div class="in"><div class="cpr">${row('Właściciel',c.o?`<button class="lnk" type="button" data-act="gracz" data-id="${esc(c.o)}">${esc(c.o)}</button>`:'komputer')}${c.o&&X&&+X.since>0?row('Od',new Date(+X.since).toLocaleDateString('pl-PL')):''}${c.o?'':row('Styl gry',AIST[aiStyle(c.id)])}${c.o||!c.dv?'':row('W tym sezonie',devTrend(c.dv))}${F&&F.i!=null?row('Ostatni dochód',eurK(+F.i)):''}${F?row('Sponsor',F.s?esc(F.s):'brak'):''}${row('Puchar kraju',cupTxt)}</div>${why?`<p class="tdn">${why}</p>`:''}${btn?`<div class="ptgo">${btn}</div>`:''}</div></section>
     <section class="panel rztb cp2"><div class="in"><div class="tdh"><b>Najbliższe mecze</b></div><div class="clnxs">${nx.length?nx.map(o=>{const x=o.x,home=x[3]===c.id,opp=C[home?x[4]:x[3]];return `<div class="clnx">${opp?clubCrest(opp):''}<div><b>${lgLink(opp)}</b><span>${when(x[2])} · ${o.cup?'puchar':'liga'}, ${home?'u siebie':'wyjazd'}</span></div></div>`}).join(''):'<p class="tdn">Brak meczów w tym sezonie.</p>'}</div></div></section>
@@ -1956,6 +1956,8 @@ const OSRD={st:'Więcej miejsc to więcej widzów i pieniędzy z każdego meczu 
 function osrAuta(){
   const t=Date.now()/1000,T=84;return '<div class="osau" aria-hidden="true">'+[[0,.02,0],[0,.21,5],[0,.3,1],[0,.55,2],[0,.78,3],[1,.1,4],[1,.27,2],[1,.46,0],[1,.6,5],[1,.86,1]].map(([w,f,k])=>`<i class="${w?'w':''}" style="--k:${k};animation-delay:-${((t+f*T)%T).toFixed(2)}s"><b style="animation-delay:-${((t+f*T)%T).toFixed(2)}s"></b></i>`).join('')+'</div>';
 }
+// stadion klubu w nagłówku przeglądu i profilu
+const stPic=l=>{l=Math.max(1,Math.min(15,Math.round(+l)||1));return `<img class="stpic" src="${osrImg('st',l)}" alt="Stadion, poziom ${l}" width="${Math.round(OSRS.st[l-1][0])}" height="${Math.round(OSRS.st[l-1][1])}">`};
 function osrScene(lv,own){
   const B=own&&S.club.build,ord=Object.keys(OSR).sort((x,y)=>OSR[x][1]-OSR[y][1]),p=(a,b)=>+(a/b*100).toFixed(3);
   return `<div class="osrv"><div class="osrw"><div class="osr">${osrAuta()}${ord.map(k=>{const [x,y,hw,hh]=OSR[k],l=lv(k),bu=B&&B.k===k,n=OSRS[k].length,z=bu?OSRB:l?OSRS[k][Math.min(l,n)-1]:null,sc=bu&&k!=='st'?.55:1,up=own&&!upWhy(k);
@@ -2512,7 +2514,7 @@ function vKlub(){
     const live=S.match&&!S.match.done,place=sorted().findIndex(t=>t.i===0)+1,last=L.res.slice(-5),c2=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
     // Przegląd: klub, najbliższe mecze, wydarzenia i kawałek tabeli, ten sam układ co w pozostałych zakładkach klubu
     const sv=+(MYN&&MYN.s)||0,m=LG&&LG.mine,cr=m?clubCrest({id:m.id,n:K.name}):crest();
-    body=`<section class="panel jobm clov"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${cr}</i><div><h2>${esc(K.name)}</h2><p>${MYN?LGN[MYN.lg]+' · '+MYN.place+'. miejsce':'poza ligą'}</p></div>${m?'<button class="tdb gh prm" type="button" data-act="myclub">Profil klubu</button>':''}</div>
+    body=`<section class="panel jobm clov"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${cr}</i><div><h2>${esc(K.name)}</h2><p>${MYN?LGN[MYN.lg]+' · '+MYN.place+'. miejsce':'poza ligą'}</p></div>${stPic(K.st)}${m?'<button class="tdb gh prm" type="button" data-act="myclub">Profil klubu</button>':''}</div>
     <div class="kst jobn">${clSt(myStr(),'Siła drużyny')}${clSt(K.zg+'%','Zgranie')}${clSt(eurK(K.budget),'Budżet klubu')}${clSt(fmt(Math.min(stCap(),K.fans)),'Kibice, miejsc '+fmt(stCap()))}</div>
     ${starLine(sv)}
     <div class="formrow clfr" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):''}</div></div></section>
