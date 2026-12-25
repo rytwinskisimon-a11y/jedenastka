@@ -646,4 +646,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Wyjaśnienie trybu: przykład krok po kroku (`LAB_EX`, `labExView`, pokazany raz, znacznik `jd-lab`), zasady w obrazkach (`labRules`), zdanie pod planem (`labHint`). Klasy stylów trybu zaczynają się od `lb`/`lab`; `lbf` i `lbs` należą do zakładek i nie wolno ich używać gdzie indziej. Przed publikacją nowego ekranu puścić `tabs_ui.py`.
 
 ## Nagrody bez klikania (26.12.2026)
-- `autoGive()` w `advance()` odbiera Pierwsze kroki i gwiazdki świąteczne. Powód: 35 z 69 graczy nie odebrało żadnej nagrody z Pierwszych kroków, a 14 gwiazdek przepadło pierwszego dnia. Komunikat łączy się z komunikatem akcji (`outToasts`).
+- `autoGive()` w `advance()` odbiera Pierwsze kroki i gwiazdki świąteczne. Powód: 7 graczy miało gotowy pierwszy krok i nie odebrało nagrody (28 dalszych kont nie wróciło od czasu dodania listy, więc jej nie widziało), a pierwszego dnia świąt czekało 14 nieodebranych gwiazdek. Komunikat łączy się z komunikatem akcji (`outToasts`).
