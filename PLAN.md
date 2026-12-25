@@ -644,3 +644,6 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Nagroda w zwykłych treningach: 3 za 100%, 2,5 od 90%, 1,5 od 80%, 0,5 niżej; 5 dni od 90% z rzędu daje losowanie karty.
 - Cena: punkt kosztu to 15% stawki (`labEur`). Symulacja 180 dni najbardziej aktywnego gracza (po kilka przebiegów): przy pełnej stawce idealne plany dawały około 11% um mniej niż gra bez trybu, bo euro lepiej pracuje u trenera; przy 15% po 90 dniach idealne plany dają około +6%, losowe około +1,5%, po 180 dniach obie grupy około +2–3%, czyli w granicach rozrzutu.
 - Wyjaśnienie trybu: przykład krok po kroku (`LAB_EX`, `labExView`, pokazany raz, znacznik `jd-lab`), zasady w obrazkach (`labRules`), zdanie pod planem (`labHint`). Klasy stylów trybu zaczynają się od `lb`/`lab`; `lbf` i `lbs` należą do zakładek i nie wolno ich używać gdzie indziej. Przed publikacją nowego ekranu puścić `tabs_ui.py`.
+
+## Nagrody bez klikania (26.12.2026)
+- `autoGive()` w `advance()` odbiera Pierwsze kroki i gwiazdki świąteczne. Powód: 35 z 69 graczy nie odebrało żadnej nagrody z Pierwszych kroków, a 14 gwiazdek przepadło pierwszego dnia. Komunikat łączy się z komunikatem akcji (`outToasts`).

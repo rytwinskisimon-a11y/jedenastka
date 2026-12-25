@@ -2,14 +2,14 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=67;
+const CORE_V=68;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
 let clockFix=0,clockAt=null;
 function now(){return clockAt!=null?clockAt:Date.now()+clockFix}
 // Komunikaty i przejścia między ekranami. W przeglądarce pokazują się od razu, na serwerze zbierają się do odpowiedzi
-const OUT={toasts:[],nav:null};
+const OUT={toasts:[],nav:null,gave:[]};
 function toast(m){if(typeof showToast==='function')showToast(m);else OUT.toasts.push(String(m))}
 function nav(id){if(typeof goClub==='function')goClub(id);else OUT.nav=id}
 // Doba gry liczy się według czasu polskiego, niezależnie od tego, gdzie stoi serwer i gdzie siedzi gracz
@@ -390,9 +390,9 @@ function fsText(r){return r[0]==='en'?'+'+r[1]+' energii':r[0]==='los'?pl(r[1],L
 function fsCur(){return Number.isInteger(S.fs)&&S.fs>=0&&S.fs<FS.length?S.fs:-1}
 function fsDone(){const i=fsCur();return i>=0&&FS[i].v()>=FS[i].t}
 function fsClaim(){
-  ensureTrain();if(!fsDone())return toast(fsCur()<0?'Pierwsze kroki są już za Tobą.':'Ten krok nie jest jeszcze gotowy.');const got=[];
-  while(fsDone()){const r=FS[S.fs].r,a=fsAmt(r);got.push(fsText(r));if(r[0]==='en'){energy();S.en+=a}else if(r[0]==='los')addDraw(a);else if(S.club){ensureClub();S.club.budget+=a}else S.eur+=a;S.fs++}
-  toast('Nagroda: '+got.join(', ')+'.'+(S.fs>=FS.length?' To koniec pierwszych kroków, dalej prowadzą Cię Zadania.':''));
+  ensureTrain();if(!fsDone())return toast(fsCur()<0?'Pierwsze kroki są już za Tobą.':'Ten krok nie jest jeszcze gotowy.');const got=[];let en=0;
+  while(fsDone()){const r=FS[S.fs].r,a=fsAmt(r);if(r[0]==='en')en+=a;else got.push(fsText(r));if(r[0]==='en'){energy();S.en+=a}else if(r[0]==='los')addDraw(a);else if(S.club){ensureClub();S.club.budget+=a}else S.eur+=a;S.fs++}
+  if(en)got.unshift('+'+en+' energii');toast('Pierwsze kroki: '+got.join(', ')+'.'+(S.fs>=FS.length?' To koniec pierwszych kroków, dalej prowadzą Cię Zadania.':''));
 }
 function newPlayer(name,pos,nat){
   // Nowy piłkarz zaczyna od 10 um: po 1 w każdej umiejętności piłkarskiej, Produkcja od zera
@@ -992,7 +992,7 @@ function pubCard(){
     sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc','kondycja'].map(k=>Math.round((+S.sk[k]||0)+bonus(k))),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
 }
 function pvpServe(op,state,data,t){
-  clockAt=t;OUT.toasts=[];OUT.nav=null;
+  clockAt=t;OUT.toasts=[];OUT.gave=[];OUT.nav=null;
   if(op==='weeks')return {wk:pvpWeek(0),prev:pvpWeek(-1)};
   if(op==='pub'){const set=duelSet(data&&data.lv,data&&data.dset);return {pow:setPow(set),cnt:set.length}}
   if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
@@ -1001,7 +1001,7 @@ function pvpServe(op,state,data,t){
   const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
-  return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true,rec:r};
+  return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:null,fx:{},changed:true,rec:r};
 }
 function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosztuje '+fmt(c)+' €.');S.eur-=c;S.camps++;S.pot+=25;toast('Talent +25')}
 // Praca ma dzienny limit energii, tak jak trening. Bez limitu zarobek z pracy zalewał resztę ekonomii: gracz kupował wszystko i zostawały mu miliony
@@ -1500,12 +1500,20 @@ const ACT={
   leave:{c:1,f:()=>leave()}
 };
 // To, co dzieje się samo z upływem czasu: kolejka treningów, nauka triku, koniec meczu, osiągnięcia
+// Nagrody, które wpadają same: Pierwsze kroki i gwiazdki świąteczne. Wielu graczy nie zauważało, że trzeba je odebrać.
+// Komunikaty zbierają się osobno i na końcu łączą z komunikatem akcji, bo strona pokazuje tylko ostatni.
+function autoGive(){
+  let n=0;const k=OUT.toasts.length,d=xmDay();if(fsDone()){fsClaim();n++}
+  if(d>=0){const X=xmState();xmTasks(d).forEach((q,i)=>{if(!X.c.includes(i)&&XM_K[q[0]].v()>=q[1]){xmTask(i);n++}})}
+  OUT.gave.push(...OUT.toasts.splice(k));return n;
+}
+function outToasts(){return OUT.gave.length?[...OUT.toasts,[OUT.toasts[OUT.toasts.length-1],...OUT.gave].filter(Boolean).join(' ')]:OUT.toasts}
 function advance(){
   let n=0;if(S.q.length)n+=processQueue();n+=processWork();n+=processTrick();n+=processPatch();
   if(matchLive()&&matchMin()>90){settleMatch();n++}
   if(S.club)n+=clubTick();
   if(S.form==null){form();n++}
-  return n+checkAch();
+  return n+checkAch()+autoGive();
 }
 // Stan gry w wersji dla przeglądarki. Bez szyfru trików, a w trakcie meczu tylko z tym, co już widać na boisku i z kilkoma minutami zapasu,
 // żeby nikt nie podejrzał wyniku przed końcem i nie zmieniał pod niego taktyki
@@ -1533,7 +1541,7 @@ function sane(){
 // Jedno żądanie gracza. state to zapis z bazy (albo null, gdy gracz nie ma jeszcze piłkarza), t to czas serwera.
 // Zwraca nowy zapis do bazy (state), wersję dla przeglądarki (view), komunikaty i informację, czy trzeba zapisać.
 function serve(state,act,args,t){
-  clockAt=t;OUT.toasts=[];OUT.nav=null;cardSel=null;casRes=null;penRes=null;kLast=null;kSel=null;lastDraw=[];
+  clockAt=t;OUT.toasts=[];OUT.gave=[];OUT.nav=null;cardSel=null;casRes=null;penRes=null;kLast=null;kSel=null;lastDraw=[];
   const fail=m=>({ok:false,err:m});
   if(typeof act!=='string'||!Array.isArray(args)||args.length>4)return fail('Nieprawidłowe żądanie.');
   if(act==='create'){
@@ -1558,6 +1566,6 @@ function serve(state,act,args,t){
   if(!sane())return fail('Akcja dała nieprawidłowy stan gry i została cofnięta.');
   const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(penRes)fx.penRes=penRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
   if(own(ACT,act)&&ACT[act].ld)fx.ld=S.ld||[];
-  return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:OUT.nav,fx,changed:!!ch};
+  return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:OUT.nav,fx,changed:!!ch};
 }
 if(typeof globalThis.JEDENASTKA_SERVER==='object'&&globalThis.JEDENASTKA_SERVER)Object.assign(globalThis.JEDENASTKA_SERVER,{serve,pvp:pvpServe,CORE_V});
