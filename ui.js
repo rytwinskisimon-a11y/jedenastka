@@ -579,7 +579,7 @@ function vStatystyki(){
   // Kluczowe umiejętności pozycji stoją pierwsze i są jaśniejsze; dwunaste miejsce zajmuje Talent
   const ks=Object.keys(SK).sort((x,y)=>(w[y]||0)-(w[x]||0));
   return `<div class="trv3 jobv posv">${tabs}<div class="szg pog"><div class="poz">
-  <section class="panel jobm"><div class="in"><div class="jobh"><button type="button" class="poav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar"><img src="${av}" alt=""></button><div><h2>${esc(S.name)}</h2><p>${POS[S.pos].n} · ${S.age} lat${NAT[S.nat]?' · '+flag(S.nat)+NAT[S.nat][0]:''}</p><p class="pocl">${cn?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(cn)}">${esc(cn)}</button>`:'Bez klubu'}${sp?' · sponsor: '+esc(sp.n):''}</p></div></div>
+  <section class="panel jobm"><div class="in"><div class="jobh"><button type="button" class="poav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar"><img src="${av}" alt=""></button><div><h2>${esc(S.name)}</h2><p>${POS[S.pos].n} · ${S.age} lat${NAT[S.nat]?' · '+flag(S.nat)+NAT[S.nat][0]:''}</p><p class="pocl">${cn?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(cn)}">${esc(cn)}</button>`:'Bez klubu'}${sp?' · sponsor: '+esc(sp.n):''}</p></div>${posPic(S.pos,av)}</div>
     <div class="kst jobn">${st(f+'%','Forma')}${st(eurK(value()),'Wartość')}${st(Math.round(devPct()*100)+'%','Idealny rozwój')}${st('+'+fmt(itemSum()),'Um ze sprzętu')}</div>
     <details class="hint"><summary>Zmień pozycję</summary><form class="form" id="posform"><label class="field">Nowa pozycja<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form></details>
     ${NAT[S.nat]?'':`<form class="form" id="natform"><label class="field">Reprezentacja<select id="f-nat2">${natOptions()}</select></label><button class="btn" type="submit">Wybierz reprezentację</button><p class="note">Wybór jest na całą karierę.</p></form>`}</div></section>
@@ -1962,6 +1962,12 @@ function osrAuta(){
 }
 // stadion klubu w nagłówku przeglądu i profilu
 const stPic=l=>{l=Math.max(1,Math.min(15,Math.round(+l)||1));return `<img class="stpic" src="${osrImg('st',l)}" alt="Stadion, poziom ${l}" width="${Math.round(OSRS.st[l-1][0])}" height="${Math.round(OSRS.st[l-1][1])}">`};
+// małe boisko w nagłówku zawodnika: jaśniejszy pas to jego strefa, znacznik z avatarem stoi pośrodku
+function posPic(pos,av){
+  const U={BR:[0,.13,.05],OBR:[.13,.38,.255],POM:[.38,.64,.51],NAP:[.64,.97,.8]}[pos];if(!U||!POS[pos])return '';
+  const P=(u,v)=>[18+329*u+160*v,168-157*u+82*v],q=(u,v)=>P(u,v).map(x=>x.toFixed(1)).join(','),[mx,my]=P(U[2],.5);
+  return `<div class="pospic" role="img" aria-label="Pozycja na boisku: ${POS[pos].n}"><img src="img/klub/boisko.webp?v=1" alt="" width="528" height="266"><svg viewBox="0 0 528 266" aria-hidden="true"><polygon points="${q(U[0],.02)} ${q(U[1],.02)} ${q(U[1],.98)} ${q(U[0],.98)}"/></svg><i style="left:${(mx/5.28).toFixed(2)}%;top:${(my/2.66).toFixed(2)}%"><img src="${av}" alt=""></i></div>`;
+}
 function osrScene(lv,own){
   const B=own&&S.club.build,ord=Object.keys(OSR).sort((x,y)=>OSR[x][1]-OSR[y][1]),p=(a,b)=>+(a/b*100).toFixed(3);
   return `<div class="osrv"><div class="osrw"><div class="osr">${osrAuta()}${ord.map(k=>{const [x,y,hw,hh]=OSR[k],l=lv(k),bu=B&&B.k===k,n=OSRS[k].length,z=bu?OSRB:l?OSRS[k][Math.min(l,n)-1]:null,sc=bu&&k!=='st'?.55:1,up=own&&!upWhy(k);
@@ -2323,7 +2329,7 @@ function playerProfile(pr,rows){
     const ks=Object.keys(SK).sort((x,y)=>(w[y]||0)-(w[x]||0)),rk=place(r=>r.um),H=HOUSES[num(pr.hs)]?num(pr.hs):0,C=CARS[num(pr.cr)]?num(pr.cr):0,L=PLANES[num(pr.pn)]?num(pr.pn):0,on=pr.me||pr.onl===true;
     const own=(k,i,n,l)=>`<div class="${i||k==='h'?'':'nil'}"><span class="mjph" aria-hidden="true">${propPic(k,i||(k==='h'?0:1))}</span><p><b>${esc(n)}</b><span>${l}</span></p></div>`;
     body=`<div class="szg pog"><div class="poz">
-    <section class="panel jobm"><div class="in"><div class="jobh"><span class="poav"><img src="${av}" alt="Avatar"></span><div><h2>${esc(pr.n)}</h2><p>${POS[pr.pos].n}${pr.age?' · '+num(pr.age)+' lat':''}${NAT[pr.nat]?' · '+flag(pr.nat)+NAT[pr.nat][0]:''}</p><p class="pocl">${pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Bez klubu'}${pr.sp?' · sponsor: '+esc(pr.sp):''}</p></div>
+    <section class="panel jobm"><div class="in"><div class="jobh"><span class="poav"><img src="${av}" alt="Avatar"></span><div><h2>${esc(pr.n)}</h2><p>${POS[pr.pos].n}${pr.age?' · '+num(pr.age)+' lat':''}${NAT[pr.nat]?' · '+flag(pr.nat)+NAT[pr.nat][0]:''}</p><p class="pocl">${pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Bez klubu'}${pr.sp?' · sponsor: '+esc(pr.sp):''}</p></div>${posPic(pr.pos,av)}
       ${pr.me?'':`<button class="tdb gh prm" type="button" data-act="mailto" data-id="${esc(pr.n)}">Napisz</button>`}</div>
       <div class="kst jobn">${st(rk?rk+'.':'–','Miejsce w rankingu')}${st(fmt(num(pr.um)),'Um łącznie')}${st(fmt(num(pr.pot)),'Potencjał')}${st(short(num(pr.val))+' €','Wartość')}</div>${medRow(pr.hon)}
       <p class="tdn">${on?'<span class="pfon"><i></i>online</span>':pr.onl===false?'offline':''}${num(pr.since)>0?`${on||pr.onl===false?' · ':''}w grze od ${day(num(pr.since))}`:''}${pr.pid?' · ID '+num(pr.pid):''}${pr.me?' · to Twój profil, tak widzą go inni':''}</p></div></section>
