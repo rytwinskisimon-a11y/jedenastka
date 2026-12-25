@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=63;
+const CORE_V=64;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1332,6 +1332,29 @@ function cleanName(x,min){if(typeof x!=='string')return null;const n=x.trim().re
 function matchLive(){return !!(S.match&&!S.match.done)}
 // Czy jakieś osiągnięcie czeka na zaliczenie. Przeglądarka pyta o to, żeby wiedzieć, kiedy odświeżyć stan z serwera
 function achDue(){return false}
+// ===== Święta w Jedenastce: 25 grudnia 2026 – 6 stycznia 2027. Trzy zadania dziennie, każde daje gwiazdkę i energię, komplet daje paczkę dnia,
+// a uzbierane gwiazdki otwierają prezenty. Postęp zadań to zwykłe liczniki dnia (S.day), więc nic nie trzeba osobno liczyć. =====
+const XM_N=13,XM_EN=20,XM_GW=['gwiazdka','gwiazdki','gwiazdek'],XM_PAK=[{los:1},{w:40},{pot:8}],
+  XM_G=[{t:5,en:80},{t:12,los:1},{t:20,w:150,pot:10},{t:28,los:2,pot:15},{t:36,los:3,w:150}],
+  XM_K={t:{n:'Trening',d:n=>'Ukończ trening za '+n+' energii',v:()=>S.day.done||0},w:{n:'Praca',d:n=>'Przepracuj '+n+' energii',v:()=>S.day.wkE||0},p:{n:'Rzuty karne',d:n=>'Oddaj '+n+' strzałów z karnego',v:()=>S.day.pen||0},g:{n:'Rzuty karne',d:n=>'Strzel '+n+' gole z karnych',v:()=>S.day.penG||0},l:{n:'Obecność',d:()=>'Odbierz nagrodę za obecność',v:()=>loginState().last===today()?1:0}};
+// numer dnia zabawy od 0 do 12 albo -1, gdy zabawa nie trwa
+function xmDay(){const p=wday(now()),d=Math.round((Date.UTC(p.y,p.m-1,p.d)-Date.UTC(2026,11,25))/864e5);return d>=0&&d<XM_N?d:-1}
+function xmTasks(d){return [['t',[80,120,100][d%3]],['w',[60,100,80][d%3]],[['p',5],['g',2],['l',1]][d%3]]}
+function xmPak(d){return d===6||d===12?{los:2}:XM_PAK[d%3]}
+function xmState(){const X=S.xm&&typeof S.xm==='object'?S.xm:(S.xm={st:0,d:'',c:[],g:[],k:[]});if(X.d!==today()){X.d=today();X.c=[]}return X}
+function xmTxt(r){return [r.en&&'+'+r.en+' energii',r.los&&pl(r.los,LOS)+(r.los===1?' karty':' kart'),r.w&&'+'+fmt(Math.round(r.w*wage()/10)*10)+' €',r.pot&&'+'+r.pot+' talentu'].filter(Boolean).join(', ')}
+function xmGive(r){if(r.en){energy();S.en+=r.en}if(r.los)addDraw(r.los);if(r.w)S.eur+=Math.round(r.w*wage()/10)*10;if(r.pot)S.pot+=r.pot}
+function xmReady(){const d=xmDay();if(d<0)return 0;ensureTrain();const X=xmState();return xmTasks(d).filter((q,i)=>!X.c.includes(i)&&XM_K[q[0]].v()>=q[1]).length+XM_G.filter((g,i)=>X.st>=g.t&&!X.g.includes(i)).length}
+function xmTask(i){
+  const d=xmDay();if(d<0)return toast('Świąteczna zabawa trwa od 25 grudnia do 6 stycznia.');ensureTrain();const X=xmState(),q=xmTasks(d)[i];
+  if(X.c.includes(i))return toast('Ta gwiazdka jest już odebrana.');if(XM_K[q[0]].v()<q[1])return toast('Najpierw dokończ zadanie.');
+  X.c.push(i);X.st++;xmGive({en:XM_EN});let t='Gwiazdka i +'+XM_EN+' energii.';if(X.c.length===3){(X.k=X.k||[]).push(d);const r=xmPak(d),x=xmTxt(r);xmGive(r);t+=' Paczka dnia: '+x+'.'}toast(t);
+}
+function xmGift(i){
+  if(xmDay()<0)return toast('Świąteczna zabawa trwa od 25 grudnia do 6 stycznia.');ensureTrain();const X=xmState(),g=XM_G[i];
+  if(X.g.includes(i))return toast('Ten prezent jest już otwarty.');if(X.st<g.t)return toast('Do tego prezentu potrzebujesz '+pl(g.t,XM_GW)+'.');
+  const x=xmTxt(g);X.g.push(i);xmGive(g);toast('Prezent: '+x+'.');
+}
 // Lista akcji. v sprawdza dane od gracza, f wykonuje akcję, c:1 oznacza akcję dostępną tylko z klubem
 const ACT={
   train:{v:a=>skT(a[0]),f:a=>train(a[0])},
@@ -1348,6 +1371,8 @@ const ACT={
   star:{v:a=>byId(CARDS,a[0])&&(a[1]==null||a[1]===''||skT(a[1])),f:a=>star(a[0],a[1]||'')},
   gift:{v:a=>a[0]===150||a[0]===300,f:a=>giftClaim(a[0])},
   login:{f:()=>loginClaim()},
+  xmt:{v:a=>isInt(a[0],0,2),f:a=>xmTask(a[0])},
+  xmg:{v:a=>isInt(a[0],0,XM_G.length-1),f:a=>xmGift(a[0])},
   quest:{v:a=>byId(QUESTS,a[0]),f:a=>claimQuest(a[0])},
   pos:{v:a=>own(POS,a[0]),f:a=>changePos(a[0])},
   nat:{v:a=>own(NAT,a[0])&&!own(NAT,S.nat),f:a=>{S.nat=a[0];toast('Grasz dla reprezentacji: '+NAT[a[0]][0])}},
