@@ -556,5 +556,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Kolejność w `lgMatchPage`: tablica wyniku z osią czasu (`mTime`), boisko na żywo (`mPitch`), karne, decyzje, relacja, statystyki, składy z mapą piłki (`zonesSvg`).
 - Boisko rysuje przebieg z `mStory`: `trk[m]={w:[[czas,strona,zawodnik,opis]],z,on,off}` i `txt[m]`. To tylko obraz, wynik i zdarzenia dalej liczy rdzeń. `mpFrame(M,T)` zwraca pozycje 22 zawodników i piłki dla czasu T, `mpTick` rysuje klatkę.
 - Zawodnik przy piłce: średnia ważona wszystkich bliskich zdarzeń, żeby nikt nie przeskakiwał po boisku. Test ruchu: największy krok na 1/300 minuty ma być poniżej 2 m.
+- **Zegar:** relacja minuty m trwa na zegarze meczu od m do m+1, a czas boiska dla tej minuty to m−1 do m, więc na żywo T = (teraz − start) / TK − 1. Poprawione 25.12 po zgłoszeniu właściciela (boisko szło minutę przed relacją).
+- `mpKeep`: po `render()` zostaje ten sam element boiska, inaczej koszulki i piłka znikają przy każdym odświeżeniu. Zmiany w meczu testować na meczu, który biegnie (`me5_ui.py`: 75 s, piłka ma być w każdej klatce, minuta podpisu = minuta relacji, piłkę ma zawodnik z tekstu), a nie tylko na zakończonym.
 - Po meczu „Obejrzyj skrót” (`mpRep`, `mpKey`): minuty ze strzałem, golem, karnym albo czerwoną kartką, 4,6 s na minutę.
 - Gospodarze zawsze na biało, goście na niebiesko, bramkarze czarny i pomarańczowy, Twój zawodnik złoty (`img/mecz/k-*.webp`, te same koszulki są w Składzie). Ikony zdarzeń i tła: `img/mecz/`.

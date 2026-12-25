@@ -1410,11 +1410,16 @@ function mpBuild(trk,D){
       else{const b=mpBase(cn[k],Math.max(0,j));x=mpL(ax(b[0]+.06),zx+(h-.5)*.1,.72);y=mpL(k?1-b[1]:b[1],.5,.12)+(h2-.5)*.14}
       // ten sam zawodnik z piłką w następnej minucie zaczyna tam, gdzie skończył
       if(f===0&&last&&last[3]===k&&last[4]===q&&o!=='ko'){x=last[1];y=last[2]}
-      last=[m-1+f,Math.max(-.03,Math.min(1.03,x)),Math.max(.01,Math.min(.99,y)),k,q,o];P.push(last)}}
+      const mv=f===0&&last&&(last[3]!==k||last[4]!==q||last[1]!==x||last[2]!==y);last=[m-1+(mv?.13:f),Math.max(-.018,Math.min(1.018,x)),Math.max(.015,Math.min(.985,y)),k,q,o,mv?1:0];P.push(last)}}
   return {P,cn}}
-function mpBall(P,T){if(!P.length)return [.5,.5,-1,0,0];let a=0,b=P.length-1;if(T<=P[0][0])return [P[0][1],P[0][2],0,0,0];while(a<b){const c=(a+b+1)>>1;if(P[c][0]<=T)a=c;else b=c-1}
-  const p=P[a],n=P[a+1];if(!n)return [p[1],p[2],a,0,0];const gap=n[0]-p[0],fly=Math.min(gap*.62,.17),u=(T-(n[0]-fly))/fly;if(u<=0){const d=Math.min(1,(T-p[0])/Math.max(.02,gap-fly));return [p[1]+(n[1]-p[1])*.1*d,p[2]+(n[2]-p[2])*.1*d,a,0,0]}
-  const e=n[5]==='G'||n[5]==='M'||n[5]==='S'?u:mpE(u),d=Math.hypot(n[1]-p[1],n[2]-p[2]);return [mpL(p[1]+(n[1]-p[1])*.1,n[1],e),mpL(p[2]+(n[2]-p[2])*.1,n[2],e),a,u,Math.min(1,d*1.6)*4*u*(1-u)]}
+// zawodnik prowadzi piłkę: rusza z nią kawałek w stronę bramki rywala i wraca do miejsca, z którego poda (d od 0 do 1)
+function mpHold(P,i,d){const p=P[i],n=P[i+1],end=n?n[0]:Math.floor(p[0])+1,amp=p[4]<0||['co','fk','pk','ko','S','G','M'].includes(p[5])?0:Math.min(.045,(end-p[0])*.085),b=Math.sin(Math.PI*d)*amp,go=n&&!mpSame(p,n)&&!n[6]?.1*d:0;
+  return [p[1]+(n?(n[1]-p[1])*go:0)+(p[3]?-b:b),p[2]+(n?(n[2]-p[2])*go:0)+(mpH(i,p[4]+3,7)-.5)*2.6*b]}
+const mpSame=(p,n)=>p[3]===n[3]&&p[4]===n[4]&&p[1]===n[1]&&p[2]===n[2];
+// [x, y, punkt, postęp lotu, wysokość, ile trzyma]
+function mpBall(P,T){if(!P.length)return [.5,.5,-1,0,0,0];let a=0,b=P.length-1;if(T<=P[0][0])return [P[0][1],P[0][2],0,0,0,0];while(a<b){const c=(a+b+1)>>1;if(P[c][0]<=T)a=c;else b=c-1}
+  const p=P[a],n=P[a+1],end=n?n[0]:Math.floor(p[0])+1,gap=end-p[0],fly=!n||mpSame(p,n)?0:n[6]?.13:Math.min(gap*.62,.17),st=end-fly;if(T<=st||!n||!fly){const d=Math.max(0,Math.min(1,(T-p[0])/Math.max(.02,st-p[0]))),h=mpHold(P,a,d);return [h[0],h[1],a,0,0,d]}
+  const u=Math.min(1,(T-st)/fly),e=n[5]==='G'||n[5]==='M'||n[5]==='S'?u:mpE(u),h=mpHold(P,a,1),d=Math.hypot(n[1]-p[1],n[2]-p[2]);return [mpL(h[0],n[1],e),mpL(h[1],n[2],e),a,u,Math.min(1,d*1.6)*4*u*(1-u),1]}
 // klatka boiska w chwili T (w minutach meczu)
 function mpFrame(M,T){
   const m=Math.max(1,Math.min(M.trk.length-1,Math.floor(T)+1)),t=M.trk[m];if(!t)return null;const P=M.P,B=mpBall(P,T),i=Math.max(0,B[2]),own=P[i]?(B[3]>.5&&P[i+1]?P[i+1][3]:P[i][3]):0,sm=[.06,.18,.32].map(d=>mpBall(P,T-d)),bx=(B[0]+sm[0][0]+sm[1][0]+sm[2][0])/4,by=(B[1]+sm[0][1]+sm[1][1]+sm[2][1])/4,pl=[];
@@ -1423,41 +1428,43 @@ function mpFrame(M,T){
     let x=b[0],y=b[1];if(j===0){x=.04+.045*Math.max(0,obx-.3);y=.5+(oby-.5)*.16}else{x=b[0]+(obx-.5)*.42+(att-.5)*.13;x=Math.max(.07+b[0]*.12,Math.min(.6+b[0]*.52,x));y=b[1]+(oby-.5)*.2;x+=Math.sin(T*2.1+j*1.7+k*2.9)*.006;y+=Math.cos(T*1.7+j*2.3+k)*.009}
     if(k){x=1-x;y=1-y}
     // zawodnik biegnie do miejsca, w którym dostaje piłkę albo z niej strzela
-    let w=0,sw=0,wx=0,wy=0;const add=p=>{if(p[3]!==k||p[4]!==q)return;const d=T-p[0],c=d<0?mpE(1+d/.44):mpE(1-Math.max(0,d-.05)/.55);if(c<=0)return;const v=c*c*c;w=Math.max(w,c);sw+=v;wx+=p[1]*v;wy+=p[2]*v};for(let n=i;n>=0&&T-P[n][0]<.62;n--)add(P[n]);for(let n=i+1;n<P.length&&P[n][0]-T<.46;n++)add(P[n]);if(sw>0){wx/=sw;wy/=sw}
+    let w=0,sw=0,wx=0,wy=0;const add=p=>{if(p[3]!==k||p[4]!==q)return;const d=T-p[0],c=d<0?mpE(1+d/.44):mpE(1-Math.max(0,d-.05)/.55);if(c<=0)return;const v=c*c*c,z=p===P[i]?mpHold(P,i,B[5]):p;w=Math.max(w,c);sw+=v;wx+=(p===P[i]?z[0]:p[1])*v;wy+=(p===P[i]?z[1]:p[2])*v};for(let n=i;n>=0&&T-P[n][0]<.62;n--)add(P[n]);for(let n=i+1;n<P.length&&P[n][0]-T<.46;n++)add(P[n]);if(sw>0){wx/=sw;wy/=sw}
     if(w>0){const s=j===0?Math.min(w,.8):w;x=mpL(x,wx,s);y=mpL(y,wy,s)}
     pl.push([k,j,q,x,y])}
   const cur=P[i],nx=P[i+1],hold=B[3]>.6&&nx&&nx[4]>=0?nx:cur&&cur[4]>=0?cur:null;
   return {m,pl,b:B,hold,z:t.z}}
 let mpImg=null;function mpInit(id,D,H,A,ST,x,live,NT){if(!mpImg){mpImg=new Image();mpImg.src='img/mecz/tlo-gol.webp'}
-  const key=id+':'+ST.trk.length+':'+(D.tl||[]).length;if(!MP||MP.key!==key){const o=mpBuild(ST.trk,D);MP={key,id,P:o.P,cn:o.cn,trk:ST.trk,own:MP&&MP.id===id?MP.own:null}}
+  const o=mpBuild(ST.trk,D);if(!MP||MP.id!==id)MP={id,own:null};MP.P=o.P;MP.cn=o.cn;MP.trk=ST.trk;if(MP.el)MP.el.n={};MP.ck='';
   Object.assign(MP,{D,H,A,txt:ST.txt,ko:x[2]*1000,NT,live,lg:mLg,TK:900000/NT,sc:x[5]!=null?[x[5],x[6]]:null});if(!live&&(!mpRep||mpRep.id!==id))mpRep=null}
 // minuty do skrótu: gole, strzały, karne i czerwone kartki
 function mpKey(D){const s=new Set();for(const e of D.tl||[])if('gsmpr'.includes(e[2]))s.add(Math.max(1,e[0]));return [...s].sort((a,b)=>a-b)}
 function mpScore(D,T){const g=[0,0];for(const e of D.tl||[])if(e[2]==='g'&&Math.max(1,e[0])-1+.7<=T)g[e[1]]++;return g}
 const mpSn=(M,k,q,m)=>{const n=String(mName(M.D,k,k?M.A:M.H,q,m));return n.split(' ').pop()};
+// Po odświeżeniu widoku zostaje to samo boisko: bez tego koszulki i piłka znikałyby przy każdym odświeżeniu
+function mpKeep(old){const n=document.querySelector('#view .mpitch');if(!n){return}if(old&&old.dataset.k===n.dataset.k)n.replaceWith(old);mpDraw(true);mpKick()}
 function mPitch(D,live,done){
   const pl=[];for(let k=0;k<2;k++)for(let j=0;j<11;j++)pl.push(`<div class="mpp s${k}${j?'':' gk'}" data-p="${k}-${j}"><i><b class="num">${j+1}</b></i><span></span></div>`);
-  return `<section class="panel span mpitch"><div class="mpt"><div class="mpf"></div>${pitchLn()}<div class="mpfld" id="mpfld"><svg class="mptr" aria-hidden="true"><path/></svg>${pl.join('')}<div class="mpball"><i></i></div></div>
+  return `<section class="panel span mpitch" data-k="${esc(MP.id)}:${live?1:0}"><div class="mpt"><div class="mpf"></div>${pitchLn()}<div class="mpfld" id="mpfld"><svg class="mptr" aria-hidden="true"><path/></svg>${pl.join('')}<div class="mpball"><i></i></div></div>
     <div class="mpgol" id="mpgol" hidden></div>${done?`<button type="button" class="mpplay${mpRep?' on':''}" data-mpplay>${mpRep?'Zatrzymaj skrót':'Obejrzyj skrót'}</button>`:''}</div>
     <div class="mpcap" id="mpcap" aria-live="off"><b class="num"></b><p></p></div></section>`}
-function mpTick(){
-  mpRaf=0;const f=document.getElementById('mpfld');if(!f||!MP)return;mpRaf=requestAnimationFrame(mpTick);if(document.hidden)return;
-  const M=MP,n=performance.now();if(M.lt&&n-M.lt<(RM?900:30))return;M.lt=n;
-  let T,still=false;if(M.live)T=Math.max(0,Math.min(M.NT-.001,(now()-M.ko)/M.TK));
+function mpTick(){mpRaf=0;if(!document.getElementById('mpfld')||!MP)return;mpRaf=requestAnimationFrame(mpTick);if(!document.hidden)mpDraw()}
+function mpDraw(force){
+  const f=document.getElementById('mpfld');if(!f||!MP)return;const M=MP,n=performance.now();if(!force&&M.lt&&n-M.lt<(RM?900:24))return;const dt=Math.min(400,n-(M.lt||n));M.lt=n;
+  let T,still=false;if(M.live)T=Math.max(0,Math.min(M.NT-.001,(now()-M.ko)/M.TK-1));
   else if(mpRep){const L=mpRep.L,e=(Date.now()-mpRep.t0)/4600,i=Math.floor(e);if(i>=L.length){mpRep=null;const b=document.querySelector('[data-mpplay]');if(b){b.textContent='Obejrzyj skrót';b.classList.remove('on')}T=0;still=true}else T=L[i]-1+Math.min(.999,(e-i)*1.02)}
   else{T=0;still=true}
   const W=f.clientWidth,Hh=f.clientHeight,F=mpFrame(M,T);if(!F)return;
-  const el=M.el&&M.el.f===f?M.el:(M.el={f,p:{},b:f.querySelector('.mpball'),t:f.querySelector('.mptr path'),n:{}});if(!M.el.p['0-0'])f.querySelectorAll('.mpp').forEach(d=>M.el.p[d.dataset.p]=d);
+  const el=M.el&&M.el.f===f?M.el:(M.el={f,p:{},b:f.querySelector('.mpball'),t:f.querySelector('.mptr path'),n:{},s:{}});if(!M.el.p['0-0'])f.querySelectorAll('.mpp').forEach(d=>M.el.p[d.dataset.p]=d);
   const seen={};for(const [k,j,q,x,y] of F.pl){const id=k+'-'+j,d=el.p[id];if(!d)continue;seen[id]=1;let px=x,py=y;if(still){const b=mpBase(M.cn[k],j);px=k?1-b[0]*.68:b[0]*.68;py=k?1-b[1]:b[1]}
-    d.style.transform=`translate(${(px*W).toFixed(1)}px,${(py*Hh).toFixed(1)}px)`;const hb=!still&&F.hold&&F.hold[3]===k&&F.hold[4]===q;
+    const q0=el.s[id],sm=q0&&q0[2]===q&&!still?1-Math.exp(-dt/140):1;if(q0){px=mpL(q0[0],px,sm);py=mpL(q0[1],py,sm)}el.s[id]=[px,py,q];d.style.transform=`translate(${(px*W).toFixed(1)}px,${(py*Hh).toFixed(1)}px)`;const hb=!still&&F.hold&&F.hold[3]===k&&F.hold[4]===q;
     if(el.n[id]!==q+':'+F.m){el.n[id]=q+':'+F.m;const u=(M.D.lu[k]||[]).concat((M.D.bb||[])[k]||[]).find((p,ix)=>p&&(p.q!=null?p.q:ix)===q),me=u&&u.n&&S&&u.n===S.name;d.lastChild.textContent=mpSn(M,k,q,F.m);d.classList.toggle('re',!!(u&&u.n));d.classList.toggle('me',!!me)}
     if(d._hb!==hb){d._hb=hb;d.classList.toggle('hb',hb)}if(d._hd){d._hd=0;d.style.visibility=''}}
   for(const id in el.p)if(!seen[id]&&!el.p[id]._hd){el.p[id]._hd=1;el.p[id].style.visibility='hidden'}
-  const b=still?[.5,.5,0,0,0]:F.b;el.b.style.transform=`translate(${(b[0]*W).toFixed(1)}px,${(b[1]*Hh).toFixed(1)}px)`;el.b.firstChild.style.transform=`translateY(${(-b[4]*Hh*.05).toFixed(1)}px) rotate(${Math.round((b[0]+b[1])*1900)}deg) scale(${(1+b[4]*.35).toFixed(2)})`;
+  const b=still?[.5,.5,0,0,0]:F.b;const od=p=>!p||p[4]<0||p[5]==='S'?0:p[3]?-1:1,ox=still?0:mpL(od(M.P[Math.max(0,b[2])]),od(M.P[Math.max(0,b[2])+1]),b[3])*(W<700?11:19);el.b.style.transform=`translate(${(b[0]*W+ox).toFixed(1)}px,${(b[1]*Hh).toFixed(1)}px)`;el.b.firstChild.style.transform=`translateY(${(-b[4]*Hh*.05).toFixed(1)}px) rotate(${Math.round((b[0]+b[1])*1900)}deg) scale(${(1+b[4]*.35).toFixed(2)})`;
   let tr='';if(!still)for(let d=0;d<=8;d++){const q=mpBall(M.P,T-d*.025);tr+=(d?'L':'M')+(q[0]*W).toFixed(1)+' '+(q[1]*Hh).toFixed(1)}el.t.setAttribute('d',tr);
   // podpis pod boiskiem i napis po golu
-  const cap=document.getElementById('mpcap'),fr=T-Math.floor(T),ph=fr<.35?1:fr<.7?2:3,L=(M.txt[F.m]||[]).filter(z=>z[0]<=ph),g=mpScore(M.D,T);
-  const ck=still?'s':F.m+':'+ph+':'+g;if(cap&&(M.ck!==ck||cap._k!==ck)){M.ck=cap._k=ck;cap.firstChild.textContent=still?'':(M.live?'':g[0]+':'+g[1]+'  ')+mLab(M.D,F.m)+"'";cap.lastChild.innerHTML=still?'Skrót pokazuje wszystkie strzały, gole i czerwone kartki z tego meczu.':(L.length?L[L.length-1][1]:cap1(ZNAME[F.z])+'.')}
+  const cap=document.getElementById('mpcap'),fr=T-Math.floor(T),ph=fr<.35?1:fr<.7?2:3,TL=M.txt[F.m]||[],LP=TL.filter(z=>z[0]===ph),lo=ph===1?0:ph===2?.35:.7,hi=ph===1?.35:ph===2?.7:1,ix=LP.length?Math.min(LP.length-1,Math.floor((fr-lo)/(hi-lo)*LP.length)):-1,LL=ix>=0?LP[ix]:TL.filter(z=>z[0]<ph).pop(),g=mpScore(M.D,T);
+  const ck=still?'s':F.m+':'+ph+':'+ix+':'+g;if(M.live&&!force&&T<M.trk.length-1&&M.ph&&M.ph!==F.m+':'+ph&&!typing())setTimeout(()=>{lgPaint=Date.now();repaint()},0);M.ph=F.m+':'+ph;const late=M.live&&Math.floor(T)+1>M.trk.length-1;if(late&&!typing()&&!M.lw){M.lw=1;setTimeout(()=>{M.lw=0;lgPaint=Date.now();repaint()},0)}if(cap&&!(late&&cap._k)&&(M.ck!==ck||cap._k!==ck)){M.ck=cap._k=ck;cap.firstChild.textContent=still?'':(M.live?'':g[0]+':'+g[1]+'  ')+mLab(M.D,F.m)+"'";cap.lastChild.innerHTML=still?'Skrót pokazuje wszystkie strzały, gole i czerwone kartki z tego meczu.':(LL?LL[1]:cap1(ZNAME[F.z])+'.')}
   const go=document.getElementById('mpgol');if(go){let e=null;if(!still)for(const v of M.D.tl||[]){const d=T-(Math.max(1,v[0])-1+.7);if((v[2]==='g'&&d>=0&&d<.62)||(v[2]==='r'&&d>=0&&d<.4))e=v}
     const gk=e?e.join():'';if(go._k!==gk){go._k=gk;go.hidden=!e;if(e){const k=e[1],c=k?M.A:M.H;go.className='mpgol '+(e[2]==='g'?'g':'r');go.innerHTML=e[2]==='g'?`<b>GOL!</b><span>${esc(mName(M.D,k,c,e[3],e[0]))}</span><em>${esc(c.n)}</em>`:`<b>Czerwona kartka</b><span>${esc(mName(M.D,k,c,e[3],e[0]))}</span><em>${esc(c.n)}</em>`}}}
 }
@@ -1505,7 +1512,7 @@ function lgMatchPage(x,C,opt){
   // seria rzutów karnych po remisie w pucharze: strzały odsłaniają się co osiem sekund
   const PEN=cup&&Array.isArray(D0.pen)&&cnt(0,'g')===cnt(1,'g')?D0.pen:null,pn=PEN?(live?Math.max(0,Math.min(PEN.length,Math.floor((now()-(+D0.pt||0)*1000)/8000))):PEN.length):0,PV=PEN?PEN.slice(0,pn):[],pg=k=>PV.filter(e=>e[0]===k&&e[2]===1).length;
   const back=W?'<button class="btn ghost" type="button" data-act="lvback">'+CHL+'Na żywo</button>':SPR?'<button class="btn ghost" type="button" data-act="sparback">'+CHL+'Sparing</button>':cup?'<a class="btn ghost" href="#rozgrywki">'+CHL+'Puchar</a>':'<button class="btn ghost" type="button" data-act="lgtab" data-id="t">'+CHL+'Liga</button>',box=(t,n,h,cl)=>`<section class="panel rztb ${cl||''}"><div class="in"><div class="tdh"><b>${t}</b><span class="num">${n||''}</span></div>${h}</div></section>`;
-  const rel=box('Relacja',live?mLab(D0,mn)+'. minuta':'90 minut'+(NT>90?' + '+(NT-90):''),`<div class="evt mrel">${ST?ST.html:'<p class="tdn">Drużyny wychodzą na boisko. Za chwilę pierwszy gwizdek.</p>'}</div>`,'mprl');let pit='';{const sty=ST||mStory(D0,H,A,1,x[2],false,inM?mk:null,3);mpInit(x[2]+':'+x[3]+':'+x[4],D0,H,A,sty,x,live,NT);pit=mPitch(D0,live,!live);setTimeout(mpKick,0)}
+  const rel=box('Relacja',live?mLab(D0,mn)+'. minuta':'90 minut'+(NT>90?' + '+(NT-90):''),`<div class="evt mrel">${ST?ST.html:'<p class="tdn">Drużyny wychodzą na boisko. Za chwilę pierwszy gwizdek.</p>'}</div>`,'mprl');let pit='';{const sty=ST||mStory(D0,H,A,1,x[2],false,inM?mk:null,3);mpInit(x[2]+':'+x[3]+':'+x[4],D0,H,A,sty,x,live,NT);pit=mPitch(D0,live,!live);}
   const sta=box('Statystyki','',`${duel('atak',D.ln[0][0],D.ln[1][0])}${duel('pomoc',D.ln[0][2],D.ln[1][2])}${duel('obrona',D.ln[0][1],D.ln[1][1])}<hr>${P?duel('posiadanie piłki, %',P[0],P[1]):''}${duel('strzały',cnt(0,'gsm'),cnt(1,'gsm'))}${duel('strzały celne',cnt(0,'gs'),cnt(1,'gs'))}${duel('odbiory',cnt(0,'i'),cnt(1,'i'))}${(()=>{const sp=(k,w)=>tl.filter(e=>e[1]===k&&e[2]==='f'&&(w?e[4]===0:e[4]!==0)).length;return duel('rzuty rożne',sp(0,1),sp(1,1))+duel('rzuty wolne',sp(0,0),sp(1,0))})()}${cnt(0,'p')+cnt(1,'p')?duel('rzuty karne',cnt(0,'p'),cnt(1,'p')):''}${PS.has?duel('celne podania',PS.k[0],PS.k[1])+duel('przechwyty',PS.x[0],PS.x[1]):''}${duel('faule',cnt(0,'u'),cnt(1,'u'))}${duel('żółte kartki',cnt(0,'y'),cnt(1,'y'))}${duel('czerwone kartki',cnt(0,'r'),cnt(1,'r'))}`,'mpst'),lin=box('Składy',esc(D.fm[0])+' kontra '+esc(D.fm[1]),`<div class="mpl2"><div>${mLineups(D,H,A,mn)}</div>${zp?`<div><p class="mpzo">Gdzie była piłka</p>${zonesSvg(zp)}</div>`:''}</div>`,'mpln span');
   const pens=PEN?box('Rzuty karne',pg(0)+':'+pg(1),`<div class="mpen">${[0,1].map(k=>`<div><h4>${esc((k?A:H).n)}</h4><ol>${PV.filter(e=>e[0]===k).map(e=>`<li class="${e[2]===1?'g':''}"><span>${esc(mName(D0,k,k?A:H,e[1],NT))}</span><b>${e[2]===1?'gol':e[2]===0?'obrona':'pudło'}</b></li>`).join('')||'<li><span>Za chwilę pierwszy strzał</span></li>'}</ol></div>`).join('')}</div>`,'span'):'';
   return `<div class="trv3 jobv mpg"${live?` data-mlive="${x[2]}" data-nt="${NT}" data-key="${mn*3+ph}"${PEN?` data-pt="${+D0.pt||0}" data-pn="${pn}" data-pm="${PEN.length}"`:''}`:''}><div class="jobbar"><div class="seg span">${back}</div></div>
@@ -2676,7 +2683,7 @@ function render(){
   {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab;document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em')].some(e=>!e.hidden)}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
-  $('#view').innerHTML=fsBar()+VIEWS[tab]();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
+  const oldP=document.querySelector('#view .mpitch');$('#view').innerHTML=fsBar()+VIEWS[tab]();mpKeep(oldP);if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
 }
 let rlKey='';let subBack=false;function subKeep(){try{sessionStorage.setItem('jd-sub',JSON.stringify({t:tab,c:cityTab,k:clubTab}))}catch(e){}}
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
