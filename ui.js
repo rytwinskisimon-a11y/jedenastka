@@ -652,7 +652,7 @@ const trKey=t=>/Mistrzów/.test(t)?'mistrzow':/Europejsk/.test(t)?'europejski':/
 const MEDN=[['l1','Złoto w lidze'],['l2','Srebro w lidze'],['l3','Brąz w lidze'],['k1','Złoto w pucharze kraju'],['k2','Srebro w pucharze kraju'],['m1','Złoto Pucharu Mistrzów'],['m2','Srebro Pucharu Mistrzów'],['e1','Złoto Pucharu Europejskiego'],['e2','Srebro Pucharu Europejskiego']],
   // nagrody indywidualne ligi: litera klasyfikacji z league_stats, nazwa
   INDK=[['g','g','Gole'],['a','a','Asysty'],['i','iv','Odbiory'],['c','cs','Czyste konta']],INDN=[1,2,3].flatMap(p=>INDK.map(k=>[k[0]+p,k[2]+', '+p+'. miejsce']));
-const mdI=k=>`<img class="md-i" src="img/medale/${k}.webp" alt="" loading="lazy" decoding="async">`;
+const mdI=k=>`<img class="md-i" src="img/medale/${k}.webp?v=2" alt="" loading="lazy" decoding="async">`;
 // Gablota z danych gracza albo z serwera: przepuszczamy tylko znane klucze i liczby. Wynik: suma i podział na kraje.
 function honRead(h,part){const o={};const x=h&&typeof h==='object'&&h[part]&&typeof h[part]==='object'?h[part]:{};
   for(const k in x){const m=(part==='t'?/^([lkme])([A-Z]{2})?$/:/^([lkmegaic][123])([A-Z]{2})?$/).exec(k),n=Math.min(999,Math.floor(+x[k]||0));if(!m||n<1)continue;const e=o[m[1]]=o[m[1]]||{n:0,c:[]};e.n+=n;if(m[2]&&NAT[m[2]])e.c.push([m[2],n])}return o}
