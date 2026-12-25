@@ -647,3 +647,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## Nagrody bez klikania (26.12.2026)
 - `autoGive()` w `advance()` odbiera Pierwsze kroki i gwiazdki świąteczne. Powód: 7 graczy miało gotowy pierwszy krok i nie odebrało nagrody (28 dalszych kont nie wróciło od czasu dodania listy, więc jej nie widziało), a pierwszego dnia świąt czekało 14 nieodebranych gwiazdek. Komunikat łączy się z komunikatem akcji (`outToasts`).
+
+## Klub: zakładki i Historia (26.12.2026)
+- Klub: Przegląd, Historia, Zarząd, Prośby, Karty klubowe. Drużyna: Skład, Rozwój, Rynek, Sparingi. Stadion i finanse bez zmian.
+- `clHistV` korzysta z danych, które strona już ma (tytuły z `clubinfo`, terminarz, Kariera). Do zrobienia: grupa „Wspólnie” z zadaniami klubu (nagrody do policzenia) i czatem członków.
