@@ -2608,7 +2608,7 @@ function vKlub(){
     <div class="kst jobn ksn">${clSi('sila',myStr(),'Siła drużyny')}${clSi('zgranie',K.zg+'%','Zgranie')}${clSi('budzet',eurK(K.budget),'Budżet klubu')}${clSi('kibice',fmt(Math.min(stCap(),K.fans)),'Kibice, miejsc '+fmt(stCap()))}</div>
     ${starLine(sv)}
     <div class="formrow clfr" role="img" aria-label="Forma w ostatnich meczach ligowych">${last.length?last.map(x=>`<i class="fd ${x.ga>x.gb?'w':x.ga<x.gb?'l':''}" title="${esc(x.opp)} ${x.ga}:${x.gb}">${x.ga>x.gb?'W':x.ga<x.gb?'P':'R'}</i>`).join(''):''}</div></div></section>
-    <div class="clrt"><section class="panel jobx clrn"><h2>Najbliższe mecze</h2><div class="in">${myNext3(evn<5?3:5)}</div></section>${myTable5(nT)}</div>
+    <div class="clrt"><section class="panel jobx clrn"><h2>Najbliższe mecze</h2><div class="in">${myNext3(evn<5?3:5)}${xiOut()?'<p class="tdn xiout"><b>Nie ma Cię w jedenastce.</b> <button class="lnk" type="button" data-act="ctab" data-id="sk">Popraw skład</button></p>':''}</div></section>${myTable5(nT)}</div>
     <section class="panel jobm clev"><div class="in"><div class="tdh"><b>Wydarzenia</b><div class="subtabs" role="group" aria-label="Rodzaj wydarzeń">${[['','Wszystkie'],['m','Mecze'],['i','Klub']].map(f=>`<button type="button" data-act="evf" data-id="${f[0]}" aria-pressed="${evF===f[0]}">${f[1]}</button>`).join('')}</div></div>
     ${evs.length?`<ul>${evs.slice(pg*EV_PER,pg*EV_PER+EV_PER).map(evRow).join('')}</ul>`:`<p class="tdn">${K.log.length?'Brak wydarzeń tego rodzaju.':'Nic się jeszcze nie wydarzyło.'}</p>`}
     ${pages>1?`<div class="clpg"><button class="tdb gh" type="button" data-act="evpg" data-id="-1" ${pg>0?'':'disabled'}>Nowsze</button><span class="num">${pg+1} z ${pages}</span><button class="tdb gh" type="button" data-act="evpg" data-id="1" ${pg<pages-1?'':'disabled'}>Starsze</button></div>`:''}</div></section>`;
@@ -2681,6 +2681,8 @@ let skAll=false;
 // Kadra klubu z serwera: jedenastka na boisku i ławka. To ten sam skład, który wyjdzie na mecz ligi, pucharu i sparing
 // Liczba na plakietce pod koszulką: pełna do miliona, potem w milionach, żeby zawsze była czytelna
 function plN(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(n>=1e7?1:2).replace('.',',')+' mln':fmt(n)}
+// właściciel ustawił skład bez siebie: łatwo to przeoczyć, a wtedy mecz mija bez goli i statystyk
+function xiOut(){const c=xiClub(),T=c&&c.tm;return !!(T&&T.man&&c.o===S.name&&Array.isArray(T.xi)&&!T.xi.some(p=>p&&p.n===S.name)&&(T.bench||[]).some(p=>p.n===S.name))}
 function squadBoard(){
   const c=xiClub(),T=c&&c.tm;if(!T||!Array.isArray(T.xi))return '';
   const cn=T.c||[4,4,2],PN={BR:'bramkarz',OBR:'obrońca',POM:'pomocnik',NAP:'napastnik'},X=[7,28,53,79],sn=n=>esc(String(n).split(' ').slice(-1)[0]),lines=[[0],[],[],[]];
@@ -2692,7 +2694,7 @@ function squadBoard(){
   let tk=0;bots.forEach(([p,i])=>{if(((p.k||{}).d||0)>(((T.xi[tk]||{}).k||{}).d||0))tk=i});const fk=T.xi[tk]||{};
   return `<section class="panel jobm skb"><div class="board sqb">${pitchLn()}${balls}</div></section>
   <section class="panel jobx"><h2>Ławka rezerwowych</h2><div class="in"><div class="benchrow sqb skbr">${B.length?B.map((p,bi)=>ball(p,p.p,p.n||bNm(LG.lg,c,p,p.q),'','b:'+bi)).join(''):'<p class="tdn">Ławka jest pusta.</p>'}</div>
-    <p class="tdn">${sqSel?'<b>Wybrany: '+(POS[selPos]?POS[selPos].n.toLowerCase():'')+'.</b> Kliknij teraz '+(sel[0]==='x'?'rezerwowego':'zawodnika na boisku')+' z podświetloną koszulką.':'<b>Zamiana:</b> kliknij zawodnika na boisku, a potem rezerwowego z tej samej pozycji. Na ciemnej plakietce jest potencjał.'}</p>${fresh?`<p class="tdn"><b>Na ławce ${fresh===1?'siedzi ktoś mocniejszy':'siedzą mocniejsi'} od kogoś z jedenastki.</b></p>`:''}${banNote(T).replace('class="note"','class="tdn"')}
+    <p class="tdn">${sqSel?'<b>Wybrany: '+(POS[selPos]?POS[selPos].n.toLowerCase():'')+'.</b> Kliknij teraz '+(sel[0]==='x'?'rezerwowego':'zawodnika na boisku')+' z podświetloną koszulką.':'<b>Zamiana:</b> kliknij zawodnika na boisku, a potem rezerwowego z tej samej pozycji. Na ciemnej plakietce jest potencjał.'}</p>${xiOut()?'<p class="tdn xiout"><b>Nie ma Cię w jedenastce.</b> Siedzisz na ławce, bo skład jest ustawiony ręcznie. Zamień się z kimś na swojej pozycji albo ustaw skład automatycznie.</p>':''}${fresh?`<p class="tdn"><b>Na ławce ${fresh===1?'siedzi ktoś mocniejszy':'siedzą mocniejsi'} od kogoś z jedenastki.</b></p>`:''}${banNote(T).replace('class="note"','class="tdn"')}
     <p class="tdn">Stałe fragmenty: ${esc(fk.n||bNm(LG.lg,c,fk,tk))}.</p><div>${T.man?'<button class="tdb gh" type="button" data-act="xiauto">Ustaw skład automatycznie</button>':'<span class="dok">Skład ustawia się sam</span>'}</div></div></section>`;
 }
 // Skład i taktyka: dwa widoki w jednej zakładce. Skład = kto gra, Taktyka = jak gramy z najbliższym rywalem.
