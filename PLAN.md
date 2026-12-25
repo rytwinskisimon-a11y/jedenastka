@@ -573,3 +573,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Te same liczby w `txEdge` (`ui.js`) służą tylko do oceny słownej w kaflu meczu, opisy ustawień w `TXH`. Zmieniać w obu miejscach naraz, razem z poradnikiem.
 - `mlTac`: wszystkie pięć ustawień w meczu, wysyłane razem jako jedna zmiana (`tx` dla każdego ustawienia, potem `mlive`). Klub komputera nie dobiera kontry pod gracza; gdyby właściciele wygrywali za łatwo, to jest pierwsze miejsce do poprawy.
 - Tablica składu (Klub i zmiany w meczu): na koszulce numer, pod nią ciemna plakietka `.plt` z potencjałem albo siłami (`plN`: od miliona w mln). Na samej koszulce mieszczą się najwyżej trzy cyfry (zgłoszenie gracza 25.12).
+
+## Makieta ośrodka klubu (25.12.2026)
+- Klub → Budynki klubowe: scena 1536×1120 z ośmioma placami. Każdy poziom stadionu (15) i budynku (10) ma własny obrazek `img/osrodek/<budynek><poziom>.webp`, cień jest już w obrazku. Klik otwiera okno: co daje teraz i po rozbudowie, koszt, materiały, czas, pasek wszystkich poziomów. W profilu innego klubu (Stadion) ta sama scena tylko do oglądania.
+- Układ: `OSR` w ui.js (środek placu, skala na poziomie 1 i na najwyższym, połowa placu), rozmiary i środek podstawy grafik: `OSRS`. Wysokie budynki stoją z tyłu (loże, marketing), niższe przed nimi.
+- Teren `teren.webp` jest wygenerowany skryptem. Jeśli przyjdzie grafika od właściciela: ma trafić w te same place, zapisać jako 1536×1120, podbić `?v=` w CSS.
+- Czeka: mały plac budowy dla zwykłych budynków (teraz używana jest budowa stadionu).
