@@ -2300,9 +2300,13 @@ body.playing #nav #nav-xm{color:#fff!important;background:linear-gradient(180deg
 /* Tło bocznego menu ciągnie się od górnego paska aż do dolnej belki, także pod ostatnią pozycją */
 @media(min-width:1025px){.playing.nav2 .body{position:relative}.playing.nav2 .body::before{content:"";position:absolute;left:0;top:0;bottom:0;width:92px;background:rgba(4,14,8,.9);pointer-events:none}.playing.nav2 .side{background:none!important}}
 .xiout{margin:8px 0;padding:8px 10px;color:#ffd9d2!important;background:rgba(217,82,63,.2);border-radius:4px}.xiout b{color:#fff}.xiout .lnk{display:inline}
+.mpp span{transition:opacity .2s}.mpfld.crowd .mpp:not(.hb):not(.re) span{opacity:0}
+.mpgol em strong{margin:0 6px;font:800 1.5em/1 var(--display);color:#fff;vertical-align:-2px}
+.mpgol.r{align-content:end;padding-bottom:4%;background:linear-gradient(0deg,rgba(4,16,8,.94),rgba(4,16,8,.7) 26%,rgba(4,16,8,0) 58%)}.mpgol.r b{font-size:clamp(30px,3.4vw,48px)}
+@media(min-width:1100px) and (max-width:1439px){.mpcap{min-height:86px}}@media(max-width:700px){.mpcap{min-height:99px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=75"></script>
-<script src="ui.js?v=361"></script>
+<script src="ui.js?v=362"></script>
 </body>
 </html>

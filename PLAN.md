@@ -612,3 +612,10 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 ## Klub poza ligą (migracja 50, 25.12.2026)
 - `clubs.lg` może być puste: taki klub (id od 1001) nie ma tabeli, terminarza, pucharu ani rynku transferowego. Ma budynki, skład i sparingi.
 - W stronie: `LGX` = klub bez ligi, `LG.mine` jest wtedy puste, a skład i siła pochodzą z danych sparingów (`SP.tm`, `SP.s`).
+
+## Mecz na żywo: poprawki ruchu (25.12.2026, ui.js v362)
+- Pomiar silnika przed startem ligi: 2,9 gola i 18 strzałów na mecz; przewaga siły 1,5× i więcej to ok. 93–97% wygranych, przy zbliżonych drużynach ok. 23% remisów. Silnik bez zmian.
+- `mpBuild(trk,D,txt)`: w spokojnych minutach dochodzi wymiana z najbliższym partnerem albo dłuższe prowadzenie piłki (gdy mówi o nim relacja).
+- Po golu ok. 1 s radości, potem plansza z wynikiem do wznowienia gry; kartka po faulu przed stałym fragmentem o czasie `trk[m].rt`.
+- `BOTN`: 72 nazwiska na ligę, dwa kluby mają najwyżej 5 wspólnych; przy powtórce na koszulce jest inicjał. `LGNM` zostaje dla `sgName` (podpisani zawodnicy).
+- Test: `lvm_ui.py` (20 meczów: podpis, wyjścia poza boisko, zgodność relacji z piłką), `lv_ui.py` (klatki scen).
