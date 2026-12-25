@@ -1421,8 +1421,8 @@ function mpBuild(trk,D){
   const bg=[];for(let m=1;m<trk.length;m++)for(const z of (trk[m]&&trk[m].b)||[])bg.push([m-1+z[0],m-1+z[0]+z[1],z[2],z[3],z[4]]);
   return {P,cn,du,bg}}
 // zawodnik prowadzi piłkę: rusza z nią kawałek w stronę bramki rywala i wraca do miejsca, z którego poda (d od 0 do 1)
-function mpHold(P,i,d){const p=P[i],n=P[i+1],end=n?n[0]:Math.floor(p[0])+1,amp=p[4]<0||['co','fk','pk','ko','S','G','M','P','R'].includes(p[5])?0:Math.min(.045,(end-p[0])*.085),b=Math.sin(Math.PI*d)*amp,go=n&&!mpSame(p,n)&&!n[6]?.1*d:0;
-  return [p[1]+(n?(n[1]-p[1])*go:0)+(p[3]?-b:b),p[2]+(n?(n[2]-p[2])*go:0)+(mpH(i,p[4]+3,7)-.5)*2.6*b]}
+function mpHold(P,i,d){const p=P[i],n=P[i+1],end=n?n[0]:Math.floor(p[0])+1,L=end-p[0],amp=p[4]<0||['co','fk','pk','ko','S','G','M','P','R'].includes(p[5])?0:Math.min(.05,L*.07),e=mpE(d),b=Math.sin(Math.PI*e)*amp,c=Math.sin(2*Math.PI*e)*amp,sd=mpH(i,p[4]+3,7)<.5?-1:1,go=n&&!mpSame(p,n)&&!n[6]?.1*e:0;
+  return [p[1]+(n?(n[1]-p[1])*go:0)+(p[3]?-b:b),p[2]+(n?(n[2]-p[2])*go:0)+sd*(b*.55+c*.5)]}
 // kopnięta piłka rusza szybko i zwalnia, strzał leci równo
 const mpK=(n,u)=>'GMSP'.includes(n[5]||'-')?u:1-Math.pow(1-u,1.75);
 const mpSame=(p,n)=>p[3]===n[3]&&p[4]===n[4]&&p[1]===n[1]&&p[2]===n[2];
@@ -1431,32 +1431,37 @@ function mpBall(P,T){if(!P.length)return [.5,.5,-1,0,0,0];let a=0,b=P.length-1;i
   const p=P[a],n=P[a+1],end=n?n[0]:Math.floor(p[0])+1,gap=end-p[0],fly=!n||mpSame(p,n)?0:n[6]?.07:n[5]==='tk'?Math.min(gap*.6,.05):Math.min(gap*.7,Math.max(.045,Math.hypot((n[1]-p[1])*105,(n[2]-p[2])*68)/('GMSP'.includes(n[5]||'-')?340:235))),st=end-fly;if(T<=st||!n||!fly){const d=Math.max(0,Math.min(1,(T-p[0])/Math.max(.02,st-p[0]))),h=mpHold(P,a,d);return [h[0],h[1],a,0,0,d,st]}
   const u=Math.min(1,(T-st)/fly),e=mpK(n,u),h=mpHold(P,a,1),d=Math.hypot(n[1]-p[1],n[2]-p[2]);return [mpL(h[0],n[1],e),mpL(h[1],n[2],e),a,u,(n[5]==='tk'?.22:n[5]==='hd'||['co','fk','wg'].includes(p[5])&&!'GMSP'.includes(n[5]||'-')?1:Math.min(1,d*1.6))*4*u*(1-u),1,st]}
 // klatka boiska w chwili T (w minutach meczu)
-function mpFrame(M,T,dt){
-  const m=Math.max(1,Math.min(M.trk.length-1,Math.floor(T)+1)),t=M.trk[m];if(!t)return null;const P=M.P,B=mpBall(P,T),i=Math.max(0,B[2]),own=P[i]?(B[3]>.5&&P[i+1]?P[i+1][3]:P[i][3]):0,sm=[.06,.18,.32].map(d=>mpBall(P,T-d)),bx=(B[0]+sm[0][0]+sm[1][0]+sm[2][0])/4,by=(B[1]+sm[0][1]+sm[1][1]+sm[2][1])/4,pl=[];
+function mpFrame(M,T0,dt,lead){
+  const m=Math.max(1,Math.min(M.trk.length-1,Math.floor(T0)+1)),t=M.trk[m];if(!t)return null;const T=T0+(lead||0);const P=M.P,B=mpBall(P,T),i=Math.max(0,B[2]),own=P[i]?(B[3]>.5&&P[i+1]?P[i+1][3]:P[i][3]):0,sm=[-.06,.04,.12,.2,.29,.4].map(d=>mpBall(P,T-d)),bx=sm.reduce((a,z)=>a+z[0],0)/6,by=sm.reduce((a,z)=>a+z[1],0)/6,nb=[(sm[0][0]+sm[1][0]+sm[2][0])/3,(sm[0][1]+sm[1][1]+sm[2][1])/3],pl=[];
   if(M.own==null)M.own=own;M.own=mpL(M.own,own,1-Math.exp(-(dt||33)/480));
   for(let k=0;k<2;k++)for(let j=0;j<11;j++){const q=t.on[k][j];if(q==null||t.off[k][q])continue;const b=mpBase(M.cn[k],j),obx=k?1-bx:bx,oby=k?1-by:by,att=k?M.own:1-M.own;
-    let x=b[0],y=b[1];if(j===0){x=.04+.045*Math.max(0,obx-.3);y=.5+(oby-.5)*.16}else{x=b[0]+(obx-.5)*.42+(att-.5)*.13;x=Math.max(.07+b[0]*.12,Math.min(.6+b[0]*.52,x));y=b[1]+(oby-.5)*.2;x+=Math.sin(T*2.1+j*1.7+k*2.9)*.006;y+=Math.cos(T*1.7+j*2.3+k)*.009}
+    let x=b[0],y=b[1];if(j===0){x=.04+.045*Math.max(0,obx-.3);y=.5+(oby-.5)*.16}else{x=b[0]+(obx-.5)*.42+(att-.5)*.13;x=Math.max(.07+b[0]*.12,Math.min(.6+b[0]*.52,x));y=b[1]+(oby-.5)*.2;x+=Math.sin(T*5.3+j*1.7+k*2.9)*.009+Math.sin(T*3.1+j*2.9+k)*.011;y+=Math.cos(T*4.6+j*2.3+k)*.012+Math.sin(T*2.7+j*1.3+k*2)*.016}
     if(k){x=1-x;y=1-y}
+    // najbliżsi rywale doskakują do piłki od strony własnej bramki, koledzy podchodzą na rozegranie
+    if(j>0){const dx=(nb[0]-x)*105,dy=(nb[1]-y)*68,d=Math.hypot(dx,dy),pr=.46*(1-mpE((d-5)/19)),us=k?M.own:1-M.own;x+=((nb[0]+(k?1:-1)*.036)-x)*pr*(1-us)+(nb[0]-x)*.12*(1-mpE((d-9)/22))*us;y+=(nb[1]-y)*pr*(1-us)*.9+(nb[1]-y)*.12*(1-mpE((d-9)/22))*us}
     // zawodnik biegnie do miejsca, w którym dostaje piłkę albo z niej strzela
-    let pa=null,pb=null,ia=0;for(let n=i;n>=0&&T-P[n][0]<1.1;n--)if(P[n][3]===k&&P[n][4]===q){pa=P[n];ia=n;break}for(let n=i+1;n<P.length&&P[n][0]-T<.46;n++)if(P[n][3]===k&&P[n][4]===q){pb=P[n];break}
-    if(pa||pb){let ca=0,cb=0,za=null;if(pa){za=ia===i?mpHold(P,i,B[5]):mpHold(P,ia,1);const nx=P[ia+1],ra=nx&&nx===pb&&nx[5]==='co'?pa[0]+.03:ia===i&&!B[3]?T:nx?Math.max(pa[0],nx[0]-.1):pa[0];ca=mpE(1-Math.max(0,T-ra)/.5);if(pb){const f=mpE((T-ra)/Math.max(.03,pb[0]-.02-ra));za=[mpL(za[0],pb[1],f),mpL(za[1],pb[2],f)]}}
-      if(pb)cb=mpE(1-(pb[0]-T)/.44);const w=Math.max(ca,cb),z=za&&ca>0?za:pb?[pb[1],pb[2]]:za,s=j===0?Math.min(w,.85):w;x=mpL(x,z[0],s);y=mpL(y,z[1],s)}
-    pl.push([k,j,q,x,y])}
-  const cur=P[i],nx=P[i+1],hold=B[3]>.6&&nx&&nx[4]>=0?nx:cur&&cur[4]>=0?cur:null;
+    let near=0;{let pa=null,pb=null,ia=0;for(let n=i;n>=0&&T-P[n][0]<1.6;n--)if(P[n][3]===k&&P[n][4]===q){pa=P[n];ia=n;break}for(let n=i+1;n<P.length&&P[n][0]-T<1.3;n++)if(P[n][3]===k&&P[n][4]===q){pb=P[n];break}
+      const mx=j===0?.85:1;let ra=0,za=null,ca=0;
+      if(pa){za=ia===i?mpHold(P,i,B[5]):mpHold(P,ia,1);const nx=P[ia+1];ra=nx?(nx===pb&&nx[5]==='co'?pa[0]+.03:Math.max(pa[0],nx[0]-.1)):T;ca=mpE(1-Math.max(0,T-ra)/.62)}
+      const cb=pb?mpE(1-(pb[0]-T)/.62):0,gap=pa&&pb?pb[0]-ra:9;
+      if(gap<.85){const f=mpE((T-ra)/Math.max(.03,pb[0]-.02-ra)),w=Math.max(ca,cb,1-mpE((gap-.35)/.5));near=w;x=mpL(x,mpL(za[0],pb[1],f),w*mx);y=mpL(y,mpL(za[1],pb[2],f),w*mx)}
+      else{if(pa){x=mpL(x,za[0],ca*mx);y=mpL(y,za[1],ca*mx)}if(pb){x=mpL(x,pb[1],cb*mx);y=mpL(y,pb[2],cb*mx)}near=Math.max(ca,cb)}}
+    pl.push([k,j,q,x,y,near])}
+  const cur=P[i],nx=P[i+1],B0=lead?mpBall(P,T0):B,c0=P[Math.max(0,B0[2])],n0=P[Math.max(0,B0[2])+1],hold=B0[3]>.6&&n0&&n0[4]>=0?n0:c0&&c0[4]>=0?c0:null;
   // nikt nie stoi na nikim: kto nie ma piłki, odsuwa się od sąsiada
   const win=(a,b,c,d)=>T<=a||T>=d?0:T<b?mpE((T-a)/(b-a)):T>c?mpE((d-T)/(d-c)):1,fo=[Math.max(1,10-M.cn[0][0]-M.cn[0][1]),Math.max(1,10-M.cn[1][0]-M.cn[1][1])];
   for(let n=Math.max(0,i-3);n<Math.min(P.length,i+4);n++){const e=P[n],t0=e[0],o=e[5],s=e[3],bs=x=>s?1-x:x;let w=0;
-    if(o==='co'||o==='fk'){w=win(t0-.36,t0-.08,t0+.14,t0+.34);if(w){let na=0,nd=0;for(const p of pl.slice().sort((a,b)=>b[1]-a[1])){if(p[1]===0||(p[0]===s&&p[2]===e[4]))continue;let z=null;if(p[0]===s){if(na<4)z=[[.905,.4],[.875,.6],[.93,.6],[.835,.46]][na++]}else if(p[1]<=10-fo[1-s]&&nd<6)z=[[.8,.3],[.845,.68],[.9,.7],[.935,.47],[.88,.5],[.9,.29]][nd++];if(z){p[3]=mpL(p[3],bs(z[0]+(mpH(n,p[1],11)-.5)*.02),w);p[4]=mpL(p[4],z[1]+(mpH(n,p[1],13)-.5)*.05,w)}}}}
+    if(o==='co'||o==='fk'){w=win(t0-.5,t0-.1,t0+.14,t0+.44);if(w){let na=0,nd=0;for(const p of pl.slice().sort((a,b)=>b[1]-a[1])){if(p[1]===0||(p[0]===s&&p[2]===e[4]))continue;let z=null;if(p[0]===s){if(na<4)z=[[.905,.4],[.875,.6],[.93,.6],[.835,.46]][na++]}else if(p[1]<=10-fo[1-s]&&nd<6)z=[[.8,.3],[.845,.68],[.9,.7],[.935,.47],[.88,.5],[.9,.29]][nd++];if(z){p[3]=mpL(p[3],bs(z[0]+(mpH(n,p[1],11)-.5)*.02),w);p[4]=mpL(p[4],z[1]+(mpH(n,p[1],13)-.5)*.05,w);p[5]=Math.max(p[5],w*.6)}}}}
     else if(o==='pk'){w=win(t0-.2,t0-.03,t0+.24,t0+.4);if(w)for(const p of pl){if(p[1]===0||(p[0]===s&&p[2]===e[4]))continue;const x=bs(p[3]);if(x>.79)p[3]=mpL(p[3],bs(.77-mpH(n,p[1],17)*.05),w)}}
-    else if(o==='ko'){w=win(t0-.4,t0-.1,t0+.03,t0+.2);if(w)for(const p of pl){if(p[0]===s&&p[2]===e[4])continue;const x=p[0]?1-p[3]:p[3];if(x>.465){const y=mpL(x,.465,w);p[3]=p[0]?1-y:y}}}
+    else if(o==='ko'){w=win(t0-.5,t0-.08,t0+.03,t0+.3);if(w)for(const p of pl){if(p[0]===s&&p[2]===e[4])continue;const x=p[0]?1-p[3]:p[3];if(x>.465){const y=mpL(x,.465,w);p[3]=p[0]?1-y:y}}}
     else if('GMP'.includes(o||'-')&&o){w=win(t0-.06,t0+.01,t0+.12,t0+.26);if(w)for(const p of pl)if(p[1]===0&&p[0]!==s)p[4]=mpL(p[4],.5+(e[2]-.5)*(o==='G'?.75:.6),w)}}
-  if(t.r){const f=T-Math.floor(T);if(f>.76)for(const p of pl)if(p[0]===t.r[0]&&p[2]===t.r[1]){const w=mpE((f-.76)/.24);p[4]=mpL(p[4],1.04,w)}}
+  if(t.r){const f=T0-Math.floor(T0);if(f>.76)for(const p of pl)if(p[0]===t.r[0]&&p[2]===t.r[1]){const w=mpE((f-.76)/.24);p[4]=mpL(p[4],1.04,w)}}
   const dn=(M.du||[]).filter(z=>T>z[0]-.3&&T<z[0]+.25),inD=p=>dn.some(z=>T>z[0]-.14&&T<z[0]+.12&&((z[2][0]===p[0]&&z[2][1]===p[2])||(z[3][0]===p[0]&&z[3][1]===p[2])));
   for(const z of dn)if(z[1]==='f'){const a=pl.find(p=>p[0]===z[2][0]&&p[2]===z[2][1]),v=pl.find(p=>p[0]===z[3][0]&&p[2]===z[3][1]);if(a&&v&&a[1]!==0){const w=T<z[0]?mpE((T-z[0]+.3)/.26):mpE((z[0]+.25-T)/.2);a[3]=mpL(a[3],v[3]+(z[3][0]?-1:1)*.024,w);a[4]=mpL(a[4],v[4]+.02,w)}}
   const isH=p=>inD(p)||(cur&&p[0]===cur[3]&&p[2]===cur[4])||(B[3]>0&&nx&&p[0]===nx[3]&&p[2]===nx[4]);
   for(let r=0;r<2;r++)for(let a=0;a<pl.length;a++)for(let c=a+1;c<pl.length;c++){const A=pl[a],C=pl[c];let dx=(C[3]-A[3])*105/6.2,dy=(C[4]-A[4])*68/7.4;const d=Math.hypot(dx,dy);if(d>=1)continue;if(d<.02){dx=.6;dy=.8}const f=(1-d)/Math.max(.02,Math.hypot(dx,dy)),ha=isH(A)||A[1]===0?0:1,hc=isH(C)||C[1]===0?0:1,t=ha+hc;if(!t)continue;
     A[3]-=dx*f*6.2/105*ha/t;A[4]-=dy*f*7.4/68*ha/t;C[3]+=dx*f*6.2/105*hc/t;C[4]+=dy*f*7.4/68*hc/t}
-  return {m,pl,b:B,hold,z:t.z}}
+  return {m,pl,b:B0,hold,z:t.z}}
 function mpDamp(o,tx,ty,ti,vm,dt){ // o=[x,y,q,vx,vy] w metrach i metrach na sekundę
   const w=2/ti,k=w*dt,e=1/(1+k+.48*k*k+.235*k*k*k);let cx=o[0]-tx,cy=o[1]-ty;const m=vm*ti,l=Math.hypot(cx,cy);if(l>m){cx*=m/l;cy*=m/l}
   const gx=o[0]-cx,gy=o[1]-cy,ax=(o[3]+w*cx)*dt,ay=(o[4]+w*cy)*dt;o[3]=(o[3]-w*ax)*e;o[4]=(o[4]-w*ay)*e;o[0]=gx+(cx+ax)*e;o[1]=gy+(cy+ay)*e}
@@ -1476,22 +1481,22 @@ function mPitch(D,live,done){
     <div class="mpcap" id="mpcap" aria-live="off"><b class="num"></b><p></p></div></section>`}
 function mpTick(){mpRaf=0;if(!document.getElementById('mpfld')||!MP)return;mpRaf=requestAnimationFrame(mpTick);if(!document.hidden)mpDraw()}
 function mpDraw(force){
-  const f=document.getElementById('mpfld');if(!f||!MP)return;const M=MP,n=performance.now();if(!force&&M.lt&&n-M.lt<(RM?900:12))return;const dt=Math.min(400,n-(M.lt||n));M.lt=n;
-  let T,still=false;if(M.live)T=Math.max(0,Math.min(M.NT-.001,(now()-M.ko)/M.TK-1));
+  const f=document.getElementById('mpfld');if(!f||!MP)return;const M=MP,n=performance.now();if(!force&&M.lt&&n-M.lt<(RM?900:4))return;const dt=Math.min(400,n-(M.lt||n));M.lt=n;
+  let T,still=false;if(M.live){const tr=(now()-M.ko)/M.TK-1,er=M.ck2==null?9:tr-M.ck2-dt/M.TK;M.ck2=Math.abs(er)>.12?tr:M.ck2+dt/M.TK+er*Math.min(.5,dt/900);T=Math.max(0,Math.min(M.NT-.001,M.ck2))}
   else if(mpRep){const L=mpRep.L,e=(Date.now()-mpRep.t0)/4600,i=Math.floor(e);if(i>=L.length){mpRep=null;const b=document.querySelector('[data-mpplay]');if(b){b.textContent='Obejrzyj skrót';b.classList.remove('on')}T=0;still=true}else T=L[i]-1+Math.min(.999,(e-i)*1.02)}
   else{T=0;still=true}
-  const W=f.clientWidth,Hh=f.clientHeight,F=mpFrame(M,T,dt);if(!F)return;const snap=still||RM||M.sn||M.pT==null||T<M.pT-.002||T-M.pT>.12;M.sn=0;M.pT=T;
+  const W=f.clientWidth,Hh=f.clientHeight,F=mpFrame(M,T,dt,still?0:.032);if(!F)return;const snap=still||RM||M.sn||M.pT==null||T<M.pT-.002||T-M.pT>.12;M.sn=0;M.pT=T;
   const el=M.el&&M.el.f===f?M.el:(M.el={f,p:{},b:f.querySelector('.mpball'),t:f.querySelector('.mptr path'),n:{},s:{}});if(!M.el.p['0-0'])f.querySelectorAll('.mpp').forEach(d=>M.el.p[d.dataset.p]=d);
-  const seen={};for(const [k,j,q,x,y] of F.pl){const id=k+'-'+j,d=el.p[id];if(!d)continue;seen[id]=1;let px=x,py=y;if(still){const b=mpBase(M.cn[k],j);px=k?1-b[0]*.68:b[0]*.68;py=k?1-b[1]:b[1]}
-    const tx=px*105,ty=py*68;let o=el.s[id];if(!o||snap)o=el.s[id]=[tx,ty,q,0,0];else if(o[2]!==q)o=el.s[id]=[52.5+(k?4:-4),69,q,0,0];else{const cu=M.P[Math.max(0,F.b[2])],nn=M.P[Math.max(0,F.b[2])+1],act=(cu&&cu[3]===k&&cu[4]===q)||(nn&&nn[3]===k&&nn[4]===q);mpDamp(o,tx,ty,act?.22:.42,act?(nn&&nn[5]==='co'?46:34):20,dt/1000)}
-    d.style.transform=`translate(${(o[0]/105*W).toFixed(2)}px,${(o[1]/68*Hh).toFixed(2)}px)`;let ro=Math.max(-7,Math.min(7,o[3]*.55)),lx=0;if(!still&&!snap){const cu=M.P[Math.max(0,F.b[2])],nn=M.P[Math.max(0,F.b[2])+1];if(cu&&nn&&cu[3]===k&&cu[4]===q&&nn[5]!=='tk'&&!mpSame(cu,nn)){const u=(T-F.b[6]+.012)/.05;if(u>0&&u<1)ro+=Math.sin(Math.PI*u)*15*(nn[1]>=cu[1]?1:-1)}
+  const seen={};for(const [k,j,q,x,y,near] of F.pl){const id=k+'-'+j,d=el.p[id];if(!d)continue;seen[id]=1;let px=x,py=y;if(still){const b=mpBase(M.cn[k],j);px=k?1-b[0]*.68:b[0]*.68;py=k?1-b[1]:b[1]}
+    const tx=px*105,ty=py*68;let o=el.s[id];if(!o||snap)o=el.s[id]=[tx,ty,q,0,0];else if(o[2]!==q)o=el.s[id]=[52.5+(k?4:-4),69,q,0,0,52.5+(k?4:-4),66];else{const nn=M.P[Math.max(0,F.b[2])+1],co=nn&&nn[5]==='co'&&nn[3]===k&&nn[4]===q;const fl=1-Math.exp(-dt/mpL(230,95,near));o[5]=mpL(o[5]==null?tx:o[5],tx,fl);o[6]=mpL(o[6]==null?ty:o[6],ty,fl);mpDamp(o,o[5],o[6],mpL(.55,.27,near),co?40:mpL(10,27,near),dt/1000)}
+    d.style.transform=`translate(${(o[0]/105*W).toFixed(2)}px,${(o[1]/68*Hh).toFixed(2)}px)`;let ro=Math.max(-7,Math.min(7,o[3]*.7)),lx=0;if(!still&&!snap){const cu=M.P[Math.max(0,F.b[2])],nn=M.P[Math.max(0,F.b[2])+1];if(cu&&nn&&cu[3]===k&&cu[4]===q&&nn[5]!=='tk'&&!mpSame(cu,nn)){const u=(T-F.b[6]+.012)/.05;if(u>0&&u<1)ro+=Math.sin(Math.PI*u)*15*(nn[1]>=cu[1]?1:-1)}
       if(j===0&&nn&&nn[3]>=0){for(const e of [cu,nn])if(e&&'GMSP'.includes(e[5]||'-')&&(e[5]==='S'?e[3]===k:e[3]!==k)){const a=T-e[0];if(a>-.045&&a<.2){const g=Math.min(1,(a+.045)/.05)*Math.min(1,Math.max(0,(.2-a)/.07));ro=(e[2]<.5?-1:1)*(k?-1:1)*66*g}}}
       for(const z of M.du){const a=T-z[0];if(a<-.06||a>.34)continue;const w=z[2][0]===k&&z[2][1]===q,l=z[3][0]===k&&z[3][1]===q;if(w&&a<.09){const u=(a+.06)/.15,g=Math.sin(Math.PI*u);ro=(k?-1:1)*26*g;lx=(k?-1:1)*7*g}else if(l&&a>=0){if(z[1]==='f'){const L=z[4]||.32,g=Math.min(1,a/.03)*Math.min(1,Math.max(0,(L-a)/(L*.25)));ro=(k?-1:1)*82*g}else if(a<.17)ro+=(k?1:-1)*24*Math.exp(-a/.05)*Math.cos(a*95)}}}
     d.firstChild.style.transform=`translateX(${lx.toFixed(1)}px) rotate(${ro.toFixed(1)}deg)`;const hb=!still&&F.hold&&F.hold[3]===k&&F.hold[4]===q;
     if(el.n[id]!==q+':'+F.m){el.n[id]=q+':'+F.m;const u=(M.D.lu[k]||[]).concat((M.D.bb||[])[k]||[]).find((p,ix)=>p&&(p.q!=null?p.q:ix)===q),me=u&&u.n&&S&&u.n===S.name;d.lastChild.textContent=mpSn(M,k,q,F.m);d.classList.toggle('re',!!(u&&u.n));d.classList.toggle('me',!!me)}
     if(d._hb!==hb){d._hb=hb;d.classList.toggle('hb',hb)}if(d._hd){d._hd=0;d.style.visibility=''}}
   for(const id in el.p)if(!seen[id]&&!el.p[id]._hd){el.p[id]._hd=1;el.p[id].style.visibility='hidden'}
-  const b=F.b,step=W<500?11:W<900?16:19,mpPos=p=>{if(p&&p[4]>=0){const z=(M.trk[F.m]||{on:[[],[]]}).on[p[3]].indexOf(p[4]),o=z>=0&&el.s[p[3]+'-'+z];if(o&&o[2]===p[4])return [o[0]/105*W+(p[5]==='S'?0:(p[3]?-1:1)*step),o[1]/68*Hh]}return p?[p[1]*W,p[2]*Hh]:[W/2,Hh/2]};
+  const b=F.b,step=W<500?11:W<900?16:19,mpPos=p=>{if(p&&p[4]>=0){const z=(M.trk[F.m]||{on:[[],[]]}).on[p[3]].indexOf(p[4]),o=z>=0&&el.s[p[3]+'-'+z];if(o&&o[2]===p[4]){const sp=Math.min(1,Math.hypot(o[3],o[4])/9),tch=(.5+.5*Math.sin(n/95+p[4]))*sp*step*.45;return [o[0]/105*W+(p[5]==='S'?0:(p[3]?-1:1)*(step+tch)),o[1]/68*Hh]}}return p?[p[1]*W,p[2]*Hh]:[W/2,Hh/2]};
   let bx=W/2,by=Hh/2;if(!still&&M.P.length){const p=M.P[Math.max(0,b[2])],nn=M.P[Math.max(0,b[2])+1],A=mpPos(p);if(nn&&b[3]>0){const C=mpPos(nn),e=mpK(nn,b[3]);bx=mpL(A[0],C[0],e);by=mpL(A[1],C[1],e);if(nn[5]==='tk')by+=Math.sin(Math.PI*b[3])*step*1.3*(nn[2]>p[2]?-1:1)}else{bx=A[0];by=A[1]}}
   if(snap)M.hb=[];if(M.bx!=null&&!snap)M.rot=(M.rot||0)+(bx-M.bx)*4.2;M.bx=bx;M.by=by;el.b.style.transform=`translate(${bx.toFixed(2)}px,${by.toFixed(2)}px)`;el.b.firstChild.style.transform=`translateY(${(-b[4]*Hh*.05*(still?0:1)).toFixed(1)}px) rotate(${Math.round(M.rot||0)}deg) scale(${(1+(still?0:b[4])*.35).toFixed(2)})`;
   // ikona nad zawodnikiem: kartka, gwizdek, spalony, kontuzja, zmiana, obrona, słupek
@@ -1569,7 +1574,7 @@ function lgMatchPage(x,C,opt){
   // seria rzutów karnych po remisie w pucharze: strzały odsłaniają się co osiem sekund
   const PEN=cup&&Array.isArray(D0.pen)&&cnt(0,'g')===cnt(1,'g')?D0.pen:null,pn=PEN?(live?Math.max(0,Math.min(PEN.length,Math.floor((now()-(+D0.pt||0)*1000)/8000))):PEN.length):0,PV=PEN?PEN.slice(0,pn):[],pg=k=>PV.filter(e=>e[0]===k&&e[2]===1).length;
   const back=W?'<button class="btn ghost" type="button" data-act="lvback">'+CHL+'Na żywo</button>':SPR?'<button class="btn ghost" type="button" data-act="sparback">'+CHL+'Sparing</button>':cup?'<a class="btn ghost" href="#rozgrywki">'+CHL+'Puchar</a>':'<button class="btn ghost" type="button" data-act="lgtab" data-id="t">'+CHL+'Liga</button>',box=(t,n,h,cl)=>`<section class="panel rztb ${cl||''}"><div class="in"><div class="tdh"><b>${t}</b><span class="num">${n||''}</span></div>${h}</div></section>`;
-  const rel=box('Relacja',live?mLab(D0,mn)+'. minuta':'90 minut'+(NT>90?' + '+(NT-90):''),`<div class="evt mrel">${ST?ST.html:'<p class="tdn">Drużyny wychodzą na boisko. Za chwilę pierwszy gwizdek.</p>'}</div>`,'mprl');let pit='';{const sty=ST||mStory(D0,H,A,1,x[2],false,inM?mk:null,3);mpInit(x[2]+':'+x[3]+':'+x[4],D0,H,A,sty,x,live,NT);pit=mPitch(D0,live,!live);}
+  const rel=box('Relacja',live?mLab(D0,mn)+'. minuta':'90 minut'+(NT>90?' + '+(NT-90):''),`<div class="evt mrel">${ST?ST.html:'<p class="tdn">Drużyny wychodzą na boisko. Za chwilę pierwszy gwizdek.</p>'}</div>`,'mprl');let pit='';{const sty=ST||mStory(D0,H,A,1,x[2],false,inM?mk:null,3);const nxt=live&&mn>=1&&mn<NT&&(D0.pp||'').length>mn?mStory(D0,H,A,mn+1,x[2],false,inM?mk:null,3):live&&mn<1&&(D0.pp||'').length>1?mStory(D0,H,A,2,x[2],false,inM?mk:null,3):null;mpInit(x[2]+':'+x[3]+':'+x[4],D0,H,A,nxt||sty,x,live,NT);pit=mPitch(D0,live,!live);}
   const sta=box('Statystyki','',`${duel('atak',D.ln[0][0],D.ln[1][0])}${duel('pomoc',D.ln[0][2],D.ln[1][2])}${duel('obrona',D.ln[0][1],D.ln[1][1])}<hr>${P?duel('posiadanie piłki, %',P[0],P[1]):''}${duel('strzały',cnt(0,'gsm'),cnt(1,'gsm'))}${duel('strzały celne',cnt(0,'gs'),cnt(1,'gs'))}${duel('odbiory',cnt(0,'i'),cnt(1,'i'))}${(()=>{const sp=(k,w)=>tl.filter(e=>e[1]===k&&e[2]==='f'&&(w?e[4]===0:e[4]!==0)).length;return duel('rzuty rożne',sp(0,1),sp(1,1))+duel('rzuty wolne',sp(0,0),sp(1,0))})()}${cnt(0,'p')+cnt(1,'p')?duel('rzuty karne',cnt(0,'p'),cnt(1,'p')):''}${PS.has?duel('celne podania',PS.k[0],PS.k[1])+duel('przechwyty',PS.x[0],PS.x[1]):''}${duel('faule',cnt(0,'u'),cnt(1,'u'))}${duel('żółte kartki',cnt(0,'y'),cnt(1,'y'))}${duel('czerwone kartki',cnt(0,'r'),cnt(1,'r'))}`,'mpst'),lin=box('Składy',esc(D.fm[0])+' kontra '+esc(D.fm[1]),`<div class="mpl2"><div>${mLineups(D,H,A,mn)}</div>${zp?`<div><p class="mpzo">Gdzie była piłka</p>${zonesSvg(zp)}</div>`:''}</div>`,'mpln'+(ctl?' span':''));
   const pens=PEN?box('Rzuty karne',pg(0)+':'+pg(1),`<div class="mpen">${[0,1].map(k=>`<div><h4>${esc((k?A:H).n)}</h4><ol>${PV.filter(e=>e[0]===k).map(e=>`<li class="${e[2]===1?'g':''}"><span>${esc(mName(D0,k,k?A:H,e[1],NT))}</span><b>${e[2]===1?'gol':e[2]===0?'obrona':'pudło'}</b></li>`).join('')||'<li><span>Za chwilę pierwszy strzał</span></li>'}</ol></div>`).join('')}</div>`,'span mpek'):'';
   return `<div class="trv3 jobv mpg"${live?` data-mlive="${x[2]}" data-nt="${NT}" data-key="${mn*3+ph}"${PEN?` data-pt="${+D0.pt||0}" data-pn="${pn}" data-pm="${PEN.length}"`:''}`:''}><div class="jobbar"><div class="seg span">${back}</div></div>
@@ -2740,7 +2745,7 @@ function render(){
   {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab;document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em')].some(e=>!e.hidden)}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
-  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct');$('#view').innerHTML=fsBar()+VIEWS[tab]();mpKeep(oldP);mctKeep(oldC);if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
+  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct');$('#view').innerHTML=fsBar()+VIEWS[tab]();mpKeep(oldP);mctKeep(oldC);mSrc();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
 }
 let rlKey='';let subBack=false;function subKeep(){try{sessionStorage.setItem('jd-sub',JSON.stringify({t:tab,c:cityTab,k:clubTab}))}catch(e){}}
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
@@ -2812,7 +2817,15 @@ function due(){
   if(S.club&&S.club.build&&t>=S.club.build.end)return true;
   return achDue();
 }
-function repaint(){const a=$('.mrel'),y=a?a.scrollTop:0;render();const b=$('.mrel');if(b&&y)b.scrollTop=y}
+// W trakcie meczu podmieniamy tylko te kafle, w których coś się zmieniło. Rysowanie całej strony przycinało ruch na boisku
+const mSecs=r=>[...r.querySelectorAll('.mhd,.mp2>*')],mName2=e=>e.className;
+function mSrc(){const g=document.querySelector('#view .mpg');if(g)for(const e of mSecs(g))if(!e.classList.contains('mpitch'))e._src=e.outerHTML}
+function mPatch(){
+  const g=document.querySelector('#view .mpg[data-mlive]');if(!g||!VIEWS[tab])return false;const t=document.createElement('template');t.innerHTML=fsBar()+VIEWS[tab]();const w=t.content.querySelector('.mpg[data-mlive]');if(!w||w.dataset.mlive!==g.dataset.mlive)return false;
+  const A=mSecs(g),B=mSecs(w);if(A.length!==B.length||A.some((e,i)=>mName2(e)!==mName2(B[i])||(e.classList.contains('mpitch')&&e.dataset.k!==B[i].dataset.k)||(!e.classList.contains('mpitch')&&e._src==null)))return false;
+  A.forEach((e,i)=>{if(e.classList.contains('mpitch'))return;const h=B[i].outerHTML;if(h===e._src)return;const m=e.querySelector('.mrel'),y=m?m.scrollTop:0,n=B[i];n._src=h;if(n.classList.contains('mpct'))n._h=n.innerHTML;e.replaceWith(n);if(y){const q=n.querySelector('.mrel');if(q)q.scrollTop=y}});
+  for(const k in w.dataset)g.dataset[k]=w.dataset[k];return true}
+function repaint(){if(mPatch())return;const a=$('.mrel'),y=a?a.scrollTop:0;render();const b=$('.mrel');if(b&&y)b.scrollTop=y}
 function tick(){
   if(!S)return;ensureTrain();nextPaint();
   {const e=$('#sp-cd');if(e)e.textContent=cdFmt(+e.dataset.ko-now());const p=SP&&SP.prep;if(p&&now()>=p.ko*1000+800&&spKick!==p.ko&&!busy){spKick=p.ko;spTry=0;spView=true;spFetch();if(tab==='mecz')repaint()}}

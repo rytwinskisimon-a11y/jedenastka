@@ -2203,9 +2203,13 @@ html{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){.mpduel{display:none}}
 .mpbd{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}.mpbd[hidden]{display:none}.mpbd img{position:absolute;left:-15px;top:-52px;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));animation:mpbp .28s ease-out}@keyframes mpbp{0%{transform:translateY(10px) scale(.4);opacity:0}70%{transform:translateY(-2px) scale(1.12);opacity:1}100%{transform:none}}
 @media(max-width:700px){.mpbd img{left:-12px;top:-38px;width:24px;height:24px}}
+.mpp i,.mpp.hb i{filter:none;will-change:transform}.mpp::before{content:"";position:absolute;left:-13px;top:11px;width:26px;height:9px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.5),transparent 70%)}
+.mpp.hb::after{content:"";position:absolute;left:-28px;top:-29px;width:56px;height:56px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,transparent 70%);z-index:-1}.mpp.hb{isolation:isolate}
+.mpt{contain:layout paint}.mpitch{contain:layout}
+@media(max-width:700px){.mpp::before{left:-9px;top:7px;width:18px;height:6px}.mpp.hb::after{left:-20px;top:-21px;width:40px;height:40px}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=71"></script>
-<script src="ui.js?v=334"></script>
+<script src="ui.js?v=335"></script>
 </body>
 </html>
