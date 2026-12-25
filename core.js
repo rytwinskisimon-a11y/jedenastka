@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=65;
+const CORE_V=66;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1358,6 +1358,57 @@ function xmGift(i){
   if(X.g.includes(i))return toast('Ten prezent jest już otwarty.');if(X.st<g.t)return toast('Do tego prezentu potrzebujesz '+pl(g.t,XM_GW)+'.');
   const x=xmTxt(g);X.g.push(i);xmGive(g);toast('Prezent: '+x+'.');
 }
+// Laboratorium formy: codzienna łamigłówka treningowa. Gracz wybiera pięć z ośmiu ćwiczeń i układa ich kolejność; liczy się kolejność, zmęczenie i budżet.
+// Zestaw dnia wynika z nazwy gracza i daty, więc strona i serwer liczą to samo, a każdy gracz ma inne zadanie. Na razie tryb widzi i gra tylko konto ADMIN.
+const LAB_N=5,LAB_LIM=50,LAB_REST=40,LAB_K={s:['Siła',['Przysiady ze sztangą','Skoki na skrzynię','Bieg pod górę','Praca z gumami','Wykroki z obciążeniem']],z:['Szybkość',['Sprinty na 30 metrów','Drabinka koordynacyjna','Slalom między tyczkami','Bieg ze zmianą tempa','Starty na sygnał']],t:['Technika',['Podania w trójkącie','Przyjęcie pod presją','Drybling w kwadracie','Strzały z woleja','Żonglerka w ruchu']],o:['Odnowa',['Rozciąganie i rolowanie','Basen','Masaż']]},
+  LAB_W=[['Świeże nogi','Pierwsze ćwiczenie dnia daje o 30% więcej.'],['Mocny finisz','Ostatnie ćwiczenie dnia daje o 40% więcej.'],['Upał','Odnowa zdejmuje dziś 30 zmęczenia zamiast 40.'],['Lekka głowa','Technika zaraz po odnowie daje o 50% więcej.'],['Ciężka murawa','Szybkość męczy dziś o 6 bardziej.']],
+  LAB_G=[[100,3],[90,2.5],[80,1.5],[0,.5]],LAB_RUN=5;
+function labOn(){return !!S&&S.name==='ADMIN'}
+function labRnd(txt){let h=2166136261;for(let i=0;i<txt.length;i++){h^=txt.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return()=>{h=(h+0x6D2B79F5)>>>0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+// Wynik planu: punkty, koszt w stawkach i przebieg krok po kroku. fm to zmęczenie po ćwiczeniu, m to lista powodów zmiany punktów
+function labCalc(D,ids){
+  let f=0,pts=0,c=0;const st=[];
+  ids.forEach((i,n)=>{const e=D.x[i],b=n?D.x[ids[n-1]]:null,m=[];let q=1;
+    if(e.k!=='o'){
+      if(f>=LAB_LIM){q*=.5;m.push('zmęczenie')}
+      if(b&&b.k===e.k){q*=.7;m.push('drugi raz to samo')}
+      if(b&&b.k==='s'&&e.k==='z'){q*=1.3;m.push('po sile')}
+      if(D.w===0&&n===0){q*=1.3;m.push('świeże nogi')}
+      if(D.w===1&&n===LAB_N-1){q*=1.4;m.push('mocny finisz')}
+      if(D.w===3&&b&&b.k==='o'&&e.k==='t'){q*=1.5;m.push('lekka głowa')}}
+    const p=Math.round(e.p*q);f=e.k==='o'?Math.max(0,f-(D.w===2?LAB_REST-10:LAB_REST)):f+e.f+(D.w===4&&e.k==='z'?6:0);pts+=p;c+=e.c;st.push({p,f,q,m})});
+  return {pts,c,st};
+}
+function labBest(D){let b=null;const a=[],go=()=>{if(a.length===LAB_N){const r=labCalc(D,a);if(r.c<=D.b&&(!b||r.pts>b.pts||(r.pts===b.pts&&r.c<b.c)))b={pts:r.pts,c:r.c,ids:a.slice()};return}for(let i=0;i<D.x.length;i++)if(!a.includes(i)){a.push(i);go();a.pop()}};go();return b}
+// Zestaw nadaje się tylko wtedy, gdy samo branie najmocniejszych ćwiczeń od góry daje wyraźnie mniej niż dobry plan
+let labC=null;
+function labDay(){
+  const key=S.name+'|'+today();if(labC&&labC.key===key)return labC;
+  const R=labRnd('lab|'+key),ri=(a,b)=>a+Math.floor(R()*(b-a+1));let D=null;
+  for(let t=0;t<12;t++){
+    const ks=['s','s','z','z','t','t','o',['s','z','t'][ri(0,2)]],us={};
+    const x=ks.map(k=>{let n;do n=ri(0,LAB_K[k][1].length-1);while((us[k]=us[k]||[]).includes(n));us[k].push(n);if(k==='o')return {k,n,p:ri(2,5),f:0,c:ri(5,9)};const p=ri(12,30);return {k,n,p,f:Math.round(p*(.65+R()*.6)),c:Math.max(4,Math.round(p*(.28+R()*.4)))}});
+    for(let i=7;i>0;i--){const j=ri(0,i),q=x[i];x[i]=x[j];x[j]=q}
+    const cs=x.map(e=>e.c).sort((a,b)=>a-b),lo=cs.slice(0,5).reduce((a,b)=>a+b,0),hi=cs.slice(3).reduce((a,b)=>a+b,0);
+    D={key,x,w:ri(0,LAB_W.length-1),b:Math.round(lo+(hi-lo)*.55)};D.best=labBest(D);
+    const g=[];let gc=0;for(const i of x.map((e,i)=>i).sort((a,b)=>x[b].p-x[a].p)){const rest=x.map((e,j)=>j).filter(j=>j!==i&&!g.includes(j)).map(j=>x[j].c).sort((a,b)=>a-b).slice(0,LAB_N-1-g.length).reduce((a,b)=>a+b,0);if(g.length<LAB_N&&gc+x[i].c+rest<=D.b){g.push(i);gc+=x[i].c}}
+    D.gr=g;if(g.length<LAB_N||labCalc(D,g).pts<=.78*D.best.pts)break;
+  }
+  return labC=D;
+}
+function labPct(D,pts){return Math.min(100,Math.floor(100*pts/D.best.pts+1e-9))}
+function labMul(pc){return LAB_G.find(g=>pc>=g[0])[1]}
+function labEur(c){return Math.round(c*wage()/10)*10}
+function labRun(){const L=S.lab;return L&&(L.last===today()||L.last===dayKey(wday(now()),-1))?L.run||0:0}
+function lab(ids,k,d){
+  ensureTrain();if(!labOn())return toast('Laboratorium formy jest w przygotowaniu.');
+  if(d!==today())return toast('Zaczął się nowy dzień. Masz nowy zestaw ćwiczeń.');if(S.day.lab)return toast('Dzisiejszy plan jest już wykonany. Nowy zestaw po północy.');
+  const D=labDay(),r=labCalc(D,ids);if(r.c>D.b)return toast('Plan nie mieści się w budżecie dnia.');
+  const e=labEur(r.c);if(S.eur<e)return toast('Za mało euro. Ten plan kosztuje '+fmt(e)+' €.');
+  const pc=labPct(D,r.pts),um=Math.max(1,Math.round(labMul(pc)*trainGain())),run=pc>=90?labRun()+1:0,L=S.lab||(S.lab={n:0,top:0,run:0,last:''});let card=0;
+  S.eur-=e;S.sk[k]+=um;L.n++;if(pc===100)L.top++;L.run=run;L.last=today();if(run&&run%LAB_RUN===0){addDraw(1);card=1}
+  S.day.lab={p:ids.slice(),k,pc,um,e,card};toast('Plan wykonany w '+pc+'%. '+SK[k]+' +'+fmt(um)+' um.'+(card?' Pięć dobrych dni z rzędu: losowanie karty.':''));
+}
 // Lista akcji. v sprawdza dane od gracza, f wykonuje akcję, c:1 oznacza akcję dostępną tylko z klubem
 const ACT={
   train:{v:a=>skT(a[0]),f:a=>train(a[0])},
@@ -1416,6 +1467,7 @@ const ACT={
   dice:{v:a=>isNum(a[0]),f:a=>toast('Kasyno jest zamknięte. W Mieście czeka Konkurs rzutów karnych.')},
   coin:{v:a=>(a[0]==='o'||a[0]==='r')&&isNum(a[1]),f:a=>toast('Kasyno jest zamknięte. W Mieście czeka Konkurs rzutów karnych.')},
   pen:{v:a=>isInt(a[0],0,5),f:a=>penShot(a[0])},
+  lab:{v:a=>Array.isArray(a[0])&&a[0].length===LAB_N&&new Set(a[0]).size===LAB_N&&a[0].every(x=>isInt(x,0,7))&&skT(a[1])&&isStr(a[2],10),f:a=>lab(a[0],a[1],a[2])},
   tcbuy:{v:a=>byId(TCARDS,a[0]),f:a=>tcBuy(a[0])},
   tcon:{v:a=>byId(TCARDS,a[0]),f:a=>tcToggle(a[0])},
   mspd:{f:()=>toast('Każdy mecz trwa 15 minut.')},
