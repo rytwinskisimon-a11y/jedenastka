@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=61;
+const CORE_V=62;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -856,7 +856,7 @@ function tcBuy(id){ensureTrain();const c=TCARDS.find(x=>x.id===id);if(!c)return;
 function tcToggle(id){const c=TCARDS.find(x=>x.id===id);if(!c)return;if(S.tcOn===id){S.tcOn=null;return toast(c.n+': karta odłożona')}if(tcN(id)<1)return toast('Nie masz tej karty.');S.tcOn=id;toast(c.n+': zagra w najbliższym meczu')}
 function useTc(){const id=S.tcOn;S.tcOn=null;if(id&&tcN(id)>0){S.tc[id]--;return id}return null}
 // Budynki klubowe. Każdy ma 10 poziomów, a koszt liczy się w stawkach z najlepszej pracy, więc rośnie razem z graczem.
-const BLD={a:{n:'Ośrodek treningowy',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+25% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca o 5% szybciej za każdy poziom',k:2},d:{n:'Akademia młodzieży',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1.5},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:1.25},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
+const BLD={a:{n:'Ośrodek treningowy',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1},b:{n:'Dział marketingu',d:'+10% do przyrostu kibiców po wygranej i remisie za każdy poziom',k:1.5},c:{n:'Centrum odnowy',d:'forma wraca szybciej: 1% co 90 minut, na 10. poziomie co 45 minut',k:1.25},d:{n:'Akademia młodzieży',d:'zawodnicy AI w Twojej drużynie mocniejsi: +1,2% potencjału właściciela za każdy poziom',k:1.5},e:{n:'Sklep kibica',d:'zarabia po każdym meczu ligi i pucharu; im wyższy poziom i im więcej widzów na stadionie, tym więcej',k:1.5},f:{n:'Loże biznesowe',d:'+10% do kwot od sponsora za każdy poziom',k:1.25},g:{n:'Skład budowlany',d:'6 materiałów budowlanych dziennie i +10 do dziennego limitu zakupu za każdy poziom',k:1}},BLD_MAX=10,HUES=[0,28,52,120,165,210,262,312];
 function bld(k){return (S&&S.club&&S.club.bld&&S.club.bld[k])||0}
 function bldCost(k){return Math.round(40*(bld(k)+1)*(bld(k)+1)*BLD[k].k*wage()/100)*100}
 function bldUp(k){buildStart(k)}
@@ -1056,7 +1056,7 @@ function inboxApply(rows){
       if(S.club){ensureClub();const K=S.club,win=d.st.r==='w',draw=d.st.r==='d',home=typeof d.t==='string'&&d.t.indexOf(': '+K.name+' '+gf+':'+ga+' ')>=0;let sp=0;
         const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=shopInc();let mat=win?12:draw?5:2;
         if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);mat+=Math.max(0,Math.min(500,Math.round(+K.sponsor.mat||0)));if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
-        const up=1+.25*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);matAdd(matMix(mat));K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
+        const up=1+.1*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);matAdd(matMix(mat));K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
         const xg=win?SQX_WIN:draw?SQX_DRAW:0;K.xp=Math.min(SQX_MAX,sqx()+xg);K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(2)}else if(draw)kcAdd(1);club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+(xg?', ogranie kadry +'+xg:'')+'.'}}
     // sparing: bilety są tańsze niż na meczu o stawkę. Gospodarz dostaje ćwierć zwykłych wpływów z biletów, gość dziesiątą część swoich
     if(d.sp&&S.club&&!d.st){ensureClub();const tk=Math.round(homeInc()*(+d.sp===1?.25:.1)/10)*10;if(tk>0){S.club.budget+=tk;club+=' Bilety ze sparingu: budżet klubu +'+fmt(tk)+' €.'}}

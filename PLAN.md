@@ -581,3 +581,9 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Dookoła stadionu jeździ 10 aut (`osrAuta`, arkusz `auta.webp`: 6 typów × 4 kierunki). Pozycja wynika z zegara.
 - Klik w budynek otwiera okno: co daje, koszt, materiały, czas, pasek poziomów. W profilu innego klubu (Stadion) ta sama mapa tylko do oglądania.
 - Czeka: mały plac budowy dla zwykłych budynków (teraz używana jest pomniejszona budowa stadionu).
+
+## Budynki klubowe: przegląd (25.12.2026, CORE_V 62)
+- Symulacja 2 mecze dziennie, 45% wygranych, bez wpłat własnych: stadion 3 po dwóch tygodniach, 6 po dwóch miesiącach, 13 po czterech, komplet po około 230 dniach. Zwrot stadionu z samych biletów od 3 dni (poziom 2) do około 200 dni (poziom 15), przy pełnych trybunach.
+- Marketing: +25% → +10% za poziom. Przyrost kibiców jest procentowy, więc przy +25% już trzeci poziom zapełniał każdy stadion i poziomy 4–10 nic nie dawały. Sam czas do kompletu prawie się nie zmienił (224 → 230 dni).
+- Centrum odnowy: mnożnik kosztu 2 → 1,25. Dwa mecze ligi dziennie zabierają 16% formy, tyle samo wraca bez budynku; centrum przydaje się dopiero przy pucharze i sparingach.
+- Ośrodek i akademia: +1,2 punktu rozwoju drużyny za poziom, czyli około +4% siły zawodników komputera (podstawa to 30%). Opis pokazuje teraz obie liczby.
