@@ -575,7 +575,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - Tablica składu (Klub i zmiany w meczu): na koszulce numer, pod nią ciemna plakietka `.plt` z potencjałem albo siłami (`plN`: od miliona w mln). Na samej koszulce mieszczą się najwyżej trzy cyfry (zgłoszenie gracza 25.12).
 
 ## Makieta ośrodka klubu (25.12.2026)
-- Klub → Budynki klubowe: scena 1536×1120 z ośmioma placami. Każdy poziom stadionu (15) i budynku (10) ma własny obrazek `img/osrodek/<budynek><poziom>.webp`, cień jest już w obrazku. Klik otwiera okno: co daje teraz i po rozbudowie, koszt, materiały, czas, pasek wszystkich poziomów. W profilu innego klubu (Stadion) ta sama scena tylko do oglądania.
-- Układ: `OSR` w ui.js (środek placu, skala na poziomie 1 i na najwyższym, połowa placu), rozmiary i środek podstawy grafik: `OSRS`. Wysokie budynki stoją z tyłu (loże, marketing), niższe przed nimi.
-- Teren `teren.webp` jest wygenerowany skryptem. Jeśli przyjdzie grafika od właściciela: ma trafić w te same place, zapisać jako 1536×1120, podbić `?v=` w CSS.
-- Czeka: mały plac budowy dla zwykłych budynków (teraz używana jest budowa stadionu).
+- Klub → Budynki klubowe: mapa miasta 2400×1440 z ulicami na skos (2:1), stadion w środku, siedem działek klubu dookoła. Mapę się ciągnie (myszka, palec), przybliża przyciskami + i − albo dwoma palcami. Widok: `osrX` {z, x, y}, `osrView`, `osrPos`.
+- Każdy poziom stadionu (15) i budynku (10) ma własny obrazek `img/osrodek/<budynek><poziom>.webp?v=`; budynki są pochylone do kąta ulic, cień jest w obrazku. Klik otwiera okno: co daje teraz i po rozbudowie, koszt, materiały, czas, pasek poziomów. W profilu innego klubu (Stadion) ta sama mapa tylko do oglądania.
+- `OSR` w ui.js: środek działki, skala na poziomie 1 i na najwyższym, połowa działki. `OSRS`: rozmiar i środek podstawy grafik. Wysokie budynki (loże, marketing, sklep) stoją z tyłu.
+- Teren z miastem to jeden obrazek `teren.webp?v=` składany skryptem. Domy to na razie proste bryły. Czekają na grafiki właściciela: kamienice i domy, bloki i biurowce, drobiazgi (auta, zieleń, fontanna), mały plac budowy.
