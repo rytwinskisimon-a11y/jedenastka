@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Rozegraj akcję jest łatwiejsze",
+  "x": "Podania i drybling udają się częściej, więc częściej dojdziesz do strzału i padnie więcej goli. Za każdy oddany strzał dostajesz euro, także za ten obok bramki. Nagroda za jednego gola jest trochę mniejsza, bo goli będzie więcej. Pamiętaj, że strzelać możesz w każdej chwili, nie musisz wykorzystać trzech zagrań.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Łatwiejszy wybór klubu",
   "x": "Od 100 um gra sama proponuje trzy wolne kluby i pokazuje, o której zagrają najbliższy mecz. Możesz też od razu poszukać miejsca w klubie innego gracza. To samo okno otworzysz z paska Pierwsze kroki i z Ligi.",
   "img": "ogolny"

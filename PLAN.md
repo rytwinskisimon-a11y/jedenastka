@@ -720,3 +720,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Powód: 10 graczy stało na kroku „Weź klub”, wszyscy z polską flagą, a przycisk prowadził do ligi polskiej, w której nie ma już wolnych klubów (zostały tylko cztery najmocniejsze, których nie da się przejąć). Do przejęcia były wtedy 33 kluby: DE 11, IT 9, FR 8, ES 5.
 - `cpkShow` (okno), `cpkCheck` (samo wyskakuje od 100 um bez klubu, „Później” na 6 godzin, nie wyskakuje przy wysłanej prośbie o dołączenie). Dane: funkcja `club_pick` (migracja 61): najbliższy mecz wolnego klubu z trzech różnych lig, najpierw liga kraju gracza. Test: `build/cpk_ui.py`.
 - Do sprawdzenia: ilu z tych 10 wzięło klub po zmianie.
+
+## Rozegraj akcję: łatwiej (26.12.2026, CORE_V 75)
+- Pierwsze 20 akcji graczy: 1 gol, 12 strat. Gracze zwykle zużywali wszystkie trzy zagrania (w symulacji 65% strat). Złagodzone przechwyty i drybling (`akPass`, `akDrb`, `akXg`). Symulacja `build/akcja/latwiej.js`: trzy zagrania na ślepo 15% goli i 38% strat, ciągle do przodu 27% i 41%, dobry gracz 41%.
+- Nagrody: gol 8 stawek i 3 talentu, celny 3, obok 1 (`AK_EM`), po jednym losowaniu za drugi i trzeci gol. Pół roku gracza, który robi wszystko: około 1,0 mln um (`eco_now.mjs`; pojedynczy przebieg waha się o 7%, więc liczyć średnią z kilku).
+- Pomysł właściciela na później: pojedynki na karty (talia 5 kart, statystyki, ranking tygodnia). Na razie zostaje 50 kart: 26.12 karty miało 20 z 82 graczy, pięć różnych tylko 7.
