@@ -4,7 +4,7 @@
 import "./setup.ts";
 // Zasady gry: dokładnie ten plik, który ładuje strona gry, w wersji z konkretnego zapisu w repozytorium.
 // Po zmianie zasad trzeba tu wpisać nowy identyfikator zapisu i wdrożyć funkcję ponownie.
-import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@83ad3e415eb0dbf74e3e95c6eedae1a46790c7fc/core.js";
+import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@f73b3358a08b6be114350797aa4a205da04555e0/core.js";
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const G = (globalThis as any).JEDENASTKA_SERVER as {
