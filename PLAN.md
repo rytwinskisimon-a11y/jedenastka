@@ -757,3 +757,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Nagrody: `PT_LOT`, bonus dnia `PT_DAY` (3 i 6 wygranych), tydzień `pvpRank` 40/25/15/8/3 talentu. Podpowiedzi do szyfru: `trHint`, `S.trH`.
 - Bez dywizji i sezonu, żeby nie powtarzać kart. Pojedynki z graczami bez energii, sparing 5.
 - Symulacja pół roku: gracz robiący codziennie wszystko ma ok. 1,1 mln um.
+- Ranking kart i trików rysuje wspólna funkcja `rkBoard` (podium z medalami l1–l3, zdjęcia graczy, lista z paskiem punktów).
