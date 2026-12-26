@@ -488,7 +488,36 @@ function crest(nm,sm){
   const ini=nm.split(/\s+/).map(x=>x[0]||'').join('').slice(0,3).toUpperCase();
   return `<svg class="crest${sm?' sm':''}" viewBox="0 0 100 120" ${sm?'aria-hidden="true"':'role="img" aria-label="Herb klubu"'}><path d="M50 4 92 16v40c0 28-18 48-42 60C26 104 8 84 8 56V16z" fill="hsl(${S&&S.club&&nm===S.club.name&&S.club.hue!=null?S.club.hue:hsh%360} 55% 26%)" stroke="#e9efe4" stroke-width="3"/><path d="M50 14 83 23v33c0 22-14 38-33 48z" fill="#fff" fill-opacity=".1"/><text x="50" y="66" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="${ini.length>2?30:38}" fill="#fff">${esc(ini)}</text></svg>`;
 }
-let achTab='n';
+// Droga do legendy: poziomy sezonu z XP (zasady SR_* w core.js). Pasek pod górnymi liczbami jest na każdym ekranie i prowadzi do zakładki w Zadaniach.
+const SRI={log:['trening/tal/dzienny-cel','kalendarz'],tr:['trening/tal/zwykly','trening'],liga:['klub/tytuly','liga'],kd:['trening/tal/karty','miasto:karty'],pvp:['trening/tal/pojedynek','miasto:pojedynek'],pen:['trening/tal/karne','miasto:karne'],ak:['klub/atak','miasto:akcja'],wk:['praca/19','miasto:praca']},
+  SRP={en:'trening/um/kondycja',e:'klub/budzet',t:'trening/tal/talent',n:'nag/nici',c:'trening/tal/karty',h:'trening/tryb/triki',H:'trening/tryb/triki'};
+let srX=-1,srLv=-1,srT=0;
+function srHex(n,c){return `<span class="srhx${c?' '+c:''}"><b class="num">${n}</b></span>`}
+// Mały pasek w górze ekranu. Gdy przybędzie XP, wskaźnik podjeżdża i pokazuje, ile wpadło
+function srBar(){
+  const e=$('#srb');if(!e)return;const I=S&&S.sr?srInfo():null;if(!I){e.hidden=true;return}
+  const full=I.l>=SR_LV,nx=full?null:SR_RW[I.l],up=srX>=0&&I.x>srX?I.x-srX:0,p=Math.min(100,100*I.in/SR_XP);
+  if(!e.firstChild||e.hidden){e.innerHTML='<span class="srn"></span><span class="srl"><i></i></span><span class="sre"></span><span class="srw"></span>';e.hidden=false}
+  const q=s=>e.querySelector(s),put=(s,t)=>{const x=q(s);if(x.textContent!==t)x.textContent=t};
+  put('.srn','Poziom '+I.l);q('.srl i').style.width=p+'%';const lab=full?'komplet':I.in+' / '+SR_XP+' XP';if(!e.classList.contains('up'))put('.sre',lab);
+  const w=I.rdy.length?`<strong>Odbierz${I.rdy.length>1?' '+I.rdy.length:''}</strong>`:nx?`<img src="img/${nx[0]==='k'?'karty/k'+nx[1]+'s':SRP[nx[0]]}.webp" alt=""><span class="srx">${srTxt(nx)}</span>`:'';
+  const W=q('.srw');if(W._t!==w){W._t=w;W.innerHTML=w}e.classList.toggle('rdy',!!I.rdy.length);
+  e.setAttribute('aria-label',`Droga do legendy, poziom ${I.l}, ${full?'wszystkie poziomy zdobyte':I.in+' z '+SR_XP+' XP'}${I.rdy.length?', nagrody do odebrania: '+I.rdy.length:''}`);
+  if(up){put('.sre',srLv>=0&&I.l>srLv?'Nowy poziom!':'+'+up+' XP');e.classList.add('up');clearTimeout(srT);srT=setTimeout(()=>{e.classList.remove('up');srBar()},2600)}
+  srX=I.x;srLv=I.l}
+function srIcon(r){return r[0]==='k'?`<img class="srk" src="img/karty/k${r[1]}s.webp" alt="" width="56" height="78">`:`<img src="img/${SRP[r[0]]}.webp" alt="" width="72" height="72">`}
+function srView(){
+  const I=srInfo();if(!I)return '<section class="trday"><p class="tdn">Wczytuję poziomy…</p></section>';
+  const nx=cardSeasonNext(),left=Math.max(0,Math.round((Date.UTC(nx.y,nx.m-1,nx.d)-Date.UTC(...today().split('-').map((x,i)=>i===1?x-1:+x)))/864e5)-1),M=srDay(),full=I.l>=SR_LV,big=[10,20,30].find(x=>x>I.l);
+  return `<section class="trday srh"><div class="srh1">${srHex(I.l,'big')}<div><h2>Droga do legendy</h2><p>${full?'Masz wszystkie 30 poziomów. Gratulacje!':`Do poziomu ${I.l+1} brakuje <b class="num">${SR_XP-I.in} XP</b>`}</p><div class="srl"><i style="width:${Math.min(100,100*I.in/SR_XP)}%"></i><em class="num">${full?'komplet':I.in+' / '+SR_XP+' XP'}</em></div><small>${left?'Sezon kończy się za '+pl(left,['dzień','dni','dni']):'Dziś ostatni dzień sezonu'}. Wszystko jest za darmo.</small></div></div>
+    ${big?`<div class="srh2"><img src="img/karty/k${big/10}s.webp" alt=""><p><small>Poziom ${big}</small><b>Pewna karta ${RAR_N[big/10]}</b></p></div>`:''}
+    ${I.rdy.length?`<button type="button" class="tdb srall" data-act="srClaim" data-id="0">Odbierz ${I.rdy.length>1?'wszystko ('+I.rdy.length+')':'nagrodę'}</button>`:''}</section>
+  <section class="trday"><div class="tdh"><b>Nagrody</b><span>im wyższy poziom, tym lepsza</span></div><ol class="srg">${SR_RW.map((q,i)=>{const l=i+1,got=S.sr.g.includes(l),rdy=!got&&l<=I.l,k=q[0]==='k';
+    return `<li class="${got?'got':rdy?'rdy':l===I.l+1?'nxt':''}${k?' ms m'+q[1]:l%5===0?' md':''}">${srHex(l)}<i aria-hidden="true">${srIcon(q)}</i><b>${srTxt(q)}</b>${rdy?`<button type="button" class="tdb" data-act="srClaim" data-id="${l}" aria-label="Odbierz nagrodę za poziom ${l}">Odbierz</button>`:`<small>${got?'odebrane':l===SR_LV?'i odznaka sezonu':l===I.l+1?'następna':''}</small>`}</li>`}).join('')}</ol></section>
+  <section class="trday"><div class="tdh"><b>Za co dostajesz XP</b><span class="num">dziś ${S.sr.t} z ${SR_DAY}</span></div><div class="srs">${SR_SRC.map(x=>{const v=srPart(M,x),im=SRI[x[0]];return `<button type="button" data-act="xmto" data-id="${im[1]}" class="${v>=x[3]?'ok':''}"><img src="img/${im[0]}.webp" alt="" width="52" height="52"><p><b>${x[1]}</b><span>${x[2]}</span></p><strong class="num">${v}<small> / ${x[3]}</small></strong><span class="bar"><i style="width:${100*v/x[3]}%"></i></span></button>`}).join('')}</div><p class="tdn">XP wpada samo, niczego nie trzeba klikać. Limity odnawiają się o północy.</p></section>
+  <section class="trday"><div class="tdh"><b>Zadania na sezon</b><span>każde daje ${SR_QX} XP, czyli cały poziom</span></div><ul class="srq">${SR_Q.map(x=>{const v=Math.min(x[1],srSum(x[0])),ok=v>=x[1];return `<li class="${ok?'ok':''}"><p><b>${x[2]}</b><span class="bar"><i style="width:${100*v/x[1]}%"></i></span></p><strong class="num">${ok?'+'+SR_QX+' XP':fmt(v)+' / '+fmt(x[1])}</strong></li>`}).join('')}</ul></section>
+  <div class="trmin">${clHow('Jak to działa',`<p class="note">Każde ${SR_XP} XP to nowy poziom i nowa nagroda. Kto gra prawie codziennie, dojdzie do 30. poziomu przed końcem sezonu, nawet jeśli opuści kilka dni.</p><p class="note">Na 30. poziomie dostajesz pewną kartę legendarną i odznakę sezonu, którą widać w Twoim profilu. Po sezonie nie da się jej już zdobyć.</p><p class="note">Pewna karta to najpierw taka, której jeszcze nie masz. Nieodebrane nagrody wpadną same na koniec sezonu, a potem zaczynasz od nowa.</p>`)}</div>`}
+let achTab='s';
 let achCat='';
 // Ikona zadania: umiejętności mają swoją, pozostałe biorą najbliższą tematem z gotowych grafik gry
 const QICO={um:'trening/tal/zwykly',potn:'praca/19',talent:'trening/tal/talent',dev:'trening/tal/dzienny-cel',mecz:'praca/08',wygr:'praca/23',gole:'trening/um/skutecznosc',asy:'trening/um/podania',odb:'trening/um/obrona',obr:'trening/um/bronienie',awans:'praca/19',tyt:'puchary/liga-m',puchar:'puchary/kraj-m',wierny:'trening/um/kondycja',kibice:'praca/03',val:'praca/18',prod:'trening/um/produkcja',dom:'praca/12',fab:'fabryka/fabryka',spons:'praca/07',sprzet:'praca/13',latki:'fabryka/nici',karty:'trening/tal/karty',legk:'trening/tal/karty',kawans:'trening/tal/karty',sety:'trening/tal/karty',leg:'trening/tal/legenda',trik:'trening/tryb/triki',duel:'trening/tal/pojedynek',pvpw:'trening/tal/pojedynek',gw:'trening/tal/gwiazdy',kolek:'trening/tal/dzienny-cel'};
@@ -500,9 +529,10 @@ function questCard(q){
 // Zadania w stylu kafli: Do zrobienia i Zakończone u góry, kategorie w pasku. Gotowe do odbioru są zawsze pierwsze, dalej te najbliżej końca.
 function vOsiagniecia(){
   ensureTrain();const all=QUESTS.map(q=>({q,s:questState(q)})),open=all.filter(x=>!x.s.end),rdy=open.filter(x=>x.s.ok),log=S.qlog||[],done=questDone(),z=achTab==='z',st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
-  const tabs=`<nav class="toptabs ptt2" aria-label="Zadania">${[['n','Do zrobienia'],['z','Zakończone']].map(x=>`<button type="button" data-act="achtab" data-id="${x[0]}" aria-pressed="${z===(x[0]==='z')}">${x[1]}</button>`).join('')}</nav>`;
+  const tabs=`<nav class="toptabs ptt3p" aria-label="Zadania">${[['s','Droga do legendy','Legenda'],['n','Do zrobienia','Zadania'],['z','Zakończone','Zakończone']].map(x=>`<button type="button" data-act="achtab" data-id="${x[0]}" aria-pressed="${achTab===x[0]}"><span class="lbf">${x[1]}</span><span class="lbs">${x[2]}</span>${(x[0]==='s'&&S.sr&&srInfo().rdy.length)||(x[0]==='n'&&rdy.length)?'<i class="trdot" role="img" aria-label="nagroda czeka"></i>':''}</button>`).join('')}</nav>`;
   let body;
-  if(z){
+  if(achTab==='s')body=srView();
+  else if(z){
     const day=t=>new Date(t).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}),full=all.filter(x=>x.s.end);
     body=`<section class="trday"><div class="tdh"><b>Zakończone zadania</b><span>${done} z ${QTOT} poziomów</span></div>${log.length?`<table class="drk"><thead><tr><th>Dzień</th><th>Zadanie</th><th>Nagroda</th></tr></thead><tbody>${log.map(e=>{const q=QUESTS.find(x=>x.id===e.id);return q?`<tr><td class="num">${day(e.t)}</td><td>${q.n} <small>poziom ${e.l+1}</small></td><td>${esc(e.r)}</td></tr>`:''}).join('')}</tbody></table>`:'<p class="tdn">Nie masz jeszcze wykonanego zadania. Pierwsze wpadnie przy 100 um z treningu.</p>'}${full.length?`<p class="tdn"><b>Ukończone w całości:</b> ${full.map(x=>x.q.n).join(', ')}.</p>`:''}</section>`;
   }else{
@@ -2750,7 +2780,7 @@ function playerProfile(pr,rows){
     const ks=Object.keys(SK).sort((x,y)=>(w[y]||0)-(w[x]||0)),rk=place(r=>r.um),H=HOUSES[num(pr.hs)]?num(pr.hs):0,C=CARS[num(pr.cr)]?num(pr.cr):0,L=PLANES[num(pr.pn)]?num(pr.pn):0,on=pr.me||pr.onl===true;
     const own=(k,i,n,l)=>`<div class="${i||k==='h'?'':'nil'}"><span class="mjph" aria-hidden="true">${propPic(k,i||(k==='h'?0:1))}</span><p><b>${esc(n)}</b><span>${l}</span></p></div>`;
     body=`<div class="szg pog"><div class="poz">
-    <section class="panel jobm"><div class="in"><div class="jobh"><span class="poav"><img src="${av}" alt="Avatar"></span><div><h2${KDV[pr.dv]?' class="dvn"':''}>${esc(pr.n)}${KDV[pr.dv]?dvBadge(pr.dv,1):''}</h2><p>${POS[pr.pos].n}${pr.age?' · '+num(pr.age)+' lat':''}${NAT[pr.nat]?' · '+flag(pr.nat)+NAT[pr.nat][0]:''}</p><p class="pocl">${pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Bez klubu'}${pr.sp?' · sponsor: '+esc(pr.sp):''}</p></div>
+    <section class="panel jobm"><div class="in"><div class="jobh"><span class="poav${Array.isArray(pr.sb)&&pr.sb.length?' srf':''}"><img src="${av}" alt="Avatar"></span><div><h2${KDV[pr.dv]?' class="dvn"':''}>${esc(pr.n)}${KDV[pr.dv]?dvBadge(pr.dv,1):''}</h2><p>${POS[pr.pos].n}${pr.age?' · '+num(pr.age)+' lat':''}${NAT[pr.nat]?' · '+flag(pr.nat)+NAT[pr.nat][0]:''}</p><p class="pocl">${pr.club?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>`:'Bez klubu'}${pr.sp?' · sponsor: '+esc(pr.sp):''}</p>${num(pr.sl)>0||(Array.isArray(pr.sb)&&pr.sb.length)?`<p class="srpf">${num(pr.sl)>0?srHex(num(pr.sl))+'<span>Droga do legendy, poziom '+num(pr.sl)+'</span>':''}${(Array.isArray(pr.sb)?pr.sb:[]).slice(-6).map(x=>`<em title="Wszystkie 30 poziomów w sezonie ${num(x)}">Sezon ${num(x)}</em>`).join('')}</p>`:''}</div>
       ${pr.me?'':`<button class="tdb gh prm" type="button" data-act="mailto" data-id="${esc(pr.n)}">Napisz</button><button class="lnk zgl" type="button" data-act="fbrep" data-id="gracz ${esc(pr.n)}">Zgłoś</button>`}</div>
       <div class="kst jobn ksn">${clSi('tytuly',rk?rk+'.':'–','Miejsce w rankingu')}${clSi('sila',fmt(num(pr.um)),'Um łącznie')}${clSi('rozwoj',fmt(num(pr.pot)),'Potencjał')}${clSi('wartosc',short(num(pr.val))+' €','Wartość')}</div>${medRow(pr.hon)}
       <p class="tdn">${on?'<span class="pfon"><i></i>online</span>':pr.onl===false?'offline':''}${num(pr.since)>0?`${on||pr.onl===false?' · ':''}w grze od ${day(num(pr.since))}`:''}${pr.pid?' · ID '+num(pr.pid):''}${pr.me?' · to Twój profil, tak widzą go inni':''}</p></div></section>
@@ -3171,7 +3201,7 @@ function sideInfo(){
   if(S&&(!MAIL||Date.now()-mailAt>300000))mailFetch();const mb=$('#mailb');if(mb){const u=(tab==='poczta'?0:mailUnread())+(tab==='poczta'&&mailBox==='in'?0:PM?+PM.unread||0:0);mb.hidden=!u;mb.textContent=u;if(mb.parentNode&&mb.parentNode.classList)mb.parentNode.classList.toggle('hasn',!!u)}
   nextPaint();
   const pf=$('#p-form'),pb=$('#p-formbar');if(pf){pf.textContent=form()+'%';if(pb&&pb.style)pb.style.width=form()+'%'}
-  ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||'';if(e.parentNode&&e.parentNode.classList)e.parentNode.classList.toggle('hasn',!!n)}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length);set('kalendarz',(loginState().last===today()?0:1));set('swieta',xmLeft());set('mecz',SP&&SP.own?spInv().in.length:0);{const A=clApps();set('klub',A?A.ap.length:0)}
+  ensureTrain();const set=(id,n)=>{const e=$('#nb-'+id);if(e){e.hidden=!n;e.textContent=n||'';if(e.parentNode&&e.parentNode.classList)e.parentNode.classList.toggle('hasn',!!n)}};set('osiagniecia',QUESTS.filter(q=>questState(q).ok).length+(S.sr?srInfo().rdy.length:0));srBar();set('kalendarz',(loginState().last===today()?0:1));set('swieta',xmLeft());set('mecz',SP&&SP.own?spInv().in.length:0);{const A=clApps();set('klub',A?A.ap.length:0)}
 }
 // ===== Samouczek: mały dymek, który przechodzi po kilku miejscach gry. Da się go pominąć w każdej chwili, a wrócić do niego można w Ustawieniach konta =====
 const TUT=[
@@ -3333,7 +3363,7 @@ function route(){accAsk=false;if(!S){if(pubOn&&!recovering){const o=pubTab;pubFr
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game?forceFunctionRegion=eu-west-2',HOME=location.origin+location.pathname;
 let sb=null,busy=false,pending=[],syncAt=0,syncWait=2500,forceSync=false,authTab=(()=>{try{return localStorage.getItem('jd-was')?'in':'up'}catch(e){return 'in'}})(),authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
 function navClose(){document.body.classList.remove('navopen');const m=$('#navmore');if(m)m.setAttribute('aria-expanded','false')}
-function shell(on){document.body.classList.toggle('playing',on);if(on)authOpen=false;if(!on){navClose();tutHide();tutChk=false;const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links'),fg=$('#foot-game'),fc=$('#fclock');if(n)n.hidden=true;if(f)f.hidden=true;if(fg)fg.hidden=!on;if(fc){fc.hidden=!on;if(on)clockTick()}}
+function shell(on){document.body.classList.toggle('playing',on);if(on)authOpen=false;if(!on){navClose();tutHide();tutChk=false;const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;if(!on&&$('#srb')){$('#srb').hidden=true;srX=srLv=-1}$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links'),fg=$('#foot-game'),fc=$('#fclock');if(n)n.hidden=true;if(f)f.hidden=true;if(fg)fg.hidden=!on;if(fc){fc.hidden=!on;if(on)clockTick()}}
 function box(title,inner){return `<section class="panel auth"><h2>${title}</h2><div class="in">${inner}</div></section>`}
 // Jedno żądanie do serwera gry. Wysyła nazwę akcji i jej dane, dostaje nowy stan gry
 async function api(act,args){
@@ -3449,7 +3479,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.81';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.82';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
@@ -3764,7 +3794,7 @@ const LOCAL={mdre:()=>{for(const k in MDW)if(MDW[k].fail)delete MDW[k]},fbl:()=>
 // Akcje gry: każda zwraca nazwę akcji serwera i jej dane
 const jobNow=()=>jobManual&&jobSel>=0&&um()>=JOBS[jobSel].req?jobSel:bestJob(),stake=()=>Math.floor(casStake)||0,pair=id=>id.split(':').map(Number);
 function swapAct(si,bi){xiSel=null;return [S.match&&!S.match.done?'sub':'xi',si,bi]}
-const REMOTE={fsClaim:()=>['fsClaim'],train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel:id=>['cancel',+id],claim:id=>['claim',id],express:id=>['express',id],unlearn:()=>['unlearn'],bankAll:()=>['bankAll'],bankOut:()=>['bankOut',null],fabCollect:()=>['fabCollect'],fabUp:()=>['fabUp'],
+const REMOTE={srClaim:id=>['srClaim',+id],fsClaim:()=>['fsClaim'],train:id=>['train',id],coach:id=>['coach',...id.split(':')],cancel:id=>['cancel',+id],claim:id=>['claim',id],express:id=>['express',id],unlearn:()=>['unlearn'],bankAll:()=>['bankAll'],bankOut:()=>['bankOut',null],fabCollect:()=>['fabCollect'],fabUp:()=>['fabUp'],
   duel:id=>{pvpTab='s';return ['duel',+id]},reroll:()=>['reroll'],draw:id=>['draw',+id],trade:id=>['trade',+id],buyDraw:id=>['buyDraw',+id],exchange:id=>['exchange',id],
   spin:()=>casBet?['spin',casBet,stake()]:(showToast('Najpierw wybierz pole na stole.'),null),dice:()=>['dice',stake()],coin:id=>['coin',id,stake()],
   bput:id=>xiSel!=null?swapAct(+id,xiSel):null,xi:id=>['xi',...pair(id)],sub:id=>['sub',...pair(id)],tx:id=>{if(String(id)[0]==='f')lgAt=Date.now()-278000;return ['tx',id]},fm:id=>['tx','f:'+id],tac:id=>['tx','a:'+id],mspd:()=>['mspd'],
@@ -3856,7 +3886,7 @@ async function start(){
   });
   nav2Place();try{NAV2_MQ.addEventListener('change',()=>{nav2Place();if(S)render()})}catch(e){}
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
@@ -3893,7 +3923,7 @@ function admMark(){
 // RW_A: zapisy, które wszędzie oznaczają nagrodę (z plusem). RW_B: kwoty bez plusa i um, tylko w miejscach z listy RW_IN, żeby ikona nie trafiła przy cenach.
 const RW_K=[['en','\\+\\d[\\d.]* energii'],['pot','talent(?:u)? \\+\\d+|\\+\\d+ talentu'],['los','\\+?\\d+ losowa(?:nie|nia|ń)(?: kart[ya]?)?'],['eur','\\+\\d[\\d.,]*(?: (?:tys\\.|mln|mld))? €'],['k','(?:pewna )?karta (?:zwykła|rzadka|epicka|legendarna)'],['um','\\+\\d[\\d.]* um\\b'],['gw','gwiazdka(?=,)|Gwiazdka(?= i )'],['gw','\\d+ gwiazd(?:ka|ki|ek)',1],['form','\\+\\d+% formy'],['trik','podpowiedź do triku|dobra liczba do triku'],['nici','\\+?\\d+ nici'],['eur','\\d[\\d.,]*(?: (?:tys\\.|mln|mld))? €',1],['um','\\+?\\d[\\d.]* um\\b',1]],
   RW_RE=[0,1].map(b=>new RegExp(RW_K.filter(x=>b||!x[2]).map(x=>'('+x[1]+')').join('|'),'g')),RW_KS=[RW_K.filter(x=>!x[2]),RW_K],
-  RW_IN='.kdlt,.kdrw,.dvl,.rkp em,.rkz,.tfd,.pnres,.xmk,.xmg,.xmp,.fsr,.ksrw,.rkw,.dfoot,.rwd,.pzt td.num',RW_NO='.rwx,.note,.hint,.tdn:not(.xmp),button,select,label,input,textarea,.cldy:not(.xmg),.toptabs,.chl,.chat,.news,.guide,.legal,.ev time,#pub,.kst';
+  RW_IN='.kdlt,.kdrw,.dvl,.rkp em,.rkz,.tfd,.pnres,.xmk,.xmg,.xmp,.fsr,.ksrw,.rkw,.dfoot,.rwd,.pzt td.num',RW_NO='.rwx,.srg,.srh,.srb,.note,.hint,.tdn:not(.xmp),button,select,label,input,textarea,.cldy:not(.xmg),.toptabs,.chl,.chat,.news,.guide,.legal,.ev time,#pub,.kst';
 function rwMark(){
   for(const root of [$('#view'),$('#toast'),$('#pollw'),$('#xmw')]){if(!root)continue;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];
     while(w.nextNode()){const n=w.currentNode,v=n.nodeValue;if(v.length>4&&/\d|karta |triku/.test(v)&&/energii|talent|losowa|€|karta |formy|triku|nici| um|gwiazd/.test(v))L.push(n)}

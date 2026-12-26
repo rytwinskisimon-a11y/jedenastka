@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=81;
+const CORE_V=82;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1090,7 +1090,7 @@ function kdPlay(i){
   K.r.push([i,op[2],a,b,la,lb,a+la>=b+lb?1:0]);const w=K.r.filter(x=>x[6]).length,l=K.r.length-w;if(w<3&&l<3)return {};
   // wygrywa, kto pierwszy ma trzy rundy
   const win=w>=3,pm=kdPow(K.me),po=kdPow(K.op),R=kdWin(po,pm),V=kdvAdd(win,R.pts),P=S.kds||(S.kds={n:0,w:0,s:0,b:0});let rw=null;P.n++;
-  if(win){P.w++;P.s++;P.b=Math.max(P.b,P.s);rw=kdLot(R.sh)}else P.s=0;
+  if(win){P.w++;P.s++;P.b=Math.max(P.b,P.s);rw=kdLot(R.sh);S.day.kdw=(S.day.kdw||0)+1}else P.s=0;
   S.kdL={...K,win,w,l,rw,dv:V[0],up:V[1],t:now()};S.kd=null;
   toast(win?'Wygrana z: '+K.n+'. Nagroda: '+kdLotTxt(rw.k,rw.v)+', punkty +'+V[0]+'.'+(V[1]?' Awans do dywizji: '+KDV[kdvIdx(S.kdv.p)][0]+'!':''):'Przegrana z: '+K.n+'.');
   return {rec:{wk:pvpWeek(0),id:K.id,win,pa:win?R.pts:0,pd:0,w,l}}}
@@ -1098,7 +1098,7 @@ function kdPlay(i){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,sl:S.sr?srInfo().l:null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // finanse klubu do profilu, który widzą inni: kibice, dochód z ostatniego meczu i sponsor
     kf:K?Math.round(+K.fans||0):null,ki:K?Math.round(+K.lastInc||0):null,ks:K&&K.sponsor&&K.sponsor.n?String(K.sponsor.n).slice(0,40):null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
@@ -1180,6 +1180,7 @@ function inboxApply(rows){
       if(d.st.g!=null){g=Math.min(gf,num(d.st.g,20));a=Math.min(gf-g,num(d.st.a,20))}else for(let i=0;i<gf;i++){const x=Math.random();if(x<sc[0])g++;else if(x<sc[0]+sc[1])a++}
       C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;C.iv=(C.iv||0)+num(d.st.iv,60);C.sv=(C.sv||0)+num(d.st.sv,60);
       // dzień meczowy klubu właściciela: bilety (tylko u siebie), sklep kibica, sponsor i kibice
+      if(!S.club){S.day.lm=(S.day.lm||0)+1;if(d.st.r==='w')S.day.lw=(S.day.lw||0)+1}
       if(S.club){ensureClub();const K=S.club,win=d.st.r==='w',draw=d.st.r==='d',home=typeof d.t==='string'&&d.t.indexOf(': '+K.name+' '+gf+':'+ga+' ')>=0;let sp=0;
         const att=home?Math.round(Math.min(stCap(),K.fans)):0,tick=home?homeInc():0,shop=shopInc();let mat=win?12:draw?5:2;
         if(K.sponsor){sp=(+K.sponsor.pay||0)+(win?+K.sponsor.win||0:0);mat+=Math.max(0,Math.min(500,Math.round(+K.sponsor.mat||0)));if(--K.sponsor.left<=0){clubLog('info','Umowa ze sponsorem '+K.sponsor.n+' dobiegła końca.');K.sponsor=null}}
@@ -1602,6 +1603,7 @@ const ACT={
   camp:{f:()=>camp()},
   wk:{v:a=>isInt(a[0],0,WKND.length-1)&&skT(a[1]),f:a=>weekendTrain(a[0],a[1])},
   kdSet:{v:a=>Array.isArray(a[0])&&a[0].length<=5&&a[0].every(x=>isStr(x,4)),f:a=>kdSet(a[0])},
+  srClaim:{v:a=>isInt(a[0],0,SR_LV),f:a=>srClaim(a[0])},
   kdUp:{v:a=>isStr(a[0],4),f:a=>kdUp(a[0])},
   star:{v:a=>byId(CARDS,a[0])&&(a[1]==null||a[1]===''||skT(a[1])),f:a=>star(a[0],a[1]||'')},
   gift:{v:a=>a[0]===150||a[0]===300,f:a=>giftClaim(a[0])},
@@ -1689,12 +1691,54 @@ function autoGive(){
   OUT.gave.push(...OUT.toasts.splice(k));return n;
 }
 function outToasts(){return OUT.gave.length?[...OUT.toasts,[OUT.toasts[OUT.toasts.length-1],...OUT.gave].filter(Boolean).join(' ')]:OUT.toasts}
+// Droga do legendy: 30 poziomów na sezon (15 dni, tak jak liga i karty). XP wpada samo z tego, co gracz robi: SR_SRC to źródła z dziennym limitem, SR_Q zadania na cały sezon.
+// Wszystko liczy się z dziennych liczników S.day, więc nie da się tego samego policzyć dwa razy. S.sr: x i b to suma z poprzednich dni, t i m to dzisiaj, g to odebrane poziomy.
+const SR_XP=50,SR_LV=30,SR_QX=50;
+const SR_SRC=[
+  ['log','Wejście do gry','za każdy dzień',5,m=>5],
+  ['tr','Trening','1 za 10 energii',30,m=>Math.floor(m.tr/10)],
+  ['liga','Mecz ligowy','5, a za wygraną 10',20,m=>5*m.lm+5*m.lw],
+  ['kd','Pojedynek na karty','2, a za wygrany 4',20,m=>2*m.kd+2*m.kdw],
+  ['pvp','Pojedynek na triki','1, a za wygrany 2',20,m=>m.pvp+m.pvw],
+  ['pen','Rzuty karne','1 za gola',5,m=>m.pen],
+  ['ak','Rozegraj akcję','2 za akcję',10,m=>2*m.ak],
+  ['wk','Praca','1 za 20 energii',10,m=>Math.floor(m.wk/20)]];
+const SR_DAY=SR_SRC.reduce((a,x)=>a+x[3],0);
+// Zadania na sezon: [licznik, cel, opis]. Każde daje SR_QX XP od razu po spełnieniu
+const SR_Q=[['log',10,'Zagraj w 10 różnych dniach'],['ful',7,'Zrób pełny trening w 7 dniach'],['lm',20,'Rozegraj 20 meczów ligowych'],['lw',8,'Wygraj 8 meczów ligowych'],['kdw',20,'Wygraj 20 pojedynków na karty'],['pvw',35,'Wygraj 35 pojedynków na triki'],['pen',30,'Strzel 30 goli z rzutów karnych'],['akg',10,'Strzel 10 goli w Rozegraj akcję'],['wk',2000,'Przepracuj 2000 energii'],['lab',8,'Wykonaj 8 planów w Laboratorium']];
+// Nagrody za poziomy, im wyżej, tym lepsze. en energia, e stawki w euro, t talent, n nici, c losowania kart, h i H podpowiedzi do triku, k pewna karta danej klasy
+const SR_RW=[['en',20],['e',40],['t',3],['n',20],['c',1],['en',30],['e',80],['t',6],['h',3],['k',1],['en',50],['e',120],['t',10],['n',40],['c',3],['en',70],['e',180],['t',15],['H',1],['k',2],['en',100],['e',250],['t',22],['n',80],['c',5],['en',140],['e',350],['t',35],['c',7],['k',3]];
+function srDay(){const D=S.day,a=D.ak||{},n=x=>Math.max(0,+x||0);return {log:1,tr:n(D.done),ful:n(D.done)>=400?1:0,lm:n(D.lm),lw:n(D.lw),kd:n(D.kd),kdw:n(D.kdw),pvp:n(D.pvp),pvw:n(D.pvW),pen:n(D.penG),ak:n(a.n),akg:n(a.g),wk:n(D.wkE),lab:D.lab?1:0}}
+function srPart(m,x){return Math.min(x[3],Math.max(0,x[4](m)))}
+function srSum(k){const R=S.sr||{};return ((R.b||{})[k]||0)+((R.m||{})[k]||0)}
+function srInfo(){
+  const R=S.sr;if(!R)return null;const q=SR_Q.filter(x=>srSum(x[0])>=x[1]).length,x=R.x+R.t+q*SR_QX,l=Math.min(SR_LV,Math.floor(x/SR_XP)),rdy=[];for(let i=1;i<=l;i++)if(!R.g.includes(i))rdy.push(i);
+  return {x,l,in:l>=SR_LV?SR_XP:x-l*SR_XP,rdy,q}}
+function srNew(s){return {s,x:0,t:0,d:S.day.d,g:[],b:{},m:{}}}
+function srSync(){
+  const s=cardSeason();if(s<1)return 0;let R=S.sr,n=0;if(!R){R=S.sr=srNew(s);n=1}
+  if(R.d!==S.day.d){R.x+=R.t;for(const k in R.m)R.b[k]=(R.b[k]||0)+R.m[k];R.t=0;R.m={};R.d=S.day.d;n=1}
+  if(R.s<s){srEnd();R=S.sr=srNew(s);n=1}
+  const M=srDay(),t=SR_SRC.reduce((a,x)=>a+srPart(M,x),0);if(t>R.t){R.t=t;n=1}for(const k in M)if(M[k]>(R.m[k]||0)){R.m[k]=M[k];n=1}
+  return n}
+function srTxt(r){const k=r[0],v=r[1];return k==='en'?'+'+v+' energii':k==='e'?fmt(Math.round(v*wage()/10)*10)+' €':k==='t'?'talent +'+v:k==='n'?v+' nici':k==='c'?pl(v,LOS)+(v===1?' karty':' kart'):k==='k'?'karta '+RAR_N[v]:k==='H'?'dobra liczba do triku':'podpowiedź do triku'}
+// Pewna karta: najpierw taka, której gracz jeszcze nie ma
+function srGive(l){
+  const r=SR_RW[l-1],k=r[0],v=r[1];S.sr.g.push(l);
+  if(k==='n'){nici();S.nici+=v;return srTxt(r)}
+  if(k==='k'){const L=CARDS.filter(c=>c.r===v),N=L.filter(c=>!(S.cards[c.id]>0)),P=N.length?N:L,c=P[Math.floor(Math.random()*P.length)];S.cards[c.id]=(S.cards[c.id]||0)+1;if(l===SR_LV){S.srB=S.srB||[];if(!S.srB.includes(S.sr.s))S.srB.push(S.sr.s)}return srTxt(r)+': '+c.n}
+  return ptTxt(ptGive(k,v,1))}
+function srClaim(l){
+  const I=srInfo();if(!I)return;const L=l?I.rdy.filter(x=>x===l):I.rdy;if(!L.length)return toast('Tu nie ma jeszcze nagrody do odebrania.');
+  const T=L.map(srGive);toast((T.length>1?'Nagrody':'Nagroda')+' z Drogi do legendy: '+T.join(', ')+'.')}
+// Koniec sezonu: nieodebrane nagrody wpadają same, a wynik zostaje w S.srL
+function srEnd(){const I=srInfo(),s=S.sr.s;if(I.rdy.length)toast('Koniec sezonu, nagrody z Drogi do legendy: '+I.rdy.map(srGive).join(', ')+'.');S.srL={s,l:I.l}}
 function advance(){
   let n=0;if(S.q.length)n+=processQueue();n+=processWork();n+=processTrick();n+=processPatch();
   if(matchLive()&&matchMin()>90){settleMatch();n++}
   if(S.club)n+=clubTick();
   if(S.form==null){form();n++}
-  n+=kdvTick();return n+checkAch()+autoGive();
+  n+=kdvTick();n+=srSync();return n+checkAch()+autoGive();
 }
 // Stan gry w wersji dla przeglądarki. Bez szyfru trików, a w trakcie meczu tylko z tym, co już widać na boisku i z kilkoma minutami zapasu,
 // żeby nikt nie podejrzał wyniku przed końcem i nie zmieniał pod niego taktyki

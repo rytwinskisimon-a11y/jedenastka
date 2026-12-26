@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Droga do legendy: 30 poziomów z nagrodami",
+  "x": "Od dziś za grę dostajesz XP: za trening, mecze, pojedynki, karne, akcje i pracę. Co 50 XP to nowy poziom i nagroda, a każda kolejna jest lepsza. Na 10. poziomie czeka pewna karta rzadka, na 20. epicka, a na 30. legendarna i odznaka sezonu w profilu. Postęp widzisz na pasku u góry ekranu, a kliknięcie otwiera wszystkie nagrody. Dzisiejsza gra też się liczy, wszystko jest za darmo.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Cała gra zobaczy Twoją legendę",
   "x": "Gdy ktoś zdobędzie kartę legendarną, wszyscy grający zobaczą to w prawym górnym rogu: kartę i nazwę gracza. Kliknięcie w nazwę otwiera jego profil.",
   "img": "legenda"

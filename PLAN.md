@@ -770,3 +770,9 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## Ogłoszenia o legendach (26.12.2026)
 - Baza zapisuje zdobytą kartę legendarną (`feats`, wyzwalacz `players_feat_cards`, plik 69), gra pyta co 20 sekund (`feats_new`) i pokazuje ją w prawym górnym rogu (`ftCheck`). Po dodaniu nowych legend uzupełnić listę w `feat_cards`. Kont administracji nie ogłasza.
+
+## Droga do legendy (26.12.2026)
+- 30 poziomów na sezon (15 dni, tak jak liga i karty), 50 XP na poziom, bez płatnej ścieżki. Zasady w core.js: `SR_SRC` (źródła XP z limitem dnia, razem 120), `SR_Q` (10 zadań na sezon po 50 XP), `SR_RW` (nagrody). Nie nazywać tego karnetem ani przepustką, bo brzmi płatnie.
+- XP liczy `srSync()` w `advance()` z liczników `S.day`, więc nic nie policzy się dwa razy. `S.sr` = stan sezonu, `S.srB` = zdobyte odznaki, `S.srL` = poprzedni sezon. Nieodebrane nagrody wpadają same przy zmianie sezonu.
+- Tempo z symulacji: najaktywniejszy 30. poziom w 10. dniu, średni około 26. na koniec, lekki około 12. Um w pół roku bez zmian (1,2 mln).
+- Pasek XP pod górnymi liczbami ma być cienki i spokojny (decyzja właściciela), kliknięcie otwiera zakładkę w Zadaniach.
