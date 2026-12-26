@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=82;
+const CORE_V=83;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -690,6 +690,7 @@ const QUESTS=[
   {id:'potn',g:'roz',n:'Wielki potencjał',d:t=>'Osiągnij potencjał '+fmt(t),v:()=>potential(),t:[1000,5000,20000,100000,400000,1000000,2000000],r:['eur',[4000,20000,80000,400000,1600000,4000000,8000000]]},
   {id:'talent',g:'roz',n:'Urodzony talent',d:t=>'Zdobądź '+fmt(t)+' punktów talentu',v:()=>S.pot,t:[200,500,1500,4000,8000,12000],r:['los',[1,2,3,5,8,12]]},
   {id:'dev',g:'roz',n:'Wzorowy rozwój',d:t=>'Miej idealny rozwój '+t+'% przy co najmniej 2.000 um',v:()=>um()>=2000?Math.floor(devPct()*100):0,t:[80,90,97],r:['pot',[30,80,200]]},
+  {id:'lab',g:'roz',n:'Analityk',d:t=>'Wykonaj '+pl(t,['plan','plany','planów'])+' w Laboratorium formy',v:()=>(S.lab&&S.lab.n)||0,t:[3,15,50,120],r:['pot',[15,40,100,200]]},
   ...Object.keys(SK).filter(k=>k!=='produkcja').map(k=>({id:'m_'+k,g:'sk',n:'Mistrz '+GEN[k],d:t=>'Zdobądź '+fmt(t)+' '+GEN[k],v:()=>S.sk[k],t:[500,2500,10000,25000,50000,100000,200000,300000],r:['eur',[2500,12500,50000,125000,250000,500000,1000000,1500000]]})),
   {id:'mecz',g:'mecz',n:'Weteran boisk',d:t=>'Rozegraj '+pl(t,['mecz','mecze','meczów'])+' ligi lub pucharu',v:()=>careerSum('m'),t:[5,25,100,300,750],r:['pot',[10,25,60,120,250]]},
   {id:'wygr',g:'mecz',n:'Seryjny zwycięzca',d:t=>'Wygraj '+pl(t,['mecz','mecze','meczów'])+' ligi lub pucharu',v:()=>careerSum('w'),t:[5,25,100,250,600],r:['w',[50,120,300,600,1200]]},
@@ -698,6 +699,8 @@ const QUESTS=[
   // obrońcy i bramkarze mają swoje odpowiedniki; progi z symulacji: obrońca około 2,5 odbioru na mecz, bramkarz około 4,5 obrony
   {id:'odb',g:'mecz',n:'Mur obronny',d:t=>'Zalicz '+pl(t,['odbiór','odbiory','odbiorów'])+' w lidze lub pucharze',v:()=>careerSum('iv'),t:[12,60,250,750,1900],r:['los',[1,2,4,6,10]]},
   {id:'obr',g:'mecz',n:'Pewne ręce',d:t=>'Obroń '+pl(t,['strzał','strzały','strzałów'])+' w lidze lub pucharze',v:()=>careerSum('sv'),t:[20,110,450,1350,3400],r:['los',[1,2,4,6,10]]},
+  {id:'pen',g:'mecz',n:'Pewny wykonawca',d:t=>'Strzel '+pl(t,['gola','gole','goli'])+' z rzutów karnych',v:()=>(S.pen&&S.pen.g)||0,t:[10,50,200,500],r:['w',[40,120,350,900]]},
+  {id:'akg',g:'mecz',n:'Rozgrywający',d:t=>'Strzel '+pl(t,['gola','gole','goli'])+' w Rozegraj akcję',v:()=>(S.ak&&S.ak.g)||0,t:[5,25,75,200],r:['pot',[15,40,100,200]]},
   {id:'awans',g:'mecz',n:'Czołówka ligi',d:t=>'Zakończ '+QN(t,'sezon','sezony','sezonów')+' w pierwszej ósemce ligi',v:()=>careerSum('promo'),t:[1,3,5,7],r:['w',[150,400,800,1500]]},
   {id:'tyt',g:'mecz',n:'Mistrz ligi',d:t=>t===1?'Wygraj ligę':'Wygraj ligę '+t+' razy',v:()=>S.titles||0,t:[1,3,10],r:['w',[300,800,2000]]},
   {id:'puchar',g:'mecz',n:'Zdobywca pucharów',d:t=>t===1?'Zdobądź Puchar Krajowy':'Zdobądź Puchar Krajowy '+t+' razy',v:()=>S.trophies||0,t:[1,3,10],r:['pot',[50,150,400]]},
@@ -718,6 +721,7 @@ const QUESTS=[
   {id:'trik',g:'kol',n:'Trikmistrz',d:t=>'Zdobądź '+t+' poziomów trików',v:()=>Object.values(S.tr.lv).reduce((a,b)=>a+b,0),t:[5,25,70,140],r:['w',[60,200,600,1500]]},
   {id:'duel',g:'kol',n:'Król podwórka',d:t=>'Wygraj '+t+' pojedynków na triki (sparingi i gracze)',v:()=>S.duelWins||0,t:[5,25,100,300],r:['los',[2,4,8,15]]},
   {id:'pvpw',g:'kol',n:'Postrach graczy',d:t=>'Wygraj '+t+' pojedynków na triki z graczami',v:()=>(S.pvp&&S.pvp.w)||0,t:[5,25,100,300],r:['pot',[10,30,80,200]]},
+  {id:'kdw',g:'kol',n:'Mistrz talii',d:t=>'Wygraj '+pl(t,['pojedynek','pojedynki','pojedynków'])+' na karty',v:()=>(S.kds&&S.kds.w)||0,t:[5,25,100,300],r:['los',[2,4,8,15]]},
   {id:'gw',g:'kol',n:'Pogromca gwiazd',d:t=>t>=STARS_N?'Pokonaj wszystkie '+t+' gwiazd':'Pokonaj '+t+' gwiazd w pojedynkach',v:()=>Object.keys(S.stars||{}).length,t:[10,25,50,75,100],r:['pot',[20,50,120,250,600]]},
   {id:'kolek',g:'kol',n:'Łowca zadań',d:t=>'Wykonaj '+t+' poziomów zadań',v:()=>questDone(),t:[10,25,50,100,150],r:['pot',[20,50,120,300,600]]}];
 const ACH_PTS=10,QTOT=QUESTS.reduce((s,q)=>s+q.t.length,0);

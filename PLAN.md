@@ -776,3 +776,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - XP liczy `srSync()` w `advance()` z liczników `S.day`, więc nic nie policzy się dwa razy. `S.sr` = stan sezonu, `S.srB` = zdobyte odznaki, `S.srL` = poprzedni sezon. Nieodebrane nagrody wpadają same przy zmianie sezonu.
 - Tempo z symulacji: najaktywniejszy 30. poziom w 10. dniu, średni około 26. na koniec, lekki około 12. Um w pół roku bez zmian (1,2 mln).
 - Pasek XP pod górnymi liczbami ma być cienki i spokojny (decyzja właściciela), kliknięcie otwiera zakładkę w Zadaniach.
+- Zadania na karierę dla nowości (`kdw`, `pen`, `akg`, `lab` w `QUESTS`, core 83): liczniki istniały wcześniej (`S.kds.w`, `S.pen.g`, `S.ak.g`, `S.lab.n`). `QPOS` w ui.js chowa zadania niemożliwe na danej pozycji.

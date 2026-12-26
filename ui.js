@@ -522,7 +522,7 @@ function srView(){
 let achTab='s';
 let achCat='';
 // Ikona zadania: umiejętności mają swoją, pozostałe biorą najbliższą tematem z gotowych grafik gry
-const QICO={um:'trening/tal/zwykly',potn:'praca/19',talent:'trening/tal/talent',dev:'trening/tal/dzienny-cel',mecz:'praca/08',wygr:'praca/23',gole:'trening/um/skutecznosc',asy:'trening/um/podania',odb:'trening/um/obrona',obr:'trening/um/bronienie',awans:'praca/19',tyt:'puchary/liga-m',puchar:'puchary/kraj-m',wierny:'trening/um/kondycja',kibice:'praca/03',val:'praca/18',prod:'trening/um/produkcja',dom:'praca/12',fab:'fabryka/fabryka',spons:'praca/07',sprzet:'praca/13',latki:'fabryka/nici',karty:'trening/tal/karty',legk:'trening/tal/karty',kawans:'trening/tal/karty',sety:'trening/tal/karty',leg:'trening/tal/legenda',trik:'trening/tryb/triki',duel:'trening/tal/pojedynek',pvpw:'trening/tal/pojedynek',gw:'trening/tal/gwiazdy',kolek:'trening/tal/dzienny-cel'};
+const QICO={um:'trening/tal/zwykly',potn:'praca/19',talent:'trening/tal/talent',dev:'trening/tal/dzienny-cel',mecz:'praca/08',wygr:'praca/23',gole:'trening/um/skutecznosc',asy:'trening/um/podania',odb:'trening/um/obrona',obr:'trening/um/bronienie',awans:'praca/19',tyt:'puchary/liga-m',puchar:'puchary/kraj-m',wierny:'trening/um/kondycja',kibice:'praca/03',val:'praca/18',prod:'trening/um/produkcja',dom:'praca/12',fab:'fabryka/fabryka',spons:'praca/07',sprzet:'praca/13',latki:'fabryka/nici',karty:'trening/tal/karty',legk:'trening/tal/karty',kawans:'trening/tal/karty',sety:'trening/tal/karty',leg:'trening/tal/legenda',trik:'trening/tryb/triki',duel:'trening/tal/pojedynek',pvpw:'trening/tal/pojedynek',gw:'trening/tal/gwiazdy',kdw:'klub/tytuly',pen:'trening/tal/karne',akg:'klub/atak',lab:'klub/forma',kolek:'trening/tal/dzienny-cel'};
 function qImg(q){return 'img/'+(q.id==='top'?'trening/um/'+topKey():q.id.startsWith('m_')?'trening/um/'+q.id.slice(2):QICO[q.id]||'trening/tal/dzienny-cel')+'.webp'}
 function questCard(q){
   const {l,v,ok}=questState(q),t=q.t[l],p=Math.min(100,v/t*100);
@@ -3484,7 +3484,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.82';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.83';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
