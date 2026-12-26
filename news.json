@@ -1,8 +1,14 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Mocniejsze nagrody za pojedynki na karty",
+  "x": "Rywala losuje teraz gra, z graczy o podobnej dywizji i sile. Każda wygrana to jedna z siedmiu losowych nagród: euro, energia, talent albo losowania kart. Zamiast rankingu tygodnia jest ranking całego sezonu. Na jego koniec dostajesz nagrodę za dywizję, w Legendarnej to +80 talentu, 10 losowań i pewna karta legendarna, a pierwsza dziesiątka bierze jeszcze dodatek.",
+  "img": "legenda"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Dywizje w pojedynkach na karty",
-  "x": "Pięć dywizji: Podwórkowa, Okręgowa, Krajowa, Mistrzowska i Legendarna. Za wygrane zbierasz punkty i awansujesz, a z dywizji nie da się spaść. Odznakę widać w rankingu i w Twoim profilu, a na koniec sezonu dostajesz za nią talent i losowania kart. Karty ulepszysz też teraz w zakładce Moje karty.",
+  "x": "Pięć dywizji: Podwórkowa, Okręgowa, Krajowa, Mistrzowska i Legendarna. Za wygrane zbierasz punkty i awansujesz, a z dywizji nie da się spaść. Odznakę widać w rankingu i w Twoim profilu, a na koniec sezonu dostajesz za nią nagrodę. Karty ulepszysz też teraz w zakładce Moje karty.",
   "img": "ogolny"
  },
  {
@@ -14,7 +20,7 @@
  {
   "d": "26.12.2026",
   "t": "Pojedynki na karty",
-  "x": "Twoje karty mają teraz Atak, Obronę, Technikę i Szybkość. Wystawiasz talię pięciu kart i grasz pięć rund z talią innego gracza: w każdej liczy się inna statystyka, a kartę wybierasz sam. Nie masz pięciu kart? Resztę uzupełnią juniorzy. Pięć pojedynków dziennie, ranking tygodnia i nagrody dla pierwszej dziesiątki. Powtórki ulepszają karty. Znajdziesz to w Mieście, w Kartach.",
+  "x": "Twoje karty mają teraz Atak, Obronę, Technikę i Szybkość. Wystawiasz talię pięciu kart i grasz pięć rund z talią innego gracza: w każdej liczy się inna statystyka, a kartę wybierasz sam. Nie masz pięciu kart? Resztę uzupełnią juniorzy. Pięć pojedynków dziennie. Powtórki ulepszają karty. Znajdziesz to w Mieście, w Kartach.",
   "img": "legenda"
  },
  {

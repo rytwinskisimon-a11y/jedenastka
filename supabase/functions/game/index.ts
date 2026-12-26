@@ -225,15 +225,16 @@ async function cardInfo(uid: string, now: number): Promise<any> {
 async function cardAction(uid: string, act: string, args: unknown[]): Promise<any> {
   let opp: any = null;
   if (act === "kdStart") {
-    const target = typeof args[0] === "number" ? String(args[0]) : args[0];
-    if (typeof target !== "string" || !PID.test(target)) return { ok: false, err: "Wybierz rywala z listy graczy." };
-    const { data, error } = await admin.from("players").select("user_id,pid,name,cards:state->cards,cl:state->cl,deck:state->deck").eq("pid", Number(target)).maybeSingle();
+    // Rywala losuje serwer, przeglądarka nie ma na to wpływu
+    const { data: mine, error: e0 } = await admin.from("players").select("state").eq("user_id", uid).maybeSingle();
+    if (e0) throw e0;
+    if (!mine) return { ok: false, err: "Najpierw stwórz piłkarza.", now: Date.now() };
+    const t0 = Date.now(), info = await cardInfo(uid, t0), target = G.pvp("kpick", mine.state, info.players, t0).id;
+    if (target == null) return { ok: false, err: "Nie ma teraz wolnego rywala. Spróbuj później.", now: t0 };
+    const { data, error } = await admin.from("players").select("user_id,pid,name,cards:state->cards,cl:state->cl,deck:state->deck,kdv:state->kdv").eq("pid", Number(target)).maybeSingle();
     if (error) throw error;
-    if (!data || data.user_id === uid) return { ok: false, err: "Wybierz rywala z listy graczy." };
-    const { data: isAdm, error: eAdm } = await admin.from("admins").select("user_id").eq("user_id", data.user_id).maybeSingle();
-    if (eAdm) throw eAdm;
-    if (isAdm) return { ok: false, err: "Nie ma takiego gracza." };
-    opp = { id: String(data.pid), name: data.name, cards: data.cards, cl: data.cl, deck: data.deck };
+    if (!data || data.user_id === uid) return { ok: false, err: "Nie ma takiego gracza.", now: t0 };
+    opp = { id: String(data.pid), name: data.name, cards: data.cards, cl: data.cl, deck: data.deck, kdv: data.kdv };
   }
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data: row, error } = await admin.from("players").select("state, rev, name").eq("user_id", uid).maybeSingle();
