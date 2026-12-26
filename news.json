@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Medale i puchary w barwach kraju",
+  "x": "Medale każdej ligi i każdego pucharu krajowego mają teraz wstążkę w barwach swojego kraju, a na pucharze i trofeum mistrza jest flaga. Od razu widać, gdzie zostały zdobyte.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Laboratorium formy: każdy procent się liczy",
   "x": "Nagroda za plan rośnie teraz równo od 70% do 100%. Plan na 88% daje więcej um niż plan na 80%, a najwyższa nagroda za idealny plan zostaje taka sama.",
   "img": "ogolny"

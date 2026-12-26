@@ -654,3 +654,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## Profil klubu: jedenastka w tarczach (26.12.2026)
 - `xiBoard` (boisko, klasa `xit`), `xiSide` (porównanie, mecze między klubami, sparing). Twarze zawodników komputera to `faceSvg`; właściciel może dosłać arkusz portretów. Te same tarcze można dać w Składzie zamiast koszulek.
+
+## Medale i puchary w barwach krajów (26.12.2026)
+- `img/medale/{medal}-{kraj}.webp` i `img/puchary/{liga,kraj}-{kraj}(-m).webp` powstają z grafik właściciela skryptem `flagi.py` (wstążka w barwach kraju, tarcza z flagą na pucharze). Kraj podaje drugi albo trzeci argument `mdI`/`trI`; w gablocie jest to kraj, w którym gracz zdobył najwięcej takich trofeów, a przy kilku krajach flagi są też pod spodem. Puchary europejskie bez zmian.
+- Nowa grafika medalu albo pucharu: podmienić plik bez kraju i puścić skrypt od nowa.
