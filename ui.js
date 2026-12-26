@@ -496,12 +496,11 @@ function srHex(n,c){return `<span class="srhx${c?' '+c:''}"><b class="num">${n}<
 // Mały pasek w górze ekranu. Gdy przybędzie XP, wskaźnik podjeżdża i pokazuje, ile wpadło
 function srBar(){
   const e=$('#srb');if(!e)return;const I=S&&S.sr?srInfo():null;if(!I){e.hidden=true;return}
-  const full=I.l>=SR_LV,nx=full?null:SR_RW[I.l],up=srX>=0&&I.x>srX?I.x-srX:0,p=Math.min(100,100*I.in/SR_XP);
+  const full=I.l>=SR_LV,up=srX>=0&&I.x>srX?I.x-srX:0,p=Math.min(100,100*I.in/SR_XP);
   if(!e.firstChild||e.hidden){e.innerHTML='<span class="srn"></span><span class="srl"><i></i></span><span class="sre"></span><span class="srw"></span>';e.hidden=false}
   const q=s=>e.querySelector(s),put=(s,t)=>{const x=q(s);if(x.textContent!==t)x.textContent=t};
   put('.srn','Poziom '+I.l);q('.srl i').style.width=p+'%';const lab=full?'komplet':I.in+' / '+SR_XP+' XP';if(!e.classList.contains('up'))put('.sre',lab);
-  const w=I.rdy.length?`<strong>Odbierz${I.rdy.length>1?' '+I.rdy.length:''}</strong>`:nx?`<img src="img/${nx[0]==='k'?'karty/k'+nx[1]+'s':SRP[nx[0]]}.webp" alt=""><span class="srx">${srTxt(nx)}</span>`:'';
-  const W=q('.srw');if(W._t!==w){W._t=w;W.innerHTML=w}e.classList.toggle('rdy',!!I.rdy.length);
+  put('.srw',I.rdy.length?'Odbierz'+(I.rdy.length>1?' '+I.rdy.length:''):'Nagrody');e.classList.toggle('rdy',!!I.rdy.length);
   e.setAttribute('aria-label',`Droga do legendy, poziom ${I.l}, ${full?'wszystkie poziomy zdobyte':I.in+' z '+SR_XP+' XP'}${I.rdy.length?', nagrody do odebrania: '+I.rdy.length:''}`);
   if(up){put('.sre',srLv>=0&&I.l>srLv?'Nowy poziom!':'+'+up+' XP');e.classList.add('up');clearTimeout(srT);srT=setTimeout(()=>{e.classList.remove('up');srBar()},2600)}
   srX=I.x;srLv=I.l}
