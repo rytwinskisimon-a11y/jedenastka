@@ -743,6 +743,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Nagrody za pojedynki na karty (26.12.2026, CORE_V 79)
 - Decyzja właściciela: bez nagród tygodniowych. Za każdą wygraną losowa nagroda (`KD_LOT`, 7 pozycji: euro, energia, talent, losowania), a na koniec sezonu mocne nagrody.
 - Nagroda za dywizję (`KDV_RW`): od +5 talentu i 1 losowania do +80, 10 losowań i pewnej karty legendarnej. Warunek: 5 pojedynków w sezonie (`KDV_MIN`), inaczej gracz przeniesiony z wyższej dywizji dostałby ją za nic.
+- 26.12, 18:31: 40 z 66 grających nie miało żadnej karty, choć miało losowania. Ekran pojedynków podpowiada wtedy „Losuj karty” (`kdNo`).
 - Dodatek dla pierwszej dziesiątki sezonu właściciel odrzucił (26.12, 18:23): nagrodą sezonu jest dywizja. Wypłatę usuwa plik 65, a nieużywana stała `KDS_RW` w core.js wyleci przy następnej zmianie zasad.
 - Ranking liczy punkty dywizji ze stanu gracza (`kdv` trwający sezon, `kdvL` ostatni zakończony). Tabela `card_duels` służy już tylko do historii.
 - Symulacja pół roku: od 1,00 do 1,08 mln um, a gdyby ktoś co sezon był w Legendarnej, około 1,12 mln.
