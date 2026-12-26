@@ -694,3 +694,6 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - To nie jest porada prawna; przed pełną wersją regulamin powinien przeczytać prawnik.
 - Zrobione: odstąpienie w 14 dni, zgłaszanie treści (linki „Zgłoś” w profilu gracza i klubu, trafiają do „Opinie graczy”), automatyczne uzasadnienie przy usunięciu wpisu i wyciszeniu, punkt kontaktowy, droga reklamacji, brak powiązań z prawdziwymi klubami i piłkarzami, opinie i ankiety w polityce prywatności.
 - Zostaje dla właściciela: dane usługodawcy w regulaminie i polityce (`ADMIN_NAME`, dziś puste). Nazwy klubów graczy zostają, reagujemy na zgłoszenie.
+
+## Wczytywanie rozegranych meczów (26.12.2026)
+- Błąd: przebieg pobierał się najwyżej raz na 8 s dla wszystkich meczów, więc drugi mecz otwarty zaraz po pierwszym zostawał na „Wczytuję przebieg meczu”, a gdy trwało inne zapytanie, gra wracała na listę. Teraz `mdFetch` pilnuje każdego meczu osobno (`MDW`), czeka na wolne łącze, próbuje dwa razy i pokazuje „Spróbuj ponownie”. To samo dla „Na żywo” (`lvFetch`). Test: `build/mdf_ui.py`.
