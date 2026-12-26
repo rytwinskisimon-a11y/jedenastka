@@ -3321,6 +3321,23 @@ function onlSet(n){onlN=+n||0;try{localStorage.setItem('jd-onl',JSON.stringify({
 const FCT=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit'}),FCD=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric'});
 function clockTick(){const e=$('#fclock');if(!e||e.hidden)return;const d=new Date(Date.now()+(typeof clockFix==='number'?clockFix:0)),t=FCT.format(d);if(e._t===t)return;e._t=t;e.innerHTML=t+' <i>'+FCD.format(d)+'</i>';e.dateTime=d.toISOString()}
 setInterval(clockTick,1000);
+// Nowa wersja gry: otwarta strona co 4 minuty (i po powrocie do karty) sprawdza wersja.json. Gdy jest nowsza, odświeża się sama, jeśli gracz
+// właśnie wrócił albo od minuty niczego nie klika; w innym razie pokazuje pasek z przyciskiem. Jedna wersja odświeża się sama najwyżej raz na 10 minut.
+const UIV=(()=>{const e=document.querySelector('script[src*="ui.js"]'),m=e&&/v=(\d+)/.exec(e.src);return m?+m[1]:0})();
+let verNew=0,verAt=0,verAct=Date.now();
+for(const e of ['pointerdown','keydown','touchstart','wheel'])addEventListener(e,()=>{verAct=Date.now()},{passive:true});
+function verTried(){try{const o=JSON.parse(sessionStorage.getItem('jd-nv')||'null');return !!o&&o.v===verNew&&Date.now()-o.t<600000}catch(e){return false}}
+function verReload(){try{sessionStorage.setItem('jd-nv',JSON.stringify({v:verNew,t:Date.now()}))}catch(e){}location.reload()}
+function verFree(){return !busy&&!typing()&&!(authOpen&&!S)&&!$('#pollw')&&!$('#xmw')&&tutI<0&&!cityTab&&tab!=='nazywo'&&tab!=='mecz'&&!(tab==='liga'&&lgTab==='x')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))}
+function verBar(){
+  const b=$('#nver');if(!verNew||verTried()){if(b)b.remove();return}if(b||!S)return;
+  const w=document.createElement('div');w.id='nver';w.className='nver';w.setAttribute('role','status');w.innerHTML='<span>Jest nowa wersja gry.</span><button class="btn" type="button">Odśwież</button>';w.querySelector('button').addEventListener('click',verReload);document.body.appendChild(w)}
+function verCheck(back){
+  if(!UIV||document.hidden)return;
+  if(verNew){if(!verTried()&&verFree()&&(back||Date.now()-verAct>60000))verReload();else verBar();return}
+  if(Date.now()-verAt<(back?30000:240000))return;verAt=Date.now();
+  fetch('wersja.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&+d.ui||0;if(v>UIV){verNew=v;verCheck(back)}}).catch(()=>{})}
+setInterval(verCheck,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck(true)});
 // Opinia o grze: okno wyskakuje raz, od 200 um, a potem otwiera je link „Opinia” w stopce. Zapisuje serwer (najwyżej 3 na dobę), czyta tylko administrator.
 // Poprzednia ankieta (reprezentacje, 26 grudnia): 39 za, 5 przeciw.
 const FB_UM=200,FB_W=['','słabo','tak sobie','w porządku','dobrze','świetnie'];

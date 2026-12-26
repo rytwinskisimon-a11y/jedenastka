@@ -701,3 +701,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Rozegrane mecze: wejście z terminarza i profilu klubu (26.12.2026, migracje 59 i 60)
 - Terminarz i „Ostatnie mecze” w profilu klubu są klikalne (`.go`, strzałka); sparing z profilu otwiera `spopen`. Powrót prowadzi do tego samego profilu i zakładki (`mFrom`, `mback`).
 - `match_pub` nie ma już limitu 26 godzin: przebieg jest dostępny przez cały sezon. `match_pub_l` daje w terminarzu tylko znacznik `[1]`. Jeden mecz to około 10 KB, sezon ligowy około 7 MB przed kompresją; po kilku sezonach można czyścić `sim` starych sezonów w `retention_tick`. Test: `build/mgo_ui.py`.
+
+## Nowa wersja u gracza z otwartą kartą (26.12.2026)
+- Wcześniej otwarta gra nigdy nie dowiadywała się o publikacji. Teraz co 4 minuty i po powrocie do karty czyta `wersja.json` (`verCheck`). Gdy numer `ui` jest większy niż `?v=` jej `ui.js`, odświeża się sama po minucie bezczynności albo po powrocie do karty, a gdy gracz coś robi, pokazuje pasek „Jest nowa wersja gry”. Nie przerywa meczu, trybów w Mieście ani pisania.
+- `wersja.json` pisze `build/wersja.py` z numeru w index.html (hak `.git/hooks/pre-commit`; po nowym klonie założyć go od nowa albo uruchomić skrypt przed zapisem). Zmiana samego core.js też wymaga podniesienia `ui.js?v=`. Test: `build/ver_ui.py`.
