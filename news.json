@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Prowadź swój mecz na żywo",
+  "x": "Właściciel klubu widzi przy wyniku trwającego meczu, ile zostało mu zmian taktyki i zawodników, a przycisk prowadzi prosto do nich. Gra podpowie też, gdy taktyka pasuje rywalowi albo gdy ktoś opada z sił.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Obejrzysz każdy rozegrany mecz",
   "x": "Przebieg meczu otworzysz z terminarza ligi i z profilu dowolnego klubu, także sparingi. Wystarczy kliknąć wiersz ze strzałką. Mecze zostają do obejrzenia przez cały sezon, a nie jeden dzień.",
   "img": "ogolny"

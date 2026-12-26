@@ -705,3 +705,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Nowa wersja u gracza z otwartą kartą (26.12.2026)
 - Wcześniej otwarta gra nigdy nie dowiadywała się o publikacji. Teraz co 4 minuty i po powrocie do karty czyta `wersja.json` (`verCheck`). Gdy numer `ui` jest większy niż `?v=` jej `ui.js`, odświeża się sama po minucie bezczynności albo po powrocie do karty, a gdy gracz coś robi, pokazuje pasek „Jest nowa wersja gry”. Nie przerywa meczu, trybów w Mieście ani pisania.
 - `wersja.json` pisze `build/wersja.py` z numeru w index.html (hak `.git/hooks/pre-commit`; po nowym klonie założyć go od nowa albo uruchomić skrypt przed zapisem). Zmiana samego core.js też wymaga podniesienia `ui.js?v=`. Test: `build/ver_ui.py`.
+
+## Podpowiedź dla właściciela w meczu na żywo (26.12.2026)
+- `mlTip`: pasek przy wyniku (na telefonie nad wynikiem) z liczbą pozostałych zmian taktyki i zawodników i przyciskiem do tablicy zmian. Kolejność podpowiedzi: taktyka pasuje rywalowi, zawodnik poniżej 75% sił w drugiej połowie, zwykłe przypomnienie. Znika na cztery minuty przed końcem i gdy nie ma już czego zmienić.
+- Własny mecz z listy „Na żywo” otwiera się w widoku klubu (`lvOwn`), bo zwykła transmisja nie ma taktyki i zmian. W menu bocznym właściciel widzi „Prowadź mecz”. Test: `build/tip_ui.py`.
