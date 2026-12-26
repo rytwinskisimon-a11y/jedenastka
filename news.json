@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Dywizje w pojedynkach na karty",
+  "x": "Pięć dywizji: Podwórkowa, Okręgowa, Krajowa, Mistrzowska i Legendarna. Za wygrane zbierasz punkty i awansujesz, a z dywizji nie da się spaść. Odznakę widać w rankingu i w Twoim profilu, a na koniec sezonu dostajesz za nią talent i losowania kart. Karty ulepszysz też teraz w zakładce Moje karty.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Statystyki na kartach",
   "x": "Atak, Obrona, Technika i Szybkość są teraz na samej karcie, także w kolekcji. Kropki pokazują, ile razy możesz ją ulepszyć powtórkami. Im lepsza jakość, tym mocniejsza karta: nawet w pełni ulepszona zwykła nie dogoni rzadkiej, rzadka epickiej, a epicka legendarnej.",
   "img": "ogolny"

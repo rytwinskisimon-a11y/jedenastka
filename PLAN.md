@@ -735,3 +735,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Symulacja `build/pk/sym.js`: równe talie 29% wygranych na oślep, 62% z głową; zwykłe karty przeciw rzadkim 50%, juniorzy przeciw zwykłym 35%. Nagroda: 5 stawek razy siła rywala, +2 talentu za pierwszą wygraną dnia, losowanie co piątą wygraną, ranking 20/12/8/4 talentu i 3/2/1 losowania. Test: `build/kd_ui.py`.
 - CORE_V 77: statystyki są na karcie (`kCard`, duże pole; nazwisko z flagą w dolnym pasku, kropki = poziomy ulepszenia). Średnia statystyk zależy tylko od rzadkości i poziomu, widełki się nie stykają (decyzja właściciela): zwykła 58–63, rzadka 64–68, epicka 70–76, legendarna 77–81. Pojedyncza statystyka może być wyższa u słabszej karty (napastnik ma większy Atak niż bramkarz). Los rundy 0–30.
 - Pomysł właściciela: dywizje w pojedynkach (progi punktów, medale, nagrody za sezon), wzór układu z innej gry, grafiki własne.
+
+## Dywizje w pojedynkach na karty (26.12.2026, CORE_V 78)
+- `KDV` (progi 0/60/150/260/400), `S.kdv` = {s: sezon kart, p: punkty}. Wygrana 6–16 pkt według siły rywala, przegrana −5, bez spadku z dywizji. `kdvTick` (w `advance`) na zmianie sezonu (15 dni, razem z ligą) daje nagrodę `KDV_RW` i zaczyna o dywizję niżej. Numer dywizji innych graczy: `kpub` (lista rywali) i `pub.dv` (profil).
+- Odznaki właściciela: `img/dyw/0..4.webp` (skrypt `build/pk/odznaki.py`), numer w środku dokłada strona. Migracja 63.

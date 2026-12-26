@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=77;
+const CORE_V=78;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1013,6 +1013,16 @@ function kdAi(rest,q,k){
   if(Math.random()>.7)return rest[Math.floor(Math.random()*rest.length)];const later=q.slice(k+1);let b=rest[0],bv=-1e9;
   for(const x of rest){const st=kdStats(x[0],x[1]),v=st[q[k]]-(later.length?later.reduce((a,i)=>a+st[i],0)/later.length:0);if(v>bv){bv=v;b=x}}return b}
 const KD_CARD=5;
+// Dywizje: punkty za pojedynki na karty zbierane przez sezon (ten sam, co sezon kart i ligi, 15 dni). Wygrana daje od 6 do 16 punktów
+// zależnie od siły rywala, przegrana zabiera 5, ale z dywizji się nie spada. Nowy sezon: nagroda za dywizję i start o jedną niżej.
+const KDV=[['Podwórkowa',0],['Okręgowa',60],['Krajowa',150],['Mistrzowska',260],['Legendarna',400]],KDV_LOSS=5,KDV_RW=[null,{pot:5,los:1},{pot:10,los:2},{pot:15,los:3},{pot:25,los:5}];
+function kdvIdx(p){let i=0;KDV.forEach((d,k)=>{if(p>=d[1])i=k});return i}
+function kdvPts(v){const s=cardSeason();return v&&v.s===s?Math.max(0,+v.p||0):v&&v.s<s?KDV[Math.max(0,kdvIdx(+v.p||0)-1)][1]:0}
+function kdvTick(){
+  const V=S.kdv,s=cardSeason();if(!V||V.s>=s)return 0;const i=kdvIdx(V.p),w=KDV_RW[i];
+  if(w){S.pot+=w.pot;addDraw(w.los);toast('Dywizja '+KDV[i][0]+' w sezonie '+V.s+': talent +'+w.pot+' i '+pl(w.los,LOS)+(w.los===1?' karty':' kart')+'.')}
+  S.kdv={s,p:KDV[Math.max(0,i-1)][1]};return 1}
+function kdvAdd(win,pts){const p=kdvPts(S.kdv),i=kdvIdx(p),n=win?p+10+(pts-3)*2:Math.max(KDV[i][1],p-KDV_LOSS);S.kdv={s:cardSeason(),p:n};return [n-p,kdvIdx(n)>i?1:0]}
 function kdPrize(){return Math.round(5*wage()/10)*10}
 function kdWin(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return {eur:Math.max(10,Math.round(kdPrize()*Math.max(.25,Math.min(1,(f-.7)/.25))/10)*10),pts:Math.max(1,Math.min(6,Math.round(3+(f-1)*10)))}}
 function kdStart(opp){
@@ -1028,16 +1038,16 @@ function kdPlay(i){
   const k=K.r.length,used=K.r.map(x=>x[1]),op=kdAi(K.op.map((c,z)=>[c[0],c[1],z]).filter(c=>!used.includes(c[2])),K.q,k),st=K.q[k],a=kdStats(K.me[i][0],K.me[i][1])[st],b=kdStats(op[0],op[1])[st],la=Math.floor(Math.random()*(KD_LUCK+1)),lb=Math.floor(Math.random()*(KD_LUCK+1));
   K.r.push([i,op[2],a,b,la,lb,a+la>=b+lb?1:0]);const w=K.r.filter(x=>x[6]).length,l=K.r.length-w;if(w<3&&l<3)return {};
   // wygrywa, kto pierwszy ma trzy rundy
-  const win=w>=3,pm=kdPow(K.me),po=kdPow(K.op),R=kdWin(po,pm),D=S.day,P=S.kds||(S.kds={n:0,w:0,s:0,b:0}),e=win?R.eur:0,first=win&&!D.kdW;let card=0;P.n++;
+  const win=w>=3,pm=kdPow(K.me),po=kdPow(K.op),R=kdWin(po,pm),V=kdvAdd(win,R.pts),D=S.day,P=S.kds||(S.kds={n:0,w:0,s:0,b:0}),e=win?R.eur:0,first=win&&!D.kdW;let card=0;P.n++;
   if(win){P.w++;P.s++;P.b=Math.max(P.b,P.s);S.eur+=e;if(first){D.kdW=1;S.pot+=2}if(P.w%KD_CARD===0){addDraw(1);card=1}}else P.s=0;
-  S.kdL={...K,win,w,l,pts:win?R.pts:0,e,tal:first?2:0,card,t:now()};S.kd=null;
-  toast(win?'Wygrana z: '+K.n+'. Punkty +'+R.pts+', '+fmt(e)+' €'+(first?', talent +2 za pierwszą wygraną dnia':'')+(card?' i losowanie karty':'')+'.':'Przegrana z: '+K.n+'.');
+  S.kdL={...K,win,w,l,pts:win?R.pts:0,e,tal:first?2:0,card,dv:V[0],up:V[1],t:now()};S.kd=null;
+  toast(win?'Wygrana z: '+K.n+'. Punkty +'+R.pts+', '+fmt(e)+' €'+(first?', talent +2 za pierwszą wygraną dnia':'')+(card?' i losowanie karty':'')+'.'+(V[1]?' Awans do dywizji: '+KDV[kdvIdx(S.kdv.p)][0]+'!':''):'Przegrana z: '+K.n+'.');
   return {rec:{wk:pvpWeek(0),id:K.id,win,pa:win?R.pts:0,pd:win?0:1,w,l}}}
 // Wejście dla serwera: działania, do których potrzebne są dane innych graczy. Te dane podaje wyłącznie serwer, nigdy przeglądarka.
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // finanse klubu do profilu, który widzą inni: kibice, dochód z ostatniego meczu i sponsor
     kf:K?Math.round(+K.fans||0):null,ki:K?Math.round(+K.lastInc||0):null,ks:K&&K.sponsor&&K.sponsor.n?String(K.sponsor.n).slice(0,40):null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
@@ -1050,7 +1060,7 @@ function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.gave=[];OUT.nav=null;
   if(op==='weeks')return {wk:pvpWeek(0),prev:pvpWeek(-1)};
   if(op==='pub'){const set=duelSet(data&&data.lv,data&&data.dset);return {pow:setPow(set),cnt:set.length}}
-  if(op==='kpub'){const d=kdDeck(data&&data.cards,data&&data.cl,data&&data.deck);return {pow:kdPow(d),deck:d}}
+  if(op==='kpub'){const d=kdDeck(data&&data.cards,data&&data.cl,data&&data.deck);return {pow:kdPow(d),deck:d,dv:kdvIdx(kdvPts(data&&data.kdv))}}
   if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();advance();
@@ -1628,7 +1638,7 @@ function advance(){
   if(matchLive()&&matchMin()>90){settleMatch();n++}
   if(S.club)n+=clubTick();
   if(S.form==null){form();n++}
-  return n+checkAch()+autoGive();
+  n+=kdvTick();return n+checkAch()+autoGive();
 }
 // Stan gry w wersji dla przeglądarki. Bez szyfru trików, a w trakcie meczu tylko z tym, co już widać na boisku i z kilkoma minutami zapasu,
 // żeby nikt nie podejrzał wyniku przed końcem i nie zmieniał pod niego taktyki
