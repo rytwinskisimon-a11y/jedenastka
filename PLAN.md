@@ -758,3 +758,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Bez dywizji i sezonu, żeby nie powtarzać kart. Pojedynki z graczami bez energii, sparing 5.
 - Symulacja pół roku: gracz robiący codziennie wszystko ma ok. 1,1 mln um.
 - Ranking kart i trików rysuje wspólna funkcja `rkBoard` (podium z medalami l1–l3, zdjęcia graczy, lista z paskiem punktów).
+
+## Ikony przy nagrodach (26.12.2026)
+- `rwMark` w ui.js po każdej zmianie ekranu dodaje małą ikonę (`img/nag`) do zapisów nagród. Zapis z plusem działa wszędzie, kwoty bez plusa tylko w miejscach z listy `RW_IN`, żeby ikona nie trafiła przy cenach. Nowy ekran z nagrodami: wystarczy klasa `rwd`.
+- Ikony pochodzą z grafik właściciela, które już były w grze (kondycja, budżet, talent, karty, rozwój).
