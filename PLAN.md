@@ -689,3 +689,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Opinie graczy (26.12.2026, migracja 57)
 - Okno „Jak podoba Ci się gra?” (ocena 1-5 i pole na pomysły do 500 znaków) wyskakuje raz od 200 um (`fbCheck`, `fbShow`), nie w trakcie trybów w Mieście ani meczu. Potem można pisać z linku „Opinia” w stopce, najwyżej 3 razy na dobę.
 - Tabela `feedback`, funkcje `feedback_state`, `feedback_send`, `feedback_list` (lista tylko dla kont z `admins`). Administrator czyta w Czacie, panel „Opinie graczy”. Usunięcie konta kasuje opinie, a „Pobierz moje dane” je zawiera.
+
+## Przegląd prawny (26.12.2026, regulamin v7, migracja 58)
+- To nie jest porada prawna; przed pełną wersją regulamin powinien przeczytać prawnik.
+- Zrobione: odstąpienie w 14 dni, zgłaszanie treści (linki „Zgłoś” w profilu gracza i klubu, trafiają do „Opinie graczy”), automatyczne uzasadnienie przy usunięciu wpisu i wyciszeniu, punkt kontaktowy, droga reklamacji, brak powiązań z prawdziwymi klubami i piłkarzami, opinie i ankiety w polityce prywatności.
+- Zostaje dla właściciela: dane usługodawcy w regulaminie i polityce (`ADMIN_NAME`, dziś puste) oraz nazwiska na kartach legend (przeróbki prawdziwych nazwisk; wcześniejsza decyzja właściciela: zostają). Nazwy klubów graczy zostają, reagujemy na zgłoszenie.
