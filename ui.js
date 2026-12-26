@@ -529,8 +529,11 @@ function questCard(q){
   return `<div class="dcard qst${ok?' rdy':''}"><h3>${q.n}<span>poziom ${l+1} z ${q.t.length}</span></h3><div class="mknf"><i class="jobic" aria-hidden="true"><img src="${qImg(q)}" alt="" loading="lazy"></i><div><p>${q.d(t)}</p><div class="bar"><i style="width:${p}%"></i></div><small class="num">${fmt(Math.floor(Math.min(v,t)))} / ${fmt(t)}</small></div></div><div class="dfoot">${ok?`<button type="button" class="skbt" data-act="quest" data-id="${q.id}" aria-label="Odbierz nagrodę: ${q.n}">Odbierz</button>`:'<em>Nagroda</em>'}<span>${qRew(q,l)}</span></div></div>`;
 }
 // Zadania w stylu kafli: Do zrobienia i Zakończone u góry, kategorie w pasku. Gotowe do odbioru są zawsze pierwsze, dalej te najbliżej końca.
+// Zadania nie do zrobienia na danej pozycji (odbiory liczą się tylko obrońcy, obrony bramkarzowi, a gole i asysty bramkarzowi nie wpadają) są schowane, chyba że gracz ma już w nich postęp
+const QPOS={odb:p=>p==='OBR',obr:p=>p==='BR',gole:p=>p!=='BR',asy:p=>p!=='BR'};
+function qFit(q,s){return !QPOS[q.id]||QPOS[q.id](S.pos)||s.l>0||s.v>0}
 function vOsiagniecia(){
-  ensureTrain();const all=QUESTS.map(q=>({q,s:questState(q)})),open=all.filter(x=>!x.s.end),rdy=open.filter(x=>x.s.ok),log=S.qlog||[],done=questDone(),z=achTab==='z',st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
+  ensureTrain();const all=QUESTS.map(q=>({q,s:questState(q)})),open=all.filter(x=>!x.s.end&&qFit(x.q,x.s)),rdy=open.filter(x=>x.s.ok),log=S.qlog||[],done=questDone(),z=achTab==='z',st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
   const tabs=`<nav class="toptabs ptt3p" aria-label="Zadania">${[['s','Droga do legendy','Legenda'],['n','Do zrobienia','Zadania'],['z','Zakończone','Zakończone']].map(x=>`<button type="button" data-act="achtab" data-id="${x[0]}" aria-pressed="${achTab===x[0]}"><span class="lbf">${x[1]}</span><span class="lbs">${x[2]}</span>${(x[0]==='s'&&S.sr&&srInfo().rdy.length)||(x[0]==='n'&&rdy.length)?'<i class="trdot" role="img" aria-label="nagroda czeka"></i>':''}</button>`).join('')}</nav>`;
   let body;
   if(achTab==='s')body=srView();
