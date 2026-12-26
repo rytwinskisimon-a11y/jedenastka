@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=73;
+const CORE_V=74;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -78,16 +78,17 @@ const COLS={sn:{n:'Snajperzy',c:'#d9523f',p:'Napastnik'},rz:{n:'Rozgrywający',c
 // RAR_W to waga w losowaniu (zwykła 1, każda kolejna klasa kilka razy rzadsza), RAR_V to wartość karty w nagrodach i wymianach.
 // RAR_U to wartość karty w nagrodach w um: tu rzadkie karty liczą się mocniej, bo um nie da się zamienić z powrotem na euro.
 const CARD_LEG=[10,25,45,50],RAR_N=['zwykła','rzadka','epicka','legendarna'],RAR_G=['zwykłych','rzadkich','epickich','legendarnych'],RAR_W=[1,.45,.15,.05],RAR_V=[1,2,4,10],RAR_U=[1,3,10,40],PITY=10,UP_N=4;
-const CARDS=[['sn','Włodzimir Lubawski','atak',0,51,30],['sn','Gerhard Cieślok','strzaly',0,91,58],['sn','Ernst Wilimoski','skutecznosc',0,117,62],['sn','Gregor Latko','szybkosc',0,51,32],['sn','Zbyszko Boniak','celnosc',1,115,68],
-  ['rz','Hendryk Kasperczuk','podania',0,121,15],['rz','Rupert Gadoch','dosrodkowania',0,77,7],['rz','Jędrzej Bunkol','celnosc',0,90,16],['rz','Waldomir Matysek','kondycja',0,82,13],['rz','Kazimir Dejna','podania',1,107,11],
-  ['df','Jurand Gorgan','obrona',0,98,5],['df','Stanimir Oślizgło','obrona',0,119,7],['df','Antonin Szymanoski','szybkosc',0,66,5],['df','Adan Musioł','kondycja',0,120,8],['df','Włodysław Żmudka','obrona',1,77,4],
-  ['br','Józefat Młynarek','bronienie',0,61,0],['br','Humbert Kostek','bronienie',0,104,0],['br','Edmund Szymkowski','bronienie',0,66,0],['br','Jeremi Dudak','podania',0,95,0],['br','Janko Tomaszeski','bronienie',1,76,0],
-  ['sn','Romério','atak',0,89,46],['rz','Sokrátes','podania',0,85,11],['df','Kafú','obrona',0,65,4],['br','Cláudino Tafarel','bronienie',0,56,0],['sn','Pelló','skutecznosc',1,74,43],
-  ['df','Franko Barezi','obrona',0,64,5],['rz','Andreo Pirlone','podania',0,89,23],['sn','Luigino Rivva','strzaly',0,56,21],['br','Dimo Zoffi','bronienie',0,74,0],['df','Paulo Maldani','szybkosc',1,85,5],
-  ['rz','Chavi Hernando','podania',0,110,25],['rz','Pako Jento','dosrodkowania',0,105,11],['sn','Emilo Butragón','celnosc',0,105,62],['df','Fernan Fierro','obrona',0,61,5],['rz','Andrez Iniesto','podania',1,119,31],
-  ['br','Zepp Majer','bronienie',0,74,0],['df','Frantz Bekenbauer','obrona',0,55,1],['rz','Lotar Matteus','kondycja',0,44,11],['sn','Gert Miller','strzaly',0,78,43],['br','Olivier Kahne','bronienie',1,95,0],
-  ['sn','Gabrielo Batistuda','atak',0,114,62],['rz','Osvaldino Ardilez','dosrodkowania',0,124,30],['df','Danilo Pasarela','obrona',0,83,7],['br','Ubaldino Filiol','bronienie',0,99,0],['sn','Diogo Maradoni','skutecznosc',1,114,56],
-  ['rz','Mishel Platiny','podania',0,100,13],['sn','Tierry Anri','szybkosc',0,48,26],['df','Marcelin Desaly','obrona',0,101,7],['br','Fabian Bartez','bronienie',0,62,0],['rz','Zinedin Zidan','celnosc',1,47,4]].map((c,i)=>({id:'k'+(i+1),no:i+1,col:c[0],n:c[1],sk:c[2],r:CARD_LEG.includes(i+1)?3:i%5===4?2:i%5===3?1:0,m:c[4],g:c[5],nat:i<20?'PL':['BR','IT','ES','DE','AR','FR'][Math.floor((i-20)/5)],club:i%5}));
+// Nazwiska legend są całkiem wymyślone (26.12.2026). Nie wzorować ich na prawdziwych piłkarzach.
+const CARDS=[['sn','Bolesław Wichura','atak',0,51,30],['sn','Gustaw Cieślewicz','strzaly',0,91,58],['sn','Konstanty Grzmot','skutecznosc',0,117,62],['sn','Leopold Jastrząb','szybkosc',0,51,32],['sn','Zygfryd Burzan','celnosc',1,115,68],
+  ['rz','Hilary Kasztelan','podania',0,121,15],['rz','Roch Gawryło','dosrodkowania',0,77,7],['rz','Jędrzej Bursztyn','celnosc',0,90,16],['rz','Walenty Modrzew','kondycja',0,82,13],['rz','Kajetan Dębina','podania',1,107,11],
+  ['df','Jeremiasz Skalny','obrona',0,98,5],['df','Szczepan Ostoja','obrona',0,119,7],['df','Anzelm Szymbark','szybkosc',0,66,5],['df','Alojzy Murawiec','kondycja',0,120,8],['df','Wacław Twardosz','obrona',1,77,4],
+  ['br','Zachariasz Rygiel','bronienie',0,61,0],['br','Eustachy Zapora','bronienie',0,104,0],['br','Florian Warownik','bronienie',0,66,0],['br','Jacenty Rękawek','podania',0,95,0],['br','Jaromir Puklerz','bronienie',1,76,0],
+  ['sn','Jurandir Tucano','atak',0,89,46],['rz','Anselmo do Prado','podania',0,85,11],['df','Brisinha','obrona',0,65,4],['br','Claudionor Serra','bronienie',0,56,0],['sn','Trovinho','skutecznosc',1,74,43],
+  ['df','Fausto Balestra','obrona',0,64,5],['rz','Oreste Pirandola','podania',0,89,23],['sn','Gaspare Rivolta','strzaly',0,56,21],['br','Ermete Zoccolari','bronienie',0,74,0],['df','Leandro Malaspina','szybkosc',1,85,5],
+  ['rz','Jacinto Hermida','podania',0,110,25],['rz','Ramiro Jimena','dosrodkowania',0,105,11],['sn','Emeterio Buitrago','celnosc',0,105,62],['df','Ferrán Herreros','obrona',0,61,5],['rz','Isidro Montalbán','podania',1,119,31],
+  ['br','Korbinian Steg','bronienie',0,74,0],['df','Friedhelm Bergau','obrona',0,55,1],['rz','Lorenz Eichwald','kondycja',0,44,11],['sn','Gebhard Mühlstein','strzaly',0,78,43],['br','Oswin Kranich','bronienie',1,95,0],
+  ['sn','Gervasio Batalla','atak',0,114,62],['rz','Osmar Arboleda','dosrodkowania',0,124,30],['df','Dardo Pasquini','obrona',0,83,7],['br','Ulpiano Filartiga','bronienie',0,99,0],['sn','Dionisio Aranda','skutecznosc',1,114,56],
+  ['rz','Maxence Plantier','podania',0,100,13],['sn','Thibaud Auriac','szybkosc',0,48,26],['df','Marcellin Dessaux','obrona',0,101,7],['br','Firmin Barrault','bronienie',0,62,0],['rz','Zéphyrin Cazal','celnosc',1,47,4]].map((c,i)=>({id:'k'+(i+1),no:i+1,col:c[0],n:c[1],sk:c[2],r:CARD_LEG.includes(i+1)?3:i%5===4?2:i%5===3?1:0,m:c[4],g:c[5],nat:i<20?'PL':['BR','IT','ES','DE','AR','FR'][Math.floor((i-20)/5)],club:i%5}));
 const NATG={PL:'Polski',BR:'Brazylii',IT:'Włoch',ES:'Hiszpanii',DE:'Niemiec',AR:'Argentyny',FR:'Francji'};
 const LCLUB=['Gwiazda Północy','Błękitna Fala','Czerwone Lwy','Złote Orły','Stalowe Miasto'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

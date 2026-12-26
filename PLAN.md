@@ -527,7 +527,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 
 ## Karty legend z rysowanymi piłkarzami (24.12.2026)
 - `img/legendy/N.webp` (duża karta) i `Ns.webp` (galeria), N = numer karty. Grafiki od właściciela, wymyślone postacie, białe koszulki pokolorowane na barwy krajów. Rysuje je `kcFig()`.
-- Nazwiska zostają (decyzja właściciela). Liczby występów i goli są wymyślone i służą tylko do wyświetlania, więc serwer nie wymagał zmiany.
+- Od 26.12.2026 nazwiska są całkiem wymyślone (decyzja właściciela, powody prawne); wcześniej były przeróbkami prawdziwych. Liczby występów i goli są wymyślone i służą tylko do wyświetlania, więc serwer nie wymagał zmiany.
 - Od 25.12 portrety z drugiej paczki (różne pozy i kroje koszulek). Podmiana portretów = zwiększyć `?v=` w `kcFig()`.
 
 ## Ikony budynków i materiałów (24.12.2026)
@@ -693,4 +693,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Przegląd prawny (26.12.2026, regulamin v7, migracja 58)
 - To nie jest porada prawna; przed pełną wersją regulamin powinien przeczytać prawnik.
 - Zrobione: odstąpienie w 14 dni, zgłaszanie treści (linki „Zgłoś” w profilu gracza i klubu, trafiają do „Opinie graczy”), automatyczne uzasadnienie przy usunięciu wpisu i wyciszeniu, punkt kontaktowy, droga reklamacji, brak powiązań z prawdziwymi klubami i piłkarzami, opinie i ankiety w polityce prywatności.
-- Zostaje dla właściciela: dane usługodawcy w regulaminie i polityce (`ADMIN_NAME`, dziś puste) oraz nazwiska na kartach legend (przeróbki prawdziwych nazwisk; wcześniejsza decyzja właściciela: zostają). Nazwy klubów graczy zostają, reagujemy na zgłoszenie.
+- Zostaje dla właściciela: dane usługodawcy w regulaminie i polityce (`ADMIN_NAME`, dziś puste). Nazwy klubów graczy zostają, reagujemy na zgłoszenie.
