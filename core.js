@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=72;
+const CORE_V=73;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1414,7 +1414,7 @@ function lab(ids,k,d){
 // Rozegraj akcję: pięć ataków dziennie. Gracz ma piłkę i trzy zagrania (podanie, drybling), a potem strzał. Ustawienie losuje serwer,
 // szanse wynikają z odległości, obrońców na drodze piłki i krycia. Strojone symulacją (build/akcja): klikanie na oślep 9% goli, stały schemat do 17%, ocena boiska na oko 22-29%. Szans nie pokazujemy przed zagraniem.
 // Boisko: x 0-68 (szerokość), y to metry od linii bramkowej. us to nasi (0 to gracz), op to sześciu obrońców, bramkarz stoi w bramce.
-const AK_N=5,AK_ST=3,AK_GX=34,AK_W3=3;
+const AK_N=5,AK_ST=3,AK_GX=34,AK_E=12,AK_EO=3,AK_T=4,AK_W={2:1,3:2}; // gol: stawki i talent, celny strzał: stawki, losowania kart za drugi i trzeci gol w dniu
 let akRes=null;
 const akR=(a,b)=>a+Math.random()*(b-a),akC=(v,a,b)=>Math.max(a,Math.min(b,v)),akD=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function akSk(k){return Math.min(1,Math.log10(1+Math.max(0,+S.sk[k]||0))/5)}
@@ -1448,7 +1448,7 @@ function akShift(A){
   const l=Math.min(b[1],...A.op.map(o=>o[1]));A.us.forEach((u,i)=>{if(i===A.h)return;u[1]=Math.max(u[1]-akR(1.5,5),l+.4,5);u[0]=akC(u[0]+akR(-2.6,2.6)+(Math.abs(u[0]-34)>20?akC(34-u[0],-1.5,1.5):0),3,65)});
   for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const d=akD(A.us[i],A.us[j]);if(d<4){const s=4-d,x=A.us[i][0]<=A.us[j][0]?1:-1;if(j!==A.h)A.us[j][0]+=s*x;else A.us[i][0]-=s*x}}
   return akFix(A)}
-function akEur(k){return Math.round((k==='g'?7:2)*wage()/10)*10}
+function akEur(k){return Math.round((k==='g'?AK_E:AK_EO)*wage()/10)*10}
 function akcja(o,j){
   ensureTrain();const D=S.day.ak||(S.day.ak={n:0,g:0,e:0,t:0,r:[]}),L=S.ak||(S.ak={n:0,g:0,c:0});let A=S.akA;
   if(o==='n'){if(A)return;if(D.n>=AK_N)return toast('Na dziś koniec akcji. Nowe po północy.');D.n++;S.akA=akNew();return}
@@ -1458,7 +1458,7 @@ function akcja(o,j){
   const p=o==='p'?akPass(A,j):o==='d'?akDrb(A):akXg(A),ok=Math.random()<p,from=A.us[A.h].slice(),R=akRes={o,ok:ok?1:0,p:Math.round(p*100),j:o==='p'?j:null,from};
   const end=(k,e,t)=>{S.akA=null;L.n++;D.r=(D.r||[]).concat(k).slice(-AK_N);if(e){S.eur+=e;D.e+=e}if(t){S.pot+=t;D.t+=t}R.k=k;R.e=e;R.t=t;R.A=A};
   if(o==='s'){
-    if(ok){D.g++;L.g++;end('g',akEur('g'),2);if(D.g===AK_W3){addDraw(1);L.c++;R.card=1}toast('Gol! +'+fmt(R.e)+' €, talent +2'+(R.card?'. Trzeci gol dzisiaj: losowanie karty':''))}
+    if(ok){D.g++;L.g++;end('g',akEur('g'),AK_T);const w=AK_W[D.g];if(w){addDraw(w);R.card=w}if(D.g===3)L.c++;toast('Gol! +'+fmt(R.e)+' €, talent +'+AK_T+(w?'. Gol numer '+D.g+' dzisiaj: '+pl(w,LOS):''))}
     else if(Math.random()<.55){end('o',akEur('o'),0);toast('Bramkarz obronił. Za celny strzał +'+fmt(R.e)+' €')}else{end('m',0,0);toast('Strzał obok bramki.')}
     return}
   if(!ok){
