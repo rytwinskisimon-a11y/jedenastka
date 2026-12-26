@@ -228,15 +228,51 @@ function akView(back){
   <section class="trday span"><div class="kst jobn dst">${clSt(fmt(L.n),'Rozegrane akcje')}${clSt(fmt(L.g),'Gole')}${clSt(L.n?Math.round(100*L.g/L.n)+'%':'–','Skuteczność')}${clSt(fmt(L.c),'Dni z trzema golami')}</div></section>
   <div class="span trmin">${clHow('Od czego zależą szanse','<p class="note"><b>Podanie:</b> im krótsze i im mniej obrońców na drodze piłki, tym pewniejsze. Pilnowany kolega trudniej je przyjmie. <b>Drybling</b> przesuwa Cię o 6 metrów w stronę bramki. <b>Strzał</b> zależy od odległości, kąta i obrońców na linii strzału.</p><p class="note">Po każdym udanym zagraniu najbliższy obrońca doskakuje do piłki, a reszta przesuwa się w jej stronę. Podanie na skrzydło ściąga więc obronę z środka. Koledzy sami wychodzą na pozycje i nigdy nie są na spalonym.</p><p class="note">Liczby na przyciskach to odległości. Szansę zagrania poznajesz dopiero po nim. Każda akcja zaczyna się od nowego, losowego ustawienia, a dwóch kolegów jest na początku ściśle krytych.</p><p class="note">Pomagają też umiejętności: Podania przy podaniach, Szybkość przy dryblingu, Strzały przy strzale. Strata albo strzał kończy akcję, a rozpoczętą akcję możesz dokończyć później.</p>')}</div></div></div>`}
 // Konkurs rzutów karnych: bez stawek, pięć strzałów dziennie. Sześć pól bramki to przyciski; po strzale widać, gdzie rzucił się bramkarz
-// Po strzale przez chwilę widać rzut bramkarza i piłkę, potem bramkarz wraca na środek i dopiero wtedy można strzelać dalej
-let penAt=0;const PEN_SHOW=1900;
+// Scena w jednostkach 1000x550: linia bramkowa na y=378, światło bramki x 140-861, y 125-378 (tło: build/karne/tlo.py)
+// Po strzale leci animacja (rozbieg, piłka, rzut bramkarza), potem bramkarz wraca na środek i dopiero wtedy można strzelać dalej
+let penAt=0,penRaf=0;const PEN_SHOW=2500,PKT={k:320,f:420},PVB=()=>innerWidth<700?[110,14,780,520]:[0,0,1000,550];
+// Pozy bramkarza: plik, proporcje, wysokość, punkt zaczepienia (stopy albo dłonie) jako część obrazka
+const BRP={s:['1',.926,169.5,.5,.985],l:['2',2.552,93.2,.96,.38],u:['3',.988,179.4,.94,.09],j:['4',.238,245.7,.5,.07],k:['5',.887,121.4,.5,.98],x:['6',.659,125.8,.5,.985]};
+const PCX=[215,500,785],PCY=[160,330];
+// po wysokiej obronie bramkarz ląduje: z rzutu na trawę, z wyskoku na nogi
+function penPose(R,t){
+  const K=penPose0(R,t),T=PKT.k+PKT.f+260;if(!R||t<T||R.goal&&t>1500)return K;const a=Math.min(1,(t-T)/260);
+  if(K.p==='u')return a<.45?{...K,y:K.y+a*170}:{...K,p:'l',y:252+80*Math.min(1,(a-.45)/.55)};
+  if(K.p==='j')return a<.6?K:{p:'s',x:500,y:380,m:1};return K}
+function penPose0(R,t){
+  const e=x=>x<0?0:x>1?1:1-(1-x)**2,S0={p:'s',x:500,y:380,m:1};if(!R||t<PKT.k+30)return S0;
+  const col=R.z%3,top=R.z<3,side=R.kc===0?-1:1,sv=!R.goal&&!R.miss,a=e((t-PKT.k-30)/(PKT.f-20)),mix=(p,q)=>p+(q-p)*a;
+  if(R.goal&&t>1500)return {p:'x',x:R.kc===1?500:500+side*170,y:384,m:side};
+  if(R.kc===1){if(col!==1||R.miss)return col===1?{p:'j',x:500,y:mix(185,150),m:1}:{...S0,x:500+(col?1:-1)*mix(0,26)};return top?{p:'j',x:500,y:mix(185,sv?148:158),m:1}:{p:'k',x:500,y:384,m:1}}
+  const hi=sv?top:R.kc===col?false:top,q=sv?[PCX[col],PCY[top?0:1]]:[PCX[R.kc]-side*(R.kc===col?18:8),hi?176:332];
+  return {p:hi?'u':'l',x:mix(500+side*70,q[0]),y:mix(hi?250:300,q[1]),m:side}}
+function penBall(R,t){
+  const T=PKT.k+PKT.f;if(!R||t<PKT.k)return [500,512,1.45,0,1];
+  const col=R.z%3,top=R.z<3,X=PCX[col],Y=R.miss?78:PCY[top?0:1],a=(t-PKT.k)/PKT.f;
+  if(a<1)return [500+(X-500)*a,512+(Y-512)*(1-(1-a)**1.25)-(top?0:10)*Math.sin(Math.PI*a),1.45-(R.miss?.7:.5)*a,a*520,1];
+  const u=Math.min(1,(t-T)/520);
+  if(R.miss)return [X+(X-500)*.12*u,Y-34*u,.75-.25*u,520+u*300,1-u];
+  if(!R.goal){const d=col===1?.5:col?1:-1;return [X+d*92*u,Y+(424-Y)*u*u,.95+.25*u,520+d*400*u,1]}
+  const g=355,b=u<.62?(u/.62)**2:1-.16*Math.sin(Math.PI*(u-.62)/.38);return [X+(500-X)*.05*u,Y+(g-Y)*(Y>g-20?u:b),.88,520+u*160,1]}
+function penPut(t){
+  const B=$('#psc');if(!B)return;const live=penRes&&t<PEN_SHOW,R=live?penRes:null,K=penPose(R,t),b=BRP[K.p],w=b[1]*b[2],k=B.querySelector('.pk'),im=B.querySelectorAll('.pk image');
+  k.setAttribute('transform',`translate(${K.x.toFixed(1)} ${K.y.toFixed(1)}) scale(${K.m} 1)`);im.forEach(g=>g.style.display=g.dataset.p===K.p?'':'none');
+  B.querySelector('.pks').setAttribute('cx',(K.x-(K.p==='l'||K.p==='u'?K.m*w*.5:0)).toFixed(1));
+  const p=penBall(R,t),T=PKT.k+PKT.f,back=R&&R.goal&&t>=T;B.querySelectorAll('.pb').forEach((g,i)=>{g.style.display=!!back===!i?'':'none';g.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${p[2].toFixed(3)}) rotate(${p[3].toFixed(0)})`);g.style.opacity=p[4]});
+  const r=R?Math.min(1,t/PKT.k):0,q=1-(1-r)**2;B.querySelector('.pj').setAttribute('transform',`translate(${(384+74*q).toFixed(1)} ${(543-12*q-5*Math.abs(Math.sin(r*Math.PI*2))).toFixed(1)})`);
+  // siatka wybrzusza się w miejscu, w które wpadła piłka
+  const n=B.querySelector('.pn'),v=back?(t-T)/620:2;if(v<1){const X=PCX[R.z%3],Y=PCY[R.z<3?0:1],z=1+.16*Math.exp(-3*v)*Math.abs(Math.cos(v*9));n.style.display='';n.querySelector('image').setAttribute('transform',`translate(${X} ${Y}) scale(${z.toFixed(3)}) translate(${-X} ${-Y})`);B.querySelector('#pnc circle').setAttribute('cx',X);B.querySelector('#pnc circle').setAttribute('cy',Y)}else n.style.display='none'}
+function penLoop(){cancelAnimationFrame(penRaf);const q=matchMedia('(prefers-reduced-motion:reduce)').matches,f=()=>{if(!$('#psc'))return;const t=Date.now()-penAt;penPut(q&&t<PEN_SHOW?Math.max(t,1300):t);if(penRes&&t<PEN_SHOW)penRaf=requestAnimationFrame(f)};f()}
 function penView(back){
-  ensureTrain();const live=!!penRes&&Date.now()-penAt<PEN_SHOW,D=S.day,left=Math.max(0,PEN_MAX-(D.pen||0)),R=penRes,P=S.pen||{n:0,g:0,s5:0},ZN=['lewy górny róg','środek pod poprzeczkę','prawy górny róg','lewy dolny róg','środek po ziemi','prawy dolny róg'],KN=['w lewo','na środku','w prawo'];
-  const out=R?`<div class="pnres ${R.goal?'win':'loss'}"><b>${R.goal?'Gol! +'+fmt(R.e)+' €':R.miss?'Nad poprzeczką':'Bramkarz obronił'}</b><span>${ZN[R.z]}, bramkarz ${KN[R.kc]}${R.card?'. Komplet pięciu goli: losowanie karty':''}</span></div>`:`<p class="tdn">${left?'Wybierz pole bramki i strzelaj.':'Na dziś koniec. Nowe strzały po północy.'}</p>`,row=(a,b)=>`<div><span>${a}</span><b class="num">${b}</b></div>`,L=S.penLog||[];
+  ensureTrain();const live=!!penRes&&Date.now()-penAt<PEN_SHOW,D=S.day,left=Math.max(0,PEN_MAX-(D.pen||0)),R=penRes,P=S.pen||{n:0,g:0,s5:0},ZN=['lewy górny róg','środek pod poprzeczkę','prawy górny róg','lewy dolny róg','środek po ziemi','prawy dolny róg'],KN=['w lewo','na środku','w prawo'],V=PVB(),dl=live?` style="animation-delay:${Math.max(0,PKT.k+PKT.f+60-(Date.now()-penAt))}ms"`:'';
+  const out=R?`<div class="pnres ${R.goal?'win':'loss'}${live?' psw':''}"${dl}><b>${R.goal?'Gol! +'+fmt(R.e)+' €':R.miss?'Nad poprzeczką':'Bramkarz obronił'}</b><span>${ZN[R.z]}, bramkarz ${KN[R.kc]}${R.card?'. Komplet pięciu goli: losowanie karty':''}</span></div>`:`<p class="tdn">${left?'Wybierz miejsce w bramce i strzelaj.':'Na dziś koniec. Nowe strzały po północy.'}</p>`,row=(a,b)=>`<div><span>${a}</span><b class="num">${b}</b></div>`,L=S.penLog||[];
+  const pc=(x,o,w)=>(100*(x-o)/w).toFixed(2)+'%',img='<image href="img/mecz/karne.webp" width="1000" height="550" preserveAspectRatio="none"/>',ball=`<g class="pb"><ellipse cy="12" rx="12" ry="3.500" fill="#000" opacity=".28"/><image href="img/mecz/pilka.webp" x="-13" y="-13" width="26" height="26"/></g>`;
+  setTimeout(penLoop,0);
   return `<div class="trv3 jobv"><div class="jobbar">${back}</div><div class="cols"><section class="panel jobm"><div class="in"><div class="tdh"><b>Rzuty karne</b><span>${left?'zostało '+left+' z '+PEN_MAX:'wróć jutro'}</span></div>
-  <div class="pgoal" role="group" aria-label="Bramka">${ZN.map((n,z)=>`<button type="button" class="pz${live&&R.z===z?(R.goal?' hit':' no'):''}" data-act="pen" data-id="${z}" ${left&&!live?'':'disabled'} aria-label="Strzał: ${n}">${live&&R.z===z?'<i class="pball"></i>':''}</button>`).join('')}${live?`<i class="pkeep k${R.kc} dive" aria-hidden="true"></i>`:'<i class="pkeep k1" aria-hidden="true"></i>'}</div>${out}</div></section>
-  <section class="panel jobx"><h2>Dziś</h2><div class="in"><div class="cpr">${row('Gole',(D.penG||0)+' z '+(D.pen||0))}${row('Zarobek',eurK(D.penE||0))}${row('Nagroda za gola',eurK(penPrize()))}${row('Pięć goli z pięciu','losowanie karty')}</div></div></section>
-  <section class="trday span"><div class="kst jobn dst">${clSt(fmt(P.n),'Wszystkie strzały')}${clSt(fmt(P.g||0),'Gole')}${clSt(P.n?Math.round(P.g/P.n*100)+'%':'–','Skuteczność')}${clSt(fmt(P.s5||0),'Komplety 5 z 5')}</div>${L.length?`<div class="pnlog">${L.map(x=>`<span title="${LGD.format(x.t)}, ${LGT.format(x.t)}"><b class="${x.g?'dok':'dno'}">${x.g?'gol':x.m?'pudło':'obrona'}</b>${ZN[x.z]||''}</span>`).join('')}</div>`:''}</section>
+  <div class="psc" id="psc" role="group" aria-label="Bramka"><svg viewBox="${V.join(' ')}" aria-hidden="true"><defs><clipPath id="pnc"><circle r="74"/></clipPath><clipPath id="pnr"><path d="M141 127H859V358H806L859 374H141L194 358H141z"/></clipPath></defs>${img}<g clip-path="url(#pnr)"><g class="pn" clip-path="url(#pnc)" style="display:none">${img}</g></g>${ball}<ellipse class="pks" cx="500" cy="381" rx="62" ry="8" fill="#000" opacity=".3"/><g class="pk">${Object.entries(BRP).map(([k,b])=>`<image data-p="${k}" href="img/mecz/br-${b[0]}.webp" x="${(-b[1]*b[2]*b[3]).toFixed(1)}" y="${(-b[2]*b[4]).toFixed(1)}" width="${(b[1]*b[2]).toFixed(1)}" height="${b[2]}"/>`).join('')}</g>${ball}<g class="pj"><ellipse rx="42" ry="7" cy="-2" fill="#000" opacity=".3"/><image href="img/mecz/ak-ja.webp" x="-85" y="-190" width="156" height="190"/></g></svg>
+  ${left&&!live?ZN.map((n,z)=>`<button type="button" class="psz" data-act="pen" data-id="${z}" aria-label="Strzał: ${n}" style="left:${pc(140+z%3*240.5,V[0],V[2])};top:${pc(z<3?125:251,V[1],V[3])};width:${pc(240.5,0,V[2])};height:${pc(126.5,0,V[3])}"><i></i></button>`).join(''):''}${live?`<b class="ako pso ${R.goal?'g':''}"${dl}>${R.goal?'Gol!':R.miss?'Pudło!':'Obrona!'}</b>`:''}</div>${out}</div></section>
+  <section class="panel jobx"><h2>Dziś</h2><div class="in"><div class="akr" aria-label="Wyniki dzisiejszych strzałów">${Array.from({length:PEN_MAX},(_,i)=>{const n=D.pen||0,x=i<n&&(!live||i<n-1)?L[n-1-i]:null;return `<i class="${x?(x.g?'g':'m'):''}" title="${x?(x.g?'gol':x.m?'pudło':'obrona'):'jeszcze nie strzelany'}"></i>`}).join('')}</div><div class="cpr">${row('Gole',(D.penG||0)-(live?R.goal:0)+' z '+((D.pen||0)-(live?1:0)))}${row('Zarobek',eurK((D.penE||0)-(live?R.e:0)))}${row('Nagroda za gola',eurK(penPrize()))}${row('Pięć goli z pięciu','losowanie karty')}</div></div></section>
+  <section class="trday span"><div class="kst jobn dst">${clSt(fmt(P.n),'Wszystkie strzały')}${clSt(fmt(P.g||0),'Gole')}${clSt(P.n?Math.round(P.g/P.n*100)+'%':'–','Skuteczność')}${clSt(fmt(P.s5||0),'Komplety 5 z 5')}</div>${L.length>(live?1:0)?`<div class="pnlog">${L.slice(live?1:0).map(x=>`<span title="${LGD.format(x.t)}, ${LGT.format(x.t)}"><b class="${x.g?'dok':'dno'}">${x.g?'gol':x.m?'pudło':'obrona'}</b>${ZN[x.z]||''}</span>`).join('')}</div>`:''}</section>
   <div class="span trmin">${clHow('Jak strzelać','<p class="note">Bramkarz pamięta Twoje dzisiejsze strzały i częściej rzuca się tam, gdzie już strzelałeś, więc zmieniaj rogi. Strzał po ziemi wpada, gdy bramkarz wybierze inną stronę. Strzał górą broni tylko w połowie przypadków, ale co siódmy taki strzał leci nad poprzeczką. Konkurs jest darmowy i nie ma w nim stawek.</p>')}</div></div></div>`;
 }
 function casView(back){
@@ -3172,7 +3208,7 @@ function applyState(r,quiet){
   if(r.nav)goClub(r.nav);
   // Odświeżenie w tle nie przerysowuje ekranu, gdy gracz coś wpisuje albo ogląda mecz na żywo
   if(!had)route();else if(quiet&&(typing()||(tab==='mecz'&&wasLive&&S.match&&!S.match.done)))tick();else render();
-  if(r.toasts&&r.toasts.length)showToast(r.toasts[r.toasts.length-1].replace(/: (\d+) losowa(nie|nia|ń)$/,(m,n)=>': '+losK(+n)));
+  if(r.toasts&&r.toasts.length){const m=r.toasts[r.toasts.length-1].replace(/: (\d+) losowa(nie|nia|ń)$/,(m,n)=>': '+losK(+n)),w=r.fx&&r.fx.penRes?PKT.k+PKT.f+60:r.fx&&r.fx.akRes?AKT[0]:0;w?setTimeout(showToast,w,m):showToast(m)}
   snapSoon();
 }
 // Kiedy trzeba zapytać serwer bez kliknięcia gracza: skończył się trening, nauka triku albo mecz, czeka osiągnięcie, mecz na żywo potrzebuje kolejnych minut
@@ -3313,7 +3349,7 @@ function loadPublic(){
   if(!NEWS)fetch('news.json?v='+VER+'-'+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(d=>{NEWS=Array.isArray(d)?d:[]}).catch(()=>{NEWS=[]}).then(()=>fillPublic());
 }
 // Obrazek do wpisu: ten podany w news.json albo dobrany po słowach z tytułu, z grafik, które gra już ma
-const NPIC=[[/laborator/i,'kafle/lab'],[/rozegraj akcj/i,'mecz/akcja'],[/świąt|święta|paczk/i,'swieta/pilka'],[/kart/i,'start/il-karty-legend'],[/trofe|medal|nagrod|puchar|sezon|\blig[aięy]|kolejk|rozgryw|zwycięzc|rankin|toplist/i,'start/b-rozgrywki-ligowe'],[/rynek|transfer|kupieni/i,'start/il-transfer'],[/prac[aęy]|ekonomi|kasyno|finans|miast|gospodark/i,'start/il-miasto'],[/dom i|majątk/i,'kafle/dom'],[/fabryk/i,'kafle/fabryka'],[/trik|pojedyn/i,'kafle/pojedynek'],[/gwiazd/i,'kafle/gwiazdy'],[/szatni|sprzęt|sklep/i,'kafle/sklep'],[/karne/i,'kafle/karne'],[/taktyk|skład/i,'start/il-taktyka'],[/mecz|silnik|goli|wynik|spar|zmęcz/i,'start/il-mecz-na-zywo'],[/trening|kondycj|umiejętn/i,'start/il-trening'],[/stadion|budynk|ośrod|rozbudow|cegł/i,'start/il-klub-i-stadion'],[/klub|dołącz|czat|poczt|gracz/i,'start/b-wspolny-klub'],[/menu|wygląd|zakładk|samouczek|pasek|wersj/i,'start/b-nowe-menu']];
+const NPIC=[[/laborator/i,'kafle/lab'],[/rozegraj akcj/i,'mecz/akcja'],[/rzuty karne/i,'mecz/karne'],[/świąt|święta|paczk/i,'swieta/pilka'],[/kart/i,'start/il-karty-legend'],[/trofe|medal|nagrod|puchar|sezon|\blig[aięy]|kolejk|rozgryw|zwycięzc|rankin|toplist/i,'start/b-rozgrywki-ligowe'],[/rynek|transfer|kupieni/i,'start/il-transfer'],[/prac[aęy]|ekonomi|kasyno|finans|miast|gospodark/i,'start/il-miasto'],[/dom i|majątk/i,'kafle/dom'],[/fabryk/i,'kafle/fabryka'],[/trik|pojedyn/i,'kafle/pojedynek'],[/gwiazd/i,'kafle/gwiazdy'],[/szatni|sprzęt|sklep/i,'kafle/sklep'],[/karne/i,'kafle/karne'],[/taktyk|skład/i,'start/il-taktyka'],[/mecz|silnik|goli|wynik|spar|zmęcz/i,'start/il-mecz-na-zywo'],[/trening|kondycj|umiejętn/i,'start/il-trening'],[/stadion|budynk|ośrod|rozbudow|cegł/i,'start/il-klub-i-stadion'],[/klub|dołącz|czat|poczt|gracz/i,'start/b-wspolny-klub'],[/menu|wygląd|zakładk|samouczek|pasek|wersj/i,'start/b-nowe-menu']];
 function newsPic(n){return ['nowe-menu','rozgrywki-ligowe','wspolny-klub'].includes(n.img)?'start/b-'+n.img:(NPIC.find(p=>p[0].test(n.t||''))||[0,'start/b-ogolny'])[1]}
 const newsImg=n=>{const p=newsPic(n);return `<span class="npic${p[0]==='k'?' k':p[0]==='s'&&p[1]==='w'?' c':''}"><img src="img/${p}.webp" alt="" loading="lazy" decoding="async"></span>`};
 // Lista zmian: najnowszy wpis duży, reszta pogrupowana po dniach; starsze dni po kliknięciu
