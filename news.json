@@ -1,8 +1,14 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Nowy profil klubu",
+  "x": "W profilu każdego klubu widać wyjściową jedenastkę na boisku: kolor ramki to pozycja, liczba to potencjał, a pasek to forma. Obok jest porównanie z Twoim klubem, mecze między Wami i przycisk zaproszenia na sparing. Nowy wygląd ma też Trening weekendowy.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Historia klubu",
-  "x": "W zakładce Klub jest nowe miejsce na trofea, bilans sezonu, rekordy i miejsca z kolejnych sezonów. Sparingi znajdziesz teraz w grupie Drużyna. Nowy wygląd ma też Trening weekendowy.",
+  "x": "W zakładce Klub jest nowe miejsce na trofea, bilans sezonu, rekordy i miejsca z kolejnych sezonów. Sparingi znajdziesz teraz w grupie Drużyna.",
   "img": "ogolny"
  },
  {

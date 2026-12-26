@@ -651,3 +651,6 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Klub: zakładki i Historia (26.12.2026)
 - Klub: Przegląd, Historia, Zarząd, Prośby, Karty klubowe. Drużyna: Skład, Rozwój, Rynek, Sparingi. Stadion i finanse bez zmian.
 - `clHistV` korzysta z danych, które strona już ma (tytuły z `clubinfo`, terminarz, Kariera). Do zrobienia: grupa „Wspólnie” z zadaniami klubu (nagrody do policzenia) i czatem członków.
+
+## Profil klubu: jedenastka w tarczach (26.12.2026)
+- `xiBoard` (boisko, klasa `xit`), `xiSide` (porównanie, mecze między klubami, sparing). Twarze zawodników komputera to `faceSvg`; właściciel może dosłać arkusz portretów. Te same tarcze można dać w Składzie zamiast koszulek.
