@@ -2,3 +2,10 @@ _core.mjs
 _c.cjs
 _core_b.mjs
 ui.js.names
+
+# zrzuty i pliki testowe z glownego folderu (repozytorium musi miec mniej niz 50 MB, inaczej jsDelivr nie poda core.js serwerowi)
+/*.png
+!/apple-touch-icon.png
+/_core*
+/chk_*.json
+/core_old.js

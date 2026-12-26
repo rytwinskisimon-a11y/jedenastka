@@ -725,3 +725,6 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Pierwsze 20 akcji graczy: 1 gol, 12 strat. Gracze zwykle zużywali wszystkie trzy zagrania (w symulacji 65% strat). Złagodzone przechwyty i drybling (`akPass`, `akDrb`, `akXg`). Symulacja `build/akcja/latwiej.js`: trzy zagrania na ślepo 15% goli i 38% strat, ciągle do przodu 27% i 41%, dobry gracz 41%.
 - Nagrody: gol 8 stawek i 3 talentu, celny 3, obok 1 (`AK_EM`), po jednym losowaniu za drugi i trzeci gol. Pół roku gracza, który robi wszystko: około 1,0 mln um (`eco_now.mjs`; pojedynczy przebieg waha się o 7%, więc liczyć średnią z kilku).
 - Pomysł właściciela na później: pojedynki na karty (talia 5 kart, statystyki, ranking tygodnia). Na razie zostaje 50 kart: 26.12 karty miało 20 z 82 graczy, pięć różnych tylko 7.
+
+## Repozytorium poniżej 50 MB (26.12.2026)
+- jsDelivr nie podaje plików z repozytoriów większych niż 50 MB (odpowiedź 403), a serwer gry pobiera stamtąd core.js przy wdrożeniu. Repozytorium miało 97 MB, bo do głównego folderu trafiły zrzuty z testów (68 MB). Usunięte, dopisane do `.gitignore`. Przed wydaniem zasad sprawdzać rozmiar: `git ls-tree -r -l HEAD | awk '{s+=$4}END{print s/1048576}'`.
