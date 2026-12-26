@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Łatwiejszy wybór klubu",
+  "x": "Od 100 um gra sama proponuje trzy wolne kluby i pokazuje, o której zagrają najbliższy mecz. Możesz też od razu poszukać miejsca w klubie innego gracza. To samo okno otworzysz z paska Pierwsze kroki i z Ligi.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Prowadź swój mecz na żywo",
   "x": "Właściciel klubu widzi przy wyniku trwającego meczu, ile zostało mu zmian taktyki i zawodników, a przycisk prowadzi prosto do nich. Gra podpowie też, gdy taktyka pasuje rywalowi albo gdy ktoś opada z sił.",
   "img": "ogolny"

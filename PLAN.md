@@ -715,3 +715,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Próba kart z grafiki właściciela (złota, niebieska, zielona, czerwona) odłożona: właściciel woli ramki. Pocięte pliki i zmiany leżą w `build/karta/`.
 
 - Rzuty karne: strzelający ma 264 jednostki wysokości (stoi bliżej kamery niż bramkarz, 169), osobny ostrzejszy plik `img/mecz/karne-ja.webp`. Na telefonie kadr przesunięty w dół, żeby było widać buty.
+
+## Wybór klubu dla nowych graczy (26.12.2026)
+- Powód: 10 graczy stało na kroku „Weź klub”, wszyscy z polską flagą, a przycisk prowadził do ligi polskiej, w której nie ma już wolnych klubów (zostały tylko cztery najmocniejsze, których nie da się przejąć). Do przejęcia były wtedy 33 kluby: DE 11, IT 9, FR 8, ES 5.
+- `cpkShow` (okno), `cpkCheck` (samo wyskakuje od 100 um bez klubu, „Później” na 6 godzin, nie wyskakuje przy wysłanej prośbie o dołączenie). Dane: funkcja `club_pick` (migracja 61): najbliższy mecz wolnego klubu z trzech różnych lig, najpierw liga kraju gracza. Test: `build/cpk_ui.py`.
+- Do sprawdzenia: ilu z tych 10 wzięło klub po zmianie.
