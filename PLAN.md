@@ -679,3 +679,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Zasady w core.js bez zmian. `penView` rysuje scenę 1000x550, `penPose` ustawia bramkarza, `penBall` piłkę, `penPut` rusza wszystkim co klatkę, a pola strzału to przyciski HTML `.psz` nad obrazem. Na telefonie kadr jest węższy (`PVB`).
 - Grafiki właściciela: tło `img/mecz/karne.webp` (skrypt `build/karne/tlo.py` naprawia siatkę i przycina), pozy bramkarza `img/mecz/br-1..6.webp` (`build/karne/tnij.py`): gotowy, rzut nisko, rzut wysoko, wyskok, blok na kolanach, zrezygnowany. Rzuty w lewo to odbicie.
 - Komunikat o wyniku i zarobek pojawiają się dopiero, gdy piłka doleci (karne i Rozegraj akcję). Podgląd klatek: `build/pen_ui.py`.
+
+## Strona główna: aktualizacja (26.12.2026)
+- Wszystkie zrzuty gry zrobione od nowa skryptem `build/gal7.py` (bez świątecznego menu, żeby nie zestarzały się po 6 stycznia; tło zimowe zostało). Nowe ekrany w „Zobacz grę”: `akcja`, `karne`; w galerii też `lab`. Po podmianie podnieść `?v=` w `showHtml` i `galHtml` (teraz 7).
+- Sekcja „Codzienne wyzwania” (`.lday`, `.ldg`): `img/start/il-akcja.webp`, `il-karne.webp`, `il-lab.webp`, wycięte ze zrzutów.
+- W ekranie powitalnym napis „Sezon 1 trwa” znika sam 9 stycznia 2027 o 21:30. Przed sezonem 2 dodać nowy.
