@@ -777,3 +777,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Tempo z symulacji: najaktywniejszy 30. poziom w 10. dniu, średni około 26. na koniec, lekki około 12. Um w pół roku bez zmian (1,2 mln).
 - Pasek XP pod górnymi liczbami ma być cienki i spokojny (decyzja właściciela), kliknięcie otwiera zakładkę w Zadaniach.
 - Zadania na karierę dla nowości (`kdw`, `pen`, `akg`, `lab` w `QUESTS`, core 83): liczniki istniały wcześniej (`S.kds.w`, `S.pen.g`, `S.ak.g`, `S.lab.n`). `QPOS` w ui.js chowa zadania niemożliwe na danej pozycji.
+
+## Odświeżona strona główna (26.12.2026, wieczór)
+- Zrzuty robi teraz `build/gal8.py` (z paskiem poziomu i przykładową Drogą do legendy), zamienia je `build/gal8_conv.py`. Nowe ekrany: `droga`, `pojedynek`. Przy podmianie podnieść `?v=` przy `img/gra` (teraz 9).
+- Strona główna ma sekcję „Droga do legendy” (`.lroad`) i pojedynki na karty w „Codziennych wyzwaniach”; „O grze” ma kafel Drogi i kart z pojedynkami. Zakładki treningu na telefonie to dwa rzędy po trzy.
