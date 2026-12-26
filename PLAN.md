@@ -709,3 +709,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Podpowiedź dla właściciela w meczu na żywo (26.12.2026)
 - `mlTip`: pasek przy wyniku (na telefonie nad wynikiem) z liczbą pozostałych zmian taktyki i zawodników i przyciskiem do tablicy zmian. Kolejność podpowiedzi: taktyka pasuje rywalowi, zawodnik poniżej 75% sił w drugiej połowie, zwykłe przypomnienie. Znika na cztery minuty przed końcem i gdy nie ma już czego zmienić.
 - Własny mecz z listy „Na żywo” otwiera się w widoku klubu (`lvOwn`), bo zwykła transmisja nie ma taktyki i zmian. W menu bocznym właściciel widzi „Prowadź mecz”. Test: `build/tip_ui.py`.
+
+## Większe ramki zawodników (26.12.2026)
+- Ramki w Składzie i w profilu klubu rosną razem z boiskiem (container query na `.board.xitb`, skala). `x4` = najwyżej czterech w linii, wtedy rosną bardziej. Test nachodzenia: `build/rm_ui.py`.
+- Próba kart z grafiki właściciela (złota, niebieska, zielona, czerwona) odłożona: właściciel woli ramki. Pocięte pliki i zmiany leżą w `build/karta/`.
