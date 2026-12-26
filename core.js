@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=79;
+const CORE_V=80;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -69,7 +69,7 @@ const NAT={
   SN:['Senegal','v',['#00853f','#fdef42','#e31b23']],CM:['Kamerun','v',['#007a5e','#ce1126','#fcd116']],GH:['Ghana','h',['#ce1126','#fcd116','#006b3f']],
   CI:['Wybrzeże Kości Słoniowej','v',['#f77f00','#fff','#009e60']],EG:['Egipt','h',['#ce1126','#fff','#000']]};
 const SCORE={NAP:[.4,.15],POM:[.18,.3],OBR:[.05,.1],BR:[0,.01]};
-const BANK_RATE=.01,BANK_DAYS=7,DUELS=5,DUEL_EN=10;
+const BANK_RATE=.01,BANK_DAYS=7,DUELS=5,DUEL_EN=5;
 // Rywale do sparingu ulicznego. Każdy ma stały, jawny zestaw trzech trików (trik, poziom), więc można pod niego ułożyć własny zestaw.
 const RIVALS=[['Kuba z podwórka',[['kiwka',1],['pietka',1],['wslizg',1]]],['Oskar Technik',[['pietka',2],['przerzut',2],['kiwka',2]]],['Szybki Leon',[['start',3],['nozyce',3],['bark',3]]],['Bruno Freestyle',[['rabona',4],['przewrotka',4],['pietka',5]]],['Mistrz osiedla',[['wslizg',6],['bark',6],['wolej',5]]],['Żongler z rynku',[['podcinka',7],['rabona',7],['robinsonada',6]]],['Legenda ulicy',[['nozyce',9],['przewrotka',8],['piastkowanie',8]]],['Król freestyle\'u',[['przewrotka',10],['rabona',10],['wslizg',10]]]].map(r=>{const set=r[1].map(x=>({id:x[0],l:x[1]})),pow=set.reduce((s,x)=>s+x.l,0);return {n:r[0],set,pow,lv:Math.round(pow/3)}});
 const COLS={sn:{n:'Snajperzy',c:'#d9523f',p:'Napastnik'},rz:{n:'Rozgrywający',c:'#4a9be0',p:'Pomocnik'},df:{n:'Żelazna defensywa',c:'#a3a9b3',p:'Obrońca'},br:{n:'Ludzie z bramki',c:'#e0a11b',p:'Bramkarz'}};
@@ -450,6 +450,19 @@ function trTime(l){return TR_MIN[Math.max(0,Math.min(l,TR_MIN.length-1))]*60000*
 function trDur(l){const s=Math.round(trTime(l)/1000);return s<90?s+' s':String(Math.round(s/6)/10).replace('.',',')+' min'}
 function trSeed(){if(!S.trSeed)S.trSeed=1+Math.floor(Math.random()*2147483646);return S.trSeed}
 function trCode(id,l){let x=trSeed()>>>0;for(const ch of id+':'+l)x=Math.imul(x^ch.charCodeAt(0),2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;x=Math.imul(x,3266489917)>>>0;x^=x>>>16;return 1+(x>>>0)%10}
+// Trzy triki na start, po jednym z każdego rodzaju. Gracz dostaje brakujące na 1. poziomie, a S.trK pamięta ich pierwszą liczbę, bo jej nie zgadywał.
+// Tylko na serwerze (liczby zna wyłącznie serwer). Rywal, który jeszcze nie wszedł do gry, walczy tymi samymi trikami (trBase).
+const TR_BASE={o:'kiwka',r:'pietka',d:'wslizg'};
+function trBase(lv){const L={...(lv&&typeof lv==='object'?lv:{})};for(const g in TR_BASE)if(!TRICKS.some(t=>trGrp(t[0])===g&&L[t[0]]>0))L[TR_BASE[g]]=1;return L}
+function trStart(){
+  if(S.trS)return;ensureTrain();trSeed();S.trS=1;const L=trBase(S.tr.lv);S.trK={};
+  for(const id in L)if(!(S.tr.lv[id]>0)&&L[id]>0){if(S.tr.cur&&S.tr.cur.id===id){energy();S.en+=TR_EN;S.tr.cur=null}S.tr.lv[id]=1;S.trK[id]=trCode(id,1)}}
+// Podpowiedź do szyfru za wygrany pojedynek: skreśla złe liczby albo podaje dobrą przy następnym poziomie jednego z trików z zestawu
+function trHint(full,cnt){
+  const L=mySet().map(x=>x.id).filter(id=>trLvl(id)<TR_MAX&&!(S.trH&&S.trH[id]&&S.trH[id].l===trLvl(id)+1&&S.trH[id].yes));if(!L.length)return null;
+  const id=L[Math.floor(Math.random()*L.length)],n=trLvl(id)+1,c=trCode(id,n),T=S.trH=S.trH||{},H=T[id]&&T[id].l===n?T[id]:T[id]={l:n,no:[]};
+  if(!full){const w=[1,2,3,4,5,6,7,8,9,10].filter(x=>x!==c&&!H.no.includes(x));for(let i=0;i<cnt&&w.length;i++)H.no.push(w.splice(Math.floor(Math.random()*w.length),1)[0]);H.no.sort((a,b)=>a-b)}
+  if(full||H.no.length>=9)H.yes=c;return {id,n,yes:H.yes||0}}
 function trReward(l){return Math.round(10*l*potMult())}
 function learn(id,seq){
   ensureTrain();const t=TRICKS.find(x=>x[0]===id);if(!t||trLvl(id)>=TR_MAX)return;const n=trLvl(id)+1;
@@ -910,36 +923,45 @@ function duelPrize(r){return Math.round((1+.4*r.lv)*wage()*(evToday('duel')?1.5:
 function duelPot(r){const p=setPow(mySet());return r.pow>=.6*p?1:0}
 function duel(i){
   ensureTrain();const r=RIVALS[i];if(!r)return;
+  if(S.tf)return toast('Najpierw dokończ trwający pojedynek.');
   if((S.day.duels||0)>=DUELS)return toast('Na dziś koniec sparingów. Wróć jutro.');
-  const mine=mySet();if(!mine.length)return toast('Najpierw naucz się choć jednego triku w Treningu.');
   if(energy()<DUEL_EN)return toast('Za mało energii. Sparing kosztuje '+DUEL_EN+'.');
-  const p=duelPot(r);S.en-=DUEL_EN;S.day.duels=(S.day.duels||0)+1;const F=trickRounds(mine,r.set),win=F.w>=2,e=win?duelPrize(r):0;let card=0;
-  if(win){S.duelWins=(S.duelWins||0)+1;S.eur+=e;S.pot+=p;if(Math.random()<.05){addDraw(1);card=1}}
-  S.duel={n:r.n,lv:r.lv,rounds:F.rounds,win,e,p:win?p:0};toast(win?'Wygrana z: '+r.n+'. Nagroda '+fmt(e)+' €'+(p?', talent +'+p:'')+(card?' i losowanie karty':'')+'.':'Przegrana z: '+r.n+'. Zobacz rundy i ułóż zestaw inaczej.');
+  S.en-=DUEL_EN;S.day.duels=(S.day.duels||0)+1;S.duel=null;S.tf={sp:i,id:'',n:r.n,me:mySet(),op:r.set.map(x=>({id:x.id,l:x.l})),r:[]};tfNext();
 }
 // Pojedynki na triki między graczami. Każdy gracz ma zestaw trzech trików; pojedynek to trzy rundy, trik na trik.
 // O wyniku rundy decyduje poziom triku, przewaga rodzaju triku i trochę szczęścia. Rywal nie musi być zalogowany.
 // Punkty liczą się do rankingu tygodnia (od poniedziałku do niedzieli), nagrody za tydzień odbiera się w kolejnym.
-const PVP_DAY=10,PVP_EN=10,PVP_SAME=2;
+const PVP_DAY=10,PVP_SAME=1;
 const TGRP={atak:'o',strzaly:'o',celnosc:'o',skutecznosc:'o',podania:'r',dosrodkowania:'r',szybkosc:'r',kondycja:'r',obrona:'d',bronienie:'d'},TGN={o:'ofensywny',r:'rozegranie',d:'defensywny'},TBEAT={o:'r',r:'d',d:'o'};
 function trGrp(id){const t=TRICKS.find(x=>x[0]===id);return t?TGRP[t[2]]||'r':'r'}
 // Zestaw pojedynkowy z poziomów trików: wybrane przez gracza, a gdy ich brak albo są nieaktualne, trzy najwyżej rozwinięte
 function duelSet(lv,dset){
-  lv=lv&&typeof lv==='object'?lv:{};const ok=id=>TRICKS.some(t=>t[0]===id)&&lv[id]>0,out=[];
+  lv=trBase(lv);const ok=id=>TRICKS.some(t=>t[0]===id)&&lv[id]>0,out=[];
   for(const id of Array.isArray(dset)?dset:[])if(typeof id==='string'&&ok(id)&&!out.includes(id)&&out.length<3)out.push(id);
-  if(!out.length)for(const t of TRICKS.filter(t=>ok(t[0])).sort((a,b)=>lv[b[0]]-lv[a[0]]).slice(0,3))out.push(t[0]);
+  // bez wyboru: najlepszy trik z każdego rodzaju, żeby zestaw miał odpowiedź na wszystko
+  const by=TRICKS.filter(t=>ok(t[0])).sort((a,b)=>lv[b[0]]-lv[a[0]]).map(t=>t[0]);
+  for(const id of [...by.filter(id=>!out.some(o=>trGrp(o)===trGrp(id))&&by.find(x=>trGrp(x)===trGrp(id))===id),...by])if(out.length<3&&!out.includes(id))out.push(id);
   return out.map(id=>({id,l:Math.min(TR_MAX,Math.floor(lv[id]))}));
 }
-// Siła zestawu to suma poziomów trików z trzech rund. Gracz, który umie mniej niż trzy triki, wystawia je po kolei jeszcze raz,
-// i tak samo liczy się jego siła. Dotyczy to obu stron: dawniej broniący bez trzeciego triku oddawał rundę bez walki.
+// Siła zestawu to suma poziomów trzech trików.
 function setPow(set){return set.length?[0,1,2].reduce((s,k)=>s+set[k%set.length].l,0):0}
-const TR_LUCK=30,TR_ADV=8;
-// Trzy rundy, trik na trik. Siła w rundzie: poziom × 10, do TR_LUCK punktów szczęścia i TR_ADV za przewagę rodzaju triku.
-function trickRounds(mine,his){let w=0;const rounds=[];
-  for(let k=0;k<3;k++){const a=mine[k%mine.length],b=his.length?his[k%his.length]:null,ga=trGrp(a.id),gb=b?trGrp(b.id):null,adv=b?(TBEAT[ga]===gb?1:TBEAT[gb]===ga?-1:0):0;
-    const sa=a.l*10+Math.random()*TR_LUCK+(adv>0?TR_ADV:0),sb=b?b.l*10+Math.random()*TR_LUCK+(adv<0?TR_ADV:0):Math.random()*10,ok=sa>=sb;if(ok)w++;
-    rounds.push({a:a.id,al:a.l,b:b?b.id:null,bl:b?b.l:0,adv,ok})}
-  return {w,rounds}}
+const TR_LUCK=24,TR_ADV=18;
+function trAdv(a,b){const x=trGrp(a),y=trGrp(b);return TBEAT[x]===y?1:TBEAT[y]===x?-1:0}
+// Trik broniącego: w 4 rundach na 10 ten, który średnio najlepiej wypada przeciw trikom, które Ci zostały, w pozostałych losowy
+function tfAi(rest,mine){
+  if(Math.random()>.4)return rest[Math.floor(Math.random()*rest.length)];let b=rest[0],bv=-1e9;
+  for(const x of rest){const v=mine.reduce((s,m)=>s+x.l*10+TR_ADV*trAdv(x.id,m.id)-m.l*10,0)/mine.length+Math.random();if(v>bv){bv=v;b=x}}return b}
+// Rywal wybiera trik z góry (nx, przeglądarka go nie dostaje, patrz pub), a gracz widzi, do czego się szykuje (tl). W TR_TELL przypadków to prawda, w pozostałych zmyłka.
+const TR_TELL=.7;
+function tfNext(){
+  const F=S.tf,rest=F.op.map((x,z)=>({...x,z})).filter(x=>!F.r.some(q=>q.j===x.z)),b=tfAi(rest,F.me.filter((x,z)=>!F.r.some(q=>q.i===z))),o=rest.filter(x=>x.z!==b.z);
+  F.nx=b.z;F.tl=o.length&&Math.random()>TR_TELL?o[Math.floor(Math.random()*o.length)].z:b.z}
+// Runda: poziom × 10, do TR_LUCK punktów szczęścia i TR_ADV za przewagę rodzaju. Wygrywa, kto pierwszy ma dwie rundy.
+function tfRound(i){
+  const F=S.tf;if(!F)return 'Nie masz trwającego pojedynku.';if(!isInt(i,0,2)||F.r.some(x=>x.i===i))return 'Wybierz trik, którego jeszcze nie grałeś.';
+  const a=F.me[i],b=F.op[F.nx],adv=trAdv(a.id,b.id),
+    sa=a.l*10+Math.floor(Math.random()*(TR_LUCK+1))+(adv>0?TR_ADV:0),sb=b.l*10+Math.floor(Math.random()*(TR_LUCK+1))+(adv<0?TR_ADV:0);
+  F.r.push({i,j:F.nx,tl:F.tl,a:a.id,al:a.l,b:b.id,bl:b.l,adv,ok:sa>=sb,sa,sb});return F}
 function mySet(){return duelSet(S.tr.lv,S.dset)}
 function setDset(ids){
   ensureTrain();if(!Array.isArray(ids)||ids.length<1||ids.length>3||new Set(ids).size!==ids.length)return toast('Wybierz od jednego do trzech różnych trików.');
@@ -947,31 +969,48 @@ function setDset(ids){
   S.dset=ids.slice();toast('Zestaw pojedynkowy zapisany: '+ids.map(id=>TRICKS.find(t=>t[0]===id)[1]).join(', ')+'.');
 }
 function pvpWeek(shift){const p=wday(now());return dayKey(p,-((p.wd+6)%7)+7*(shift||0))}
-// Nagroda za wygraną z graczem zależy od tego, jak mocny był rywal: pełna za rywala o sile zestawu co najmniej równej Twojej,
-// coraz mniejsza za słabszego (przy połowie Twojej siły zostaje 10%). Dzięki temu nie opłaca się bić słabych kont dla nagród.
-function pvpPrize(){return Math.round(12*wage()/10)*10}
-function pvpShare(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return Math.max(.1,Math.min(1,(f-.5)/.5))}
-function pvpWin(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return {eur:Math.round(pvpPrize()*pvpShare(his,mine)/10)*10,pot:f>=.9?2:f>=.6?1:0,card:f>=.9?.15:0,pts:Math.max(1,Math.min(6,Math.round(3*f)))}}
+// Losowa nagroda za wygraną z graczem: [szansa w %, rodzaj, ile]. e: stawki w euro (mniej za słabszego rywala), en: energia, t: talent, c: losowania kart,
+// h: skreślone złe liczby w szyfrze triku, H: dobra liczba do triku
+const PT_LOT=[[26,'e',12],[16,'e',28],[16,'t',3],[14,'h',3],[12,'en',20],[10,'c',1],[3,'t',12],[3,'H',1]];
+// Bonus dnia: [ile wygranych z graczami, rodzaj, ile]
+const PT_DAY=[[3,'c',1],[6,'t',10]];
+function ptTxt(w){const k=w.k,v=w.v,n=w.id?TRICKS.find(t=>t[0]===w.id)[1]:'';return k==='h'?(n?n+': '+(w.yes?'znasz już liczbę, to '+w.yes:'skreślone złe liczby'):'podpowiedź do triku'):k==='H'?(n?n+': dobra liczba to '+w.yes:'dobra liczba do triku'):kdLotTxt(k,v)}
+function ptGive(k,v,sh){
+  if(k==='h'||k==='H'){const h=trHint(k==='H',v);if(h)return {k,v,...h};k='en';v=20}
+  if(k==='e'){v=Math.max(10,Math.round(v*wage()*sh/10)*10);S.eur+=v}else if(k==='en'){energy();S.en+=v}else if(k==='t')S.pot+=v;else addDraw(v);return {k,v}}
+function ptLot(sh){let x=Math.random()*100,q=PT_LOT[0];for(const l of PT_LOT){x-=l[0];if(x<0){q=l;break}}return {...ptGive(q[1],q[2],sh),big:q[0]<=4?1:0}}
+// Nagroda maleje za słabszego rywala, a punkty rosną za mocniejszego.
+function pvpShare(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return Math.max(.25,Math.min(1,(f-.5)/.5))}
+function pvpWin(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return {sh:pvpShare(his,mine),pts:Math.max(1,Math.min(6,Math.round(3*f)))}}
 // Wysokie miejsce to za mało: trzeba też uzbierać minimum punktów, żeby przy małej liczbie graczy nagrody nie były za darmo
 const PVP_MIN=[30,20,10];
-// Nagrody tygodnia są celowo niższe niż w Top tygodnia za trening (30/20/10 talentu i 5/3/2 losowania): pojedynki to dodatek, nie główna droga rozwoju.
-function pvpRank(rank,pts){return rank===1&&pts>=PVP_MIN[0]?{los:3,pot:20}:rank<=3&&pts>=PVP_MIN[1]?{los:1,pot:8}:rank<=10&&pts>=PVP_MIN[2]?{los:0,pot:4}:{los:0,pot:2}}
+// Nagrody tygodnia: od 26.12 mocne, na życzenie właściciela („żeby było warto grać”).
+function pvpRank(rank,pts){return rank===1&&pts>=PVP_MIN[0]?{los:6,pot:40}:rank===2&&pts>=PVP_MIN[1]?{los:4,pot:25}:rank===3&&pts>=PVP_MIN[1]?{los:3,pot:15}:rank<=10&&pts>=PVP_MIN[2]?{los:1,pot:8}:{los:0,pot:3}}
 function pvpRankText(r){return (r.los?pl(r.los,LOS)+(r.los===1?' karty':' kart')+' i ':'')+'+'+r.pot+' talentu'}
+// Rywala losuje serwer: spośród sześciu graczy o najbliższej sile zestawu, z którymi dziś jeszcze nie było pojedynku
+function pvpDraw(list){
+  ensureTrain();const T=S.day.pvpT||{},me=setPow(mySet()),L=(Array.isArray(list)?list:[]).filter(p=>p&&(T[String(p.id).slice(0,12)]||0)<PVP_SAME).map(p=>[p.id,Math.abs((+p.pow||0)-me)+Math.random()*.5]).sort((a,b)=>a[1]-b[1]).slice(0,6);
+  return L.length?L[Math.floor(Math.random()*L.length)][0]:null}
 function pvpFight(opp){
-  ensureTrain();const D=S.day,mine=mySet(),his=duelSet(opp&&opp.lv,opp&&opp.dset),key=String(opp&&opp.id||'').slice(0,12);
-  if(!mine.length)return 'Najpierw naucz się choć jednego triku w Treningu.';
-  if(!his.length)return 'Ten gracz nie umie jeszcze żadnego triku, więc nie ma z nim pojedynku.';
+  ensureTrain();const D=S.day,key=String(opp&&opp.id||'').slice(0,15);
+  if(S.tf)return 'Najpierw dokończ trwający pojedynek.';
   if((D.pvp||0)>=PVP_DAY)return 'Na dziś koniec pojedynków z graczami. Wróć jutro.';
-  if(((D.pvpT||{})[key]||0)>=PVP_SAME)return 'Z tym graczem walczyłeś dziś już '+PVP_SAME+' razy. Wybierz innego.';
-  if(energy()<PVP_EN)return 'Za mało energii. Pojedynek kosztuje '+PVP_EN+'.';
-  S.en-=PVP_EN;D.pvp=(D.pvp||0)+1;(D.pvpT=D.pvpT||{})[key]=(D.pvpT[key]||0)+1;
-  const F=trickRounds(mine,his),rounds=F.rounds,win=F.w>=2,R=pvpWin(setPow(his),setPow(mine)),pa=win?R.pts:0,pd=win?0:1;
-  let e=0,card=0,tal=0;const P=S.pvp||(S.pvp={w:0,l:0});
-  if(win){P.w++;P.s=(P.s||0)+1;P.best=Math.max(P.best||0,P.s);S.duelWins=(S.duelWins||0)+1;e=R.eur;tal=R.pot;S.eur+=e;S.pot+=tal;if(Math.random()<R.card){addDraw(1);card=1}}else{P.l++;P.s=0}
-  S.pvpLast={n:String(opp.name||'').slice(0,24),win,rounds,pa,e,tal,card,t:now()};
-  toast(win?'Wygrana z: '+S.pvpLast.n+'. Punkty rankingowe +'+pa+', nagroda '+fmt(e)+' €'+(tal?', talent +'+tal:'')+(card?' i losowanie karty':'')+'.':'Przegrana z: '+S.pvpLast.n+'. Rywal dostaje punkt za obronę.');
-  return {wk:pvpWeek(0),win,pa,pd,rounds};
-}
+  if(((D.pvpT||{})[key.slice(0,12)]||0)>=PVP_SAME)return 'Z tym graczem grałeś już dzisiaj.';
+  D.pvp=(D.pvp||0)+1;(D.pvpT=D.pvpT||{})[key.slice(0,12)]=1;S.pvpLast=null;
+  S.tf={id:key,n:String(opp.name||'').slice(0,24),me:mySet(),op:duelSet(opp.lv,opp.dset),r:[]};tfNext();return {}}
+function tfPlay(i){
+  ensureTrain();const F=tfRound(i);if(typeof F==='string')return F;
+  const w=F.r.filter(x=>x.ok).length,l=F.r.length-w;if(w<2&&l<2){tfNext();return {}}
+  const win=w>=2,rounds=F.r.map(x=>({a:x.a,al:x.al,b:x.b,bl:x.bl,adv:x.adv,ok:x.ok,sa:x.sa,sb:x.sb}));S.tf=null;
+  if(F.sp!=null){
+    const r=RIVALS[F.sp],p=duelPot(r),e=win?duelPrize(r):0;let card=0;
+    if(win){S.duelWins=(S.duelWins||0)+1;S.eur+=e;S.pot+=p;if(Math.random()<.05){addDraw(1);card=1}}
+    S.duel={n:r.n,lv:r.lv,rounds,win,w,l,e,p:win?p:0,card,t:now()};toast(win?'Wygrany sparing: '+r.n+'. Nagroda '+fmt(e)+' €'+(p?', talent +'+p:'')+(card?' i losowanie karty':'')+'.':'Przegrany sparing: '+r.n+'.');return {}}
+  const D=S.day,R=pvpWin(setPow(F.op),setPow(F.me)),P=S.pvp||(S.pvp={w:0,l:0}),pa=win?R.pts:0;let rw=null,bn=null;
+  if(win){P.w++;P.s=(P.s||0)+1;P.best=Math.max(P.best||0,P.s);S.duelWins=(S.duelWins||0)+1;rw=ptLot(R.sh);D.pvW=(D.pvW||0)+1;const b=PT_DAY.find(x=>x[0]===D.pvW);if(b)bn={n:b[0],...ptGive(b[1],b[2],1)}}else{P.l++;P.s=0}
+  S.pvpLast={n:F.n,win,w,l,rounds,pa,rw,bn,t:now()};
+  toast(win?'Wygrana z: '+F.n+'. Nagroda: '+ptTxt(rw)+', punkty +'+pa+'.'+(bn?' Bonus dnia za '+pl(bn.n,['wygraną','wygrane','wygranych'])+': '+ptTxt(bn)+'.':''):'Przegrana z: '+F.n+'. Rywal dostaje punkt za obronę.');
+  return {rec:{wk:pvpWeek(0),id:F.id,win,pa,pd:win?0:1,rounds}}}
 function pvpClaim(d){
   ensureTrain();if(!d||typeof d.wk!=='string')return 'Brak danych o rankingu.';
   if(S.pvpClaimed===d.wk)return 'Nagroda za zeszły tydzień jest już odebrana.';
@@ -1021,8 +1060,6 @@ function kdLot(sh){let x=Math.random()*100,q=KD_LOT[0];for(const l of KD_LOT){x-
 // Dywizje: punkty za pojedynki na karty zbierane przez sezon (ten sam, co sezon kart i ligi, 15 dni). Wygrana daje od 6 do 16 punktów
 // zależnie od siły rywala, przegrana zabiera 5, ale z dywizji się nie spada. Nowy sezon: nagroda za dywizję i start o jedną niżej.
 const KDV=[['Podwórkowa',0],['Okręgowa',60],['Krajowa',150],['Mistrzowska',260],['Legendarna',400]],KDV_LOSS=5,KDV_MIN=5,KDV_RW=[{los:1,pot:5},{los:3,pot:15},{los:5,pot:30,card:1},{los:7,pot:50,card:2},{los:10,pot:80,card:3}];
-// Dodatek dla najlepszych w sezonie, od miejsca do miejsca. Wypłaca go baza (card_season_pay), te same liczby są w tamtej funkcji
-const KDS_RW=[{a:1,b:1,los:15,pot:100},{a:2,b:2,los:10,pot:60},{a:3,b:3,los:6,pot:40},{a:4,b:10,los:2,pot:20}];
 function kdvIdx(p){let i=0;KDV.forEach((d,k)=>{if(p>=d[1])i=k});return i}
 function kdvPts(v){const s=cardSeason();return v&&v.s===s?Math.max(0,+v.p||0):v&&v.s<s?KDV[Math.max(0,kdvIdx(+v.p||0)-1)][1]:0}
 function kdvTick(){
@@ -1077,9 +1114,10 @@ function pvpServe(op,state,data,t){
   if(op==='kpub'){const d=kdDeck(data&&data.cards,data&&data.cl,data&&data.deck);return {pow:kdPow(d),deck:d,dv:kdvIdx(kdvPts(data&&data.kdv))}}
   if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
   if(op==='kpick'){S=state;return {id:kdDraw(data)}}
+  if(op==='ppick'){S=state;return {id:pvpDraw(data)}}
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
-  S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();advance();
-  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):'Nieznana akcja.';
+  S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();trStart();advance();
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):op==='tplay'?tfPlay(data):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:null,fx:{},changed:true,rec:r};
@@ -1658,7 +1696,7 @@ function advance(){
 // Stan gry w wersji dla przeglądarki. Bez szyfru trików, a w trakcie meczu tylko z tym, co już widać na boisku i z kilkoma minutami zapasu,
 // żeby nikt nie podejrzał wyniku przed końcem i nie zmieniał pod niego taktyki
 function pub(){
-  const P=JSON.parse(JSON.stringify(S));delete P.trSeed;const M=P.match;
+  const P=JSON.parse(JSON.stringify(S));delete P.trSeed;if(P.tf)delete P.tf.nx;const M=P.match;
   if(M&&!M.done){
     const cut=Math.min(90,Math.max(0,matchMin())+Math.max(3,Math.ceil(8000/minMs())+1));
     M.ev=M.ev.filter(e=>e.m<=cut&&(cut>=90||!/^Koniec meczu/.test(e.t)));M.cut=cut;
@@ -1688,11 +1726,11 @@ function serve(state,act,args,t){
     if(state)return fail('Masz już piłkarza.');
     const n=cleanName(args[0],2);if(n===null)return fail('Imię i nazwisko: od 2 do 24 znaków, litery, cyfry, spacja, kropka, myślnik.');
     if(!own(POS,args[1])||!own(NAT,args[2]))return fail('Wybierz pozycję i reprezentację.');
-    newPlayer(n,args[1],args[2]);ensureCareer();ensureClub();trSeed();checkAch(true);toast('Witaj w grze. Startowy talent: '+S.pot);
+    newPlayer(n,args[1],args[2]);ensureCareer();ensureClub();trSeed();trStart();checkAch(true);toast('Witaj w grze. Startowy talent: '+S.pot);
     return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true};
   }
   if(!state)return {ok:true,state:null,view:null,toasts:[],nav:null,fx:{},changed:false};
-  S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();
+  S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();trStart();
   let ch=advance();
   if(act!=='sync'){
     if(!own(ACT,act))return fail('Nieznana akcja.');

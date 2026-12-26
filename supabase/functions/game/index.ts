@@ -39,8 +39,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), {
 
 // Pojedynki na triki między graczami. Dane rywala (nazwę, poziomy trików, zestaw) serwer czyta sam z bazy;
 // przeglądarka podaje tylko publiczny numer gracza, którego wyzywa. Identyfikatory kont nie wychodzą poza serwer.
-const PID = /^[0-9]{1,15}$/;
-const DUEL_FIELDS = "user_id,pid,name,pos:state->>pos,lv:state->tr->lv,dset:state->dset";
+const DUEL_FIELDS = "user_id,pid,name,um:pub->um,pos:state->>pos,lv:state->tr->lv,dset:state->dset";
 async function pvpInfo(uid: string, now: number): Promise<any> {
   const W = G.pvp("weeks", null, null, now);
   const [pl, rk, prev, hs, adm] = await Promise.all([
@@ -58,7 +57,7 @@ async function pvpInfo(uid: string, now: number): Promise<any> {
   const pi = (prev.data ?? []).findIndex((r: any) => r.user_id === uid);
   return {
     wk: W.wk, prevWk: W.prev,
-    players: (pl.data ?? []).filter((p: any) => !hidden.has(p.user_id)).map((p: any) => ({ id: String(p.pid), n: p.name, pos: p.pos, ...G.pvp("pub", null, p, now) })),
+    players: (pl.data ?? []).filter((p: any) => !hidden.has(p.user_id) && Number(p.um) >= 50).map((p: any) => ({ id: String(p.pid), n: p.name, pos: p.pos, ...G.pvp("pub", null, p, now) })),
     rank: rank.slice(0, 50), me: mi < 0 ? null : rank[mi],
     prev: pi < 0 ? null : { rank: pi + 1, pts: Number(prev.data![pi].pts) },
     hist: (hs.data ?? []).map((h: any) => ({ mine: h.a === uid, n: h.a === uid ? h.d_name : h.a_name, win: h.win, pa: h.pts_a, pd: h.pts_d, rounds: h.rounds, at: h.at })),
@@ -178,16 +177,16 @@ async function saveRow(uid: string, row: { rev: number }, state: unknown, now: n
 async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any> {
   let opp: any = null;
   if (act === "pvp") {
-    const target = typeof args[0] === "number" ? String(args[0]) : args[0];
-    if (typeof target !== "string" || !PID.test(target)) return { ok: false, err: "Wybierz rywala z listy graczy." };
+    // Rywala losuje serwer, przeglądarka nie ma na to wpływu
+    const { data: mine, error: e0 } = await admin.from("players").select("state").eq("user_id", uid).maybeSingle();
+    if (e0) throw e0;
+    if (!mine) return { ok: false, err: "Najpierw stwórz piłkarza.", now: Date.now() };
+    const t0 = Date.now(), info = await pvpInfo(uid, t0), target = G.pvp("ppick", mine.state, info.players, t0).id;
+    if (target == null) return { ok: false, err: "Nie ma teraz wolnego rywala. Spróbuj później.", now: t0 };
     const { data, error } = await admin.from("players").select(DUEL_FIELDS).eq("pid", Number(target)).maybeSingle();
     if (error) throw error;
     if (!data) return { ok: false, err: "Nie ma takiego gracza." };
-    if (data.user_id === uid) return { ok: false, err: "Wybierz rywala z listy graczy." };
-    const { data: isAdm, error: eAdm } = await admin.from("admins").select("user_id").eq("user_id", data.user_id).maybeSingle();
-    if (eAdm) throw eAdm;
-    if (isAdm) return { ok: false, err: "Nie ma takiego gracza." };
-    opp = { id: String(data.pid), uid: data.user_id, name: data.name, lv: data.lv, dset: data.dset };
+    opp = { id: String(data.pid), name: data.name, lv: data.lv, dset: data.dset };
   }
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data: row, error } = await admin.from("players").select("state, rev, name").eq("user_id", uid).maybeSingle();
@@ -196,6 +195,7 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
     if (!row) return { ok: false, err: "Najpierw stwórz piłkarza.", now };
     let r: any;
     if (act === "pvp") r = G.pvp("fight", row.state, opp, now);
+    else if (act === "trPlay") r = G.pvp("tplay", row.state, args[0], now);
     else {
       const W = G.pvp("weeks", null, null, now);
       const { data: prev, error: e2 } = await admin.rpc("duel_rank", { p_wk: W.prev });
@@ -205,11 +205,15 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
     }
     if (!r.ok) return { ok: false, err: r.err, now };
     if (!(await saveRow(uid, row, r.state, now, r.card))) continue;
-    if (act === "pvp") {
-      const { error: e3 } = await admin.from("duels").insert({ wk: r.rec.wk, a: uid, d: opp.uid, a_name: row.name, d_name: opp.name, win: r.rec.win, pts_a: r.rec.pa, pts_d: r.rec.pd, rounds: r.rec.rounds });
-      if (e3) console.error("duels insert", e3);
+    const rec = act === "trPlay" && r.rec ? r.rec.rec : null;
+    if (rec) {
+      const { data: o } = await admin.from("players").select("user_id,name").eq("pid", Number(rec.id)).maybeSingle();
+      if (o) {
+        const { error: e3 } = await admin.from("duels").insert({ wk: rec.wk, a: uid, d: o.user_id, a_name: row.name, d_name: o.name, win: rec.win, pts_a: rec.pa, pts_d: rec.pd, rounds: rec.rounds });
+        if (e3) console.error("duels insert", e3);
+      }
     }
-    return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, pvp: await pvpInfo(uid, now) };
+    return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, ...(rec || act === "pvpClaim" ? { pvp: await pvpInfo(uid, now) } : {}) };
   }
   return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() };
 }
@@ -332,7 +336,7 @@ async function handle(req: Request): Promise<Response> {
     try { body = JSON.parse(raw); } catch (_) { return json({ ok: false, err: "Nieprawidłowe żądanie." }, 400); }
     let act = body?.a;
     const args = Array.isArray(body?.p) ? body.p : [];
-    if (act === "pvp" || act === "pvpClaim") {
+    if (act === "pvp" || act === "trPlay" || act === "pvpClaim") {
       const out = await pvpAction(uid, act, args);
       return json(out, out.ok || out.now ? 200 : 409);
     }

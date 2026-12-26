@@ -749,3 +749,11 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Symulacja pół roku: od 1,00 do 1,08 mln um, a gdyby ktoś co sezon był w Legendarnej, około 1,12 mln.
 - Rywala nie wybiera się z listy, tylko losuje go serwer (`kdDraw`, `kpick`): jeden z sześciu najbliższych dywizją i siłą talii. Przy wybieraniu każdy grałby z najsłabszym.
 - Ankieta nie wyskakuje sama od 26.12 (18:37), zostaje link „Opinia” w stopce. Zamiast niej każdy od 200 um widzi raz samouczek pojedynków (`ktShow`); pamięta to baza (`player_seen`, `seen_first`, plik 66). Nowe jednorazowe okno: dopisać klucz w obu miejscach w bazie.
+
+## Pojedynki na triki runda po rundzie (26.12.2026, CORE_V 80)
+- Powód: 54 z 67 grających nie znało żadnego triku, a wyzywało 7 osób. Decyzje właściciela: trzy triki na start, gra runda po rundzie, losowany rywal, losowe nagrody, „żeby było warto grać”.
+- Start: `trStart` daje brakujące rodzaje na 1. poziomie (kiwka, piętka, wślizg), a `S.trK` trzyma ich pierwszą liczbę, bo bez niej nie da się uczyć dalej. Tylko serwer zna szyfry (`trCode`).
+- Walka: `S.tf`, akcja `trPlay` (op `tplay`), rywal z `ppick`. Rywal wybiera trik z góry (`tf.nx`, wycięte w `pub`), gracz widzi zapowiedź `tf.tl`, prawdziwą w 70% (`TR_TELL`). Bez zapowiedzi myślenie nic nie dawało: 51% wygranych z głową i 52% na oślep. Teraz 73% i 53%.
+- Nagrody: `PT_LOT`, bonus dnia `PT_DAY` (3 i 6 wygranych), tydzień `pvpRank` 40/25/15/8/3 talentu. Podpowiedzi do szyfru: `trHint`, `S.trH`.
+- Bez dywizji i sezonu, żeby nie powtarzać kart. Pojedynki z graczami bez energii, sparing 5.
+- Symulacja pół roku: gracz robiący codziennie wszystko ma ok. 1,1 mln um.
