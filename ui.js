@@ -190,9 +190,8 @@ const AKV={w:1000,h:667,k:11.8,D:80,y0:133,y1:590,m1:36},AKI={ja:[-44.9,-100,82.
 const akZ=m=>AKV.D/(AKV.D-m),akP=(x,m)=>{const q=(AKV.y1-AKV.y0)/(akZ(AKV.m1)-1);return [AKV.w/2+(x-AK_GX)*AKV.k*akZ(m),AKV.y0+(akZ(m)-1)*q,(innerWidth<700?.76:.6)*akZ(m)**1.45]};
 let akPrev=null,akAn=null,akRaf=0;
 const akBusy=()=>!!akAn&&Date.now()-akAn.t0<akAn.ms;
-function akPitch(){
-  const l=(...p)=>'M'+p.map(q=>akP(...q).slice(0,2).map(v=>v.toFixed(1)).join(' ')).join('L'),box=(w,d)=>l([AK_GX-w,0],[AK_GX-w,d],[AK_GX+w,d],[AK_GX+w,0]),arc=[];for(let a=-53;a<=53;a+=6){const r=a*Math.PI/180;arc.push([AK_GX+9.15*Math.sin(r),11+9.15*Math.cos(r)])}
-  return `<image href="img/mecz/akcja.webp" width="${AKV.w}" height="${AKV.h}" preserveAspectRatio="none"/><g class="akl">${`<path d="${l([0,0],[68,0])}"/><path d="${box(20.16,16.5)}"/><path d="${box(9.16,5.5)}"/><path d="${l(...arc)}"/><path d="${l([0,0],[0,44])}"/><path d="${l([68,0],[68,44])}"/>`}</g>`}
+// linie boiska są namalowane w obrazie (skrypt build/akcja/linie.py, ten sam rzut co akP)
+const akPitch=()=>`<image href="img/mecz/akcja.webp?v=2" width="${AKV.w}" height="${AKV.h}" preserveAspectRatio="none"/>`;
 // jedna postać: grupa przesuwana i skalowana przez akPut
 const akMan=(id,im,fl,lb,c,act,hold)=>{const b=AKI[im];return `<g data-ak="${id}"${act?` class="akt" data-act="ak" data-id="${act}"`:''}><ellipse rx="${im==='obronca1'||im==='bramkarz'?44:24}" ry="7" cy="-2" fill="#000" opacity=".34"/>${hold?'<ellipse class="akh" rx="34" ry="11" cy="-2"/>':''}<image href="img/mecz/ak-${im}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"${fl?' transform="scale(-1 1)"':''}/>${lb?`<g class="akn"><rect x="-19" y="-34" width="38" height="32" rx="7"/><text y="-10" fill="${c}">${lb}</text></g>`:''}</g>`};
 function akPos(A,R){const P={};A.us.forEach((u,i)=>P['u'+i]=u.slice());A.op.forEach((o,i)=>P['o'+i]=o.slice());P.gk=[AK_GX,1.2];P.b=A.us[A.h].slice();return P}
