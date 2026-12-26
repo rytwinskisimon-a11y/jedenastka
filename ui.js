@@ -3311,11 +3311,12 @@ const FCT=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digi
 function clockTick(){const e=$('#fclock');if(!e||e.hidden)return;const d=new Date(Date.now()+(typeof clockFix==='number'?clockFix:0)),t=FCT.format(d);if(e._t===t)return;e._t=t;e.innerHTML=t+' <i>'+FCD.format(d)+'</i>';e.dateTime=d.toISOString()}
 setInterval(clockTick,1000);
 // Ankieta dla graczy: wyskakuje raz, od 100 um. Głos zapisuje serwer (jeden na konto); „później” pyta ponownie przy następnej wizycie.
-const POLL={id:'rep',h:'Ankieta: reprezentacje narodowe',q:'Czy chcesz, żeby w grze pojawiły się reprezentacje narodowe i możliwość ich prowadzenia?'};
+// Teraz nie ma żadnej (reprezentacje zakończone 26 grudnia: 39 za, 5 przeciw). Nowa: {id,h,q} tutaj i ten sam id w poll_state oraz poll_vote w bazie.
+const POLL=null;
 let pollBusy=false;
 function pollFlag(k,v){try{const st=k==='later'?sessionStorage:localStorage,key='jd-poll-'+POLL.id+(k==='later'?'-later':'');if(v===undefined)return !!st.getItem(key);st.setItem(key,'1')}catch(e){}return false}
 function pollCheck(){
-  if(!S||pollBusy||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||!sb||!sb.rpc)return;
+  if(!POLL||!S||pollBusy||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||!sb||!sb.rpc)return;
   if(um()<100||pollFlag('done')||pollFlag('later'))return;
   pollBusy=true;
   try{sb.rpc('poll_state',{p_poll:POLL.id}).then(r=>{pollBusy=false;const v=r&&!r.error?r.data:null;if(v===1)pollFlag('done',1);else if(v===0)pollShow();else pollFlag('later',1)},()=>{pollBusy=false;pollFlag('later',1)})}catch(e){pollBusy=false}

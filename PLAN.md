@@ -269,6 +269,7 @@ Drabina ligi (przygotowana, **niewdrożona**: baza zapytała o potwierdzenie i n
 - „Zapytaj mnie później” (albo Escape, albo kliknięcie obok) odkłada pytanie do następnej wizyty.
 - Głos zapisuje serwer w `poll_votes` (jeden na konto, pierwszy się liczy, próg 100 um sprawdzany także na serwerze). Gracze nie widzą wyników.
 - Wynik sprawdza się w bazie: `select v, count(*) from public.poll_votes where poll = 'rep' group by v;`
+- Zakończona 26 grudnia na decyzję właściciela: 39 za, 5 przeciw. `POLL=null` w ui.js, a `poll_state` i `poll_vote` niczego nie przyjmują (migracja 56, treść z progiem 100 um jest w migracji ankieta_reprezentacje).
 - Kolejną ankietę dodaje się przez nowy identyfikator w `POLL` (ui.js) i na liście dozwolonych w obu funkcjach bazy.
 
 ### Karty legend w nowym wyglądzie i kolekcja jako galeria (23 grudnia)
