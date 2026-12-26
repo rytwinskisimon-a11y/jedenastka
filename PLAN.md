@@ -787,3 +787,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Liczby klubu w stawkach z pracy: zadania sponsora 133 dziennie, umowa 50 dziennie, bilety na starcie 6 dziennie. Sklep zwraca się w 2 tygodnie, loże w 10 dni, marketing w około miesiąc.
 - Core 84: nowy poziom stadionu od razu przyciąga 50 × poziom kibiców (`K.stF`), loże działają też w trwającej umowie (`spNow`).
 - Znaczek „beta” zdjęty ze strony, stopki i poradników (decyzja właściciela: odstrasza nowych). Regulamin punkt 9 zostaje, bo mówi o możliwym wyzerowaniu postępu. Szablony maili w `supabase/emails` też bez znaczka, ale w panelu Supabase trzeba je wkleić ręcznie.
+
+## Nowi gracze (26.12.2026, wieczór)
+- Dane z 24–26 grudnia, 66 nowych: 51 doszło do 100 um, 39 ma klub, 25 wyszło w ciągu 15 minut. Okno z trzema wolnymi klubami (`cpkShow`) działa dopiero od 26.12 od 17:04, więc krok „Weź klub” ocenić na graczach zarejestrowanych później.
+- Samouczek właściciela (`TUTK`) ma trzy dymki w Przeglądzie zamiast ośmiu po zakładkach; szczegóły są w „Jak to działa” i w poradnikach.
+- `jtShow` „Dobry początek!”: raz, tylko konto z ostatniej doby (`seen_first('jutro')`, plik 70), po pierwszych krokach albo gdy pierwszy raz skończy się energia.

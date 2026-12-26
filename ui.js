@@ -3258,14 +3258,9 @@ const TUTN=[
   {t:'Twoje liczby',a:'#status',b:()=>'Um to suma umiejętności, a potencjał to Twoja siła w meczu. Trening kosztuje energię, a energia wraca sama.'}];
 // Samouczek właściciela klubu: osobna, krótka lista kroków. Startuje sam przy pierwszym wejściu właściciela do zakładki Klub.
 const TUTK=[
-  {t:'Twój klub',b:n=>n+', prowadzisz własny klub. Oprócz Ciebie gra w nim 10 zawodników komputera. Pokażę, jak ustawić drużynę i jak ją wzmocnić, żeby wygrywała w lidze.'},
-  {t:'Skład',go:'klub',ct:'sk',sk:'s',a:'#view .sksw',b:()=>'Zakładka Skład i taktyka ma dwa widoki. W Składzie zamieniasz zawodników dwoma kliknięciami: jeden z boiska, drugi z ławki, z tej samej pozycji. Patrz na formę, bo zmęczony gra słabiej. Zawodnik z kontuzją albo po kartkach pauzuje.'},
-  {t:'Taktyka',go:'klub',ct:'sk',sk:'t',a:'#view .sksw',b:()=>'W Taktyce widzisz najbliższego rywala i pojedynki linii liczone tak jak w meczu. Kliknij inną opcję, a paski od razu pokażą różnicę. Każde ustawienie z tej strony działa w meczu.'},
-  {t:'Rozwój drużyny',go:'klub',ct:'rz',a:'#view .aidev2',b:()=>'Zawodnicy komputera mają część Twojego potencjału, na start 30%. Im więcej trenujesz sam, tym są mocniejsi. Tu widzisz, z czego ten procent się składa.'},
-  {t:'Mecze i trening kadry',go:'klub',ct:'rz',a:'#view .devrow',b:()=>'Zawodnicy komputera rozwijają się sami po wygranych i remisach. Możesz im pomóc treningiem kadry: płacisz z budżetu klubu, a każdy poziom dodaje im 1,5% Twojego potencjału. Trening jest raz na 20 godzin.'},
-  {t:'Budynki i obóz',go:'klub',ct:'bd',a:'#view .dcard',b:()=>'Ośrodek treningowy i Akademia młodzieży wzmacniają zawodników komputera na stałe. Raz na sezon możesz też wysłać drużynę na obóz szkoleniowy.'},
-  {t:'Rynek transferowy',go:'klub',ct:'rt',a:'#view .trday',b:()=>'Tu kupujesz gotowych zawodników. Nowy zastępuje najsłabszego kolegę ze swojej pozycji, a przy ofercie widać, o ile jest mocniejszy. Lista ligi zmienia się codziennie o północy i jest wspólna dla wszystkich, a skaut proponuje kogoś tylko dla Ciebie. Płaci budżet klubu: zasilisz go w zakładce Finanse i sponsor. Na start masz jedno miejsce, kolejne daje stadion.'},
-  {t:'Liga nie czeka',go:'klub',ct:'rz',a:'#view .aidev2',b:()=>'Cztery najmocniejsze kluby komputera gonią najlepszego gracza w lidze, a po każdym sezonie kluby komputera rosną albo słabną, więc sama gra nie wystarczy. Wygrywaj mecze, trenuj kadrę, rozbudowuj klub i wzmacniaj skład transferami. Osiem najlepszych klubów ligi awansuje do pucharów: miejsca 1–4 do Pucharu Mistrzów, miejsca 5–8 do Pucharu Europejskiego.'}];
+  {t:'Twój klub',go:'klub',ct:'g',a:'#view .clov',b:n=>n+', to Twój klub. Gra w nim Ty i dziesięciu zawodników komputera. Im więcej trenujesz, tym mocniejsza jest cała drużyna.'},
+  {t:'Co teraz zrobić',go:'klub',ct:'g',a:'#view .kltd',b:()=>$('#view .kltd')?'Tu zawsze widzisz najważniejsze sprawy w klubie. Zacznij od sponsora: płaci po każdym meczu i daje codzienne zadania.':'Gdy w klubie coś na Ciebie czeka, na przykład sponsor, trening kadry albo budowa, zobaczysz to na górze tej strony.'},
+  {t:'Najbliższy mecz',go:'klub',ct:'g',a:'#view .klb',b:()=>'Tu widzisz rywala i swoje szanse. Skład ustawia się sam, a zmienisz go przyciskiem „Ustaw skład”. Mecz odbędzie się także bez Ciebie.'}];
 let tutI=-1,tutNew=false,tutChk=false,tutScroll=false,tutL=TUT,tutKey='jd-tut',tutCity=null;
 function tutSave(v){try{localStorage.setItem(tutKey,v)}catch(e){}}
 function tutClub(){if(!S||!S.club||!S.lg)return;tutHide();tutL=TUTK;tutKey='jd-tutk';tutGo(0)}
@@ -3343,6 +3338,24 @@ function cpkShow(auto){
     w.addEventListener('click',e=>{const b=e.target.closest('[data-cpk]');if(!b){if(e.target===w)close();return}const k=b.dataset.cpk;close();if(k==='s'||k==='z'){if(k==='s')nkQ=LGN[P.nat]||'';cpkList(k)}else if(k!=='x')srv('lgJoin',+k).then(()=>{if(S&&S.club&&tab!=='klub')goTab('klub')})});
     document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}
   },()=>{cpkBusy=false;if(!auto)cpkList()})}
+// „Co czeka jutro”: nowy gracz widzi to raz, gdy kończy pierwsze kroki albo gdy pierwszy raz skończy mu się energia, czyli wtedy, kiedy zwykle wychodzi z gry.
+// Czy to konto z ostatniej doby i czy okna jeszcze nie było, pamięta baza (seen_first, klucz jutro)
+let jtBusy=false;
+function jtFlag(set){try{if(!set)return !!localStorage.getItem('jd-jt');localStorage.setItem('jd-jt','1')}catch(e){}return false}
+function jtDue(){return !!S&&Number.isInteger(S.fs)&&(S.fs>=FS.length||(S.fs>=2&&energy()<T_EN))}
+function jtCheck(){
+  if(!jtDue()||jtBusy||jtFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||cpkCan()||!sb||!sb.rpc||navigator.webdriver)return;
+  jtBusy=true;const wait=()=>{jtBusy=true;setTimeout(()=>{jtBusy=false},600000)};
+  sb.rpc('seen_first',{p_k:'jutro'}).then(q=>{jtBusy=false;const v=q&&!q.error?q.data:null;if(v===1){jtFlag(1);if(!$('#pollw'))jtShow()}else if(v===0)jtFlag(1);else wait()},wait)}
+function jtShow(){
+  if($('#pollw')||!S)return;const L=loginState(),k=L.last===today()?L.streak:L.streak+1,n=MYN&&MYN.next,I=S.sr?srInfo():null,e=energy(),mx=enMax(),row=(im,h,d)=>`<li><img src="img/${im}.webp" alt="" width="46" height="46"><p><b>${h}</b><span>${d}</span></p></li>`,w=document.createElement('div');w.id='pollw';w.className='pollw';
+  const R=[row('trening/tal/dzienny-cel','Nagroda za jutrzejsze wejście',loginText(k%7)+', a siódmego dnia z rzędu '+loginText(6)),
+    n?row('klub/tytuly','Mecz: '+esc(n.h)+' – '+esc(n.a),cpkWhen(n.ko)+', obejrzysz go na żywo'):S.club||S.team?row('klub/tytuly','Mecze Twojego klubu','codziennie od 12:00 i od 18:00'):row('klub/tytuly','Własny klub od '+CLUB_UM+' um','za darmo, a liga gra codziennie od 12:00 i od 18:00')];
+  if(e<mx)R.push(row('trening/um/kondycja','Pełna energia',cpkWhen(now()+(mx-e)*EN_MS)+', wraca sama'));
+  if(I&&I.l<SR_LV)R.push(row('sezon/odznaka','Droga do legendy, poziom '+(I.l+1),'brakuje '+(SR_XP-I.in)+' XP, nagroda: '+srTxt(SR_RW[I.l])));
+  w.innerHTML=`<div class="pollb jtb" role="dialog" aria-modal="true" aria-labelledby="jt-h"><h2 id="jt-h">Dobry początek!</h2><p class="pollq">Możesz teraz spokojnie zamknąć grę. Trening w kolejce i mecze toczą się dalej. Oto co na Ciebie czeka:</p><ul class="jtl">${R.join('')}</ul><button class="btn" type="button" data-jt="1">Gram dalej</button></div>`;
+  const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-jt]'))close()});document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}}
 // Ogłoszenie w prawym górnym rogu, gdy ktoś zdobędzie kartę legendarną. Zapisuje je baza (feat_cards), gra pyta o nowe co 20 sekund.
 // Pokazują się po kolei, każde przez 9 sekund. Numer ostatniego widzianego pamięta przeglądarka, więc odświeżenie strony ich nie powtarza.
 let ftAt=0,ftBusy=false,ftQ=[],ftT=0;
@@ -3924,7 +3937,7 @@ async function start(){
   });
   nav2Place();try{NAV2_MQ.addEventListener('change',()=>{nav2Place();if(S)render()})}catch(e){}
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(jtCheck,7000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
@@ -3961,7 +3974,7 @@ function admMark(){
 // RW_A: zapisy, które wszędzie oznaczają nagrodę (z plusem). RW_B: kwoty bez plusa i um, tylko w miejscach z listy RW_IN, żeby ikona nie trafiła przy cenach.
 const RW_K=[['en','\\+\\d[\\d.]* energii'],['pot','talent(?:u)? \\+\\d+|\\+\\d+ talentu'],['los','\\+?\\d+ losowa(?:nie|nia|ń)(?: kart[ya]?)?'],['eur','\\+\\d[\\d.,]*(?: (?:tys\\.|mln|mld))? €'],['k','(?:pewna )?karta (?:zwykła|rzadka|epicka|legendarna)'],['um','\\+\\d[\\d.]* um\\b'],['gw','gwiazdka(?=,)|Gwiazdka(?= i )'],['gw','\\d+ gwiazd(?:ka|ki|ek)',1],['form','\\+\\d+% formy'],['trik','podpowiedź do triku|dobra liczba do triku'],['nici','\\+?\\d+ nici'],['eur','\\d[\\d.,]*(?: (?:tys\\.|mln|mld))? €',1],['um','\\+?\\d[\\d.]* um\\b',1]],
   RW_RE=[0,1].map(b=>new RegExp(RW_K.filter(x=>b||!x[2]).map(x=>'('+x[1]+')').join('|'),'g')),RW_KS=[RW_K.filter(x=>!x[2]),RW_K],
-  RW_IN='.kdlt,.kdrw,.dvl,.rkp em,.rkz,.tfd,.pnres,.xmk,.xmg,.xmp,.fsr,.ksrw,.rkw,.dfoot,.rwd,.pzt td.num',RW_NO='.rwx,.srg,.srh,.srb,.lrds,.note,.hint,.tdn:not(.xmp),button,select,label,input,textarea,.cldy:not(.xmg),.toptabs,.chl,.chat,.news,.guide,.legal,.ev time,#pub,.kst';
+  RW_IN='.kdlt,.kdrw,.dvl,.rkp em,.rkz,.tfd,.pnres,.xmk,.xmg,.xmp,.fsr,.ksrw,.rkw,.dfoot,.rwd,.pzt td.num',RW_NO='.rwx,.jtl,.srg,.srh,.srb,.lrds,.note,.hint,.tdn:not(.xmp),button,select,label,input,textarea,.cldy:not(.xmg),.toptabs,.chl,.chat,.news,.guide,.legal,.ev time,#pub,.kst';
 function rwMark(){
   for(const root of [$('#view'),$('#toast'),$('#pollw'),$('#xmw')]){if(!root)continue;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];
     while(w.nextNode()){const n=w.currentNode,v=n.nodeValue;if(v.length>4&&/\d|karta |triku/.test(v)&&/energii|talent|losowa|€|karta |formy|triku|nici| um|gwiazd/.test(v))L.push(n)}
