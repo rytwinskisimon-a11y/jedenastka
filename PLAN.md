@@ -713,3 +713,5 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Większe ramki zawodników (26.12.2026)
 - Ramki w Składzie i w profilu klubu rosną razem z boiskiem (container query na `.board.xitb`, skala). `x4` = najwyżej czterech w linii, wtedy rosną bardziej. Test nachodzenia: `build/rm_ui.py`.
 - Próba kart z grafiki właściciela (złota, niebieska, zielona, czerwona) odłożona: właściciel woli ramki. Pocięte pliki i zmiany leżą w `build/karta/`.
+
+- Rzuty karne: strzelający ma 264 jednostki wysokości (stoi bliżej kamery niż bramkarz, 169), osobny ostrzejszy plik `img/mecz/karne-ja.webp`. Na telefonie kadr przesunięty w dół, żeby było widać buty.
