@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Laboratorium formy: każdy procent się liczy",
+  "x": "Nagroda za plan rośnie teraz równo od 70% do 100%. Plan na 88% daje więcej um niż plan na 80%, a najwyższa nagroda za idealny plan zostaje taka sama.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Nowy profil klubu",
   "x": "W profilu każdego klubu widać wyjściową jedenastkę na boisku: kolor ramki to pozycja, liczba to potencjał, a pasek to forma. Obok jest porównanie z Twoim klubem, mecze między Wami i przycisk zaproszenia na sparing. Nowy wygląd ma też Trening weekendowy.",
   "img": "ogolny"

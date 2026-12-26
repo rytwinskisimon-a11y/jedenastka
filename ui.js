@@ -182,7 +182,7 @@ function labView(back){
   <section class="panel jobx"><h2>Plan dnia</h2><div class="in"><div class="cpr">${kv('Punkty',r.pts)}${kv('Koszt',fmt(e)+' €',over?'dn':'')}${kv('Budżet dnia',fmt(labEur(D.b))+' €')}</div><div class="bar lbbar${over?' ov':''}"><i style="width:${Math.min(100,Math.round(100*r.c/D.b))}%"></i></div>
     <h3>Co rozwijasz</h3><div class="lbk" role="group" aria-label="Umiejętność">${Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<button type="button" data-act="labsk" data-id="${k}" aria-pressed="${labSk()===k}">${SK[k]}</button>`).join('')}</div>
     <button class="btn lbgo" type="button" data-act="lab" ${full&&!over&&!poor?'':'disabled'}>${why}</button>${labP.length?'<button class="tdb gh" type="button" data-act="labclr">Wyczyść plan</button>':''}
-    <h3>Nagroda</h3><div class="cpr">${kv('Idealny plan','+'+um(100)+' um')}${kv('Od 90%','+'+um(90)+' um')}${kv('Od 80%','+'+um(80)+' um')}${kv('Słabszy','+'+um(0)+' um')}${kv(LAB_RUN+' dni od 90% z rzędu','losowanie karty')}</div></div></section>${stat}</div></div>`;
+    <h3>Nagroda</h3><div class="cpr">${kv('Idealny plan','+'+um(100)+' um')}${kv('Plan na 90%','+'+um(90)+' um')}${kv('Plan na 80%','+'+um(80)+' um')}${kv('70% i mniej','+'+um(70)+' um')}${kv(LAB_RUN+' dni od 90% z rzędu','losowanie karty')}</div><p class="note">Każdy procent powyżej 70 daje więcej um.</p></div></section>${stat}</div></div>`;
 }
 // Konkurs rzutów karnych: bez stawek, pięć strzałów dziennie. Sześć pól bramki to przyciski; po strzale widać, gdzie rzucił się bramkarz
 // Po strzale przez chwilę widać rzut bramkarza i piłkę, potem bramkarz wraca na środek i dopiero wtedy można strzelać dalej
