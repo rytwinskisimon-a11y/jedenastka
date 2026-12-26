@@ -762,3 +762,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Ikony przy nagrodach (26.12.2026)
 - `rwMark` w ui.js po każdej zmianie ekranu dodaje małą ikonę (`img/nag`) do zapisów nagród. Zapis z plusem działa wszędzie, kwoty bez plusa tylko w miejscach z listy `RW_IN`, żeby ikona nie trafiła przy cenach. Nowy ekran z nagrodami: wystarczy klasa `rwd`.
 - Ikony pochodzą z grafik właściciela, które już były w grze (kondycja, budżet, talent, karty, rozwój).
+
+## Kluby czołówki do przejęcia (26.12.2026)
+- Decyzja właściciela: cztery najmocniejsze kluby ligi można przejąć od 1000/2000/3500/5000 um (`club_need`, plik 67). Kto w tym sezonie oddał klub (`club_left`, zapisuje wyzwalacz), przejmie taki klub dopiero od nowego sezonu.
+- Po przejęciu drużyna gra siłą właściciela, nie dawną siłą komputera, więc klub nie daje gotowego mistrzostwa.
+- Przy okazji: `league_sync` nie przydzieli już klubu czołówki komuś bez wymaganego um.
