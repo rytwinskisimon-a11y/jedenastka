@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=70;
+const CORE_V=71;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1411,6 +1411,55 @@ function lab(ids,k,d){
   S.eur-=e;S.sk[k]+=um;L.n++;if(pc===100)L.top++;L.run=run;L.last=today();if(run&&run%LAB_RUN===0){addDraw(1);card=1}
   S.day.lab={p:ids.slice(),k,pc,um,e,card};toast('Plan wykonany w '+pc+'%. '+SK[k]+' +'+fmt(um)+' um.'+(card?' Pięć dobrych dni z rzędu: losowanie karty.':''));
 }
+// Rozegraj akcję: pięć ataków dziennie. Gracz ma piłkę i trzy zagrania (podanie, drybling), a potem strzał. Ustawienie losuje serwer,
+// szanse wynikają z odległości, obrońców na drodze piłki i krycia. Strojone symulacją (build/akcja): klikanie na oślep 9% goli, rozsądna gra 26-31%, dwa ruchy naprzód 30-35%.
+// Boisko: x 0-68 (szerokość), y to metry od linii bramkowej. us to nasi (0 to gracz), op to sześciu obrońców, bramkarz stoi w bramce.
+const AK_N=5,AK_ST=3,AK_GX=34,AK_W3=3;
+let akRes=null;
+const akR=(a,b)=>a+Math.random()*(b-a),akC=(v,a,b)=>Math.max(a,Math.min(b,v)),akD=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function akSk(k){return Math.min(1,Math.log10(1+Math.max(0,+S.sk[k]||0))/5)}
+function akNew(){
+  const us=[[akR(28,40),akR(29,35)],[akR(7,13),akR(17,27)],[akR(55,61),akR(17,27)],[akR(22,31),akR(13,22)],[akR(37,46),akR(13,22)]],op=[akR(11,17),akR(24,30),akR(38,44),akR(51,57)].map(x=>[x,akR(10.5,15.5)]).concat([[akR(24,32),akR(22,27)],[akR(36,44),akR(22,27)]]),l=Math.min(...op.map(o=>o[1]));
+  us.forEach((u,i)=>{if(i)u[1]=Math.max(u[1],l+.4)});return akFix({h:0,s:0,us,op})}
+function akFix(A){for(const L of [A.us,A.op])for(const p of L){p[0]=Math.round(p[0]*100)/100;p[1]=Math.round(p[1]*100)/100}return A}
+// r: odległość obrońcy od toru a-b, t: w którym miejscu toru
+function akOff(o,a,b,mx){const L=akD(a,b),t=akC(((o[0]-a[0])*(b[0]-a[0])+(o[1]-a[1])*(b[1]-a[1]))/(L*L||1),0,mx);return [akD(o,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]),t]}
+function akPass(A,j){
+  const a=A.us[A.h],b=A.us[j];let p=.985-.0075*Math.max(0,akD(a,b)-9),mk=99;
+  for(const o of A.op){const [r,t]=akOff(o,a,b,1);if(t>.08&&t<.93)p*=1-.36*Math.exp(-((r/2.1)**2));mk=Math.min(mk,akD(o,b))}
+  return akC(p*(1-.18*Math.exp(-((mk/2.5)**2)))*(.95+.1*akSk('podania')),.05,.97)}
+function akTo(A){const a=A.us[A.h],d=Math.hypot(AK_GX-a[0],a[1]-3)||1,k=Math.min(6,Math.max(0,a[1]-5));return [a[0]+(AK_GX-a[0])/d*k,a[1]-(a[1]-3)/d*k]}
+function akDrb(A){const a=A.us[A.h],b=akTo(A);let p=.93;for(const o of A.op)p*=1-.62*Math.exp(-((akOff(o,a,b,1.25)[0]/2.9)**2));return akC(p*(.93+.14*akSk('szybkosc')),.05,.94)}
+function akXg(A){
+  const a=A.us[A.h],m=Math.max(1,a[1]),dx=a[0]-AK_GX,th=Math.abs(Math.atan2(7.32*m,dx*dx+m*m-13.4));let g=1/(1+Math.exp(3.5-7.2*th)),mk=99;
+  for(const o of A.op){const f=o[1]/m;if(f<1&&Math.abs(o[0]-(AK_GX+dx*f))<3.66*(1-f)+.7)g*=.8;mk=Math.min(mk,akD(o,a))}
+  return akC(g*(1-.3*Math.exp(-((mk/2.2)**2)))*(.88+.24*akSk('strzaly')),.01,.8)}
+// Po udanym zagraniu najbliższy obrońca doskakuje, reszta przesuwa się za piłką i cofa, a koledzy wychodzą na pozycje (nigdy na spalony)
+function akShift(A){
+  const b=A.us[A.h];let nr=0;A.op.forEach((o,i)=>{if(akD(o,b)<akD(A.op[nr],b))nr=i});
+  A.op.forEach((o,i)=>{if(i===nr){const d=akD(o,b)||1,k=Math.min(Math.max(0,d-2),2.2);o[0]+=(b[0]-o[0])/d*k;o[1]+=(b[1]-o[1])/d*k}else{o[0]+=akC((b[0]-o[0])*.14,-3.5,3.5)+akR(-.7,.7);o[1]+=akC((i<4?akC(b[1]-9,5.5,15):akC(b[1]-3,8,26))-o[1],-4,2.5)+akR(-.5,.5)}o[0]=akC(o[0],2,66);o[1]=akC(o[1],4,42)});
+  for(let r=0;r<2;r++)for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const d=akD(A.op[i],A.op[j]);if(d<3){const s=(3-d)/2,x=A.op[i][0]<=A.op[j][0]?1:-1;A.op[i][0]-=s*x;A.op[j][0]+=s*x}}
+  const l=Math.min(b[1],...A.op.map(o=>o[1]));A.us.forEach((u,i)=>{if(i===A.h)return;u[1]=Math.max(u[1]-akR(1.5,5),l+.4,5);u[0]=akC(u[0]+akR(-2.6,2.6)+(Math.abs(u[0]-34)>20?akC(34-u[0],-1.5,1.5):0),3,65)});
+  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const d=akD(A.us[i],A.us[j]);if(d<4){const s=4-d,x=A.us[i][0]<=A.us[j][0]?1:-1;if(j!==A.h)A.us[j][0]+=s*x;else A.us[i][0]-=s*x}}
+  return akFix(A)}
+function akEur(k){return Math.round((k==='g'?7:2)*wage()/10)*10}
+function akcja(o,j){
+  ensureTrain();const D=S.day.ak||(S.day.ak={n:0,g:0,e:0,t:0,r:[]}),L=S.ak||(S.ak={n:0,g:0,c:0});let A=S.akA;
+  if(o==='n'){if(A)return;if(D.n>=AK_N)return toast('Na dziś koniec akcji. Nowe po północy.');D.n++;S.akA=akNew();return}
+  if(!A)return toast('Zacznij nową akcję.');
+  if(o!=='s'&&A.s>=AK_ST)return toast('To ostatnie zagranie. Teraz strzelaj.');
+  if(o==='p'&&(j===A.h||j==null))return toast('Wybierz kolegę, do którego podajesz.');
+  const p=o==='p'?akPass(A,j):o==='d'?akDrb(A):akXg(A),ok=Math.random()<p,from=A.us[A.h].slice(),R=akRes={o,ok:ok?1:0,p:Math.round(p*100),j:o==='p'?j:null,from};
+  const end=(k,e,t)=>{S.akA=null;L.n++;D.r=(D.r||[]).concat(k).slice(-AK_N);if(e){S.eur+=e;D.e+=e}if(t){S.pot+=t;D.t+=t}R.k=k;R.e=e;R.t=t;R.A=A};
+  if(o==='s'){
+    if(ok){D.g++;L.g++;end('g',akEur('g'),2);if(D.g===AK_W3){addDraw(1);L.c++;R.card=1}toast('Gol! +'+fmt(R.e)+' €, talent +2'+(R.card?'. Trzeci gol dzisiaj: losowanie karty':''))}
+    else if(Math.random()<.55){end('o',akEur('o'),0);toast('Bramkarz obronił. Za celny strzał +'+fmt(R.e)+' €')}else{end('m',0,0);toast('Strzał obok bramki.')}
+    return}
+  if(!ok){
+    // piłkę przejmuje obrońca najbliżej toru zagrania
+    const b=o==='p'?A.us[j]:akTo(A);let n=0,mn=99;A.op.forEach((q,i)=>{const r=akOff(q,from,b,1)[0];if(r<mn){mn=r;n=i}});R.x=n;end('x',0,0);return toast(o==='p'?'Podanie przechwycone.':'Obrońca zabrał Ci piłkę.')}
+  if(o==='p')A.h=j;else A.us[A.h]=akTo(A);A.s++;akShift(A);
+}
 // Lista akcji. v sprawdza dane od gracza, f wykonuje akcję, c:1 oznacza akcję dostępną tylko z klubem
 const ACT={
   train:{v:a=>skT(a[0]),f:a=>train(a[0])},
@@ -1469,6 +1518,7 @@ const ACT={
   dice:{v:a=>isNum(a[0]),f:a=>toast('Kasyno jest zamknięte. W Mieście czeka Konkurs rzutów karnych.')},
   coin:{v:a=>(a[0]==='o'||a[0]==='r')&&isNum(a[1]),f:a=>toast('Kasyno jest zamknięte. W Mieście czeka Konkurs rzutów karnych.')},
   pen:{v:a=>isInt(a[0],0,5),f:a=>penShot(a[0])},
+  ak:{v:a=>['n','p','d','s'].includes(a[0])&&(a[1]==null||isInt(a[1],0,4)),f:a=>akcja(a[0],a[1])},
   lab:{v:a=>Array.isArray(a[0])&&a[0].length===LAB_N&&new Set(a[0]).size===LAB_N&&a[0].every(x=>isInt(x,0,7))&&skT(a[1])&&isStr(a[2],10),f:a=>lab(a[0],a[1],a[2])},
   tcbuy:{v:a=>byId(TCARDS,a[0]),f:a=>tcBuy(a[0])},
   tcon:{v:a=>byId(TCARDS,a[0]),f:a=>tcToggle(a[0])},
@@ -1542,7 +1592,7 @@ function sane(){
 // Jedno żądanie gracza. state to zapis z bazy (albo null, gdy gracz nie ma jeszcze piłkarza), t to czas serwera.
 // Zwraca nowy zapis do bazy (state), wersję dla przeglądarki (view), komunikaty i informację, czy trzeba zapisać.
 function serve(state,act,args,t){
-  clockAt=t;OUT.toasts=[];OUT.gave=[];OUT.nav=null;cardSel=null;casRes=null;penRes=null;kLast=null;kSel=null;lastDraw=[];
+  clockAt=t;OUT.toasts=[];OUT.gave=[];OUT.nav=null;cardSel=null;casRes=null;penRes=null;akRes=null;kLast=null;kSel=null;lastDraw=[];
   const fail=m=>({ok:false,err:m});
   if(typeof act!=='string'||!Array.isArray(args)||args.length>4)return fail('Nieprawidłowe żądanie.');
   if(act==='create'){
@@ -1565,7 +1615,7 @@ function serve(state,act,args,t){
     if(A.ld)S.ld=lastDraw.slice(-25).map(x=>({c:x.c.id,n:x.isNew?1:0,...(x.rr?{r:1}:{}),...(x.up?{u:1}:{})}));
   }
   if(!sane())return fail('Akcja dała nieprawidłowy stan gry i została cofnięta.');
-  const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(penRes)fx.penRes=penRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
+  const fx={};if(cardSel!=null)fx.cardSel=cardSel;if(casRes)fx.casRes=casRes;if(penRes)fx.penRes=penRes;if(akRes)fx.akRes=akRes;if(kLast){fx.kLast=kLast.map(x=>({c:x.c.no,n:x.isNew?1:0}));fx.kSel=kSel}
   if(own(ACT,act)&&ACT[act].ld)fx.ld=S.ld||[];
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:OUT.nav,fx,changed:!!ch};
 }

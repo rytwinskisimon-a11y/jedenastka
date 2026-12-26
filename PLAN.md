@@ -667,3 +667,9 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - O grze (kafle z obrazkami i rozwijanymi szczegółami), Aktualności (`newsList`: najnowszy duży, reszta po dniach, `newsN`), Ranking (`rankPub`: Zawodnicy, Strzelcy, Ligi oraz ostatnie mecze), Poradnik (6 kroków, kolejne 6 w rozwinięciu, 8 kafli do podstron). Klasy zaczynają się od `og`, `n`, `rk`, `stp`, `gd`, `pod`, `lres`, `ltbs`.
 - Obrazek wpisu w aktualnościach dobiera `newsPic` po słowach z tytułu (`NPIC`); `img` w `news.json` działa tylko dla `nowe-menu`, `rozgrywki-ligowe`, `wspolny-klub`.
 - Dane ligi dla niezalogowanych: `public.public_league()` w `public_stats_cache.body.lig` = {n, last, sc, tb}; liczy się tylko po zakończonym meczu (40 ms). Migracja 55. Strona główna pokazuje „Ostatnie mecze ligi”.
+
+## Rozegraj akcję (26.12.2026, CORE_V 71)
+- Pierwszy kafel w Mieście (`akcja`), przed Laboratorium. Pomysł po odrzuceniu quizu (odpowiedzi z Google) i oceniania spalonych (zbyt banalne). Pięć ataków dziennie (`AK_N`), trzy zagrania i strzał (`AK_ST`). Ustawienie, przesunięcia obrony i losowanie robi serwer (`akcja` w core.js), stan akcji w `S.akA`, dzień w `S.day.ak` = {n,g,e,t,r}, suma w `S.ak` = {n,g,c}.
+- Szanse: `akPass`, `akDrb`, `akXg`. Symulacja 6000 akcji na strategię (`build/akcja/ak.js`, `tune.sh`): na oślep 9% goli, od razu strzał 12%, najpewniejsze podania 11%, jeden ruch naprzód 26%, dwa ruchy 30%; mocny piłkarz do 35%. Umiejętności Podania, Szybkość i Strzały działają logarytmicznie, najwyżej kilka punktów procentowych.
+- Nagrody: gol 7 stawek i 2 talentu, celny strzał 2 stawki, trzeci gol w dniu losowanie karty.
+- Obraz: `akView`, rzut `akP`, animacja `akAt`/`akPut`. Grafiki właściciela: `img/mecz/akcja.webp` (boisko bez linii, linie rysuje kod) i `img/mecz/ak-*.webp` (arkusz sześciu postaci, skrypt `akcja/tnij.py`).
