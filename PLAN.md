@@ -659,3 +659,6 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Medale i puchary w barwach krajów (26.12.2026)
 - `img/medale/{medal}-{kraj}.webp` i `img/puchary/{liga,kraj}-{kraj}(-m).webp` powstają z grafik właściciela skryptem `flagi.py` (wstążka w barwach kraju, tarcza z flagą na pucharze). Kraj podaje drugi albo trzeci argument `mdI`/`trI`; w gablocie jest to kraj, w którym gracz zdobył najwięcej takich trofeów, a przy kilku krajach flagi są też pod spodem. Puchary europejskie bez zmian.
 - Nowa grafika medalu albo pucharu: podmienić plik bez kraju i puścić skrypt od nowa.
+
+## Ikona strony (26.12.2026)
+- Grafika właściciela (biała 11 na zieleni). Ze źródła powstają `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` i `img/ikona-*.png` (skrypt `favicon.py`), a `manifest.webmanifest` podaje ikonę telefonom. Po podmianie podbić `?v=` w `index.html` i `strony.py`.
