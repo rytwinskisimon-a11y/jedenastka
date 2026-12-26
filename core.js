@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=71;
+const CORE_V=72;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1412,15 +1412,21 @@ function lab(ids,k,d){
   S.day.lab={p:ids.slice(),k,pc,um,e,card};toast('Plan wykonany w '+pc+'%. '+SK[k]+' +'+fmt(um)+' um.'+(card?' Pięć dobrych dni z rzędu: losowanie karty.':''));
 }
 // Rozegraj akcję: pięć ataków dziennie. Gracz ma piłkę i trzy zagrania (podanie, drybling), a potem strzał. Ustawienie losuje serwer,
-// szanse wynikają z odległości, obrońców na drodze piłki i krycia. Strojone symulacją (build/akcja): klikanie na oślep 9% goli, rozsądna gra 26-31%, dwa ruchy naprzód 30-35%.
+// szanse wynikają z odległości, obrońców na drodze piłki i krycia. Strojone symulacją (build/akcja): klikanie na oślep 9% goli, stały schemat do 17%, ocena boiska na oko 22-29%. Szans nie pokazujemy przed zagraniem.
 // Boisko: x 0-68 (szerokość), y to metry od linii bramkowej. us to nasi (0 to gracz), op to sześciu obrońców, bramkarz stoi w bramce.
 const AK_N=5,AK_ST=3,AK_GX=34,AK_W3=3;
 let akRes=null;
 const akR=(a,b)=>a+Math.random()*(b-a),akC=(v,a,b)=>Math.max(a,Math.min(b,v)),akD=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function akSk(k){return Math.min(1,Math.log10(1+Math.max(0,+S.sk[k]||0))/5)}
+// Ustawienie startowe: czterech kolegów w losowych strefach (numery od lewej), piłka w dowolnym miejscu przed polem karnym, dwóch kolegów ściśle krytych
 function akNew(){
-  const us=[[akR(28,40),akR(29,35)],[akR(7,13),akR(17,27)],[akR(55,61),akR(17,27)],[akR(22,31),akR(13,22)],[akR(37,46),akR(13,22)]],op=[akR(11,17),akR(24,30),akR(38,44),akR(51,57)].map(x=>[x,akR(10.5,15.5)]).concat([[akR(24,32),akR(22,27)],[akR(36,44),akR(22,27)]]),l=Math.min(...op.map(o=>o[1]));
-  us.forEach((u,i)=>{if(i)u[1]=Math.max(u[1],l+.4)});return akFix({h:0,s:0,us,op})}
+  const Z=[[akR(6,13),akR(15,27)],[akR(55,62),akR(15,27)],[akR(17,27),akR(12,22)],[akR(41,51),akR(12,22)],[akR(29,39),akR(11,20)],[akR(20,48),akR(24,31)]].map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).slice(0,4).map(p=>p[1]).sort((a,b)=>a[0]-b[0]),h=[akR(13,55),akR(27,35)],us=[h,...Z];
+  const op=[14,27,41,54].map(x=>[x+(h[0]-34)*.2+akR(-3.5,3.5),akR(9.5,16)]),k=akR(.2,.45);for(const s of [-1,1])op.push([h[0]+(AK_GX-h[0])*k+s*akR(2.5,8),h[1]-akR(6,11)]);
+  const m=1+Math.floor(Math.random()*4),q=1+(m+Math.floor(Math.random()*3))%4,tk=[];
+  for(const j of [m,q]){const u=us[j];let n=-1;op.forEach((o,i)=>{if(!tk.includes(i)&&(n<0||akD(o,u)<akD(op[n],u)))n=i});tk.push(n);op[n]=[akC(u[0]+akR(-1.4,1.4),2,66),Math.max(4.5,u[1]-akR(.8,2.2))]}
+  const l=Math.min(...op.map(o=>o[1]));us.forEach((u,i)=>{if(i)u[1]=Math.max(u[1],l+.4)});
+  for(let r=0;r<3;r++)for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)if(akD(us[i],us[j])<6)us[j][0]=akC(us[j][0]+(us[j][0]>=us[i][0]?3:-3),4,64);
+  return akFix({h:0,s:0,us,op})}
 function akFix(A){for(const L of [A.us,A.op])for(const p of L){p[0]=Math.round(p[0]*100)/100;p[1]=Math.round(p[1]*100)/100}return A}
 // r: odległość obrońcy od toru a-b, t: w którym miejscu toru
 function akOff(o,a,b,mx){const L=akD(a,b),t=akC(((o[0]-a[0])*(b[0]-a[0])+(o[1]-a[1])*(b[1]-a[1]))/(L*L||1),0,mx);return [akD(o,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]),t]}
