@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Klub podpowiada, co zrobić",
+  "x": "W Przeglądzie klubu na górze widzisz teraz najważniejsze sprawy: wypłatę od sponsora, trening kadry, budowę albo prośbę o dołączenie. Najbliższy mecz pokazuje siłę obu drużyn i szansę na wygraną. Rozbudowa stadionu od razu przyciąga nowych kibiców, a loże biznesowe podnoszą też trwającą umowę ze sponsorem. Kto rozbudował stadion wcześniej, dostanie zaległych kibiców.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Cztery nowe zadania",
   "x": "Doszły zadania za wygrane pojedynki na karty, gole z rzutów karnych, gole w Rozegraj akcję i plany w Laboratorium formy. Każde ma cztery poziomy, a nagrody to losowania kart, euro i talent. Liczy się wszystko, co już masz na koncie. Znajdziesz je w Zadaniach, w zakładce „Do zrobienia”.",
   "img": "ogolny"

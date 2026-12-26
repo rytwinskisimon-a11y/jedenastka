@@ -781,3 +781,9 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## Odświeżona strona główna (26.12.2026, wieczór)
 - Zrzuty robi teraz `build/gal8.py` (z paskiem poziomu i przykładową Drogą do legendy), zamienia je `build/gal8_conv.py`. Nowe ekrany: `droga`, `pojedynek`. Przy podmianie podnieść `?v=` przy `img/gra` (teraz 9).
 - Strona główna ma sekcję „Droga do legendy” (`.lroad`) i pojedynki na karty w „Codziennych wyzwaniach”; „O grze” ma kafel Drogi i kart z pojedynkami. Zakładki treningu na telefonie to dwa rzędy po trzy.
+
+## Klub: Przegląd z zadaniami i sprawdzona rozbudowa (26.12.2026, wieczór)
+- `klTodo` pokazuje najwyżej trzy sprawy (sponsor, prośby, trening kadry, budowa, zmęczony zawodnik), `klBig` najbliższy mecz z szansą (`WPT` zmierzone na 700 meczach `match_sim`: równe siły 36/31/33, różnica 1,4x daje 68%), `klForm` ostatnie pięć meczów, liczby są klikalne (`clSg`).
+- Liczby klubu w stawkach z pracy: zadania sponsora 133 dziennie, umowa 50 dziennie, bilety na starcie 6 dziennie. Sklep zwraca się w 2 tygodnie, loże w 10 dni, marketing w około miesiąc.
+- Core 84: nowy poziom stadionu od razu przyciąga 50 × poziom kibiców (`K.stF`), loże działają też w trwającej umowie (`spNow`).
+- Znaczek „beta” zdjęty ze strony, stopki i poradników (decyzja właściciela: odstrasza nowych). Regulamin punkt 9 zostaje, bo mówi o możliwym wyzerowaniu postępu. Szablony maili w `supabase/emails` też bez znaczka, ale w panelu Supabase trzeba je wkleić ręcznie.
