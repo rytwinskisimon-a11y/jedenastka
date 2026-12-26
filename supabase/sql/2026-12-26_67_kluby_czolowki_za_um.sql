@@ -15,7 +15,9 @@ grant select, insert, update, delete on table public.club_left to service_role;
 create function public.club_left_mark() returns trigger
 language plpgsql security definer set search_path to '' as $f$
 begin
-  if old.owner is not null and new.owner is distinct from old.owner and exists (select 1 from auth.users u where u.id = old.owner) then
+  -- przejęcie cofnięte od razu (nieudany zapis) nie liczy się jako odejście
+  if old.owner is not null and new.owner is distinct from old.owner and coalesce(old.joined_at, now() - interval '1 day') < now() - interval '1 minute'
+     and exists (select 1 from auth.users u where u.id = old.owner) then
     insert into public.club_left (user_id, season) values (old.owner, coalesce((select season from public.league_meta limit 1), 1))
       on conflict (user_id) do update set season = excluded.season, at = now();
   end if;

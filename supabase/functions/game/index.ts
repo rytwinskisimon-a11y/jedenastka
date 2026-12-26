@@ -4,7 +4,7 @@
 import "./setup.ts";
 // Zasady gry: dokładnie ten plik, który ładuje strona gry, w wersji z konkretnego zapisu w repozytorium.
 // Po zmianie zasad trzeba tu wpisać nowy identyfikator zapisu i wdrożyć funkcję ponownie.
-import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@6acb30729730c0cb8aa12caea124bcad104caa0e/core.js";
+import "https://cdn.jsdelivr.net/gh/rytwinskisimon-a11y/jedenastka@fd1b29af05b7171b71bda1295f456a8b13791291/core.js";
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const G = (globalThis as any).JEDENASTKA_SERVER as {
@@ -121,7 +121,7 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
   if (!r.ok) return { ok: false, err: r.err, now };
   const { data: got, error: e2 } = await admin.rpc("league_join", { p_uid: uid, p_id: id });
   if (e2) throw e2;
-  if (!got) return { ok: false, err: "Ten klub ma już właściciela albo masz już klub w lidze.", now };
+  if (!got) return { ok: false, err: "Nie możesz przejąć tego klubu. Ma już właściciela albo nie spełniasz warunków.", now };
   if (!(await saveRow(uid, row, r.state, now, r.card))) {
     await admin.rpc("league_leave", { p_uid: uid });
     return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
