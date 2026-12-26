@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Statystyki na kartach",
+  "x": "Atak, Obrona, Technika i Szybkość są teraz na samej karcie, także w kolekcji. Kropki pokazują, ile razy możesz ją ulepszyć powtórkami. Im lepsza jakość, tym mocniejsza karta: nawet w pełni ulepszona zwykła nie dogoni rzadkiej, rzadka epickiej, a epicka legendarnej.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Pojedynki na karty",
   "x": "Twoje karty mają teraz Atak, Obronę, Technikę i Szybkość. Wystawiasz talię pięciu kart i grasz pięć rund z talią innego gracza: w każdej liczy się inna statystyka, a kartę wybierasz sam. Nie masz pięciu kart? Resztę uzupełnią juniorzy. Pięć pojedynków dziennie, ranking tygodnia i nagrody dla pierwszej dziesiątki. Powtórki ulepszają karty. Znajdziesz to w Mieście, w Kartach.",
   "img": "legenda"

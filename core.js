@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=76;
+const CORE_V=77;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -982,17 +982,19 @@ function pvpClaim(d){
 // Pojedynki na karty: talia pięciu kart, pięć rund, w każdej liczy się jedna z czterech statystyk (kolejność znana od początku).
 // Gracz wybiera kartę na rundę, rywal (jego zapisana talia) odpowiada sam: zwykle najlepszą kartą na tę rundę, czasem inną. Każda karta gra raz.
 // Statystyki wynikają z numeru karty, więc nie zapisujemy ich w bazie. Powtórki ulepszają kartę (S.cl), brakujące miejsca w talii zajmują darmowi juniorzy.
+// Suma statystyk zależy tylko od rzadkości i poziomu. Widełki rzadkości się nie stykają: w pełni ulepszona zwykła jest słabsza od świeżej rzadkiej, rzadka od epickiej, epicka od legendarnej (decyzja właściciela).
 // Strojone symulacją (build/pk/sym.js). Nagrody za tydzień wypłaca baza (card_duel_week_pay).
-const KD_DAY=5,KD_SAME=1,KD_LUCK=24,KD_LV=5,KD_STEP=2,KD_COST=[1,1,2,2,3],KD_ST=['a','o','t','s'],KD_SN={a:'Atak',o:'Obrona',t:'Technika',s:'Szybkość'},KD_BASE=[48,51,55,60],
+const KD_DAY=5,KD_SAME=1,KD_LUCK=30,KD_STEP=[1,1,2,2],KD_LVS=[5,4,3,2],KD_COST=[[1,1,1,2,2],[1,1,2,2],[1,1,1],[1,1]],KD_ST=['a','o','t','s'],KD_SN={a:'Atak',o:'Obrona',t:'Technika',s:'Szybkość'},KD_BASE=[56,62,68,75],
   KD_ROLE={sn:[12,-14,1,3],rz:[-1,-3,9,-3],df:[-11,13,-2,2],br:[-14,18,3,-5]},KD_SK={atak:0,strzaly:0,celnosc:0,skutecznosc:0,obrona:1,bronienie:1,podania:2,dosrodkowania:2,szybkosc:3,kondycja:3},
-  KD_JUN=[['j1','Junior, napastnik',[54,34,44,48]],['j2','Junior, obrońca',[34,54,44,48]],['j3','Junior, rozgrywający',[44,40,54,42]],['j4','Junior, skrzydłowy',[44,38,44,54]],['j5','Junior, bramkarz',[36,56,44,44]]];
+  KD_JUN=[['j1','Junior, napastnik',[62,44,53,56]],['j2','Junior, obrońca',[44,62,53,56]],['j3','Junior, rozgrywający',[53,49,62,51]],['j4','Junior, skrzydłowy',[53,47,53,62]],['j5','Junior, bramkarz',[45,64,53,53]]];
 function kdStats(id,l){
   const j=KD_JUN.find(x=>x[0]===id);if(j)return j[2].slice();const c=CARDS.find(x=>x.id===id);if(!c)return [30,30,30,30];
-  return KD_ROLE[c.col].map((v,i)=>KD_BASE[c.r]+v+(KD_SK[c.sk]===i?5:0)+(c.no*(7+i*4)+i*3)%9-4+Math.min(KD_LV,Math.max(0,l||0))*KD_STEP)}
+  return KD_ROLE[c.col].map((v,i)=>Math.min(99,KD_BASE[c.r]+v+(KD_SK[c.sk]===i?5:0)+(i%2?-1:1)*((c.no*(i<2?7:11))%9-4)+Math.min(KD_LVS[c.r],Math.max(0,l||0))*KD_STEP[c.r]))}
+function kdMaxLv(id){const c=CARDS.find(x=>x.id===id);return c?KD_LVS[c.r]:0}
 function kdSum(k){return kdStats(k[0],k[1]).reduce((a,b)=>a+b,0)}
 // Talia: karty wybrane przez gracza (jeśli nadal je ma), potem jego najmocniejsze, na końcu juniorzy
 function kdDeck(cards,cl,deck){
-  cards=cards&&typeof cards==='object'?cards:{};cl=cl&&typeof cl==='object'?cl:{};const has=id=>typeof id==='string'&&cards[id]>0&&CARDS.some(c=>c.id===id),lv=id=>Math.min(KD_LV,Math.max(0,Math.floor(+cl[id]||0))),out=[];
+  cards=cards&&typeof cards==='object'?cards:{};cl=cl&&typeof cl==='object'?cl:{};const has=id=>typeof id==='string'&&cards[id]>0&&CARDS.some(c=>c.id===id),lv=id=>Math.min(kdMaxLv(id),Math.max(0,Math.floor(+cl[id]||0))),out=[];
   for(const id of Array.isArray(deck)?deck:[])if(has(id)&&!out.includes(id)&&out.length<5)out.push(id);
   if(out.length<5)for(const c of CARDS.filter(c=>has(c.id)&&!out.includes(c.id)).sort((a,b)=>kdSum([b.id,lv(b.id)])-kdSum([a.id,lv(a.id)])||a.no-b.no))if(out.length<5)out.push(c.id);
   const d=out.map(id=>[id,lv(id)]);for(const j of KD_JUN)if(d.length<5)d.push([j[0],0]);return d}
@@ -1001,11 +1003,11 @@ function kdMine(){return kdDeck(S.cards,S.cl,S.deck)}
 function kdSet(ids){
   ensureTrain();if(!Array.isArray(ids)||ids.length>5||new Set(ids).size!==ids.length||ids.some(id=>!(S.cards[id]>0)))return toast('W talii mogą być tylko karty, które masz.');
   if(S.kd)return toast('Najpierw dokończ trwający pojedynek.');S.deck=ids.slice();toast('Talia zapisana.')}
-function kdUpCost(id){const l=Math.floor(+(S.cl||{})[id]||0);return l>=KD_LV?0:KD_COST[l]}
+function kdUpCost(id){if(!kdMaxLv(id))return 0;const l=Math.floor(+(S.cl||{})[id]||0);return l>=kdMaxLv(id)?0:KD_COST[CARDS.find(x=>x.id===id).r][l]}
 function kdUp(id){
   ensureTrain();const c=CARDS.find(x=>x.id===id);if(!c||!(S.cards[id]>0))return toast('Nie masz tej karty.');const n=kdUpCost(id);
   if(!n)return toast('Ta karta ma już najwyższy poziom.');if(S.cards[id]-1<n)return toast('Do ulepszenia potrzebujesz '+pl(n,['powtórki','powtórek','powtórek'])+' tej karty.');
-  S.cards[id]-=n;(S.cl=S.cl||{})[id]=(S.cl[id]||0)+1;toast(c.n+': poziom '+S.cl[id]+', wszystkie statystyki +'+KD_STEP)}
+  S.cards[id]-=n;(S.cl=S.cl||{})[id]=(S.cl[id]||0)+1;toast(c.n+': poziom '+S.cl[id]+' z '+kdMaxLv(id)+', wszystkie statystyki +'+KD_STEP[c.r])}
 // Karta rywala na rundę k: przy 70% prób ta, która najwięcej daje teraz względem pozostałych rund, w pozostałych losowa
 function kdAi(rest,q,k){
   if(Math.random()>.7)return rest[Math.floor(Math.random()*rest.length)];const later=q.slice(k+1);let b=rest[0],bv=-1e9;
