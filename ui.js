@@ -2043,7 +2043,7 @@ function cupPrize(k){
   const P=PRZ[k],eu=k!=='k',tr={k:'kraj',m:'mistrzow',e:'europejski'}[k],R=(o)=>o.reduce((a,z)=>a.map((v,i)=>v+z[i]),[0,0,0,0]),all=R([P.r1,P.r2,P.r3,P.r4].concat(eu?[P.in,P.w,P.w,P.w]:[]));
   return `<section class="panel rznw span"><div class="in"><div class="tdh trh">${trI(tr,0,LG.lg)}<b>Nagrody</b>${eu?'':`<span>${flag(LG.lg)}${LGC[LG.lg]||''}</span>`}</div>
   ${przTab('Etap',[przRow(mdI(k+'1',LG.lg),'Wygrany finał',P.r4),przRow(mdI(k+'2',LG.lg),'Przegrany finał',P.f),przRow('','Wygrany półfinał',P.r3),przRow('','Wygrany ćwierćfinał',P.r2),przRow('','Wygrana 1/8 finału',P.r1)].concat(eu?[przRow('','Wygrana w grupie',P.w),przRow('','Remis w grupie',P.d),przRow('','Udział w pucharze',P.in)]:[]))}
-  <p class="tdn">Nagrody się sumują. Kto wygra ${eu?'wszystkie mecze':'cały puchar'}, zbiera razem <b>${eurK(all[0]*wage())}</b>, talent +${all[2]} i <b>${eurK(all[1]*wage())}</b> dla klubu. Za odpadnięcie wcześniej jest ${eurK(P.x[0]*wage())}.</p>
+  <p class="tdn">Nagrody się sumują. Kto wygra ${eu?'wszystkie mecze':'cały puchar'}, zbiera razem <b>${eurK(all[0]*wage())}</b>, talent +${all[2]}, ${pl(all[3],['losowanie karty','losowania kart','losowań kart'])} i <b>${eurK(all[1]*wage())}</b> dla klubu. Za odpadnięcie wcześniej jest ${eurK(P.x[0]*wage())}.</p>
   <p class="tdn">Premię dla zawodnika dostają właściciel i drugi gracz w drużynie, każdy pełną. Medal jest dla tego, kto zagrał w tej edycji choć raz.</p></div></section>`}
 function honTable(comp,heads,now1){
   const H=(LG&&Array.isArray(LG.hist)?LG.hist:[]).filter(h=>Array.isArray(h)&&h[0]===comp&&Number.isFinite(+h[1])),BY={};for(const h of H)(BY[+h[1]]=BY[+h[1]]||{})[+h[2]]=h;

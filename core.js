@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=69;
+const CORE_V=70;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -646,10 +646,10 @@ function changePos(pos){
 }
 // Nagrody w rozgrywkach: [stawki dla gracza, stawki do budżetu klubu, talent, losowania]. Wypłaca je baza z tych samych liczb (funkcja public.prize), więc zmieniać w obu miejscach naraz.
 // l liga (p1..p13 to próg miejsca), k puchar kraju, e Puchar Europejski, m Puchar Mistrzów; in udział, w/d/x mecz, r1..r4 wygrana runda, f przegrany finał.
-const PRZ={l:{w:[30,0,2,0],d:[12,0,1,0],x:[5,0,0,0],p1:[700,1800,35,5],p2:[450,1200,22,3],p3:[300,850,15,2],p4:[200,600,10,1],p5:[120,350,5,1],p9:[60,200,0,0],p13:[30,120,0,0]},
-  k:{r1:[60,60,2,0],r2:[80,100,3,0],r3:[110,150,5,0],r4:[350,700,15,5],f:[150,300,8,2],x:[10,0,0,0]},
-  e:{in:[0,150,0,0],w:[50,40,3,0],d:[20,15,1,0],x:[8,0,0,0],r1:[90,100,4,0],r2:[130,170,6,0],r3:[180,280,8,0],r4:[500,800,22,6],f:[230,400,11,3]},
-  m:{in:[0,400,0,0],w:[80,100,4,0],d:[32,40,2,0],x:[12,0,0,0],r1:[150,250,6,0],r2:[220,450,9,0],r3:[300,700,12,0],r4:[850,2200,35,8],f:[400,1100,18,4]},
+const PRZ={l:{w:[30,0,2,0],d:[12,0,1,0],x:[5,0,0,0],p1:[700,1800,60,12],p2:[450,1200,40,7],p3:[300,850,28,5],p4:[200,600,18,3],p5:[120,350,10,2],p9:[60,200,4,1],p13:[30,120,0,0]},
+  k:{r1:[60,60,3,0],r2:[80,100,5,0],r3:[110,150,8,0],r4:[350,700,30,10],f:[150,300,15,4],x:[10,0,0,0]},
+  e:{in:[50,150,5,1],w:[50,40,3,0],d:[20,15,1,0],x:[8,0,0,0],r1:[90,100,6,0],r2:[130,170,10,0],r3:[180,280,14,0],r4:[500,800,40,12],f:[230,400,20,6]},
+  m:{in:[100,400,10,2],w:[80,100,4,0],d:[32,40,2,0],x:[12,0,0,0],r1:[150,250,9,0],r2:[220,450,14,0],r3:[300,700,20,0],r4:[850,2200,70,18],f:[400,1100,35,9]},
   // s: trzy pierwsze miejsca w golach, asystach, odbiorach i czystych kontach na koniec sezonu ligi
   s:{p1:[150,0,8,2],p2:[100,0,5,1],p3:[60,0,3,1]}},PRZ_FULL=15;
 // Gablota: trofea klubu (t) i medale zawodnika (m) z liczbą zdobytych. Klucz to rozgrywki (l liga, k puchar kraju, m Puchar Mistrzów, e Puchar Europejski),
@@ -1032,7 +1032,7 @@ function inboxApply(rows){
   ensureTrain();let n=0,eur=0,pot=0,los=0,last='',mails=0,kbS=0;const num=(x,mx)=>Math.max(0,Math.min(mx,Math.floor(+x||0)));
   for(const r of Array.isArray(rows)?rows.slice(0,60):[]){
     let club='';const id=r&&+r.id,d=r&&r.d&&typeof r.d==='object'?r.d:{};if(!Number.isInteger(id)||id<=(S.rwId||0))continue;S.rwId=id;
-    const msg=d.k==='msg',e=Math.round(num(d.w,5000)*wage()/100)*100+(msg?0:num(d.eur,1e12)),p=num(d.pot,50),l=num(d.los,10);S.eur+=e;
+    const msg=d.k==='msg',e=Math.round(num(d.w,5000)*wage()/100)*100+(msg?0:num(d.eur,1e12)),p=num(d.pot,100),l=num(d.los,25);S.eur+=e;
     // pensje: stała kwota w euro dla zawodnika (pole eur wyżej) i odpis z budżetu klubu właściciela
     if(d.bud&&S.club&&!msg){ensureClub();S.club.budget=Math.max(0,S.club.budget+Math.max(-1e12,Math.min(1e12,Math.round(+d.bud||0))))}
     // zwrot do budżetu klubu liczony w stawkach (rynek transferowy); gracz bez klubu dostaje go na własne konto

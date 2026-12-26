@@ -1,0 +1,5 @@
+-- Wyższy talent i losowania za ligę i puchary (te same liczby co PRZ w core.js, rdzeń 70)
+create or replace function public.prize(p_comp text, p_stage text) returns integer[] language sql immutable set search_path to '' as $f$
+  select array(select jsonb_array_elements_text(coalesce('{"l":{"p1":[700,1800,60,12],"p2":[450,1200,40,7],"p3":[300,850,28,5],"p4":[200,600,18,3],"p5":[120,350,10,2],"p9":[60,200,4,1],"p13":[30,120,0,0]},"k":{"r1":[60,60,3,0],"r2":[80,100,5,0],"r3":[110,150,8,0],"r4":[350,700,30,10],"f":[150,300,15,4],"x":[10,0,0,0]},"e":{"in":[50,150,5,1],"w":[50,40,3,0],"d":[20,15,1,0],"x":[8,0,0,0],"r1":[90,100,6,0],"r2":[130,170,10,0],"r3":[180,280,14,0],"r4":[500,800,40,12],"f":[230,400,20,6]},"m":{"in":[100,400,10,2],"w":[80,100,4,0],"d":[32,40,2,0],"x":[12,0,0,0],"r1":[150,250,9,0],"r2":[220,450,14,0],"r3":[300,700,20,0],"r4":[850,2200,70,18],"f":[400,1100,35,9]},"s":{"p1":[150,0,8,2],"p2":[100,0,5,1],"p3":[60,0,3,1]}}'::jsonb->p_comp->p_stage, '[0,0,0,0]'::jsonb))::int) $f$;
+revoke all on function public.prize(text, text) from public, anon, authenticated;
+grant execute on function public.prize(text, text) to service_role;
