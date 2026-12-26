@@ -1453,6 +1453,10 @@ let MK=null,mkAt=0,mkTry=0,mkAsk='';
 function mkNeed(){if(LGX)return;if((!MK||Date.now()-mkAt>60000)&&Date.now()-mkTry>15000){mkTry=Date.now();setTimeout(()=>srv('api','mkinfo',{lg:lgSel}),0)}}
 function botUm(pos,str,k){const v=skVals(null,{bot:1,pos,pot:str,k:k||{}});return ATTR.reduce((t,a)=>t+v[a[0]],0)}
 function botSkLine(pos,str,k){const v=skVals(null,{bot:1,pos,pot:str,k:k||{}});return ATTR.filter(a=>v[a[0]]>0).sort((a,b)=>v[b[0]]-v[a[0]]).slice(0,4).map(a=>a[2]+' '+fmt(v[a[0]])).join(' · ')}
+// O ile procent zakup zmieni dziś siłę całej drużyny; liczy to serwer na prawdziwym składzie i formie
+const mkG=o=>typeof o.g==='number'?o.g:null,mkGt=g=>'+'+(g<10?String(g).replace('.',','):Math.round(g))+'%';
+// Najlepszy zawodnik, na którego klub stać już teraz: podpowiedź w Przeglądzie klubu
+function mkBest(){return MK&&MK.club&&!LGX?(MK.list||[]).filter(o=>!mkWhy(o)&&mkG(o)>=2).sort((a,b)=>b.g-a.g)[0]||null:null}
 function mkEur(w){return Math.round((+w||0)*wage()/100)*100}
 const PN4={BR:'bramkarz',OBR:'obrońca',POM:'pomocnik',NAP:'napastnik'};
 // Co stoi na przeszkodzie zakupowi. Pusty tekst oznacza, że zawodnika można kupić od razu.
@@ -1463,15 +1467,15 @@ function mkWhy(o){
   if((+o.cls||0)>=4&&(MK.mine||[]).some(x=>x.cls>=4))return 'masz już gwiazdę';
   if(MK.s<o.req)return 'klub musi mieć siłę '+fmt(o.req);
   if(!hasRep)return 'nie ma kogo zastąpić na tej pozycji';
-  if(o.str<=o.rep)return 'nie wzmocni Twojej drużyny';
+  if(mkG(o)!=null?o.g<=0:o.str<=o.rep)return 'nie wzmocni dziś Twojej drużyny';
   return bud<cost?'brakuje '+eurK(cost-bud)+' w budżecie':'';
 }
 function mkCard(o,mine){
-  const cl=+o.cls||0,nm=esc(sgName(MK.lg,o.seed)),cost=mine?0:mkEur(o.w),why=mine?'':mkWhy(o),id=(mine?'s':'b')+o.id,ask=mkAsk===id,gain=!mine&&typeof o.rep==='number'?Math.round(o.str-o.rep):0,no='<button class="skx" type="button" data-act="mkask" data-id="">Anuluj</button>';
+  const cl=+o.cls||0,nm=esc(sgName(MK.lg,o.seed)),cost=mine?0:mkEur(o.w),why=mine?'':mkWhy(o),id=(mine?'s':'b')+o.id,ask=mkAsk===id,gain=!mine&&!o.sold?mkG(o)||0:0,half=!mine&&+o.w0>+o.w,no='<button class="skx" type="button" data-act="mkask" data-id="">Anuluj</button>';
   const act=mine?(ask?`<button class="skbt" type="button" data-act="mksell" data-id="${o.id}">Potwierdź sprzedaż</button>${no}`:`<button class="skx" type="button" data-act="mkask" data-id="${id}">Sprzedaj</button><span>${fmt(mkEur(o.back))} €</span>`)
     :why?`<span class="mkwhy">${why}</span>${o.sold?'':`<span>${eurK(cost)}</span>`}`
-    :ask?`<button class="skbt" type="button" data-act="mkbuy" data-id="${o.id}">Potwierdź: ${fmt(cost)} €</button>${no}`:`<button class="skbt" type="button" data-act="mkask" data-id="${id}" aria-label="Kup: ${nm} za ${fmt(cost)} €">Kup</button><span>${fmt(cost)} €</span>`;
-  return `<div class="dcard mkn c${cl}${why?' off':''}"><h3>${nm}<span>${o.sc&&!o.sold?'od skauta':MKC[cl]}</span></h3><div class="mknf"><i class="jobic" aria-hidden="true">${sgFace(o.seed,S.club?S.club.name:'',1)}</i><div><b class="num">${fmt(o.str)}</b><em>siła</em><span>${PN4[o.pos]||''}${o.k?' · '+fmt(botUm(o.pos,o.str,o.k))+' um':''}${o.sc&&!o.sold?' · '+MKC[cl]:''}</span>${!mine&&!o.sold&&gain>0?`<span class="dok">+${fmt(gain)} na tej pozycji</span>`:''}</div></div>${o.k?`<p>${botSkLine(o.pos,o.str,o.k)}</p>`:''}<div class="dfoot">${act}</div></div>`;
+    :ask?`<button class="skbt" type="button" data-act="mkbuy" data-id="${o.id}">Potwierdź: ${fmt(cost)} €</button>${no}`:`<button class="skbt" type="button" data-act="mkask" data-id="${id}" aria-label="Kup: ${nm} za ${fmt(cost)} €">Kup</button><span>${fmt(cost)} €</span>${half?`<s class="mkhf">${fmt(mkEur(o.w0))} €</s>`:''}`;
+  return `<div class="dcard mkn c${cl}${why?' off':''}"><h3>${nm}<span>${o.sc&&!o.sold?'od skauta':MKC[cl]}</span></h3><div class="mknf"><i class="jobic" aria-hidden="true">${sgFace(o.seed,S.club?S.club.name:'',1)}</i><div><b class="num">${fmt(o.str)}</b><em>siła</em><span>${PN4[o.pos]||''}${o.k?' · '+fmt(botUm(o.pos,o.str,o.k))+' um':''}${o.sc&&!o.sold?' · '+MKC[cl]:''}</span>${gain>0?`<span class="dok">siła drużyny ${mkGt(gain)}</span>`:''}</div></div>${o.k?`<p>${botSkLine(o.pos,o.str,o.k)}</p>`:''}<div class="dfoot">${act}</div></div>`;
 }
 let mkTab='l';
 // Rynek w stylu kafli: w Mieście zakładki stoją u góry obok powrotu, w Klubie (inKlub) jako przyciski w pasku, bo tam górę zajmuje menu klubu
@@ -1482,12 +1486,12 @@ function rynekPanel(inKlub){
   if(LGX)return box('Rynek transferowy działa dla klubów, które grają w lidze.');
   if(!MK)return box('Wczytuję listę zawodników…');
   if(!MK.club)return box('Twój klub nie gra jeszcze w lidze. Rynek otworzy się, gdy klub zajmie w niej miejsce.');
-  const mine=MK.mine||[],all=MK.list||[],bud=(+S.club.budget)||0,cap=Math.max(0,Math.min(4,+MK.cap||1)),nx=MK.st<3?3:MK.st<6?6:10,nextSt=MK.slots>=4?0:nx,capNext=cap>=4?0:nx,st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
+  const mine=MK.mine||[],all=MK.list||[],bud=(+S.club.budget)||0,cap=Math.max(0,Math.min(4,+MK.cap||1)),nx=MK.st<3?3:MK.st<6?6:10,nextSt=MK.slots>=4?0:nx,capNext=cap>=4?0:nx,st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`,half=mine.length<MK.slots&&all.some(o=>!o.sold&&+o.w0>+o.w);
   // Kolejność: najpierw skaut, potem ci, których można kupić, na końcu zablokowani i sprzedani; w każdej grupie od największego wzmocnienia
-  const rk=o=>o.sold?4:!mkWhy(o)?0:/^brakuje/.test(mkWhy(o))?1:o.sc?2:3,gn=o=>typeof o.rep==='number'?o.str-o.rep:-1e9,list=all.slice().sort((x,y)=>rk(x)-rk(y)||(y.sc?1:0)-(x.sc?1:0)||gn(y)-gn(x)),free=all.filter(o=>!o.sold).length;
-  const how=`<details class="hint trhow" ${trHow?'open':''}><summary>Jak działa rynek</summary><p class="note">Kupiony zawodnik zajmuje miejsce najsłabszego kolegi ze swojej pozycji i zostaje na stałe. Lista jest wspólna dla ligi i zmienia się o północy: kto pierwszy, ten kupuje. Propozycja skauta jest tylko dla Ciebie.</p><p class="note">Płaci budżet klubu, a przy sprzedaży wraca do niego połowa ceny. Ceny rosną razem z Twoją stawką w pracy. Siła na karcie to siła w Twoim klubie: rośnie razem z ligą i rozwojem drużyny, a zawodnik się nie starzeje.</p><p class="note">Siła Twojej drużyny musi mieć co najmniej 70% siły zawodnika; tylko Rezerwowy przyjdzie do każdego. Miejsca są od jednego do czterech (stadion na poziomie 3, 6 i 10), a Gwiazda ligi albo Legenda może być jedna. Skaut sięga teraz do klasy ${MKC[cap]}${capNext?', a od stadionu na poziomie '+capNext+' do klasy '+MKC[cap+1]:''}. Legendy trafiają się tylko na liście ligi.</p></details>`;
+  const rk=o=>o.sold?4:!mkWhy(o)?0:/^brakuje/.test(mkWhy(o))?1:o.sc?2:3,gn=o=>mkG(o)!=null?o.g:-1e9,list=all.slice().sort((x,y)=>rk(x)-rk(y)||(y.sc?1:0)-(x.sc?1:0)||gn(y)-gn(x)),free=all.filter(o=>!o.sold).length;
+  const how=`<details class="hint trhow" ${trHow?'open':''}><summary>Jak działa rynek</summary><p class="note">Kupiony zawodnik zajmuje miejsce najsłabszego kolegi ze swojej pozycji i zostaje na stałe. Lista jest wspólna dla ligi i zmienia się o północy: kto pierwszy, ten kupuje. Propozycja skauta jest tylko dla Ciebie.</p><p class="note">Płaci budżet klubu, a przy sprzedaży wraca do niego połowa ceny. Ceny rosną razem z Twoją stawką w pracy. Pierwszy zakup Rezerwowego albo Ligowca kosztuje połowę. Procent na karcie mówi, o ile zakup podniesie dziś siłę całej drużyny. Siła na karcie to siła w Twoim klubie: rośnie razem z ligą i rozwojem drużyny, a zawodnik się nie starzeje.</p><p class="note">Siła Twojej drużyny musi mieć co najmniej 70% siły zawodnika; tylko Rezerwowy przyjdzie do każdego. Miejsca są od jednego do czterech (stadion na poziomie 3, 6 i 10), a Gwiazda ligi albo Legenda może być jedna. Skaut sięga teraz do klasy ${MKC[cap]}${capNext?', a od stadionu na poziomie '+capNext+' do klasy '+MKC[cap+1]:''}. Legendy trafiają się tylko na liście ligi.</p></details>`;
   const tb=[['l','Do kupienia'],['m','Moi zawodnicy ('+mine.length+')']].map(x=>`<button type="button" data-act="mktab" data-id="${x[0]}" aria-pressed="${mkTab===x[0]}">${x[1]}</button>`).join('');
-  return `<section class="trday span" aria-label="Twój klub na rynku">${inKlub?`<div class="subtabs" role="group" aria-label="Rynek transferowy">${tb}</div>`:''}<div class="kst jobn dst gwn">${st(eurK(bud),'Budżet klubu')}${st(fmt(MK.s),'Siła drużyny')}${st(mine.length+' z '+MK.slots,'Miejsca'+(nextSt?', kolejne: stadion '+nextSt:' na transfery'))}${st(free,'Do kupienia, zmiana o północy')}</div>${all.some(o=>!o.sold&&mkEur(o.w)>bud)?'<div><button class="lnk" type="button" data-act="ctabgo" data-id="fi">Wpłać do budżetu klubu</button></div>':''}</section>
+  return `<section class="trday span" aria-label="Twój klub na rynku">${inKlub?`<div class="subtabs" role="group" aria-label="Rynek transferowy">${tb}</div>`:''}<div class="kst jobn dst gwn">${st(eurK(bud),'Budżet klubu')}${st(fmt(MK.s),'Siła drużyny')}${st(mine.length+' z '+MK.slots,'Miejsca'+(nextSt?', kolejne: stadion '+nextSt:' na transfery'))}${st(free,'Do kupienia, zmiana o północy')}</div>${half&&mkTab==='l'?'<p class="tdn mkft">Pierwszy transfer jest <b>za pół ceny</b>. Dotyczy to Rezerwowego i Ligowca.</p>':''}${all.some(o=>!o.sold&&mkEur(o.w)>bud)?'<div><button class="lnk" type="button" data-act="ctabgo" data-id="fi">Wpłać do budżetu klubu</button></div>':''}</section>
   <div class="span trmin">${mkTab==='m'?(mine.length?`<div class="dgrid">${mine.map(o=>mkCard(o,1)).join('')}</div>`:'<div class="trday"><p class="tdn">Nie masz jeszcze zawodników z rynku.</p></div>'):list.length?`<div class="dgrid">${list.map(o=>mkCard(o,0)).join('')}</div>`:'<div class="trday"><p class="tdn">Dziś lista jest pusta. Wróć jutro.</p></div>'}${how}</div>`;
 }
 function vRynek(back){
@@ -2061,6 +2065,8 @@ function klTodo(){
   if(xiOut())add('ustawienie','Nie ma Cię w jedenastce','mecz minie bez Twoich goli i statystyk',go('ctab','sk','Popraw skład'));
   if(!K.sponsor)add('budzet','Podpisz sponsora',`do ${eurK(Math.max(...sponsorOffers().map(x=>x.pay)))} po każdym meczu i codzienne zadania`,go('ctab','fi','Wybierz ofertę'));
   {const A=clApps();if(A)add('zgranie',A.ap.length===1?'Gracz prosi o dołączenie':'Prośby o dołączenie: '+A.ap.length,'Ty decydujesz, kto zagra w klubie',go('ctab','pr','Zobacz'))}
+  if((!MK||Date.now()-mkAt>3600000)&&LG&&LG.mine&&LG.mine.r==='o')mkNeed();
+  {const b=mkBest();if(b)add('wartosc','Stać Cię na zawodnika',`${MKC[+b.cls||0]}, ${PN4[b.pos]||''}: siła drużyny ${mkGt(b.g)}, koszt ${eurK(mkEur(b.w))}`,go('ctab','rt','Zobacz'))}
   if(sqt()<SQT_MAX&&sqtWait()<=0&&K.budget>=sqtCost()&&!(fsCur()>=0&&FS[fsCur()].id==='kadra'))add('sila','Trening kadry',`mocniejsza drużyna, koszt ${eurK(sqtCost())}`,go('sqtUp','','Trenuj'));
   if(!K.build){const L=(K.sponsor?['f']:[]).concat(['e','g','a','d','b','c']).filter(k=>upWhy(k)==='').sort((a,b)=>bld(a)-bld(b)),k=L[0];
     if(k)add(k,`${BLD[k].n}, poziom ${bld(k)+1}`,`${KLB[k]}, koszt ${eurK(bldCost(k))}`,go('bld',k,'Buduj'));
@@ -3981,7 +3987,7 @@ function admMark(){
 // RW_A: zapisy, które wszędzie oznaczają nagrodę (z plusem). RW_B: kwoty bez plusa i um, tylko w miejscach z listy RW_IN, żeby ikona nie trafiła przy cenach.
 const RW_K=[['en','\\+\\d[\\d.]* energii'],['pot','talent(?:u)? \\+\\d+|\\+\\d+ talentu'],['los','\\+?\\d+ losowa(?:nie|nia|ń)(?: kart[ya]?)?'],['eur','\\+\\d[\\d.,]*(?: (?:tys\\.|mln|mld))? €'],['k','(?:pewna )?karta (?:zwykła|rzadka|epicka|legendarna)'],['um','\\+\\d[\\d.]* um\\b'],['gw','gwiazdka(?=,)|Gwiazdka(?= i )'],['gw','\\d+ gwiazd(?:ka|ki|ek)',1],['form','\\+\\d+% formy'],['trik','podpowiedź do triku|dobra liczba do triku'],['nici','\\+?\\d+ nici'],['eur','\\d[\\d.,]*(?: (?:tys\\.|mln|mld))? €',1],['um','\\+?\\d[\\d.]* um\\b',1]],
   RW_RE=[0,1].map(b=>new RegExp(RW_K.filter(x=>b||!x[2]).map(x=>'('+x[1]+')').join('|'),'g')),RW_KS=[RW_K.filter(x=>!x[2]),RW_K],
-  RW_IN='.kdlt,.kdrw,.dvl,.rkp em,.rkz,.tfd,.pnres,.xmk,.xmg,.xmp,.fsr,.ksrw,.rkw,.dfoot,.rwd,.pzt td.num>b,.pzt td.num:not(.pzz),.pzz small',RW_NO='.rwx,.jtl,.srg,.srh,.srb,.lrds,.note,.hint,.tdn:not(.xmp),button,select,label,input,textarea,.cldy:not(.xmg),.toptabs,.chl,.chat,.news,.guide,.legal,.ev time,#pub,.kst';
+  RW_IN='.kdlt,.kdrw,.dvl,.rkp em,.rkz,.tfd,.pnres,.xmk,.xmg,.xmp,.fsr,.ksrw,.rkw,.dfoot,.rwd,.pzt td.num>b,.pzt td.num:not(.pzz),.pzz small',RW_NO='.mkhf,.rwx,.jtl,.srg,.srh,.srb,.lrds,.note,.hint,.tdn:not(.xmp),button,select,label,input,textarea,.cldy:not(.xmg),.toptabs,.chl,.chat,.news,.guide,.legal,.ev time,#pub,.kst';
 function rwMark(){
   for(const root of [$('#view'),$('#toast'),$('#pollw'),$('#xmw')]){if(!root)continue;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];
     while(w.nextNode()){const n=w.currentNode,v=n.nodeValue;if(v.length>4&&/\d|karta |triku/.test(v)&&/energii|talent|losowa|€|karta |formy|triku|nici| um|gwiazd/.test(v))L.push(n)}

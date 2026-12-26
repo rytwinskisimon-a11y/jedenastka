@@ -797,3 +797,9 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - `PRZ` w core.js i `public.prize` (plik 71) mają te same liczby; piąta liczba w `PRZ` to klasa pewnej karty i zna ją tylko gra (`titCard`, `cardSure`). Karta za ligę jest od `MED_MIN` meczów, za puchar dla tego, kto zagrał.
 - Symulacja 180 dni, gracz wygrywający co sezon ligę, puchar kraju i Puchar Mistrzów: bez tytułów 1,24 mln um, stare nagrody 1,40, nowe 1,45. Pierwsza wersja (150 talentu za mistrza, 200 za Puchar Mistrzów) dawała 1,59, dlatego talent obcięty.
 - `S.tit` = [rozgrywki, kraj, sezon], w wizytówce `tt`; `titNow` pokazuje tytuły z tego i poprzedniego sezonu. Gwiazdki klubu (`clStar`) liczą się z `LG.hist`. Serwer Pucharu Mistrzów i Europejskiego ma wysyłać `fin` z numerem sezonu `s`, tak jak `match_reward`.
+
+## Rynek transferowy: pierwszy zakup (27.12.2026)
+- Przed zmianą: jeden zakup w 5 dni, tylko 9 z 34 aktywnych właścicieli bez transferu miało w budżecie dość na Rezerwowego. Zakup podnosi siłę słabych klubów o 20–40%, liderów o 0–3%.
+- Plik 72: `market_first` (dzień pierwszego zakupu), `market_cost` (Rezerwowy i Ligowiec za połowę; zniżka zależy od dnia oferty, więc zwrot zawsze równa się zapłacie), `market_gain` i pola `g` (procent siły drużyny), `w0` (pełna cena) w `market_state`. Zakup bez zysku jest zablokowany.
+- **Skład klubu zmienia się teraz w `club_team_try`** (trzeci parametr to przymierzany zawodnik); `club_team` tylko ją woła.
+- Podpowiedź „Stać Cię na zawodnika” w `klTodo`, od +2% siły (`mkBest`). Ocenić po kilku dniach liczbą wierszy w `market_first`.
