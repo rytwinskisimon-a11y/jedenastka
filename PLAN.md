@@ -685,3 +685,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Wszystkie zrzuty gry zrobione od nowa skryptem `build/gal7.py` (bez świątecznego menu, żeby nie zestarzały się po 6 stycznia; tło zimowe zostało). Nowe ekrany w „Zobacz grę”: `akcja`, `karne`; w galerii też `lab`. Po podmianie podnieść `?v=` w `showHtml` i `galHtml` (teraz 7).
 - Sekcja „Codzienne wyzwania” (`.lday`, `.ldg`): `img/start/il-akcja.webp`, `il-karne.webp`, `il-lab.webp`, wycięte ze zrzutów.
 - W ekranie powitalnym napis „Sezon 1 trwa” znika sam 9 stycznia 2027 o 21:30. Przed sezonem 2 dodać nowy.
+
+## Opinie graczy (26.12.2026, migracja 57)
+- Okno „Jak podoba Ci się gra?” (ocena 1-5 i pole na pomysły do 500 znaków) wyskakuje raz od 200 um (`fbCheck`, `fbShow`), nie w trakcie trybów w Mieście ani meczu. Potem można pisać z linku „Opinia” w stopce, najwyżej 3 razy na dobę.
+- Tabela `feedback`, funkcje `feedback_state`, `feedback_send`, `feedback_list` (lista tylko dla kont z `admins`). Administrator czyta w Czacie, panel „Opinie graczy”. Usunięcie konta kasuje opinie, a „Pobierz moje dane” je zawiera.
