@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Cała gra zobaczy Twoją legendę",
+  "x": "Gdy ktoś zdobędzie kartę legendarną, wszyscy grający zobaczą to w prawym górnym rogu: kartę i nazwę gracza. Kliknięcie w nazwę otwiera jego profil.",
+  "img": "legenda"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Mocniejsze kluby do przejęcia",
   "x": "Kluby czołówki każdej ligi, które do tej pory prowadził tylko komputer, można już przejąć. Potrzebujesz 1000, 2000, 3500 albo 5000 um, zależnie od tego, jak mocny jest klub. Razem z klubem dostajesz miejsce w tabeli, gotowy stadion i od 1500 do 3000 kibiców, a drużyna gra Twoją siłą. Masz już klub? Przenieść się możesz od nowego sezonu, 10 stycznia: odchodzisz ze swojego klubu i przejmujesz nowy.",
   "img": "wspolny-klub"

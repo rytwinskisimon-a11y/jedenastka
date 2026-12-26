@@ -3277,6 +3277,20 @@ function cpkShow(auto){
     w.addEventListener('click',e=>{const b=e.target.closest('[data-cpk]');if(!b){if(e.target===w)close();return}const k=b.dataset.cpk;close();if(k==='s'||k==='z'){if(k==='s')nkQ=LGN[P.nat]||'';cpkList(k)}else if(k!=='x')srv('lgJoin',+k).then(()=>{if(S&&S.club&&tab!=='klub')goTab('klub')})});
     document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}
   },()=>{cpkBusy=false;if(!auto)cpkList()})}
+// Ogłoszenie w prawym górnym rogu, gdy ktoś zdobędzie kartę legendarną. Zapisuje je baza (feat_cards), gra pyta o nowe co 20 sekund.
+// Pokazują się po kolei, każde przez 9 sekund. Numer ostatniego widzianego pamięta przeglądarka, więc odświeżenie strony ich nie powtarza.
+let ftAt=0,ftBusy=false,ftQ=[],ftT=0;
+function ftGet(){try{return +localStorage.getItem('jd-ft')||0}catch(e){return 0}}
+function ftCheck(){
+  if(!S||document.hidden||ftBusy||!sb||!sb.rpc||Date.now()-ftAt<20000)return;ftAt=Date.now();ftBusy=true;
+  sb.rpc('feats_new',{p_after:ftGet()}).then(r=>{ftBusy=false;const d=r&&!r.error&&r.data;if(!d)return;try{localStorage.setItem('jd-ft',String(+d.id||0))}catch(e){}
+    for(const x of Array.isArray(d.l)?d.l:[])if(CARDS.some(c=>c.id===x[2]))ftQ.push(x);ftNext()},()=>{ftBusy=false})}
+function ftNext(){
+  if($('#feat')||!ftQ.length)return;const x=ftQ.shift(),c=CARDS.find(q=>q.id===x[2]),w=document.createElement('div');w.id='feat';w.className='feat';w.setAttribute('role','status');
+  w.innerHTML=`<span class="ftc" aria-hidden="true">${kdCard([c.id,0])}</span><div><small>Karta legendarna!</small>${x[3]?'<b>To Ty!</b>':`<button type="button" class="lnk" data-ft="g"><b>${esc(x[1])}</b></button>`}<span>${x[3]?'Masz kartę':'ma kartę'}: ${esc(c.n)}</span></div><button type="button" class="ftx" data-ft="x" aria-label="Zamknij">×</button>`;
+  const end=()=>{clearTimeout(ftT);w.classList.add('out');setTimeout(()=>{w.remove();setTimeout(ftNext,400)},250)};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;if(b.dataset.ft==='g'&&LOCAL.gracz)LOCAL.gracz(x[1]);end()});
+  document.body.appendChild(w);ftT=setTimeout(end,9000)}
 // Samouczek pojedynków na karty: każdy gracz widzi go sam z siebie raz (pamięta to baza, seen_first), potem otwiera go przycisk w zakładce Pojedynki.
 const KT_UM=200,KT_C=['k1','k20','k31'],KT_S=2,KT_OP='k14';
 let ktBusy=false;
@@ -3842,7 +3856,7 @@ async function start(){
   });
   nav2Place();try{NAV2_MQ.addEventListener('change',()=>{nav2Place();if(S)render()})}catch(e){}
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
