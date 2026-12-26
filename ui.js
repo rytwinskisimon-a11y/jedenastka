@@ -2175,7 +2175,7 @@ function nav2Place(){
   if(!NAV2)return;const head=document.querySelector('.head'),st=$('#status'),side=$('#side'),nav=$('#nav'),who=document.querySelector('.who');if(!head||!st||!side||!nav||!who)return;
   document.body.classList.add('nav2');document.documentElement.classList.add('nav2h');
   // wysokość górnego paska: boczne menu zaczyna się tuż pod nim, a przewijanie do elementu nie chowa go pod paskiem
-  if(!head._ro&&self.ResizeObserver){head._ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',Math.round(head.getBoundingClientRect().height)+'px')});head._ro.observe(head)}
+  if(!head._ro&&self.ResizeObserver){head._ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',head.getBoundingClientRect().height.toFixed(2)+'px')});head._ro.observe(head)}
   let ico=$('#hico');if(!ico){ico=document.createElement('nav');ico.id='hico';ico.setAttribute('aria-label','Skróty')}
   {const z=nav.querySelector('a[href="#osiagniecia"] span');if(z){if(!z.dataset.full)z.dataset.full=z.textContent;z.textContent=NAV2_MQ.matches?'Zadania':z.dataset.full}}
   if(NAV2_MQ.matches){
