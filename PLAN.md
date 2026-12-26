@@ -792,3 +792,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Dane z 24–26 grudnia, 66 nowych: 51 doszło do 100 um, 39 ma klub, 25 wyszło w ciągu 15 minut. Okno z trzema wolnymi klubami (`cpkShow`) działa dopiero od 26.12 od 17:04, więc krok „Weź klub” ocenić na graczach zarejestrowanych później.
 - Samouczek właściciela (`TUTK`) ma trzy dymki w Przeglądzie zamiast ośmiu po zakładkach; szczegóły są w „Jak to działa” i w poradnikach.
 - `jtShow` „Dobry początek!”: raz, tylko konto z ostatniej doby (`seen_first('jutro')`, plik 70), po pierwszych krokach albo gdy pierwszy raz skończy się energia.
+
+## Nagrody za tytuły (26.12.2026, noc)
+- `PRZ` w core.js i `public.prize` (plik 71) mają te same liczby; piąta liczba w `PRZ` to klasa pewnej karty i zna ją tylko gra (`titCard`, `cardSure`). Karta za ligę jest od `MED_MIN` meczów, za puchar dla tego, kto zagrał.
+- Symulacja 180 dni, gracz wygrywający co sezon ligę, puchar kraju i Puchar Mistrzów: bez tytułów 1,24 mln um, stare nagrody 1,40, nowe 1,45. Pierwsza wersja (150 talentu za mistrza, 200 za Puchar Mistrzów) dawała 1,59, dlatego talent obcięty.
+- `S.tit` = [rozgrywki, kraj, sezon], w wizytówce `tt`; `titNow` pokazuje tytuły z tego i poprzedniego sezonu. Gwiazdki klubu (`clStar`) liczą się z `LG.hist`. Serwer Pucharu Mistrzów i Europejskiego ma wysyłać `fin` z numerem sezonu `s`, tak jak `match_reward`.

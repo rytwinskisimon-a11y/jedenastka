@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=84;
+const CORE_V=85;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -666,16 +666,22 @@ function changePos(pos){
 }
 // Nagrody w rozgrywkach: [stawki dla gracza, stawki do budżetu klubu, talent, losowania]. Wypłaca je baza z tych samych liczb (funkcja public.prize), więc zmieniać w obu miejscach naraz.
 // l liga (p1..p13 to próg miejsca), k puchar kraju, e Puchar Europejski, m Puchar Mistrzów; in udział, w/d/x mecz, r1..r4 wygrana runda, f przegrany finał.
-const PRZ={l:{w:[30,0,2,0],d:[12,0,1,0],x:[5,0,0,0],p1:[700,1800,60,12],p2:[450,1200,40,7],p3:[300,850,28,5],p4:[200,600,18,3],p5:[120,350,10,2],p9:[60,200,4,1],p13:[30,120,0,0]},
-  k:{r1:[60,60,3,0],r2:[80,100,5,0],r3:[110,150,8,0],r4:[350,700,30,10],f:[150,300,15,4],x:[10,0,0,0]},
-  e:{in:[50,150,5,1],w:[50,40,3,0],d:[20,15,1,0],x:[8,0,0,0],r1:[90,100,6,0],r2:[130,170,10,0],r3:[180,280,14,0],r4:[500,800,40,12],f:[230,400,20,6]},
-  m:{in:[100,400,10,2],w:[80,100,4,0],d:[32,40,2,0],x:[12,0,0,0],r1:[150,250,9,0],r2:[220,450,14,0],r3:[300,700,20,0],r4:[850,2200,70,18],f:[400,1100,35,9]},
+const PRZ={l:{w:[30,0,2,0],d:[12,0,1,0],x:[5,0,0,0],p1:[1500,4000,100,20,3],p2:[900,2400,65,12,2],p3:[600,1600,45,8,1],p4:[400,1200,30,5],p5:[240,700,16,4],p9:[120,400,7,2],p13:[50,200,0,0]},
+  k:{r1:[60,60,3,0],r2:[80,100,5,0],r3:[110,150,8,0],r4:[900,2000,60,14,2],f:[350,700,25,6],x:[10,0,0,0]},
+  e:{in:[50,150,5,1],w:[50,40,3,0],d:[20,15,1,0],x:[8,0,0,0],r1:[90,100,6,0],r2:[130,170,10,0],r3:[180,280,14,0],r4:[1400,2500,80,16,3],f:[600,1100,40,8]},
+  m:{in:[100,400,10,2],w:[80,100,4,0],d:[32,40,2,0],x:[12,0,0,0],r1:[150,250,9,0],r2:[220,450,14,0],r3:[300,700,20,0],r4:[3000,6000,140,25,3],f:[1300,2800,70,12]},
   // s: trzy pierwsze miejsca w golach, asystach, odbiorach i czystych kontach na koniec sezonu ligi
   s:{p1:[150,0,8,2],p2:[100,0,5,1],p3:[60,0,3,1]}},PRZ_FULL=15;
 // Gablota: trofea klubu (t) i medale zawodnika (m) z liczbą zdobytych. Klucz to rozgrywki (l liga, k puchar kraju, m Puchar Mistrzów, e Puchar Europejski),
 // przy medalu miejsce, a na końcu kraj; puchary europejskie są bez kraju. Medal ligowy od MED_MIN meczów w sezonie, pucharowy od jednego (sprawdza serwer).
 // Medale indywidualne ligi: g gole, a asysty, i odbiory, c czyste konta. To nagroda zawodnika, więc nie dokłada trofeum klubu.
 const MED_MIN=5,HONC={l:3,k:2,m:2,e:2,g:3,a:3,i:3,c:3},HONI='gaic';
+// Pewna karta danej klasy: najpierw taka, której gracz jeszcze nie ma
+function cardSure(v){const L=CARDS.filter(c=>c.r===v),N=L.filter(c=>!(S.cards[c.id]>0)),P=N.length?N:L,c=P[Math.floor(Math.random()*P.length)];S.cards[c.id]=(S.cards[c.id]||0)+1;return c}
+// Tytuł i pewna karta za medal: piąta liczba w PRZ to klasa karty. S.tit pamięta tytuły [rozgrywki, kraj, sezon]; przy nazwie gracza widać je do końca następnego sezonu
+function titCard(c,pl,lg,s){
+  const z=c==='l'?PRZ.l['p'+pl]:pl===1&&PRZ[c]?PRZ[c].r4:null;if(pl===1&&'lkem'.includes(c)){S.tit=(S.tit||[]).filter(x=>x[2]>=s-6);S.tit.push([c,lg,s])}
+  if(!z||!z[4])return '';const k=cardSure(z[4]);return ' Pewna karta '+RAR_N[z[4]]+': '+k.n+'.'}
 function honAdd(c,pl,lg,med){
   if(!HONC[c]||!Number.isInteger(pl)||pl<1||pl>HONC[c])return 0;const ind=HONI.includes(c),cc=c==='l'||c==='k'||ind?(/^[A-Z]{2}$/.test(lg)?lg:''):'';
   const H=S.hon&&typeof S.hon==='object'?S.hon:(S.hon={});H.t=H.t||{};H.m=H.m||{};if(pl===1&&!ind)H.t[c+cc]=(H.t[c+cc]||0)+1;if(!med)return 0;H.m[c+pl+cc]=(H.m[c+pl+cc]||0)+1;return 1
@@ -1108,7 +1114,7 @@ function kdPlay(i){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,sl:S.sr?srInfo().l:null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,tt:S.tit&&S.tit.length?S.tit.slice(-6):null,sl:S.sr?srInfo().l:null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // finanse klubu do profilu, który widzą inni: kibice, dochód z ostatniego meczu i sponsor
     kf:K?Math.round(+K.fans||0):null,ki:K?Math.round(+K.lastInc||0):null,ks:K&&K.sponsor&&K.sponsor.n?String(K.sponsor.n).slice(0,40):null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
@@ -1179,11 +1185,11 @@ function inboxApply(rows){
       S.team=null;S.cup=null;S.club={name:nm,q:22*PU};S.lg=newLeague(nm,8);ensureClub();clubLog('info','Nowy właściciel klubu: '+S.name+'.')}}
     // koniec sezonu wspólnej ligi: wpis w karierze (sezon, liga, miejsce), licznik czołowej ósemki i mistrzostw, a statystyki „tego sezonu” liczą się od nowa
     if(d.sez&&typeof d.sez==='object'&&S.career&&S.career.length&&!cur().to){const C=cur(),no=num(d.sez.s,9999),plc=num(d.sez.pl,99);
-      if(no&&plc&&!C.seasons.some(x=>x.no===no&&x.lg)){if(plc<=3&&honAdd('l',plc,String(d.sez.lg||'').slice(0,2),(C.sm||0)>=MED_MIN))club+=' Medal jest w Twojej gablocie.';C.seasons.push({no,level:0,lg:String(d.sez.lg||'').slice(0,2),place:plc,m:C.sm,g:C.sg,a:C.sa});C.sm=C.sg=C.sa=C.sok=C.sconc=0;if(plc<=8)C.promo=(C.promo||0)+1;if(plc===1){S.titles=(S.titles||0)+1;C.titles=(C.titles||0)+1}if(S.lg)S.lg.season=no+1}}
+      if(no&&plc&&!C.seasons.some(x=>x.no===no&&x.lg)){if(plc<=3&&honAdd('l',plc,String(d.sez.lg||'').slice(0,2),(C.sm||0)>=MED_MIN))club+=' Medal jest w Twojej gablocie.'+titCard('l',plc,String(d.sez.lg||'').slice(0,2),no);C.seasons.push({no,level:0,lg:String(d.sez.lg||'').slice(0,2),place:plc,m:C.sm,g:C.sg,a:C.sa});C.sm=C.sg=C.sa=C.sok=C.sconc=0;if(plc<=8)C.promo=(C.promo||0)+1;if(plc===1){S.titles=(S.titles||0)+1;C.titles=(C.titles||0)+1}if(S.lg)S.lg.season=no+1}}
     // finał Pucharu kraju wygrany we wspólnych rozgrywkach
     if(d.tro&&S.career&&S.career.length){S.trophies=(S.trophies||0)+1;cur().cups=(cur().cups||0)+1}
     // finał pucharu: trofeum dla zwycięzcy i medal dla obu drużyn, jeśli zawodnik zagrał w tej edycji choć raz
-    if(d.fin&&typeof d.fin==='object'&&honAdd(String(d.fin.c||''),+d.fin.pl,String(d.fin.lg||''),d.fin.ok===true))club+=' Medal jest w Twojej gablocie.';
+    if(d.fin&&typeof d.fin==='object'&&honAdd(String(d.fin.c||''),+d.fin.pl,String(d.fin.lg||''),d.fin.ok===true))club+=' Medal jest w Twojej gablocie.'+titCard(String(d.fin.c),+d.fin.pl,String(d.fin.lg||'').slice(0,2),num(d.fin.s,9999)||Math.max(1,cardSeason()));
     // nagroda indywidualna na koniec sezonu ligi
     if(d.ind&&typeof d.ind==='object'&&HONI.includes(String(d.ind.c||'-'))&&honAdd(String(d.ind.c),+d.ind.pl,String(d.ind.lg||''),true))club+=' Medal jest w Twojej gablocie.';
     if(d.st&&typeof d.st==='object'&&(S.club||S.team)&&S.career&&S.career.length){const C=cur(),gf=num(d.st.gf,20),ga=num(d.st.ga,20),sc=SCORE[S.pos]||[0,0];let g=0,a=0;
@@ -1736,7 +1742,7 @@ function srTxt(r){const k=r[0],v=r[1];return k==='en'?'+'+v+' energii':k==='e'?f
 function srGive(l){
   const r=SR_RW[l-1],k=r[0],v=r[1];S.sr.g.push(l);
   if(k==='n'){nici();S.nici+=v;return srTxt(r)}
-  if(k==='k'){const L=CARDS.filter(c=>c.r===v),N=L.filter(c=>!(S.cards[c.id]>0)),P=N.length?N:L,c=P[Math.floor(Math.random()*P.length)];S.cards[c.id]=(S.cards[c.id]||0)+1;if(l===SR_LV){S.srB=S.srB||[];if(!S.srB.includes(S.sr.s))S.srB.push(S.sr.s)}return srTxt(r)+': '+c.n}
+  if(k==='k'){const c=cardSure(v);if(l===SR_LV){S.srB=S.srB||[];if(!S.srB.includes(S.sr.s))S.srB.push(S.sr.s)}return srTxt(r)+': '+c.n}
   return ptTxt(ptGive(k,v,1))}
 function srClaim(l){
   const I=srInfo();if(!I)return;const L=l?I.rdy.filter(x=>x===l):I.rdy;if(!L.length)return toast('Tu nie ma jeszcze nagrody do odebrania.');
