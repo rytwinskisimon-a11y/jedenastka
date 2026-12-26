@@ -697,3 +697,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## Wczytywanie rozegranych meczów (26.12.2026)
 - Błąd: przebieg pobierał się najwyżej raz na 8 s dla wszystkich meczów, więc drugi mecz otwarty zaraz po pierwszym zostawał na „Wczytuję przebieg meczu”, a gdy trwało inne zapytanie, gra wracała na listę. Teraz `mdFetch` pilnuje każdego meczu osobno (`MDW`), czeka na wolne łącze, próbuje dwa razy i pokazuje „Spróbuj ponownie”. To samo dla „Na żywo” (`lvFetch`). Test: `build/mdf_ui.py`.
+
+## Rozegrane mecze: wejście z terminarza i profilu klubu (26.12.2026, migracje 59 i 60)
+- Terminarz i „Ostatnie mecze” w profilu klubu są klikalne (`.go`, strzałka); sparing z profilu otwiera `spopen`. Powrót prowadzi do tego samego profilu i zakładki (`mFrom`, `mback`).
+- `match_pub` nie ma już limitu 26 godzin: przebieg jest dostępny przez cały sezon. `match_pub_l` daje w terminarzu tylko znacznik `[1]`. Jeden mecz to około 10 KB, sezon ligowy około 7 MB przed kompresją; po kilku sezonach można czyścić `sim` starych sezonów w `retention_tick`. Test: `build/mgo_ui.py`.

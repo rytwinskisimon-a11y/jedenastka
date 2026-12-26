@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Obejrzysz każdy rozegrany mecz",
+  "x": "Przebieg meczu otworzysz z terminarza ligi i z profilu dowolnego klubu, także sparingi. Wystarczy kliknąć wiersz ze strzałką. Mecze zostają do obejrzenia przez cały sezon, a nie jeden dzień.",
+  "img": "ogolny"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Nowe nazwiska na kartach legend",
   "x": "Legendy mają teraz całkiem wymyślone imiona i nazwiska. Twoje karty, ich liczba, rzadkość i nagrody zostają bez zmian.",
   "img": "ogolny"
