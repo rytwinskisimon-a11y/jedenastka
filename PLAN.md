@@ -662,3 +662,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## Ikona strony (26.12.2026)
 - Grafika właściciela (biała 11 na zieleni). Ze źródła powstają `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` i `img/ikona-*.png` (skrypt `favicon.py`), a `manifest.webmanifest` podaje ikonę telefonom. Po podmianie podbić `?v=` w `index.html` i `strony.py`.
+
+## Zakładki przed zalogowaniem (26.12.2026)
+- O grze (kafle z obrazkami i rozwijanymi szczegółami), Aktualności (`newsList`: najnowszy duży, reszta po dniach, `newsN`), Ranking (`rankPub`: Zawodnicy, Strzelcy, Ligi oraz ostatnie mecze), Poradnik (6 kroków, kolejne 6 w rozwinięciu, 8 kafli do podstron). Klasy zaczynają się od `og`, `n`, `rk`, `stp`, `gd`, `pod`, `lres`, `ltbs`.
+- Obrazek wpisu w aktualnościach dobiera `newsPic` po słowach z tytułu (`NPIC`); `img` w `news.json` działa tylko dla `nowe-menu`, `rozgrywki-ligowe`, `wspolny-klub`.
+- Dane ligi dla niezalogowanych: `public.public_league()` w `public_stats_cache.body.lig` = {n, last, sc, tb}; liczy się tylko po zakończonym meczu (40 ms). Migracja 55. Strona główna pokazuje „Ostatnie mecze ligi”.
