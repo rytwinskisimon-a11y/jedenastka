@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=80;
+const CORE_V=81;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1117,7 +1117,7 @@ function pvpServe(op,state,data,t){
   if(op==='ppick'){S=state;return {id:pvpDraw(data)}}
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();trStart();advance();
-  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):op==='tplay'?tfPlay(data):'Nieznana akcja.';
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):op==='tplay'?tfPlay(data):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:null,fx:{},changed:true,rec:r};
@@ -1208,11 +1208,14 @@ function payApply(d){
   return {};
 }
 // Przejęcie klubu bez właściciela we wspólnej lidze. Wywołuje je tylko serwer, po sprawdzeniu, że klub jest wolny.
-function takeClub(name){
-  name=cleanName(name,3);if(name===null)return 'Nie ma takiego klubu.';
+// d.st i d.fans: stadion i kibice klubu czołówki, podaje je baza (club_gift). Inne kluby zaczynają od pierwszego poziomu.
+function takeClub(d){
+  const name=cleanName(d&&d.name,3);if(name===null)return 'Nie ma takiego klubu.';
   if(S.club||S.team)return 'Masz już klub. Żeby przejąć inny, najpierw z niego odejdź.';
   if(um()<CLUB_UM)return 'Żeby przejąć klub, potrzebujesz co najmniej '+CLUB_UM+' um łącznie. Masz '+fmt(um())+'.';
-  S.cup=null;S.club={name,q:22*PU};S.lg=newLeague(name,8);S.career.push(newEntry(name));ensureClub();clubLog('info','Klub przejęty przez: '+S.name+'.');toast('Jesteś właścicielem klubu '+name+'.');return {};
+  S.cup=null;S.club={name,q:22*PU};S.lg=newLeague(name,8);S.career.push(newEntry(name));ensureClub();clubLog('info','Klub przejęty przez: '+S.name+'.');
+  const g=isInt(d.st,2,5)?d.st:0;if(g){S.club.st=g;S.club.fans=Math.max(400,Math.min(4000,Math.round(+d.fans||0)));clubLog('info','Z klubem przechodzi stadion '+g+'. poziomu ('+fmt(stCap())+' miejsc) i '+fmt(S.club.fans)+' kibiców.')}
+  toast('Jesteś właścicielem klubu '+name+'.'+(g?' Przejmujesz też stadion '+g+'. poziomu i '+fmt(S.club.fans)+' kibiców.':''));return {};
 }
 function found(name){
   if(S.team)return toast('Grasz w klubie '+S.team.n+'. Żeby założyć własny, najpierw z niego odejdź.');

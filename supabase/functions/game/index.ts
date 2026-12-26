@@ -114,7 +114,10 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
   const { data: club, error: e1 } = await admin.from("clubs").select("name, owner").eq("id", id).maybeSingle();
   if (e1) throw e1;
   if (!club || club.owner) return { ok: false, err: "Ten klub ma już właściciela.", now };
-  const r = G.pvp("take", row.state, { name: club.name }, now);
+  // Klub czołówki przechodzi ze stadionem i częścią kibiców
+  const { data: gift, error: eg } = await admin.rpc("club_gift", { p_id: id });
+  if (eg) throw eg;
+  const r = G.pvp("take", row.state, { ...(gift ?? {}), name: club.name }, now);
   if (!r.ok) return { ok: false, err: r.err, now };
   const { data: got, error: e2 } = await admin.rpc("league_join", { p_uid: uid, p_id: id });
   if (e2) throw e2;

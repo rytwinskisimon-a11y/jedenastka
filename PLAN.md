@@ -765,5 +765,5 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## Kluby czołówki do przejęcia (26.12.2026)
 - Decyzja właściciela: cztery najmocniejsze kluby ligi można przejąć od 1000/2000/3500/5000 um (`club_need`, plik 67). Kto w tym sezonie oddał klub (`club_left`, zapisuje wyzwalacz), przejmie taki klub dopiero od nowego sezonu.
-- Po przejęciu drużyna gra siłą właściciela, nie dawną siłą komputera, więc klub nie daje gotowego mistrzostwa.
+- Po przejęciu drużyna gra siłą właściciela, nie dawną siłą komputera, więc klub nie daje gotowego mistrzostwa. Od CORE_V 81 przechodzi stadion (3. lub 4. poziom) i 1500/2000/2500/3000 kibiców zależnie od progu (`club_gift`, plik 68), budynki nie. Tylko kluby czołówki, żeby zwykłe przejęcia były takie same jak u dotychczasowych właścicieli.
 - Przy okazji: `league_sync` nie przydzieli już klubu czołówki komuś bez wymaganego um.
