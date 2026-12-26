@@ -728,3 +728,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## Repozytorium poniżej 50 MB (26.12.2026)
 - jsDelivr nie podaje plików z repozytoriów większych niż 50 MB (odpowiedź 403), a serwer gry pobiera stamtąd core.js przy wdrożeniu. Repozytorium miało 97 MB, bo do głównego folderu trafiły zrzuty z testów (68 MB). Usunięte, dopisane do `.gitignore`. Przed wydaniem zasad sprawdzać rozmiar: `git ls-tree -r -l HEAD | awk '{s+=$4}END{print s/1048576}'`.
+
+## Pojedynki na karty (26.12.2026, CORE_V 76)
+- Zakładka Pojedynki w Kartach (`kdView`), karta wygląda jak w kolekcji (`kCard` z `pic`), statystyki są pod nią. Zasady w core.js: `kdStats` (statystyki wynikają z numeru, rzadkości i pozycji karty), `kdDeck` (talia: wybrane, najmocniejsze, juniorzy), `kdStart`, `kdPlay`, `kdAi`, `kdWin`. Stan: `S.kd` (trwający), `S.kdL` (ostatni), `S.kds` (suma), `S.deck`, `S.cl` (poziomy kart za powtórki).
+- Serwer: akcje `kdInfo`, `kdStart`, `kdPlay` w funkcji `game` (`cardAction`, `cardInfo`). Baza: migracja 62 (`card_duels`, `card_duel_rank`, `card_duel_info`, `card_duel_week_pay` z cronem `card-duel-week`; nagrody same w poniedziałek przez `rewards`).
+- Symulacja `build/pk/sym.js`: równe talie 29% wygranych na oślep, 62% z głową; zwykłe karty przeciw rzadkim 50%, juniorzy przeciw zwykłym 35%. Nagroda: 5 stawek razy siła rywala, +2 talentu za pierwszą wygraną dnia, losowanie co piątą wygraną, ranking 20/12/8/4 talentu i 3/2/1 losowania. Test: `build/kd_ui.py`.

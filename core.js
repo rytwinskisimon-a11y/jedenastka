@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=75;
+const CORE_V=76;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -979,6 +979,58 @@ function pvpClaim(d){
   const r=pvpRank(d.rank,d.pts);if(r.los)addDraw(r.los);S.pot+=r.pot;S.pvpClaimed=d.wk;
   toast('Ranking pojedynków, miejsce '+d.rank+': '+pvpRankText(r)+'.');return {};
 }
+// Pojedynki na karty: talia pięciu kart, pięć rund, w każdej liczy się jedna z czterech statystyk (kolejność znana od początku).
+// Gracz wybiera kartę na rundę, rywal (jego zapisana talia) odpowiada sam: zwykle najlepszą kartą na tę rundę, czasem inną. Każda karta gra raz.
+// Statystyki wynikają z numeru karty, więc nie zapisujemy ich w bazie. Powtórki ulepszają kartę (S.cl), brakujące miejsca w talii zajmują darmowi juniorzy.
+// Strojone symulacją (build/pk/sym.js). Nagrody za tydzień wypłaca baza (card_duel_week_pay).
+const KD_DAY=5,KD_SAME=1,KD_LUCK=24,KD_LV=5,KD_STEP=2,KD_COST=[1,1,2,2,3],KD_ST=['a','o','t','s'],KD_SN={a:'Atak',o:'Obrona',t:'Technika',s:'Szybkość'},KD_BASE=[48,51,55,60],
+  KD_ROLE={sn:[12,-14,1,3],rz:[-1,-3,9,-3],df:[-11,13,-2,2],br:[-14,18,3,-5]},KD_SK={atak:0,strzaly:0,celnosc:0,skutecznosc:0,obrona:1,bronienie:1,podania:2,dosrodkowania:2,szybkosc:3,kondycja:3},
+  KD_JUN=[['j1','Junior, napastnik',[54,34,44,48]],['j2','Junior, obrońca',[34,54,44,48]],['j3','Junior, rozgrywający',[44,40,54,42]],['j4','Junior, skrzydłowy',[44,38,44,54]],['j5','Junior, bramkarz',[36,56,44,44]]];
+function kdStats(id,l){
+  const j=KD_JUN.find(x=>x[0]===id);if(j)return j[2].slice();const c=CARDS.find(x=>x.id===id);if(!c)return [30,30,30,30];
+  return KD_ROLE[c.col].map((v,i)=>KD_BASE[c.r]+v+(KD_SK[c.sk]===i?5:0)+(c.no*(7+i*4)+i*3)%9-4+Math.min(KD_LV,Math.max(0,l||0))*KD_STEP)}
+function kdSum(k){return kdStats(k[0],k[1]).reduce((a,b)=>a+b,0)}
+// Talia: karty wybrane przez gracza (jeśli nadal je ma), potem jego najmocniejsze, na końcu juniorzy
+function kdDeck(cards,cl,deck){
+  cards=cards&&typeof cards==='object'?cards:{};cl=cl&&typeof cl==='object'?cl:{};const has=id=>typeof id==='string'&&cards[id]>0&&CARDS.some(c=>c.id===id),lv=id=>Math.min(KD_LV,Math.max(0,Math.floor(+cl[id]||0))),out=[];
+  for(const id of Array.isArray(deck)?deck:[])if(has(id)&&!out.includes(id)&&out.length<5)out.push(id);
+  if(out.length<5)for(const c of CARDS.filter(c=>has(c.id)&&!out.includes(c.id)).sort((a,b)=>kdSum([b.id,lv(b.id)])-kdSum([a.id,lv(a.id)])||a.no-b.no))if(out.length<5)out.push(c.id);
+  const d=out.map(id=>[id,lv(id)]);for(const j of KD_JUN)if(d.length<5)d.push([j[0],0]);return d}
+function kdPow(d){return Math.round(d.reduce((a,k)=>a+kdSum(k),0)/20)}
+function kdMine(){return kdDeck(S.cards,S.cl,S.deck)}
+function kdSet(ids){
+  ensureTrain();if(!Array.isArray(ids)||ids.length>5||new Set(ids).size!==ids.length||ids.some(id=>!(S.cards[id]>0)))return toast('W talii mogą być tylko karty, które masz.');
+  if(S.kd)return toast('Najpierw dokończ trwający pojedynek.');S.deck=ids.slice();toast('Talia zapisana.')}
+function kdUpCost(id){const l=Math.floor(+(S.cl||{})[id]||0);return l>=KD_LV?0:KD_COST[l]}
+function kdUp(id){
+  ensureTrain();const c=CARDS.find(x=>x.id===id);if(!c||!(S.cards[id]>0))return toast('Nie masz tej karty.');const n=kdUpCost(id);
+  if(!n)return toast('Ta karta ma już najwyższy poziom.');if(S.cards[id]-1<n)return toast('Do ulepszenia potrzebujesz '+pl(n,['powtórki','powtórek','powtórek'])+' tej karty.');
+  S.cards[id]-=n;(S.cl=S.cl||{})[id]=(S.cl[id]||0)+1;toast(c.n+': poziom '+S.cl[id]+', wszystkie statystyki +'+KD_STEP)}
+// Karta rywala na rundę k: przy 70% prób ta, która najwięcej daje teraz względem pozostałych rund, w pozostałych losowa
+function kdAi(rest,q,k){
+  if(Math.random()>.7)return rest[Math.floor(Math.random()*rest.length)];const later=q.slice(k+1);let b=rest[0],bv=-1e9;
+  for(const x of rest){const st=kdStats(x[0],x[1]),v=st[q[k]]-(later.length?later.reduce((a,i)=>a+st[i],0)/later.length:0);if(v>bv){bv=v;b=x}}return b}
+const KD_CARD=5;
+function kdPrize(){return Math.round(5*wage()/10)*10}
+function kdWin(his,mine){const f=Math.max(1,his)/Math.max(1,mine);return {eur:Math.max(10,Math.round(kdPrize()*Math.max(.25,Math.min(1,(f-.7)/.25))/10)*10),pts:Math.max(1,Math.min(6,Math.round(3+(f-1)*10)))}}
+function kdStart(opp){
+  ensureTrain();const D=S.day,key=String(opp&&opp.id||'').slice(0,15);
+  if(S.kd)return 'Najpierw dokończ trwający pojedynek.';
+  if((D.kd||0)>=KD_DAY)return 'Na dziś koniec pojedynków na karty. Wróć jutro.';
+  if(((D.kdT||{})[key]||0)>=KD_SAME)return 'Z tym graczem grałeś już dzisiaj. Wybierz innego.';
+  const q=[0,1,2,3,Math.floor(Math.random()*4)];for(let i=4;i>0;i--){const j=Math.floor(Math.random()*(i+1)),x=q[i];q[i]=q[j];q[j]=x}
+  D.kd=(D.kd||0)+1;(D.kdT=D.kdT||{})[key]=(D.kdT[key]||0)+1;
+  S.kd={id:key,n:String(opp.name||'').slice(0,24),q,me:kdMine(),op:kdDeck(opp.cards,opp.cl,opp.deck),r:[]};S.kdL=null;return {}}
+function kdPlay(i){
+  ensureTrain();const K=S.kd;if(!K)return 'Nie masz trwającego pojedynku.';if(!isInt(i,0,4)||K.r.some(x=>x[0]===i))return 'Wybierz kartę, której jeszcze nie grałeś.';
+  const k=K.r.length,used=K.r.map(x=>x[1]),op=kdAi(K.op.map((c,z)=>[c[0],c[1],z]).filter(c=>!used.includes(c[2])),K.q,k),st=K.q[k],a=kdStats(K.me[i][0],K.me[i][1])[st],b=kdStats(op[0],op[1])[st],la=Math.floor(Math.random()*(KD_LUCK+1)),lb=Math.floor(Math.random()*(KD_LUCK+1));
+  K.r.push([i,op[2],a,b,la,lb,a+la>=b+lb?1:0]);const w=K.r.filter(x=>x[6]).length,l=K.r.length-w;if(w<3&&l<3)return {};
+  // wygrywa, kto pierwszy ma trzy rundy
+  const win=w>=3,pm=kdPow(K.me),po=kdPow(K.op),R=kdWin(po,pm),D=S.day,P=S.kds||(S.kds={n:0,w:0,s:0,b:0}),e=win?R.eur:0,first=win&&!D.kdW;let card=0;P.n++;
+  if(win){P.w++;P.s++;P.b=Math.max(P.b,P.s);S.eur+=e;if(first){D.kdW=1;S.pot+=2}if(P.w%KD_CARD===0){addDraw(1);card=1}}else P.s=0;
+  S.kdL={...K,win,w,l,pts:win?R.pts:0,e,tal:first?2:0,card,t:now()};S.kd=null;
+  toast(win?'Wygrana z: '+K.n+'. Punkty +'+R.pts+', '+fmt(e)+' €'+(first?', talent +2 za pierwszą wygraną dnia':'')+(card?' i losowanie karty':'')+'.':'Przegrana z: '+K.n+'.');
+  return {rec:{wk:pvpWeek(0),id:K.id,win,pa:win?R.pts:0,pd:win?0:1,w,l}}}
 // Wejście dla serwera: działania, do których potrzebne są dane innych graczy. Te dane podaje wyłącznie serwer, nigdy przeglądarka.
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
@@ -996,10 +1048,11 @@ function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.gave=[];OUT.nav=null;
   if(op==='weeks')return {wk:pvpWeek(0),prev:pvpWeek(-1)};
   if(op==='pub'){const set=duelSet(data&&data.lv,data&&data.dset);return {pow:setPow(set),cnt:set.length}}
+  if(op==='kpub'){const d=kdDeck(data&&data.cards,data&&data.cl,data&&data.deck);return {pow:kdPow(d),deck:d}}
   if(!state)return {ok:false,err:'Najpierw stwórz piłkarza.'};
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();advance();
-  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):'Nieznana akcja.';
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data&&data.name):op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:null,fx:{},changed:true,rec:r};
@@ -1480,6 +1533,8 @@ const ACT={
   unlearn:{f:()=>cancelLearn()},
   camp:{f:()=>camp()},
   wk:{v:a=>isInt(a[0],0,WKND.length-1)&&skT(a[1]),f:a=>weekendTrain(a[0],a[1])},
+  kdSet:{v:a=>Array.isArray(a[0])&&a[0].length<=5&&a[0].every(x=>isStr(x,4)),f:a=>kdSet(a[0])},
+  kdUp:{v:a=>isStr(a[0],4),f:a=>kdUp(a[0])},
   star:{v:a=>byId(CARDS,a[0])&&(a[1]==null||a[1]===''||skT(a[1])),f:a=>star(a[0],a[1]||'')},
   gift:{v:a=>a[0]===150||a[0]===300,f:a=>giftClaim(a[0])},
   login:{f:()=>loginClaim()},

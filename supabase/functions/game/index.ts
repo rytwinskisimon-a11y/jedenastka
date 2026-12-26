@@ -214,6 +214,48 @@ async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any
   return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() };
 }
 
+// Pojedynki na karty. Rywala (nazwę, karty, talię) serwer czyta z bazy, kolejne rundy liczą zasady gry na zapisanym stanie.
+async function cardInfo(uid: string, now: number): Promise<any> {
+  const W = G.pvp("weeks", null, null, now);
+  const { data, error } = await admin.rpc("card_duel_info", { p_uid: uid, p_wk: W.wk });
+  if (error) throw error;
+  const d = data ?? {};
+  return { ...d, wk: W.wk, players: (d.players ?? []).map((p: any) => ({ id: p.id, n: p.n, ...G.pvp("kpub", null, p, now) })) };
+}
+async function cardAction(uid: string, act: string, args: unknown[]): Promise<any> {
+  let opp: any = null;
+  if (act === "kdStart") {
+    const target = typeof args[0] === "number" ? String(args[0]) : args[0];
+    if (typeof target !== "string" || !PID.test(target)) return { ok: false, err: "Wybierz rywala z listy graczy." };
+    const { data, error } = await admin.from("players").select("user_id,pid,name,cards:state->cards,cl:state->cl,deck:state->deck").eq("pid", Number(target)).maybeSingle();
+    if (error) throw error;
+    if (!data || data.user_id === uid) return { ok: false, err: "Wybierz rywala z listy graczy." };
+    const { data: isAdm, error: eAdm } = await admin.from("admins").select("user_id").eq("user_id", data.user_id).maybeSingle();
+    if (eAdm) throw eAdm;
+    if (isAdm) return { ok: false, err: "Nie ma takiego gracza." };
+    opp = { id: String(data.pid), name: data.name, cards: data.cards, cl: data.cl, deck: data.deck };
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: row, error } = await admin.from("players").select("state, rev, name").eq("user_id", uid).maybeSingle();
+    if (error) throw error;
+    const now = Date.now();
+    if (!row) return { ok: false, err: "Najpierw stwórz piłkarza.", now };
+    const r = act === "kdStart" ? G.pvp("kstart", row.state, opp, now) : G.pvp("kplay", row.state, args[0], now);
+    if (!r.ok) return { ok: false, err: r.err, now };
+    if (!(await saveRow(uid, row, r.state, now, r.card))) continue;
+    const rec = r.rec && r.rec.rec;
+    if (rec) {
+      const { data: o } = await admin.from("players").select("user_id,name").eq("pid", Number(rec.id)).maybeSingle();
+      if (o) {
+        const { error: e3 } = await admin.from("card_duels").insert({ wk: rec.wk, a: uid, d: o.user_id, a_name: row.name, d_name: o.name, win: rec.win, pts_a: rec.pa, pts_d: rec.pd, w: rec.w, l: rec.l });
+        if (e3) console.error("card_duels insert", e3);
+      }
+    }
+    return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, ...(rec ? { kd: await cardInfo(uid, now) } : {}) };
+  }
+  return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() };
+}
+
 // Hamulec na zalew zapytań z jednego konta. Każde konto ma zapas 60 zapytań, który odnawia się o 1,5 na sekundę.
 // Zwykła gra zużywa ułamek tego, skrypt wysyłający zapytania bez przerwy dostaje odmowę, zanim dotknie bazy.
 // Kto mimo odmów wysyła dalej (40 odmów z rzędu), jest odcięty na 10 minut, a administrator dostaje wiadomość.
@@ -293,6 +335,7 @@ async function handle(req: Request): Promise<Response> {
       const out = await pvpAction(uid, act, args);
       return json(out, out.ok || out.now ? 200 : 409);
     }
+    if (act === "kdStart" || act === "kdPlay") return json(await cardAction(uid, act, args));
     if (act === "lgJoin") return json(await lgJoin(uid, args));
     if (act === "api") return json(await api(uid, args));
     // Nazwa nowego klubu nie może powtarzać nazwy klubu z ligi
@@ -308,8 +351,8 @@ async function handle(req: Request): Promise<Response> {
       if (taken) return json({ ok: false, err: "Ta nazwa klubu jest już zajęta. Wybierz inną.", now: Date.now() });
     }
     // Lista graczy, ranking i historia pojedynków: zwykłe odświeżenie stanu plus dane o pojedynkach
-    const wantPvp = act === "pvpInfo", wantTop = act === "topInfo", wantLg = act === "lgInfo";
-    if (wantPvp || wantTop || wantLg) act = "sync";
+    const wantPvp = act === "pvpInfo", wantTop = act === "topInfo", wantLg = act === "lgInfo", wantKd = act === "kdInfo";
+    if (wantPvp || wantTop || wantLg || wantKd) act = "sync";
     const clubMove = act === "found" || act === "leave" || act === "ren";
 
     // Zapis ma numer wersji (rev). Jeśli w trakcie akcji ktoś inny zmienił zapis (druga karta, drugie urządzenie),
@@ -354,7 +397,7 @@ async function handle(req: Request): Promise<Response> {
         const { data: up } = await admin.from("players").update({ pub: r.card }).eq("user_id", uid).is("pub", null).select("user_id");
         if (up && up.length) lgFresh = true;
       }
-      return json({ ok: true, state: out.view, toasts: out.toasts, nav: out.nav, fx: out.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, wantLg ? args[0] : undefined, lgFresh) } : {}) });
+      return json({ ok: true, state: out.view, toasts: out.toasts, nav: out.nav, fx: out.fx, now, v: G.CORE_V, ...(wantPvp && row ? { pvp: await pvpInfo(uid, now) } : {}), ...(wantTop && row ? { top: await topInfo(uid, now) } : {}), ...(wantKd && row ? { kd: await cardInfo(uid, now) } : {}), ...(row && (wantLg || (clubMove && r.changed)) ? { lg: await lgInfo(uid, wantLg ? args[0] : undefined, lgFresh) } : {}) });
     }
     return json({ ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() }, 409);
   } catch (e) {

@@ -1,6 +1,12 @@
 [
  {
   "d": "26.12.2026",
+  "t": "Pojedynki na karty",
+  "x": "Twoje karty mają teraz Atak, Obronę, Technikę i Szybkość. Wystawiasz talię pięciu kart i grasz pięć rund z talią innego gracza: w każdej liczy się inna statystyka, a kartę wybierasz sam. Nie masz pięciu kart? Resztę uzupełnią juniorzy. Pięć pojedynków dziennie, ranking tygodnia i nagrody dla pierwszej dziesiątki. Powtórki ulepszają karty. Znajdziesz to w Mieście, w Kartach.",
+  "img": "legenda"
+ },
+ {
+  "d": "26.12.2026",
   "t": "Rozegraj akcję jest łatwiejsze",
   "x": "Podania i drybling udają się częściej, więc częściej dojdziesz do strzału i padnie więcej goli. Za każdy oddany strzał dostajesz euro, także za ten obok bramki. Nagroda za jednego gola jest trochę mniejsza, bo goli będzie więcej. Pamiętaj, że strzelać możesz w każdej chwili, nie musisz wykorzystać trzech zagrań.",
   "img": "ogolny"
