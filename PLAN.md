@@ -748,3 +748,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Ranking liczy punkty dywizji ze stanu gracza (`kdv` trwający sezon, `kdvL` ostatni zakończony). Tabela `card_duels` służy już tylko do historii.
 - Symulacja pół roku: od 1,00 do 1,08 mln um, a gdyby ktoś co sezon był w Legendarnej, około 1,12 mln.
 - Rywala nie wybiera się z listy, tylko losuje go serwer (`kdDraw`, `kpick`): jeden z sześciu najbliższych dywizją i siłą talii. Przy wybieraniu każdy grałby z najsłabszym.
+- Ankieta nie wyskakuje sama od 26.12 (18:37), zostaje link „Opinia” w stopce. Zamiast niej każdy od 200 um widzi raz samouczek pojedynków (`ktShow`); pamięta to baza (`player_seen`, `seen_first`, plik 66). Nowe jednorazowe okno: dopisać klucz w obu miejscach w bazie.
