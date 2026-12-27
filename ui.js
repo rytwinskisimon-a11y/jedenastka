@@ -1312,12 +1312,28 @@ function coachSvg(id){const c=CLOOK[id]||CLOOK.c1;return `<svg class="lgsvg" vie
 // Opaska ma dwie wersje: na gołym ramieniu (id) i na rękawie koszulki (r_id).
 const MQ_W=920,MQ_H=1800,MQ_BOX={ko:[169,255,709,878],sp:[239,786,635,1146],ge:[237,1223,643,1629],kr:[209,1596,671,1772],op:[587,443,698,541],pi:[676,1547,890,1763],or:[588,425,708,507]};
 // Szatnia za manekinem: grafika właściciela, kwadrat przycinany po bokach, podłoga zaczyna się na 79% wysokości
-function lockerBg(){return '<img class="szbg" src="img/sprzet/szatnia.webp?v=1" alt="" decoding="async" draggable="false">'}
+const SZ_BG='img/sprzet/szatnia.webp?v=1',SZ_MN='img/sprzet/manekin.webp';
+function lockerBg(){return '<img class="szbg" src="'+SZ_BG+'" alt="" decoding="sync" draggable="false">'}
+// Szatnia i postać pokazują się razem, a nie po kawałku. szWarm pobiera tło, manekina i założony sprzęt zaraz po wejściu do gry i trzyma je w pamięci,
+// szScene przy odświeżeniu zostawia gotową scenę, a gdy brakuje obrazków, odsłania ją dopiero w całości (najpóźniej po 8 sekundach).
+const SZIMG={};let szKey='';
+function szWarm(){
+  if(!S||!S.items)return;const k=SLOT.map(x=>S.items[x]||'').join('|');if(k===szKey)return;szKey=k;
+  const t=document.createElement('template');t.innerHTML=lockerBg()+mannequin();
+  for(const i of t.content.querySelectorAll('img')){const u=i.getAttribute('src');if(SZIMG[u])continue;const m=SZIMG[u]=new Image();m.src=u;if(m.decode)m.decode().catch(()=>{delete SZIMG[u]})}
+}
+function szScene(old){
+  document.querySelectorAll('#view .lock-scene').forEach((n,k)=>{
+    const h=n.outerHTML,o=old[k];if(o&&o._h===h){n.replaceWith(o);return}n._h=h;
+    const L=[...n.querySelectorAll('.szbg,.mnq img')].filter(i=>!(i.complete&&i.naturalWidth));if(!L.length||(o&&L.length<3))return;
+    n.classList.add('scw');let d=0;const end=()=>{if(!d){d=1;n.classList.remove('scw')}};
+    Promise.all(L.map(i=>i.decode?i.decode().catch(()=>{}):0)).then(end);setTimeout(end,8000)});
+}
 function mannequin(IT,lab){
   const g=s=>ITEM[(IT||S.items)[s]],ko=g('Koszulka'),f=v=>Math.round(v*1000)/1000;
   const box=b=>`left:${f(b[0]/MQ_W*100)}%;top:${f(b[1]/MQ_H*100)}%;width:${f((b[2]-b[0])/MQ_W*100)}%;height:${f((b[3]-b[1])/MQ_H*100)}%`;
-  const im=(it,k,pre)=>it?`<img src="img/sprzet/w/${pre||''}${it.id}.webp" alt="" decoding="async" style="${box(MQ_BOX[k])}">`:'';
-  return `<div class="mnq" role="img" aria-label="${lab?esc(lab):'Twój piłkarz w założonym sprzęcie'}"><img src="img/sprzet/manekin.webp" alt="" decoding="async" style="${box([0,0,887,1774])}">${im(g('Getry'),'ge')}${im(g('Korki'),'kr')}${im(g('Spodenki'),'sp')}${im(ko,'ko')}${ko?im(g('Opaska'),'or','r_'):im(g('Opaska'),'op')}${im(g('Piłka'),'pi')}</div>`;
+  const im=(it,k,pre)=>it?`<img src="img/sprzet/w/${pre||''}${it.id}.webp" alt="" decoding="sync" style="${box(MQ_BOX[k])}">`:'';
+  return `<div class="mnq" role="img" aria-label="${lab?esc(lab):'Twój piłkarz w założonym sprzęcie'}"><img src="${SZ_MN}" alt="" decoding="sync" style="${box([0,0,887,1774])}">${im(g('Getry'),'ge')}${im(g('Korki'),'kr')}${im(g('Spodenki'),'sp')}${im(ko,'ko')}${ko?im(g('Opaska'),'or','r_'):im(g('Opaska'),'op')}${im(g('Piłka'),'pi')}</div>`;
 }
 // Wspólne definicje dla rysunków sprzętu: obrysy do przycinania wzorów, cienie i materiały. Wstawiane do strony raz
 function kitDefs(){
@@ -3483,7 +3499,7 @@ function render(){
   {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em')].some(e=>!e.hidden)}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
-  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct');if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
+  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
 }
 let rlKey='';let subBack=false;function subKeep(){try{sessionStorage.setItem('jd-sub',JSON.stringify({t:tab,c:cityTab,k:clubTab}))}catch(e){}}
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
