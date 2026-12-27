@@ -815,3 +815,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Przeglądarka nie czyta tabeli `players`; stan gry zna tylko z odpowiedzi serwera (`pub()`). Nie przywracać tego uprawnienia.
 - Nowa funkcja wołana wprost z przeglądarki, która oddaje dużo danych albo dużo liczy, zaczyna od `rpc_ok('nazwa', ile na 10 minut)`.
 - `build/hostile.mjs`: 24 tysiące prób wszystkich akcji z błędnymi danymi. Uruchamiać po dodaniu nowych akcji.
+- `usage_tick` (plik 74) co godzinę liczy zużycie i pisze do administratora: przy 50%, 80% i gdy limit ma się skończyć w ciągu 10 dni przed odnowieniem. Dzień odnowienia (20.) jest przyjęty z daty założenia projektu; poprawić w `usage_meta`, gdy właściciel poda datę z panelu.
