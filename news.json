@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Klub mówi, co na Ciebie czeka",
+  "x": "Znaczek przy Klubie pokazuje, ile spraw możesz załatwić od razu: podpisanie sponsora, nagrody od niego, trening kadry, karty klubowe, nową budowę i prośby graczy. Karty klubowe odkryjesz teraz wszystkie naraz. Na Rynku widać od razu, co zrobić, gdy miejsca na transfery są zajęte.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Łatwiejsza akcja i szybkie losowanie kart",
   "x": "Podania i dryblingi rzadziej kończą się stratą, a strzały częściej wpadają do siatki. Przy zwykłej grze gol powinien paść mniej więcej w co trzeciej akcji. Nagrody bez zmian. Grę znajdziesz w Mieście, codziennie masz pięć akcji. Jeśli masz darmowe losowania kart, przypomni o nich pasek w Treningu i znaczek przy Mieście. Jednym przyciskiem „Losuj wszystkie” odkryjesz wszystkie karty naraz.",
   "img": "ogolny"
