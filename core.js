@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=89;
+const CORE_V=90;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1580,7 +1580,7 @@ function lab(ids,k,d){
   S.day.lab={p:ids.slice(),k,pc,um,e,card};toast('Plan wykonany w '+pc+'%. '+SK[k]+' +'+fmt(um)+' um.'+(card?' Pięć dobrych dni z rzędu: losowanie karty.':''));
 }
 // Rozegraj akcję: pięć ataków dziennie. Gracz ma piłkę i trzy zagrania (podanie, drybling), a potem strzał. Ustawienie losuje serwer,
-// szanse wynikają z odległości, obrońców na drodze piłki i krycia. Strojone symulacją (build/akcja): klikanie na oślep 15% goli, ciągle do przodu 27%, ocena boiska na oko 32-41%; ułatwione 26.12, bo gracze tracili piłkę w 60% akcji. Szans nie pokazujemy przed zagraniem.
+// szanse wynikają z odległości, obrońców na drodze piłki i krycia. Strojone symulacją (build/akcja): klikanie na oślep 23% goli, ciągle do przodu 39%, ocena boiska na oko 43-53%; ułatwione 26.12 i 27.12, bo prawdziwi gracze strzelali gola w 22% akcji, cel to 33%. Szans nie pokazujemy przed zagraniem.
 // Boisko: x 0-68 (szerokość), y to metry od linii bramkowej. us to nasi (0 to gracz), op to sześciu obrońców, bramkarz stoi w bramce.
 const AK_N=5,AK_ST=3,AK_GX=34,AK_E=8,AK_EO=3,AK_EM=1,AK_T=3,AK_W={2:1,3:1}; // gol: stawki i talent, celny strzał: stawki, strzał obok: stawki, losowania kart za drugi i trzeci gol w dniu
 let akRes=null;
@@ -1600,13 +1600,13 @@ function akFix(A){for(const L of [A.us,A.op])for(const p of L){p[0]=Math.round(p
 function akOff(o,a,b,mx){const L=akD(a,b),t=akC(((o[0]-a[0])*(b[0]-a[0])+(o[1]-a[1])*(b[1]-a[1]))/(L*L||1),0,mx);return [akD(o,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]),t]}
 function akPass(A,j){
   const a=A.us[A.h],b=A.us[j];let p=.985-.004*Math.max(0,akD(a,b)-9),mk=99;
-  for(const o of A.op){const [r,t]=akOff(o,a,b,1);if(t>.08&&t<.93)p*=1-.16*Math.exp(-((r/2.1)**2));mk=Math.min(mk,akD(o,b))}
-  return akC(p*(1-.06*Math.exp(-((mk/2.5)**2)))*(.95+.1*akSk('podania')),.05,.97)}
+  for(const o of A.op){const [r,t]=akOff(o,a,b,1);if(t>.08&&t<.93)p*=1-.08*Math.exp(-((r/2.1)**2));mk=Math.min(mk,akD(o,b))}
+  return akC(p*(1-.04*Math.exp(-((mk/2.5)**2)))*(.95+.1*akSk('podania')),.05,.97)}
 function akTo(A){const a=A.us[A.h],d=Math.hypot(AK_GX-a[0],a[1]-3)||1,k=Math.min(6,Math.max(0,a[1]-5));return [a[0]+(AK_GX-a[0])/d*k,a[1]-(a[1]-3)/d*k]}
-function akDrb(A){const a=A.us[A.h],b=akTo(A);let p=.97;for(const o of A.op)p*=1-.28*Math.exp(-((akOff(o,a,b,1.25)[0]/2.9)**2));return akC(p*(.93+.14*akSk('szybkosc')),.05,.94)}
+function akDrb(A){const a=A.us[A.h],b=akTo(A);let p=.97;for(const o of A.op)p*=1-.14*Math.exp(-((akOff(o,a,b,1.25)[0]/2.9)**2));return akC(p*(.93+.14*akSk('szybkosc')),.05,.94)}
 function akXg(A){
-  const a=A.us[A.h],m=Math.max(1,a[1]),dx=a[0]-AK_GX,th=Math.abs(Math.atan2(7.32*m,dx*dx+m*m-13.4));let g=1/(1+Math.exp(3.3-7.2*th)),mk=99;
-  for(const o of A.op){const f=o[1]/m;if(f<1&&Math.abs(o[0]-(AK_GX+dx*f))<3.66*(1-f)+.7)g*=.8;mk=Math.min(mk,akD(o,a))}
+  const a=A.us[A.h],m=Math.max(1,a[1]),dx=a[0]-AK_GX,th=Math.abs(Math.atan2(7.32*m,dx*dx+m*m-13.4));let g=1/(1+Math.exp(2.7-7.2*th)),mk=99;
+  for(const o of A.op){const f=o[1]/m;if(f<1&&Math.abs(o[0]-(AK_GX+dx*f))<3.66*(1-f)+.7)g*=.84;mk=Math.min(mk,akD(o,a))}
   return akC(g*(1-.3*Math.exp(-((mk/2.2)**2)))*(.88+.24*akSk('strzaly')),.01,.8)}
 // Po udanym zagraniu najbliższy obrońca doskakuje, reszta przesuwa się za piłką i cofa, a koledzy wychodzą na pozycje (nigdy na spalony)
 function akShift(A){

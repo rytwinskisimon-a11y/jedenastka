@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Rozegraj akcję jest łatwiejsza",
+  "x": "Podania i dryblingi rzadziej kończą się stratą, a strzały częściej wpadają do siatki. Przy zwykłej grze gol powinien paść mniej więcej w co trzeciej akcji. Nagrody bez zmian. Grę znajdziesz w Mieście, codziennie masz pięć akcji.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Skąd wziąć energię",
   "x": "Kliknij energię u góry ekranu, a zobaczysz wszystkie sposoby na jej zdobycie: odpoczynek w domu, nagrodę za obecność, prezent za trening, pojedynki i wymianę kart. Przy każdym widać, co jeszcze zostało na dziś. Wiadomości na czacie mogą mieć teraz do 400 znaków, a pole do pisania rośnie razem z tekstem.",
   "img": "ogolny"
