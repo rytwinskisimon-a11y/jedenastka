@@ -2393,11 +2393,10 @@ function honTable(comp,heads,now1){
 }
 // Szablon fazy grupowej Pucharu Mistrzów i Pucharu Europejskiego: sześć grup po cztery kluby, po jednym z każdego z czterech miejsc w tabeli,
 // każdy z innego kraju. Miejsca są puste do końca sezonu; przy miejscu z oglądanej ligi widać, kto zajmuje je dziś.
+// Grupy pokazują same miejsca („Mistrz Polski”), bez nazw klubów: do końca sezonu nikt jeszcze nie awansował (decyzja właściciela).
 function euGroups(lm){
   const LS=['PL','EN','ES','IT','DE','FR'],GEN={PL:'Polski',EN:'Anglii',ES:'Hiszpanii',IT:'Włoch',DE:'Niemiec',FR:'Francji'},NM=lm?['Mistrz','Wicemistrz','3. drużyna','4. drużyna']:['5. drużyna','6. drużyna','7. drużyna','8. drużyna'];
-  const played=LG&&(LG.m||[]).some(x=>x[5]!=null),T=played?lgTable():[];
-  return `<div class="dgrid clm3 rzgr">${'ABCDEF'.split('').map((g,gi)=>`<div class="dcard grc"><h3>Grupa ${g}</h3><ul>${[0,1,2,3].map(p=>{const l=LS[(gi+p)%6],r=l===LG.lg?T[(lm?0:4)+p]:null;
-    return `<li class="${r&&LG.my&&r.c.id===LG.my?'me':''}">${flag(l)}<span>${NM[p]} ${GEN[l]}</span>${r?`<small>${esc(r.c.n)}</small>`:''}</li>`}).join('')}</ul></div>`).join('')}</div>`;
+  return `<div class="dgrid clm3 rzgr">${'ABCDEF'.split('').map((g,gi)=>`<div class="dcard grc"><h3>Grupa ${g}</h3><ul>${[0,1,2,3].map(p=>{const l=LS[(gi+p)%6];return `<li>${flag(l)}<span>${NM[p]} ${GEN[l]}</span></li>`}).join('')}</ul></div>`).join('')}</div>`;
 }
 let bkR=0;
 function vPuchar(){
