@@ -1532,7 +1532,7 @@ function botFace(lg,id,i,nm,big){i=+i||0;if(i>=30&&i<=40)i-=30;const K=twKadra(l
 const MKC=['Rezerwowy','Ligowiec','Solidny','Czołowy','Gwiazda ligi','Legenda'];
 function sgName(lg,seed){const N=LGNM[lg]||[FN,LN];seed=(+seed||0)>>>0;return N[0][seed%N[0].length]+' '+N[1][(seed>>>7)%N[1].length]}
 // Zawodnik z rynku ma twarz, której nie ma nikt z kadry tego klubu
-function sgFace(seed,nm,big,lg,id){const K=id?twKadra(lg||'PL',id).map(Math.abs):[],L=TWA.filter(n=>!K.includes(n)),h=Math.imul((+seed||0)>>>0,2654435761)>>>0;return twarz(L[(h>>>4)%L.length]*(h&1?-1:1),clubHue(nm),big)}
+function sgFace(seed,nm,big,lg,id){const K=id?twKadra(lg||'PL',id).map(Math.abs):[],h=Math.imul((+seed||0)>>>0,2654435761)>>>0,q=TWQ[lg]||TWQ.PL;let g=0,x=(h>>>20)%18;while(g<3&&x>=q[g])x-=q[g++];let L=TWG[g].filter(n=>!K.includes(n));if(!L.length)L=TWA.filter(n=>!K.includes(n));return twarz(L[(h>>>4)%L.length]*(h&1?-1:1),clubHue(nm),big)}
 // Nazwisko i twarz zawodnika komputera z danych składu: kupiony ma swoje, pozostali wynikają z numeru
 function bNm(lg,c,p,i){return p&&p.sg?sgName(lg,p.sg):lgBot(lg,c.id,p&&p.q!=null?p.q:i)}
 function plFace(n){const me=S&&n===S.name,row=!me&&TOP&&TOP.rows?TOP.rows.find(r=>r&&r.n===n):null,src=me&&typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar)?S.avatar:row&&typeof row.av==='string'&&IMG_RE.test(row.av)?row.av:'';return src?`<img class="bface hum" src="${src}" alt="">`:`<img class="bface hum" src="${AV0}" alt="">`}
