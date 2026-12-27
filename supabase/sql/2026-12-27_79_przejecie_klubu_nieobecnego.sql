@@ -3,7 +3,7 @@
 -- tekst w club_seize i napisy w ui.js („4 dni”).
 create or replace function public.club_idle(p_id smallint) returns integer language sql stable set search_path to '' as
 $$ select case
-    when now() < timestamptz '2026-12-27 15:00:00+01' or c.owner is null or c.lg is null or coalesce(c.joined_at, '-infinity') > now() - interval '4 days' then 0
+    when now() < timestamptz '2026-12-27 13:45:00+01' or c.owner is null or c.lg is null or coalesce(c.joined_at, '-infinity') > now() - interval '4 days' then 0
     when exists (select 1 from public.admins a where a.user_id = c.owner) then 0
     when greatest(p.updated_at, coalesce((select pr.at from public.presence pr where pr.user_id = c.owner), '-infinity')) > now() - interval '4 days' then 0
     when exists (select 1 from public.club_members m join public.players q on q.user_id = m.user_id where m.club_id = c.id and q.updated_at > now() - interval '4 days') then 2
