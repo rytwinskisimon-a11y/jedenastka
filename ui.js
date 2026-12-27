@@ -1198,8 +1198,9 @@ function vTrening(){
 function shopSk(){const d=ITEM[shopCat+'_0'].sk;return shopSkBy[shopCat]||(d==='top'?'key':d)}
 function skOpts(cur){return `<option value="key" ${cur==='key'?'selected':''}>Kluczowe um, według wag</option>`+Object.keys(SK).filter(k=>k!=='produkcja').map(k=>`<option value="${k}" ${cur===k?'selected':''}>${SK[k]}</option>`).join('')}
 const SHOP_CATS=[['ko','Koszulki'],['sp','Spodenki'],['ge','Getry'],['kr','Korki'],['op','Opaski'],['pi','Piłki']],SHOP_PER=12;
-// Darmowy strój na start: pasek w Sklepie i Szatni, dopóki gracz ma miejsce bez żadnego przedmiotu
-function kitBar(){const L=kit0List();return L.length?`<section class="trday span"><div class="tdcamp"><span><b>${L.length===SLOT.length?'Strój na start za darmo':'Darmowy sprzęt na start: '+L.length}</b> ${L.length===SLOT.length?'sześć przedmiotów od razu na Tobie, bez oddawania kart':L.map(it=>it.slot.toLowerCase()).join(', ')}</span><button class="tdb" type="button" data-act="kit0">Odbierz</button></div></section>`:''}
+// Darmowy strój na start: pasek w Sklepie i Szatni tylko dla nowych graczy, czyli bez żadnego sprzętu i przed drugą klasą (500 um).
+// Pozostali odbiorą pierwszą klasę pojedynczo na kaflu w Sklepie
+function kitBar(){return S.inv.length||um()>=TIERS[1]?'':`<section class="trday span"><div class="tdcamp"><span><b>Strój na start za darmo</b> sześć przedmiotów od razu na Tobie, bez oddawania kart</span><button class="tdb" type="button" data-act="kit0">Odbierz</button></div></section>`}
 function shopPanel(){
   const U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),list=ITEMS.filter(it=>!it.x&&it.id.startsWith(shopCat+'_')),pages=Math.ceil(list.length/SHOP_PER),pg=Math.max(0,Math.min(pages-1,shopPg==null?Math.floor(top/SHOP_PER):shopPg));
   // Sklep w stylu kafli: pasek z rodzajem sprzętu, wyborem um i stroną, pod nim kafle klas. Kupuje tylko przycisk, nie cały kafel, bo zakupu nie da się cofnąć.
