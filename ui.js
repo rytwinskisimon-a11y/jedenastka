@@ -2618,7 +2618,7 @@ setInterval(()=>{if(S&&PID&&!document.hidden&&Date.now()-chTopAt>120000)chTop()}
 // Wpis z gry: w bazie jest kod, na przykład „um|2000”, a zdanie układamy tutaj. Nieznany kod pomijamy.
 function chSys(m){
   const t=String(m.body||''),i=t.indexOf('|'),k=t.slice(0,i),v=t.slice(i+1),w=`<button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>`,c=k==='leg'&&CARDS.find(x=>x.id===v);
-  return k==='um'&&+v>0?`${w} ma już <b>${fmt(+v)} um</b>`:k==='klub'&&v?`${w} prowadzi teraz klub <b>${esc(v)}</b>`:c?`${w} ma kartę legendarną: <b>${esc(c.n)}</b>`:k==='nowy'?`Nowy gracz: ${w}. Przywitaj się!`:'';
+  return k==='um'&&+v>0?`${w} ma już <b>${fmt(+v)} um</b>`:k==='klub'&&v?`${w} prowadzi teraz klub <b>${esc(v)}</b>`:c?`${w} ma kartę legendarną: <b>${esc(c.n)}</b>`:'';
 }
 // Jedna linijka z czatu na ekranie Postać: ostatnia wiadomość gracza z dwóch dni, a gdy jej nie ma, ostatni wpis z gry
 function chBarIn(){
