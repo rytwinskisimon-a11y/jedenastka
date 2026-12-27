@@ -100,7 +100,7 @@ async function lgInfo(uid: string, want?: unknown, fresh = false): Promise<any> 
   const mine = (Array.isArray(d.own) ? d.own : []).find((o: any) => o.oid === uid) ?? null;
   if (!lg && mine && mine.lg !== d.lg) d = await lgRead(mine.lg);
   const { own: _own, clubs, ...rest } = d;
-  return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg, r: mine.r } : null,
+  return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg, r: mine.r, ...(mine.a ? { a: 1 } : {}) } : null,
     clubs: (Array.isArray(clubs) ? clubs : []).map(({ oid: _oid, ...c }: any) => c) };
 }
 // Klub gracza, którego nie było w grze 4 dni. Czy można go przejąć, decyduje baza (club_idle_info). Klub przechodzi w całości:
@@ -199,6 +199,30 @@ async function saveRow(uid: string, row: { rev: number }, state: unknown, now: n
     .eq("user_id", uid).eq("rev", row.rev).select("rev");
   if (error) throw error;
   return !!(data && data.length);
+}
+// Asystent klubu: ustawia skład i taktykę w stanie właściciela. Kto nim jest, mówi baza (asst_owner), a co wolno, pilnuje core (asstAct).
+// Nie ruszamy updated_at właściciela: praca asystenta nie może udawać jego obecności w grze.
+async function asst(uid: string, args: unknown[]): Promise<any> {
+  const now = Date.now(), a = args[0], p = Array.isArray(args[1]) ? args[1] : [];
+  if (a !== "get" && a !== "tx" && a !== "lineup") return { ok: false, err: "Nieprawidłowe żądanie.", now };
+  const [{ data: boss, error: e0 }, { data: me, error: e1 }] = await Promise.all([admin.rpc("asst_owner", { p_uid: uid }), admin.from("players").select("name").eq("user_id", uid).maybeSingle()]);
+  if (e0 || e1) throw e0 ?? e1;
+  if (!boss || !me) return { ok: false, err: "Nie jesteś asystentem w żadnym klubie.", now };
+  for (let i = 0; i < 3; i++) {
+    const { data: row, error } = await admin.from("players").select("state, rev").eq("user_id", boss).maybeSingle();
+    if (error) throw error;
+    if (!row) return { ok: false, err: "Ten klub nie ma już właściciela.", now };
+    const r = G.pvp("asst", row.state, { a, p, n: me.name }, now);
+    if (!r.ok) return { ok: false, err: r.err, now };
+    if (a !== "get") {
+      const { data: saved, error: e2 } = await admin.from("players").update({ state: r.state, rev: row.rev + 1, pub: r.card }).eq("user_id", boss).eq("rev", row.rev).select("rev");
+      if (e2) throw e2;
+      if (!saved || !saved.length) continue;
+      lgCache.clear();
+    }
+    return { ok: true, as: r.rec.as, msg: a === "lineup" ? "Skład zapisany." : null, now, v: G.CORE_V };
+  }
+  return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
 }
 async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any> {
   let opp: any = null;
@@ -369,6 +393,7 @@ async function handle(req: Request): Promise<Response> {
     if (act === "kdStart" || act === "kdPlay") return json(await cardAction(uid, act, args));
     if (act === "lgJoin") return json(await lgJoin(uid, args));
     if (act === "api") return json(await api(uid, args));
+    if (act === "asst") return json(await asst(uid, args));
     // Nazwa nowego klubu nie może powtarzać nazwy klubu z ligi
     if (act === "found" && typeof args[0] === "string") {
       const { data: taken, error: e } = await admin.rpc("league_name_taken", { p_name: args[0] });

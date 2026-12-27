@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=87;
+const CORE_V=88;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -242,7 +242,7 @@ function buyHouse(i){
 function rest(){
   ensureTrain();if((S.day.rest||0)>=REST_MAX)return toast('Na dziś koniec odpoczynku. Wróć jutro.');const rc=restCost();if(S.eur<rc)return toast('Odpoczynek kosztuje '+fmt(rc)+' €.');
   const e=energy(),mx=enMax();if(e>=mx&&form()>=100)return toast('Masz pełną energię i formę.');
-  S.eur-=rc;S.en=Math.min(mx,e+Math.round(house().rest*(evToday('rest')?1.5:1)));S.day.rest=(S.day.rest||0)+1;const f0=form();tire(-5);toast('Odpocząłeś. Energia +'+(S.en-e)+', forma +'+(S.form-f0)+'%.');
+  S.eur-=rc;S.en=Math.max(e,Math.min(mx,e+Math.round(house().rest*(evToday('rest')?1.5:1))));S.day.rest=(S.day.rest||0)+1;const f0=form();tire(-5);toast('Odpocząłeś. Energia +'+(S.en-e)+', forma +'+(S.form-f0)+'%.');
 }
 function working(){return S.job&&now()<S.job.end}
 // Odpoczynek kosztuje ćwierć tego, co ta sama energia dałaby w pracy (najmniej REST_EUR), więc drożeje razem z zarobkami
@@ -1136,7 +1136,7 @@ function pvpServe(op,state,data,t){
   if(op==='ppick'){S=state;return {id:pvpDraw(data)}}
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();trStart();advance();
-  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data):op==='lost'?clubLost():op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):op==='tplay'?tfPlay(data):'Nieznana akcja.';
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data):op==='lost'?clubLost():op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='asst'?asstAct(data):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):op==='tplay'?tfPlay(data):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:null,fx:{},changed:true,rec:r};
@@ -1216,6 +1216,17 @@ function inboxApply(rows){
 }
 // Opłata naliczona przez bazę (na przykład powiększenie kadry klubu): w stawkach z najlepszej pracy albo w euro.
 // Pole bw to stawki płacone z budżetu klubu (transfery): bez klubu albo bez pieniędzy w budżecie opłata nie przechodzi.
+// Asystent: drugi gracz w klubie, któremu właściciel dał tę rolę. Ustawia skład i taktykę w stanie właściciela, niczego więcej.
+// Kto jest asystentem, sprawdza serwer w bazie. Zmianę widać w wydarzeniach klubu, najwyżej jeden wpis na pół godziny.
+function asstView(){const K=S.club,o={fm:K.fm||'4-4-2',tac:K.tac||'n',tp:K.tp||'s',tt:K.tt||'n',tw:K.tw||'m',to:K.to?1:0,man:K.lx?1:0};return o}
+function asstAct(d){
+  if(!S.club)return 'Ten klub nie ma już właściciela.';ensureClub();const a=d&&d.a,g=d&&d.p;
+  if(a==='get')return {as:asstView()};
+  if((a!=='tx'&&a!=='lineup')||!Array.isArray(g)||g.length>1||!ACT[a].v(g))return 'Asystent ustawia tylko skład i taktykę.';
+  ACT[a].f(g);const n=cleanName(d.n,2)||'Asystent',t=(a==='tx'?'Asystent '+n+' zmienił taktykę':'Asystent '+n+' zmienił skład'),L=S.club.log[0];
+  if(L&&L.m===t&&now()-L.t<18e5)L.t=now();else clubLog('info',t);
+  return {as:asstView()};
+}
 function payApply(d){
   const num=(x,mx)=>Math.max(0,Math.min(mx,+x||0)),c=Math.round(num(d&&d.w,1e5)*wage()/100)*100+Math.round(num(d&&d.eur,1e12)),en=Math.round(num(d&&d.en,200)),cb=Math.round(num(d&&d.bw,1e5)*wage()/100)*100;
   if(cb>0){if(!S.club)return 'Tę opłatę pokrywa budżet klubu, a Ty nie masz klubu.';ensureClub();if(S.club.budget<cb)return 'Za mało w budżecie klubu. Potrzeba '+fmt(cb)+' €, w budżecie jest '+fmt(S.club.budget)+' €. Budżet zasilisz w zakładce Finanse i sponsor.'}

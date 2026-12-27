@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Asystent w klubie",
+  "x": "Właściciel klubu może teraz zrobić asystentem gracza, który gra w jego drużynie. Asystent ustawia skład i taktykę, robi zmiany w trakcie meczu i umawia sparingi. Nie ma dostępu do budżetu, stadionu, transferów, nazwy ani herbu. Rolę dasz i odbierzesz w zakładce Klub, Prośby.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Ranking graczy ma strony",
   "x": "W Toplistach przejrzysz już wszystkich, a nie tylko pierwszą pięćdziesiątkę. Strony mają po 50 miejsc, a przycisk „Moje miejsce” od razu pokazuje Twój wiersz. Działa to w każdym rankingu graczy i w Top tygodnia.",
   "img": "ogolny"
