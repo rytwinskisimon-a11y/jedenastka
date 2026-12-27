@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Trening jednym kliknięciem",
+  "x": "W kolejce mieści się teraz 10 treningów zamiast 5, a przycisk „Zapełnij kolejkę” sam dobiera umiejętności najlepsze na Twojej pozycji. Na górze Treningu widać postęp dnia i prezenty do odebrania, a kropka przypomina o treningu weekendowym. Dzienny limit 400 energii i zyski z treningu są bez zmian.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Klub mówi, co na Ciebie czeka",
   "x": "Znaczek przy Klubie pokazuje, ile spraw możesz załatwić od razu: podpisanie sponsora, nagrody od niego, trening kadry, karty klubowe, nową budowę i prośby graczy. Karty klubowe odkryjesz teraz wszystkie naraz. Na Rynku widać od razu, co zrobić, gdy miejsca na transfery są zajęte.",
   "img": "wspolny-klub"

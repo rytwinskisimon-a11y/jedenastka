@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=92;
+const CORE_V=93;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -30,7 +30,7 @@ const POS={
   POM:{n:'Pomocnik',w:{podania:.3,dosrodkowania:.2,atak:.15,obrona:.15,celnosc:.1,szybkosc:.1}},
   OBR:{n:'Obrońca',w:{obrona:.45,szybkosc:.2,podania:.2,dosrodkowania:.15}},
   BR:{n:'Bramkarz',w:{bronienie:.6,podania:.15,szybkosc:.15,obrona:.1}}};
-const T_EN=10,T_EUR=20,T_MS=60000,Q_MAX=5,DAY_CAP=400,X_N=5,TR_EN=5,TR_MAX=10;
+const T_EN=10,T_EUR=20,T_MS=60000,Q_MAX=10,DAY_CAP=400,X_N=5,TR_EN=5,TR_MAX=10;
 const COACH=[{id:'c1',n:'Marek Zadra',cl:'Klasa okręgowa',x:8,en:40,f:1,pot:3},{id:'c2',n:'Ilona Brzeska',cl:'Klasa krajowa',x:12,en:60,f:1.6,pot:5},{id:'c3',n:'Wiktor Halny',cl:'Klasa światowa',x:18,en:90,f:2.5,pot:8}];
 const TRICKS=[['nozyce','Nożyce','atak'],['kiwka','Kiwka','atak'],['przewrotka','Przewrotka','strzaly'],['wolej','Wolej','strzaly'],['podcinka','Podcinka','celnosc'],['szczupak','Główka szczupakiem','skutecznosc'],['pietka','Piętka','podania'],['przerzut','Przerzut na skrzydło','podania'],['rabona','Rabona','dosrodkowania'],['wslizg','Wślizg','obrona'],['bark','Odbiór barkiem','obrona'],['robinsonada','Robinsonada','bronienie'],['piastkowanie','Piąstkowanie','bronienie'],['start','Start z miejsca','szybkosc']];
 const JOBS=[['Roznoszenie ulotek klubu',0,60],['Koszenie murawy',300,80],['Pomoc w sklepie kibica',600,105],['Trening z juniorami',1000,135],['Sędziowanie meczów młodzieży',1500,170],['Występ w lokalnym radiu',2500,220],['Sesja reklamowa sponsora',4000,290],['Szkółka piłkarska dla dzieci',6000,380],['Komentowanie meczów w telewizji',9000,500],['Własny sklep sportowy',14000,680],['Kampania znanej marki',20000,900],['Akademia piłkarska',30000,1250],['Linia odzieży sportowej',45000,1750],['Udziały w sieci klubów fitness',70000,2500],['Własna stacja sportowa',100000,3600],['Sieć szkółek piłkarskich',150000,5200],['Własna marka sportowa',250000,7500],['Agencja menedżerska',400000,10500],['Fundusz sportowy',600000,14500],['Imperium medialne',800000,19000],['Legenda światowego futbolu',1000000,25000],['Globalna akademia',1500000,33000],['Własna liga zawodowa',2500000,45000],['Sieć stadionów',4000000,62000],['Ikona futbolu',6000000,85000]].map((j,i)=>({i,n:j[0],req:j[1],ppm:j[2]}));
@@ -393,7 +393,7 @@ function clubLost(){if(!S.club)return 'Ten gracz nie ma klubu.';const K=S.club,O
 const FS=[
   {id:'t1',n:'Zrób pierwszy trening',d:'Każdy trening dodaje um, czyli punkty umiejętności.',v:()=>um(),t:20,r:['en',20]},
   {id:'karne',n:'Wykonaj pięć rzutów karnych',d:'Czekają w Mieście, nie kosztują energii, a za każdego gola dostajesz euro.',v:()=>(S.pen&&S.pen.n)||0,t:5,r:['en',30]},
-  {id:'u50',n:'Dojdź do 50 um',d:'Do 100 um trenujesz cztery razy szybciej. Do kolejki dodasz pięć treningów naraz.',v:()=>um(),t:50,r:['en',30]},
+  {id:'u50',n:'Dojdź do 50 um',d:'Do 100 um trenujesz cztery razy szybciej. Jednym przyciskiem ustawisz w kolejce nawet dziesięć treningów.',v:()=>um(),t:50,r:['en',30]},
   {id:'u100',n:'Dojdź do 100 um',d:'Ze 100 um możesz za darmo przejąć własny klub.',v:()=>um(),t:100,r:['en',40]},
   {id:'klub',n:'Weź klub',d:'Przejmij wolny klub albo dołącz do klubu innego gracza. Mecze ligi gra się codziennie.',v:()=>S.club||S.team?1:0,t:1,r:['bud',400]},
   {id:'sponsor',n:'Podpisz sponsora',d:'Płaci klubowi po każdym meczu i daje codzienne zadania. Umowa nic nie kosztuje.',v:()=>S.club?(S.club.sponsor?1:0):S.team?1:0,t:1,r:['en',30]},
@@ -424,6 +424,17 @@ function train(k){
   if(energy()<T_EN)return toast('Za mało energii. Trening kosztuje '+T_EN+'.');
   const c=tEur(k);if(S.eur<c)return toast('Za mało euro. Ten trening kosztuje '+fmt(c)+' €. Zarobisz w Mieście.');
   qCost();S.en-=T_EN;S.eur-=c;S.day.used+=T_EN;if(!S.q.length)S.qAt=now();S.q.push(k);S.qc.push(c);
+}
+// Wypełnienie kolejki jednym kliknięciem: tyle treningów, na ile starczy miejsca, energii, limitu dnia i euro. Umiejętności dobiera tak jak „polecane”,
+// licząc już to, co stoi w kolejce. Plan pokazuje strona, a wykonuje serwer.
+function fillPlan(){
+  ensureTrain();const w=POS[S.pos].w,g=trainGain(),v={},L=[];for(const k in w)v[k]=+S.sk[k]||0;for(const k of S.q)if(k in v)v[k]+=g;
+  let n=Math.min(Q_MAX-S.q.length,Math.floor(energy()/T_EN),Math.floor((DAY_CAP-S.day.used)/T_EN)),eur=S.eur,cost=0;
+  while(n-->0){const k=Object.keys(w).sort((a,b)=>w[b]/v[b]-w[a]/v[a])[0],c=tEur(k);if(eur<c)break;eur-=c;cost+=c;v[k]+=g;L.push(k)}
+  return {L,cost}}
+function trainFill(){
+  const P=fillPlan();if(!P.L.length)return train(bestKey());for(const k of P.L)train(k);
+  const N={};P.L.forEach(k=>N[k]=(N[k]||0)+1);toast('W kolejce: '+Object.keys(N).map(k=>SK[k]+(N[k]>1?' ×'+N[k]:'')).join(', ')+'.');
 }
 function cancelTrain(i){
   ensureTrain();if(!(i>=0&&i<S.q.length))return;
@@ -1640,6 +1651,7 @@ function akcja(o,j){
 // Lista akcji. v sprawdza dane od gracza, f wykonuje akcję, c:1 oznacza akcję dostępną tylko z klubem
 const ACT={
   train:{v:a=>skT(a[0]),f:a=>train(a[0])},
+  trfill:{f:()=>trainFill()},
   cancel:{v:a=>isInt(a[0],0,Q_MAX-1),f:a=>cancelTrain(a[0])},
   claim:{v:a=>own(REW,a[0]),f:a=>claim(a[0])},
   fsClaim:{f:()=>fsClaim()},
