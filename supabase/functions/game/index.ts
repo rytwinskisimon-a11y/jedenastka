@@ -200,11 +200,12 @@ async function saveRow(uid: string, row: { rev: number }, state: unknown, now: n
   if (error) throw error;
   return !!(data && data.length);
 }
-// Asystent klubu: ustawia skład i taktykę w stanie właściciela. Kto nim jest, mówi baza (asst_owner), a co wolno, pilnuje core (asstAct).
+// Asystent klubu: ustawia skład i taktykę oraz rozbudowuje klub w stanie właściciela. Kto nim jest, mówi baza (asst_owner), a co wolno, pilnuje core (asstAct).
 // Nie ruszamy updated_at właściciela: praca asystenta nie może udawać jego obecności w grze.
+const ASST = new Set(["get", "tx", "lineup", "stUp", "bld", "sqtUp", "ccamp", "matBuy"]);
 async function asst(uid: string, args: unknown[]): Promise<any> {
   const now = Date.now(), a = args[0], p = Array.isArray(args[1]) ? args[1] : [];
-  if (a !== "get" && a !== "tx" && a !== "lineup") return { ok: false, err: "Nieprawidłowe żądanie.", now };
+  if (typeof a !== "string" || !ASST.has(a)) return { ok: false, err: "Nieprawidłowe żądanie.", now };
   const [{ data: boss, error: e0 }, { data: me, error: e1 }] = await Promise.all([admin.rpc("asst_owner", { p_uid: uid }), admin.from("players").select("name").eq("user_id", uid).maybeSingle()]);
   if (e0 || e1) throw e0 ?? e1;
   if (!boss || !me) return { ok: false, err: "Nie jesteś asystentem w żadnym klubie.", now };
@@ -220,7 +221,7 @@ async function asst(uid: string, args: unknown[]): Promise<any> {
       if (!saved || !saved.length) continue;
       lgCache.clear();
     }
-    return { ok: true, as: r.rec.as, msg: a === "lineup" ? "Skład zapisany." : null, now, v: G.CORE_V };
+    return { ok: true, as: r.rec.as, msg: a === "lineup" ? "Skład zapisany." : r.rec.msg ?? null, now, v: G.CORE_V };
   }
   return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
 }

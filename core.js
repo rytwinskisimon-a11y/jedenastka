@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=88;
+const CORE_V=89;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -187,7 +187,9 @@ function um(){let s=0;for(const k in SK)s+=S.sk[k];return s}
 function rating(){const w=POS[S.pos].w;let o=0;for(const k in w)o+=w[k]*Math.log(eff(k));return Math.exp(o)}
 function wProd(){const w=POS[S.pos].w;let p=1;for(const k in w)p*=Math.pow(w[k],w[k]);return p}
 function devPct(){const w=POS[S.pos].w;let g=0,u=0;for(const k in w)g+=w[k]*Math.log(Math.max(1,S.sk[k]));for(const k in SK)if(k!=='produkcja'&&k!=='kondycja')u+=S.sk[k];return Math.min(1,Math.exp(g)/(u*wProd()))}
-function potential(){return Math.round(2*(um()-S.sk.produkcja+itemSum())*devPct())}
+// Podgląd klubu oczami asystenta (tylko strona): stawka w pracy i potencjał właściciela, bo od nich zależą ceny w klubie i siła zawodników komputera
+let BOSS=null;
+function potential(){if(BOSS)return BOSS.p;return Math.round(2*(um()-S.sk.produkcja+itemSum())*devPct())}
 // Mnożnik talentu. Współczynnik ustawiony tak, żeby gracz wykorzystujący wszystko (pełny trening, najlepszy trener w ośrodku, karty, triki) dochodził do miliona um po około 180 dniach
 function potMult(){return 1+.43*Math.pow(S.pot/400,.9)}
 // Kondycja w meczu: ile trzeba jej mieć (część potencjału), żeby prawie nie tracić sił w drugiej połowie. Te same liczby są w bazie (fat_coef).
@@ -522,7 +524,7 @@ function reroll(){
 // Nagrody za karty są ustawione tak, żeby kupowanie losowań tylko po to, by wymieniać karty na euro albo energię, wychodziło najwyżej na zero:
 // losowanie kosztuje 72–80 stawek z pracy, a średnia karta oddana w zestawach jest warta około 72 stawek albo 33 energii.
 const BUY_MAX=5,CARD={um:.5,pot:1,en:20,eur:40,los:.5,one:{um:.25,en:10,eur:20},star:3,starPot:2,draw:80};
-function wage(){return jobRate(JOBS[bestJob()])}
+function wage(){if(BOSS)return BOSS.w;return jobRate(JOBS[bestJob()])}
 // Sponsor zawodnika: kontrakt na 7 dni, cała kwota od razu. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
 // Kwota to równowartość określonej liczby energii przepracowanej w najlepszej dostępnej pracy, więc rośnie razem z graczem.
 const PSP=[['Warzywniak Burak',250,200,'#8a2346'],['Myjnia Bąbel',2000,240,'#2a7fb8'],['Meble Sęk',10000,280,'#8a5a2b'],['Radio Trybuna',50000,330,'#c7462e'],['Napoje Źródło',200000,380,'#1f8a70'],['Bank Skarbonka',1000000,430,'#b8860b'],['Linie Bocian',3000000,480,'#3d4fb8'],['Piekarnia Kłos',800,215,'#b07a2a'],['Wulkanizacja Bieżnik',5000,260,'#4a4f57'],['Drukarnia Czcionka',25000,305,'#6b3fa0'],['Mleczarnia Łaciata',100000,355,'#2f6fb0'],['Hurtownia Paleta',500000,405,'#a0522d'],['Telefonia Zasięg',2000000,455,'#0f7d8c']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3]})),PSP_DAYS=7;
@@ -1216,13 +1218,21 @@ function inboxApply(rows){
 }
 // Opłata naliczona przez bazę (na przykład powiększenie kadry klubu): w stawkach z najlepszej pracy albo w euro.
 // Pole bw to stawki płacone z budżetu klubu (transfery): bez klubu albo bez pieniędzy w budżecie opłata nie przechodzi.
-// Asystent: drugi gracz w klubie, któremu właściciel dał tę rolę. Ustawia skład i taktykę w stanie właściciela, niczego więcej.
+// Asystent: drugi gracz w klubie, któremu właściciel dał tę rolę. Ustawia skład i taktykę oraz rozbudowuje klub w stanie właściciela, niczego więcej.
+// Rozbudowa i trening kadry (ASST_PAY) idą wyłącznie z budżetu i materiałów klubu, prywatnych pieniędzy właściciela asystent nie rusza.
 // Kto jest asystentem, sprawdza serwer w bazie. Zmianę widać w wydarzeniach klubu, najwyżej jeden wpis na pół godziny.
-function asstView(){const K=S.club,o={fm:K.fm||'4-4-2',tac:K.tac||'n',tp:K.tp||'s',tt:K.tt||'n',tw:K.tw||'m',to:K.to?1:0,man:K.lx?1:0};return o}
+const ASST_PAY=['stUp','bld','sqtUp','ccamp','matBuy'],ASST_K=['st','budget','fans','mats','build','bld','sqt','sqtAt','xp','q','zg','campS','mb','stage'];
+function asstView(){const K=S.club,o={fm:K.fm||'4-4-2',tac:K.tac||'n',tp:K.tp||'s',tt:K.tt||'n',tw:K.tw||'m',to:K.to?1:0,man:K.lx?1:0,w:wage(),p:potential(),se:S.lg?S.lg.season:null,k:{}};for(const x of ASST_K)if(K[x]!==undefined)o.k[x]=K[x];if(K.sponsor)o.k.sponsor={mat:+K.sponsor.mat||0};return o}
 function asstAct(d){
   if(!S.club)return 'Ten klub nie ma już właściciela.';ensureClub();const a=d&&d.a,g=d&&d.p;
   if(a==='get')return {as:asstView()};
-  if((a!=='tx'&&a!=='lineup')||!Array.isArray(g)||g.length>1||!ACT[a].v(g))return 'Asystent ustawia tylko skład i taktykę.';
+  if(ASST_PAY.includes(a)){
+    if(!Array.isArray(g)||g.length>2||!(ACT[a].v?ACT[a].v(g):!g.length))return 'Nieprawidłowe żądanie.';
+    const K=S.club,b=K.budget,i=OUT.toasts.length;ACT[a].f(g);if(!(K.budget<b))return OUT.toasts[i]||'Tego nie da się teraz zrobić.';
+    if(K.log[0])K.log[0].m+=' Asystent: '+(cleanName(d.n,2)||'gracz')+'.';
+    return {as:asstView(),msg:OUT.toasts[i]};
+  }
+  if((a!=='tx'&&a!=='lineup')||!Array.isArray(g)||g.length>1||!ACT[a].v(g))return 'Tego asystent nie może zrobić.';
   ACT[a].f(g);const n=cleanName(d.n,2)||'Asystent',t=(a==='tx'?'Asystent '+n+' zmienił taktykę':'Asystent '+n+' zmienił skład'),L=S.club.log[0];
   if(L&&L.m===t&&now()-L.t<18e5)L.t=now();else clubLog('info',t);
   return {as:asstView()};
