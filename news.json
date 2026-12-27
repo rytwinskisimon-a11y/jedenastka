@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Odznaki za triki",
+  "x": "Za 4. poziom triku dostajesz brązową odznakę, za 7. srebrną, a za 10. złotą. Widać je przy trikach w Treningu, w Karierze i w Twoim profilu, więc zobaczą je też inni gracze. Kto ma już takie poziomy, dostał odznaki od razu.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Triki bez kartki i długopisu",
   "x": "Gra sama pamięta liczby, które odgadłeś, także te sprzed zmiany. Na nowym poziomie szukasz tylko jednej liczby, a każda zła zostaje skreślona. Triki znajdziesz w Treningu: podnoszą umiejętności i dają przewagę w pojedynkach.",
   "img": "ogolny"
