@@ -2838,7 +2838,7 @@ function playerProfile(pr,rows){
     ${trCase(pr.hon,pr.pos)}
     <section class="trday"><div class="tdh"><b>Kluby</b><span>liga i puchar</span></div><table class="drk"><thead><tr><th>Od</th><th>Klub</th><th class="kdt">Bilans</th><th class="kdt">Bez straty</th><th>Mecze</th><th>Gole</th><th>Asysty</th></tr></thead><tbody>
     ${H.slice().reverse().map(e=>`<tr class="${e.t?'':'me'}"><td class="num">${day(e.f)}</td><td>${e.t?esc(e.c):`<button class="lnk" type="button" data-act="clubname" data-id="${esc(e.c)}">${esc(e.c)}</button>`}</td><td class="num kdt">${num(e.w)}-${num(e.d)}-${num(e.l)}</td><td class="num kdt">${fmt(num(e.cs))}</td><td class="num">${fmt(num(e.m))}</td><td class="num">${fmt(num(e.g))}</td><td class="num">${fmt(num(e.a))}</td></tr>`).join('')}</tbody></table></section>`
-    :'<section class="trday"><p class="tdn">Ten zawodnik nie grał jeszcze w żadnym klubie.</p></section>'}
+    :`<section class="trday"><p class="tdn">${pr.club?`Gra teraz w klubie <button class="lnk" type="button" data-act="clubname" data-id="${esc(pr.club)}">${esc(pr.club)}</button>.`:'Ten zawodnik nie grał jeszcze w żadnym klubie.'}</p></section>`}
   else{
     const ks=Object.keys(SK).sort((x,y)=>(w[y]||0)-(w[x]||0)),rk=place(r=>r.um),H=HOUSES[num(pr.hs)]?num(pr.hs):0,C=CARS[num(pr.cr)]?num(pr.cr):0,L=PLANES[num(pr.pn)]?num(pr.pn):0,on=pr.me||pr.onl===true;
     const own=(k,i,n,l)=>`<div class="${i||k==='h'?'':'nil'}"><span class="mjph" aria-hidden="true">${propPic(k,i||(k==='h'?0:1))}</span><p><b>${esc(n)}</b><span>${l}</span></p></div>`;
