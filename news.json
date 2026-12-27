@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Skąd wziąć energię",
+  "x": "Kliknij energię u góry ekranu, a zobaczysz wszystkie sposoby na jej zdobycie: odpoczynek w domu, nagrodę za obecność, prezent za trening, pojedynki i wymianę kart. Przy każdym widać, co jeszcze zostało na dziś. Wiadomości na czacie mogą mieć teraz do 400 znaków, a pole do pisania rośnie razem z tekstem.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Asystent w klubie",
   "x": "Właściciel klubu może teraz zrobić asystentem gracza, który gra w jego drużynie. Asystent ustawia skład i taktykę, robi zmiany w trakcie meczu, umawia sparingi, a także przyjmuje i zwalnia graczy. Może też rozbudowywać stadion i budynki, kupować materiały, trenować kadrę i wysłać ją na obóz, a płaci za to budżet klubu. Nie ma dostępu do sponsora, transferów, nazwy ani herbu. Rolę dasz i odbierzesz w zakładce Klub, Zarząd.",
   "img": "wspolny-klub"

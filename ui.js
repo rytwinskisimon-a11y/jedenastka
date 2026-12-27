@@ -2723,7 +2723,10 @@ const CHAT_BAD=/(kurw|kurew|kurv|qrw|kurla(?![a-z])|huj|jeb|pierd|pizd|cwel|kuta
 function chatBad(x){const t=String(x||'').toLowerCase().replace(/[ąćęłńóśźż0134578@$!|]/g,m=>CHAT_TR[m]);if(CHAT_MASK.test(t))return true;let c=t.replace(/(?<![a-z])([a-z])\s+(?=[a-z](?![a-z]))/g,'$1').replace(/([a-z])[._*+~^-]+(?=[a-z])/g,'$1');const d=c.replace(/([a-z])\1+/g,'$1');return CHAT_BAD.test(c)||CHAT_BAD.test(d)}
 // Przerwa między wiadomościami jednego gracza na czacie, taka sama jak w bazie (player_api_chat)
 const CHAT_GAP=15000;let chatDraft='';
-function chatUi(){const i=$('#f-chat');if(!i)return;chatDraft=i.value;const bad=chatBad(chatDraft),w=$('#chatwarn'),c=$('#chatlen'),b=$('#chatsend');if(w)w.hidden=!bad;if(c)c.textContent=chatDraft.length+' / 200';if(b)b.disabled=chatOut||bad||chatWait()>0;i.classList.toggle('bad',bad)}
+// Pole czatu rośnie razem z tekstem, Enter wysyła. Ten sam limit znaków pilnuje baza (player_api_chat).
+const CHAT_MAX=400;
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.id==='f-chat'){e.preventDefault();if(e.target.form)e.target.form.requestSubmit()}});
+function chatUi(){const i=$('#f-chat');if(!i)return;i.style.height='auto';i.style.height=Math.min(150,i.scrollHeight+2)+'px';chatDraft=i.value;const bad=chatBad(chatDraft),w=$('#chatwarn'),c=$('#chatlen'),b=$('#chatsend');if(w)w.hidden=!bad;if(c)c.textContent=chatDraft.length+' / '+CHAT_MAX;if(b)b.disabled=chatOut||bad||chatWait()>0;i.classList.toggle('bad',bad)}
 function chatWait(){let last=chatSent;for(const m of CHAT||[])if(PID&&m.pid===PID)last=Math.max(last,new Date(m.at).getTime()-clockFix);return Math.max(0,Math.ceil((last+CHAT_GAP-Date.now())/1000))}
 function chatTick(){const b=document.getElementById('chatsend'),n=document.getElementById('chatwait');if(!b)return;const w=chatWait();b.disabled=chatOut||w>0||chatBad(chatDraft);const x=chatOut?'Wysyłam':w>0?'Za '+w+' s':'Wyślij';if(b.textContent!==x)b.textContent=x;if(n)n.textContent=w>0?'Następną wiadomość wyślesz za '+w+' s.':''}
 setInterval(chatTick,1000);
@@ -2828,10 +2831,10 @@ async function chatSend(t){
 function vCzat(){
   if(!CHAT||Date.now()-chatAt>7000)chatLoad();
   const R=CHROOM.find(c=>c[0]===chRoom)||CHROOM[0],tabs=`<div class="toptabs ptt4p chrm" role="group" aria-label="Zakładki czatu">${CHROOM.map(c=>{const n=c[0]==='z'?0:chNew(c[0]);return `<button type="button" data-act="chroom" data-id="${c[0]}" aria-pressed="${chRoom===c[0]}"><span class="lbf">${c[1]}</span><span class="lbs">${c[2]}</span>${c[0]==='z'?'':`<i class="chn num" aria-label="nowe wiadomości" ${n?'':'hidden'}>${n>9?'9+':n}</i>`}</button>`}).join('')}</div>`,adm=fbPanel()+susPanel();
-  if(chRoom==='z')return `<div class="trv3 jobv">${tabs}<section class="trday"><div class="tdh"><b>${R[4]}</b></div><ol class="chru">${RULES.map(x=>`<li>${x}</li>`).join('')}</ol><p class="tdn">Między wiadomościami jest 15 sekund przerwy. Do 200 znaków, bez linków. <a class="lnk" href="#regulamin">Cały regulamin gry</a></p></section>${adm}</div>`;
+  if(chRoom==='z')return `<div class="trv3 jobv">${tabs}<section class="trday"><div class="tdh"><b>${R[4]}</b></div><ol class="chru">${RULES.map(x=>`<li>${x}</li>`).join('')}</ol><p class="tdn">Między wiadomościami jest 15 sekund przerwy. Do ${CHAT_MAX} znaków, bez linków. <a class="lnk" href="#regulamin">Cały regulamin gry</a></p></section>${adm}</div>`;
   return `<div class="trv3 jobv">${tabs}<section class="trday chv2"><div class="tdh"><b>${R[4]}</b><span>${R[5]}</span></div><div class="evt chatl" id="chatlist"></div>
-  <form class="clrn" id="chatform"><input id="f-chat" type="text" maxlength="200" autocomplete="off" placeholder="${R[3]}" aria-label="Wiadomość na czat" aria-describedby="chatwarn" value="${esc(chatDraft)}" class="${chatBad(chatDraft)?'bad':''}"><button class="tdb" type="submit" id="chatsend" ${chatWait()||chatBad(chatDraft)?'disabled':''}>${chatWait()?'Za '+chatWait()+' s':'Wyślij'}</button></form>
-  <div class="chatmeta"><span id="chatwait">${chatWait()?'Następną wiadomość wyślesz za '+chatWait()+' s.':''}</span><span class="chatwarn" id="chatwarn" role="alert" ${chatBad(chatDraft)?'':'hidden'}>Wiadomość zawiera wulgarne albo zakazane słowo. Popraw ją, żeby wysłać.</span><span class="num" id="chatlen">${chatDraft.length} / 200</span></div></section>
+  <form class="clrn" id="chatform"><textarea id="f-chat" rows="1" maxlength="${CHAT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="${R[3]}" aria-label="Wiadomość na czat" aria-describedby="chatwarn" class="${chatBad(chatDraft)?'bad':''}">${esc(chatDraft)}</textarea><button class="tdb" type="submit" id="chatsend" ${chatWait()||chatBad(chatDraft)?'disabled':''}>${chatWait()?'Za '+chatWait()+' s':'Wyślij'}</button></form>
+  <div class="chatmeta"><span id="chatwait">${chatWait()?'Następną wiadomość wyślesz za '+chatWait()+' s.':''}</span><span class="chatwarn" id="chatwarn" role="alert" ${chatBad(chatDraft)?'':'hidden'}>Wiadomość zawiera wulgarne albo zakazane słowo. Popraw ją, żeby wysłać.</span><span class="num" id="chatlen">${chatDraft.length} / ${CHAT_MAX}</span></div></section>
   ${adm}</div>`;
 }
 // Wydarzenia klubu: zapis to jedno zdanie po drugim, tu rozkładamy go na plakietkę (wynik albo ikonę), tytuł, szczegóły i datę.
@@ -3551,6 +3554,25 @@ function jtCheck(){
   if(!jtDue()||jtBusy||jtFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||cpkCan()||!sb||!sb.rpc||navigator.webdriver)return;
   jtBusy=true;const wait=()=>{jtBusy=true;setTimeout(()=>{jtBusy=false},600000)};
   sb.rpc('seen_first',{p_k:'jutro'}).then(q=>{jtBusy=false;const v=q&&!q.error?q.data:null;if(v===1){jtFlag(1);if(!$('#pollw'))jtShow()}else if(v===0)jtFlag(1);else wait()},wait)}
+// Okienko „Skąd wziąć energię”: otwiera je kliknięcie w energię u góry. Same istniejące źródła, z tym, ile zostało na dziś.
+function enBox(){
+  if($('#pollw')||!S)return;ensureTrain();const w=document.createElement('div');w.id='pollw';w.className='pollw';
+  const draw=()=>{
+    const e=energy(),mx=enMax(),L=loginState(),got=L.last===today(),li=L.streak,rl=Math.max(0,REST_MAX-(S.day.rest||0)),rc=restCost(),re=Math.round(house().rest*(evToday('rest')?1.5:1)),dn=S.day.done||0,gf=(S.day.gift||[]).includes(150),cx=Math.max(0,CX_MAX-(S.day.cx||0)),
+      row=(im,h,d,k,t,off)=>`<li class="${off?'off':''}"><img src="img/${im}.webp" alt="" width="46" height="46"><p><b>${h}</b><span>${d}</span></p>${off?`<em>${off}</em>`:`<button class="tdb" type="button" data-eb="${k}">${t}</button>`}</li>`;
+    w.innerHTML=`<div class="pollb jtb enb" role="dialog" aria-modal="true" aria-labelledby="eb-h"><h2 id="eb-h">Skąd wziąć energię</h2><p class="pollq">Masz <b>${e} z ${mx}</b>. ${e>=mx?'Zapas jest pełny, więc teraz nic nie przybywa.':'Sama wraca 1 co 90 sekund, pełna będzie '+cpkWhen(now()+(mx-e)*EN_MS)+'.'}</p><ul class="jtl">
+      ${row('maj/h'+(S.house||0),'Odpoczynek w domu',`+${re} energii za ${fmt(rc)} €, dziś zostało ${rl} z ${REST_MAX}`,'rest','Odpocznij',!rl?'na dziś koniec':e>=mx?'masz pełną':S.eur<rc?'brakuje euro':'')}
+      ${row('trening/tal/dzienny-cel','Nagroda za obecność',got?'jutro: '+loginText(li%7):'dzisiaj: '+loginText(li%7),'cal','Odbierz',got?'odebrana':'')}
+      ${row('trening/um/kondycja','Prezent za trening',dn>=DAY_CAP?'+60 energii, jeśli wybierzesz ją po pełnych '+DAY_CAP+' treningu':gf?'po pełnych '+DAY_CAP+' treningu możesz wybrać +60, masz '+dn:'+25 energii po 150 treningu, masz '+Math.min(150,dn),'tr',dn>=150&&!gf||dn>=DAY_CAP&&!S.day.bonus?'Odbierz':'Trenuj',dn>=DAY_CAP&&S.day.bonus?'odebrany':'')}
+      ${row('trening/tal/pojedynek','Wygrane pojedynki','nagrodą bywa +30 energii w kartach i +20 w trikach','kd','Zagraj','')}
+      ${row('trening/tal/karty','Wymiana karty',`zwykła karta daje +${cxAmt(null,'en')} energii, rzadsze więcej`,'cx','Wymień',!cx?'na dziś koniec':!CARDS.some(c=>S.cards[c.id]>0)?'nie masz kart':'')}
+    </ul><p class="pollq">Większy zapas da Ci Kondycja: każde 15 punktów to +1 do maksimum. Lepszy dom daje więcej przy odpoczynku.</p><button class="btn" type="button" data-eb="x">Zamknij</button></div>`};
+  draw();const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};
+  w.addEventListener('click',e=>{if(e.target===w)return close();const b=e.target.closest('[data-eb]');if(!b)return;const k=b.dataset.eb;
+    if(k==='rest'){b.disabled=true;srv('rest').then(()=>{if(w.isConnected)draw()});return}
+    close();if(k==='cal'){calTab='n';goTab('kalendarz')}else if(k==='tr')goTab('trening');else if(k==='kd'||k==='cx'){karTab=k==='kd'?'d':'w';if(tab==='miasto')cityTab='karty';else{cityNext='karty';goTab('miasto');return}}if(k!=='x')render()});
+  document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}}
+{const f=e=>{const b=e.target.closest&&e.target.closest('#enst');if(!b||!S)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}enBox()};document.addEventListener('click',f);document.addEventListener('keydown',f)}
 function jtShow(){
   if($('#pollw')||!S)return;const L=loginState(),k=L.last===today()?L.streak:L.streak+1,n=MYN&&MYN.next,I=S.sr?srInfo():null,e=energy(),mx=enMax(),row=(im,h,d)=>`<li><img src="img/${im}.webp" alt="" width="46" height="46"><p><b>${h}</b><span>${d}</span></p></li>`,w=document.createElement('div');w.id='pollw';w.className='pollw';
   const R=[row('trening/tal/dzienny-cel','Nagroda za jutrzejsze wejście',loginText(k%7)+', a siódmego dnia z rzędu '+loginText(6)),
