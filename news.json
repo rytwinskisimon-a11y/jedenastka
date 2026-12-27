@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Ankieta: jaki tryb dodać?",
+  "x": "Pytamy, czy trybów gry jest dość, czy przydałby się kolejny. Możesz też opisać swój pomysł. Ankieta pokaże się sama od 200 um, a do czasu oddania głosu znajdziesz ją także w stopce.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Nowe twarze zawodników",
   "x": "Zawodnicy komputera mają nowe, rysowane twarze i koszulki w kolorze swojego klubu. W jednym klubie nikt się nie powtarza. Zobaczysz ich w składzie, na rynku transferowym, w statystykach ligi i w profilach zawodników.",
   "img": "wspolny-klub"

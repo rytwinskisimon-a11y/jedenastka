@@ -3614,7 +3614,6 @@ function verCheck(back){
   fetch('wersja.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&+d.ui||0;if(v>UIV){verNew=v;verCheck(back)}}).catch(()=>{})}
 setInterval(verCheck,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck(true)});
 // Opinia o grze: otwiera ją link „Opinia” w stopce. Samo okno nie wyskakuje (wyłączone 26 grudnia, 6 ocen, średnia 4,5). Zapisuje serwer (najwyżej 3 na dobę), czyta tylko administrator.
-// Poprzednia ankieta (reprezentacje, 26 grudnia): 39 za, 5 przeciw.
 const FB_W=['','słabo','tak sobie','w porządku','dobrze','świetnie'];
 function fbFlag(k,v){try{const st=k==='later'?sessionStorage:localStorage,key='jd-op'+(k==='later'?'-later':'');if(v===undefined)return !!st.getItem(key);st.setItem(key,'1')}catch(e){}return false}
 function fbShow(auto,rep){
@@ -3631,12 +3630,41 @@ function fbShow(auto,rep){
     sb.rpc('feedback_send',{p_score:sc||null,p_txt:(rep?'Zgłoszenie: '+rep+'. ':'')+ta.value.trim()}).then(r=>{const v=r&&!r.error?r.data:null;if(v===1){if(!rep)fbFlag('done',1);close();showToast(rep?'Zgłoszenie wysłane. Administrator je sprawdzi.':'Dziękujemy za opinię.')}else if(v===-1)bad('Dziś wysłałeś już trzy wiadomości do administratora. Kolejną możesz wysłać jutro.');else bad('Nie udało się wysłać opinii. Spróbuj ponownie.')},()=>bad('Nie udało się wysłać opinii. Spróbuj ponownie.'))});
   document.addEventListener('keydown',key);document.body.appendChild(w);w.firstChild.tabIndex=-1;try{w.firstChild.focus({preventScroll:true})}catch(e){}
 }
+// Ankieta: jedno pytanie i propozycja gracza. Okno wyskakuje raz (od 200 um, po minucie gry), potem jest link w stopce, dopóki gracz nie zagłosuje.
+// Pilnuje tego baza (poll_state, poll_send), wyniki czyta tylko administrator (poll_list). Koniec ankiety: POLL=null
+const POLL='tryby',PL_T0=Date.now();let plBusy=false,plSt=null;
+function plFlag(k,v){try{const st=k==='later'?sessionStorage:localStorage,key='jd-pl-'+POLL+(k==='later'?'-later':'');if(v===undefined)return !!st.getItem(key);st.setItem(key,'1')}catch(e){}return false}
+function plFoot(){const b=$('[data-ankieta]');if(b)b.hidden=!(POLL&&S&&plSt===0)}
+function plCheck(){
+  plFoot();if(!POLL||!S||um()<200||plBusy||plFlag('done')||!sb||!sb.rpc||navigator.webdriver||document.hidden)return;
+  if(plSt===null){plBusy=true;sb.rpc('poll_state',{p_poll:POLL}).then(q=>{const v=q&&!q.error?q.data:null;if(v===1)plFlag('done',1);if(v===0||v===1){plSt=v;plBusy=false;plFoot()}else setTimeout(()=>{plBusy=false},600000)},()=>setTimeout(()=>{plBusy=false},600000));return}
+  if(plSt||plFlag('later')||Date.now()-PL_T0<60000||$('#pollw')||$('#xmw')||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||cpkCan())return;
+  plShow()}
+function plShow(){
+  if($('#pollw')||!S||!sb||!sb.rpc)return;
+  const w=document.createElement('div');w.id='pollw';w.className='pollw';let v=null;
+  w.innerHTML=`<form class="pollb opb plb" role="dialog" aria-modal="true" aria-labelledby="poll-h"><h2 id="poll-h">Czy trybów gry jest dość?</h2><p class="pollq">Trening, praca, sparingi, pojedynki na karty i triki, rzuty karne, gwiazdy, fabryka… Wystarczy, czy przydałby się jeszcze jeden, w którym można regularnie zdobywać nagrody?</p>
+  <div class="plv" role="radiogroup" aria-label="Twoja odpowiedź"><button type="button" role="radio" aria-checked="false" data-pl="1">Wystarczy</button><button type="button" role="radio" aria-checked="false" data-pl="0">Chcę kolejny tryb</button></div>
+  <label class="field opt">Twoja propozycja (nieobowiązkowo)<textarea id="f-pl" rows="4" maxlength="500" placeholder="Jaki to byłby tryb? Co się w nim robi i co można zdobyć?"></textarea></label><button class="btn big" type="submit" disabled>Wyślij</button><p class="note">Odpowiedzi czyta tylko administrator gry. Głosujesz raz.</p><button class="lnk" type="button" data-pl="x">Zapytaj mnie później</button></form>`;
+  const ta=w.querySelector('textarea'),go=w.querySelector('[type=submit]'),close=()=>{document.removeEventListener('keydown',key);w.remove()},later=()=>{plFlag('later',1);close()},key=e=>{if(e.key==='Escape')later()};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b){if(e.target===w&&v===null&&!ta.value.trim())later();return}
+    if(b.dataset.pl==='x')return later();v=b.dataset.pl==='1';w.querySelectorAll('.plv button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});go.disabled=false});
+  w.firstChild.addEventListener('submit',e=>{e.preventDefault();if(go.disabled||v===null)return;go.disabled=true;
+    const bad=()=>{go.disabled=false;showToast('Nie udało się wysłać odpowiedzi. Spróbuj ponownie.')};
+    sb.rpc('poll_send',{p_poll:POLL,p_v:v,p_txt:ta.value.trim()}).then(q=>{const x=q&&!q.error?q.data:0;if(x!==1&&x!==2)return bad();plFlag('done',1);plSt=1;plFoot();close();showToast(x===1?'Dziękujemy za głos.':'Twój głos był już zapisany wcześniej.')},bad)});
+  document.addEventListener('keydown',key);document.body.appendChild(w);w.firstChild.tabIndex=-1;try{w.firstChild.focus({preventScroll:true})}catch(e){}
+}
+// Wyniki ankiety w panelu administratora (Czat), pobierane razem z opiniami
+let PLR=null;
+function plPanel(){
+  if(REPORTS===null||!PLR)return '';const t=+PLR.t||0,n=+PLR.n||0,all=t+n,row=(l,x)=>`<div><span>${l}</span><i><u style="width:${all?Math.round(100*x/all):0}%"></u></i><b class="num">${x}</b></div>`;
+  return `<section class="trday"><div class="tdh"><b>Ankieta: tryby gry</b><span>${pl(all,['głos','głosy','głosów'])}</span></div><div class="opd plr">${row('Wystarczy',t)}${row('Chcę kolejny tryb',n)}</div>${(PLR.l||[]).map(x=>`<div class="ev info opi"><time>${LGD.format(new Date(x[0]))}</time><span><button class="lnk" type="button" data-act="gracz" data-id="${esc(x[1])}"><b>${esc(x[1])}</b></button> <em>${x[2]?'wystarczy':'chce kolejny tryb'}</em><br>${esc(x[3])}</span></div>`).join('')}</section>`}
 // Opinie graczy w panelu administratora (Czat)
 let FBL=null;
-function fbLoad(){if(!sb||!sb.rpc)return;sb.rpc('feedback_list').then(r=>{if(r&&!r.error&&r.data){FBL=r.data;render()}else showToast('Nie udało się pobrać opinii.')},()=>showToast('Nie udało się pobrać opinii.'))}
+function fbLoad(){if(!sb||!sb.rpc)return;if(POLL)sb.rpc('poll_list',{p_poll:POLL}).then(r=>{if(r&&!r.error&&r.data){PLR=r.data;render()}},()=>{});sb.rpc('feedback_list').then(r=>{if(r&&!r.error&&r.data){FBL=r.data;render()}else showToast('Nie udało się pobrać opinii.')},()=>showToast('Nie udało się pobrać opinii.'))}
 function fbPanel(){
   if(REPORTS===null)return '';const F=FBL,D=F&&F.d||[],mx=Math.max(1,...D.map(Number));
-  return `<section class="trday"><div class="tdh"><b>Opinie graczy</b><span>widzi to tylko administrator</span></div>${F?(+F.n||(F.l||[]).length?`<div class="opl"><div class="opa"><b class="num">${F.avg==null?'–':String(+F.avg).replace('.',',')}</b><span>${pl(+F.n||0,['ocena','oceny','ocen'])}</span></div><div class="opd">${[5,4,3,2,1].map(n=>`<div><span>${n}</span><i><u style="width:${Math.round(100*(+D[n-1]||0)/mx)}%"></u></i><b class="num">${+D[n-1]||0}</b></div>`).join('')}</div></div>${(F.l||[]).map(x=>`<div class="ev info opi"><time>${LGD.format(new Date(x[0]))}</time><span><button class="lnk" type="button" data-act="gracz" data-id="${esc(x[1])}"><b>${esc(x[1])}</b></button> <em>${fmt(+x[2]||0)} um${x[3]?', ocena '+(+x[3]):''}</em><br>${esc(x[4])}</span></div>`).join('')}`:'<p class="tdn">Nikt jeszcze nie wysłał opinii.</p>'):''}<div class="ptgo"><button class="tdb gh" type="button" data-act="fbl">${F?'Odśwież opinie':'Pokaż opinie'}</button></div></section>`;
+  return `<section class="trday"><div class="tdh"><b>Opinie graczy</b><span>widzi to tylko administrator</span></div>${F?(+F.n||(F.l||[]).length?`<div class="opl"><div class="opa"><b class="num">${F.avg==null?'–':String(+F.avg).replace('.',',')}</b><span>${pl(+F.n||0,['ocena','oceny','ocen'])}</span></div><div class="opd">${[5,4,3,2,1].map(n=>`<div><span>${n}</span><i><u style="width:${Math.round(100*(+D[n-1]||0)/mx)}%"></u></i><b class="num">${+D[n-1]||0}</b></div>`).join('')}</div></div>${(F.l||[]).map(x=>`<div class="ev info opi"><time>${LGD.format(new Date(x[0]))}</time><span><button class="lnk" type="button" data-act="gracz" data-id="${esc(x[1])}"><b>${esc(x[1])}</b></button> <em>${fmt(+x[2]||0)} um${x[3]?', ocena '+(+x[3]):''}</em><br>${esc(x[4])}</span></div>`).join('')}`:'<p class="tdn">Nikt jeszcze nie wysłał opinii.</p>'):''}<div class="ptgo"><button class="tdb gh" type="button" data-act="fbl">${F?'Odśwież opinie':'Pokaż opinie i ankietę'}</button></div></section>${plPanel()}`;
 }
 function onlShow(){const e=$('#onl');if(!e)return;const n=Math.max(S?1:0,onlN||0);e.hidden=!S||n<1;if(!S||n<1)return;const b=e.querySelector('b');if(b)b.textContent=fmt(n);e.title='Graczy online: '+fmt(n)}
 onlShow();
@@ -3891,7 +3919,7 @@ const REMOTE={srClaim:id=>['srClaim',+id],fsClaim:()=>['fsClaim'],train:id=>['tr
   leaveYes:()=>{askLeave=false;return ['leave']}};
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-opinia]')&&S)return fbShow();
+  if(e.target.closest('[data-opinia]')&&S)return fbShow();if(e.target.closest('[data-ankieta]')&&S)return plShow();
   const sw=e.target.closest('[data-show]');if(sw)return showGo(sw.dataset.show);const g=e.target.closest('[data-gal]');if(g)return galGo(g.dataset.gal);if(e.target.classList&&e.target.classList.contains('gal'))return galGo('x');
   const px=e.target.closest('[data-pubx]');if(px&&pubOn){if(px.dataset.pub){rkTab='l';return pubGo(px.dataset.pub)}return pubX(px.dataset.pubx)}const p=e.target.closest('[data-pub]');if(p&&pubOn)return pubGo(p.dataset.pub);
   {const pa=e.target.closest('#pubnav [data-auth]');if(pa&&pubOn){authClick(pa.dataset.auth);const m=$('#f-mail');if(m)m.focus({preventScroll:true});return}}
@@ -3971,7 +3999,7 @@ async function start(){
   });
   nav2Place();try{NAV2_MQ.addEventListener('change',()=>{nav2Place();if(S)render()})}catch(e){}
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(jtCheck,7000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(plCheck,9000);setInterval(jtCheck,7000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
