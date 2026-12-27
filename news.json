@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Herby dopasowują się same",
+  "x": "Wgrany herb gra sama dopasowuje: usuwa jednolite tło, przycina puste brzegi i ustawia właściwy rozmiar. Zadziałało to też na herby dodane wcześniej. Własny herb widać teraz wszędzie: w tabeli, terminarzu, rankingu i meczach na żywo, a zmianę inni gracze zobaczą w ciągu około dwóch minut. Herb dodasz w zakładce Klub, Zarząd.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Szybsze przełączanie zakładek",
   "x": "Liga nie wraca już do poprzednio wybranej, gdy klikasz szybko. To samo z klubami i profilami graczy: otwiera się to, co kliknięte na końcu. Dane o sparingach i lidze wczytują się kilka razy szybciej, więc gra mniej czeka na serwer. Obrazki, karty i postać w szatni pokazują się teraz od razu w całości, a nie po kawałku.",
   "img": "nowe-menu"

@@ -483,8 +483,9 @@ function fabView(back){
   }
   return `<div class="trv3 jobv fabv2">${tabs}<div class="cols">${body}</div></div>`;
 }
+function crImg(u,sm){return `<img class="crest${sm?' sm':''} cimg" src="${u}" alt="${sm?'':'Herb klubu'}" decoding="sync">`}
 function crest(nm,sm){
-  nm=nm||S.club.name;let hsh=0;for(const ch of nm)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
+  nm=nm||S.club.name;if(CRN[nm])return crImg(CRN[nm],sm);let hsh=0;for(const ch of nm)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
   const ini=nm.split(/\s+/).map(x=>x[0]||'').join('').slice(0,3).toUpperCase();
   return `<svg class="crest${sm?' sm':''}" viewBox="0 0 100 120" ${sm?'aria-hidden="true"':'role="img" aria-label="Herb klubu"'}><path d="M50 4 92 16v40c0 28-18 48-42 60C26 104 8 84 8 56V16z" fill="hsl(${S&&S.club&&nm===S.club.name&&S.club.hue!=null?S.club.hue:hsh%360} 55% 26%)" stroke="#e9efe4" stroke-width="3"/><path d="M50 14 83 23v33c0 22-14 38-33 48z" fill="#fff" fill-opacity=".1"/><text x="50" y="66" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="${ini.length>2?30:38}" fill="#fff">${esc(ini)}</text></svg>`;
 }
@@ -2573,9 +2574,49 @@ function finView(){
 }
 // Poczta: wiadomości od gry (kontrakty, pensje, wyniki) i od innych graczy. Treść wiadomości graczy zawsze przechodzi przez esc().
 let CLUBX={},clubGo=false;const IMG_RE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
-// Własny herb klubu: obraz z komputera zmniejszony do 128 pikseli i zapisany na serwerze
-function crestPick(){const i=document.createElement('input');i.type='file';i.accept='image/png,image/jpeg,image/webp';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const k=Math.min(128/im.width,128/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(128-w)/2,(128-h)/2,w,h);let d=c.toDataURL('image/webp',.85);if(!/^data:image\/webp/.test(d))d=c.toDataURL('image/png');URL.revokeObjectURL(im.src);if(d.length>90000)return showToast('Ten obraz jest zbyt szczegółowy. Wybierz prostszy herb.');srv('api','crest',{text:d,lg:lgSel})};im.onerror=()=>showToast('Nie udało się wczytać tego obrazu.');im.src=URL.createObjectURL(f)};i.click()}
-function clubCrest(c){const X=CLUBX[c.id];return X&&typeof X.crest==='string'&&IMG_RE.test(X.crest)?`<img class="crestimg" src="${X.crest}" alt="Herb klubu">`:crest(c.n,1)}
+// Herby wgrane przez graczy. Jedno źródło dla całej gry: baza co 2 minuty podaje listę ze skrótami, pobieramy tylko nowe i zmienione (club_crests).
+// Każdy herb przechodzi przez crFit: usuwa jednolite tło, przycina puste brzegi i wpisuje w kwadrat, więc w każdym miejscu wygląda tak samo.
+let CRS={},CRN={},crsAt=0,crsBusy=false;
+function crsMap(){CRN={};for(const k in CRS)CRN[CRS[k].n]=CRS[k].u}
+try{const o=JSON.parse(localStorage.getItem('jd-crs')||'null');if(o&&o.v===1&&o.m)for(const k in o.m){const x=o.m[k];if(x&&typeof x.n==='string'&&typeof x.h==='string'&&IMG_RE.test(x.u))CRS[k]=x}crsMap()}catch(e){}
+function crBox(c){const x=c.getContext('2d',{willReadFrequently:true}),W=c.width,H=c.height,D=x.getImageData(0,0,W,H).data;let a=W,b=H,r=-1,d=-1;for(let y=0;y<H;y++)for(let i=0;i<W;i++)if(D[(y*W+i)*4+3]>24){if(i<a)a=i;if(i>r)r=i;if(y<b)b=y;if(y>d)d=y}return r<0?null:[a,b,r-a+1,d-b+1]}
+// Tło: od krawędzi obrazka wchodzimy po pikselach o prawie tym samym kolorze co sąsiad. Wynik bierzemy tylko wtedy, gdy zostaje jeden wyraźny herb z dala od brzegów.
+function crBg(c){
+  const x=c.getContext('2d',{willReadFrequently:true}),W=c.width,H=c.height,I=x.getImageData(0,0,W,H),D=I.data,N=W*H,E=[];
+  for(let i=0;i<W;i++)E.push(i,(H-1)*W+i);for(let y=1;y<H-1;y++)E.push(y*W,y*W+W-1);
+  if(E.filter(q=>D[q*4+3]<40).length>E.length*.15)return;
+  const grow=T=>{const G=new Uint8Array(N),Q=new Int32Array(N);let h=0,t=0;for(const q of E)if(!G[q]){G[q]=1;Q[t++]=q}
+    while(h<t){const q=Q[h++],i=q%W,p=q*4;for(const n of [i?q-1:-1,i<W-1?q+1:-1,q-W,q+W]){if(n<0||n>=N||G[n])continue;const m=n*4;if(Math.abs(D[m]-D[p])<=T&&Math.abs(D[m+1]-D[p+1])<=T&&Math.abs(D[m+2]-D[p+2])<=T){G[n]=1;Q[t++]=n}}}
+    // części, które zostały: największa to herb, drobne resztki tła odpadają
+    const L=new Int32Array(N),A=[0];let k=0;for(let q0=0;q0<N;q0++){if(G[q0]||L[q0])continue;k++;let a=0;h=0;t=0;Q[t++]=q0;L[q0]=k;while(h<t){const q=Q[h++],i=q%W;a++;for(const n of [i?q-1:-1,i<W-1?q+1:-1,q-W,q+W])if(n>=0&&n<N&&!G[n]&&!L[n]){L[n]=k;Q[t++]=n}}A.push(a)}
+    const mx=Math.max(0,...A);if(!k)return null;const keep=q=>L[q]&&A[L[q]]>=mx*.03;let on=0;for(let q=0;q<N;q++)if(keep(q))on++;
+    return {f:1-on/N,mx:mx/N,rest:on-mx,keep}};
+  for(const T of [7,11,16,22]){const g=grow(T);if(!g||g.f<.12||g.f>.88||g.mx<.1||g.rest>g.mx*N*.12)continue;
+    for(let q=0;q<N;q++)if(!g.keep(q))D[q*4+3]=0;
+    const O=new Uint8Array(N);for(let q=0;q<N;q++)O[q]=D[q*4+3]?1:0;for(let q=0;q<N;q++){if(!O[q])continue;const i=q%W;let z=0;if(!i||!O[q-1])z++;if(i===W-1||!O[q+1])z++;if(q<W||!O[q-W])z++;if(q>=N-W||!O[q+W])z++;if(z)D[q*4+3]=z>1?90:170}
+    x.putImageData(I,0,0);return}
+}
+function crFit(im){
+  const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height;if(!w0||!h0)return null;const k0=Math.min(1,320/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*k0));c.height=Math.max(1,Math.round(h0*k0));
+  const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);crBg(c);
+  const b=crBox(c)||[0,0,c.width,c.height],N=160,k=(N-2)/Math.max(b[2],b[3]),w=b[2]*k,h=b[3]*k,o=document.createElement('canvas');o.width=o.height=N;const y=o.getContext('2d');y.imageSmoothingQuality='high';
+  y.drawImage(c,b[0],b[1],b[2],b[3],(N-w)/2,(N-h)/2,w,h);let d=o.toDataURL('image/webp',.9);if(!/^data:image\/webp/.test(d))d=o.toDataURL('image/png');return IMG_RE.test(d)?d:null;
+}
+function crLoad(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u})}
+async function crsLoad(){
+  if(crsBusy||!S||typeof sb==='undefined'||!sb||!sb.rpc)return;crsBusy=true;crsAt=Date.now();
+  try{const have={};for(const k in CRS)have[k]=CRS[k].h;const r=await sb.rpc('club_crests',{p_have:have}),d=r&&!r.error&&r.data;if(!d||!Array.isArray(d.l))return;
+    const M={};let ch=false;for(const x of d.l){const id=+x[0],n=String(x[1]),h=String(x[2]),o=CRS[id],raw=d.d&&d.d[id];
+      if(typeof raw==='string'&&IMG_RE.test(raw)){const im=await crLoad(raw),u=im&&crFit(im);M[id]={h,n,u:u||raw};ch=true}else if(o){if(o.n!==n)ch=true;M[id]={...o,n}}}
+    if(Object.keys(CRS).some(k=>!M[k]))ch=true;if(!ch)return;CRS=M;crsMap();
+    try{const t=JSON.stringify({v:1,m:CRS});if(t.length<1500000)localStorage.setItem('jd-crs',t)}catch(e){}
+    if(S&&!typing()&&!(tab==='mecz'&&S.match&&!S.match.done))render();
+  }catch(e){}finally{crsBusy=false}
+}
+setInterval(()=>{if(S&&!document.hidden&&Date.now()-crsAt>120000)crsLoad()},4000);
+// Wgrywanie: obraz z komputera od razu dopasowany tym samym automatem
+function crestPick(){const i=document.createElement('input');i.type='file';i.accept='image/png,image/jpeg,image/webp';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;const l=URL.createObjectURL(f),im=await crLoad(l),d=im&&crFit(im);URL.revokeObjectURL(l);if(!d)return showToast('Nie udało się wczytać obrazu.');if(d.length>90000)return showToast('Ten obraz jest zbyt szczegółowy. Wybierz prostszy herb.');if(await srv('api','crest',{text:d,lg:lgSel}))crsLoad()};i.click()}
+function clubCrest(c){const o=CRS[c.id];if(o)return crImg(o.u,1);const X=CLUBX[c.id];return X&&typeof X.crest==='string'&&IMG_RE.test(X.crest)?crImg(X.crest,1):crest(c.n,1)}
 let SUS=null;
 let PID=0,MAIL=null,ME=null,SQUAD=[],REPORTS=null,mailAt=0,mailTry=0,mailTo='',topSel='';
 function mailSeen(){try{return +localStorage.getItem('jd-mail-seen')||0}catch(e){return 0}}
@@ -2600,7 +2641,7 @@ function mgrBoard(){
   const X=m&&CLUBX[m.id],has=X&&typeof X.crest==='string'&&IMG_RE.test(X.crest),W=b=>b.w==='k'?'kontuzja, jeszcze '+(+b.l>1?(+b.l===2?'2 mecze':'3 mecze'):'1 mecz'):b.w==='r'?'czerwona kartka':'czwarta żółta kartka';
   const card=(o)=>`<div class="dcard clc${o.off?' off':''}"><h3>${o.t}${o.tag?`<span>${o.tag}</span>`:''}</h3><div class="mknf">${o.img?`<i class="jobic" aria-hidden="true"><img src="img/${o.img}.webp" alt="" loading="lazy"></i>`:''}<div>${o.v!=null?`<b class="num">${o.v}</b>`:''}${o.em?`<em>${o.em}</em>`:''}<span>${o.d}</span></div></div>${o.f||`<div class="dfoot">${o.act}</div>`}</div>`;
   const fl=Math.max(0,2-(S.day.fb||0)),fc=mgrCost(3000),rc=mgrCost(5000);
-  return `<section class="panel jobm"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${has?`<img src="${X.crest}" alt="">`:crest(K.name,1)}</i><div><h2${nmL(K.name)}>${esc(K.name)}</h2><p>${MYN?esc(LGN[MYN.lg]||'')+(MYN.place?' · '+MYN.place+'. miejsce':''):'właściciel: '+esc(S.name)}</p></div></div>
+  return `<section class="panel jobm"><div class="in"><div class="jobh"><i class="jobic clcr" aria-hidden="true">${m?clubCrest({id:m.id,n:K.name}):crest(K.name,1)}</i><div><h2${nmL(K.name)}>${esc(K.name)}</h2><p>${MYN?esc(LGN[MYN.lg]||'')+(MYN.place?' · '+MYN.place+'. miejsce':''):'właściciel: '+esc(S.name)}</p></div></div>
     <div class="kst jobn">${clSt(eurK(K.budget),'Budżet klubu')}${clSt(K.zg+'%','Zgranie drużyny')}${clSt(K.st,'Poziom stadionu')}${clSt(K.sponsor?K.sponsor.left:'brak',K.sponsor?'Mecze do końca umowy':'Sponsora')}</div>
     <div class="ptgo"><button class="tdb" type="button" data-act="crestpick">Wgraj herb</button>${has?'<button class="tdb gh" type="button" data-act="lgapi" data-id="crest||">Usuń herb</button>':''}${m?`<button class="tdb gh" type="button" data-act="lgclub" data-id="${m.id}">Zobacz profil klubu</button>`:''}</div>
     ${has?'':`<div class="clhu" role="group" aria-label="Kolor herbu"><span>Kolor herbu</span>${HUES.map(x=>`<button type="button" data-act="hue" data-id="${x}" aria-pressed="${K.hue===x}" aria-label="Kolor ${x}" style="background:hsl(${x} 55% 34%)"></button>`).join('')}</div>`}</div></section>
@@ -3564,7 +3605,7 @@ function typing(){const a=document.activeElement;return !!(a&&a.closest&&a.close
 function applyState(r,quiet){
   const had=!!S,wasLive=had&&S.match&&!S.match.done;S=r.state||null;
   if(!S)return showCreate();
-  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.kd){KD=r.kd;kdAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}if(r.lg)lgGot(r.lg);if(r.data&&r.data.spar){SP=r.data;spAt=Date.now()}if(r.data&&Array.isArray(r.data.clubrank)){CRK=r.data.clubrank;crkAt=Date.now()}if(r.data&&r.data.mk){MK=r.data.mk;mkAt=Date.now()}if(r.data&&Array.isArray(r.data.live)){LV=r.data.live;lvAt=Date.now()}if(r.data&&r.data.lm){const m=r.data.lm;LVM=m;lvmAt=Date.now();if(LG&&m.k!=='s'&&m.row&&m.row[5]!=null&&mDet(m.row)){MDC[mdKey(m.c,m.k,m.r,m.s)]=mDet(m.row);if(LG.lg===m.c)mdFill(LG)}}if(r.data&&r.data.club){const c=r.data.club;CLUBX[c.id]={...c,at:Date.now(),ld:Date.now()};if(clubGo===true||clubGo===c.id){clubGo=false;if((!LG||LG.lg!==c.lg)&&LGMEM[c.lg]){const at=LGMEM[c.lg].at;lgTake(LGMEM[c.lg].d);lgAt=at;LGMEM[c.lg].at=at}lgSel=c.lg;lgClubSel=c.id;lgTab='c';lgOld=false;lgTry=0;if(tab!=='liga')goTab('liga')}}
+  const fx=r.fx||{};if(r.pvp){PVP=r.pvp;pvpAt=Date.now()}if(r.kd){KD=r.kd;kdAt=Date.now()}if(r.top){TOP=r.top;topAt=Date.now()}if(r.lg)lgGot(r.lg);if(r.data&&r.data.spar){SP=r.data;spAt=Date.now()}if(r.data&&Array.isArray(r.data.clubrank)){CRK=r.data.clubrank;crkAt=Date.now()}if(r.data&&r.data.mk){MK=r.data.mk;mkAt=Date.now()}if(r.data&&Array.isArray(r.data.live)){LV=r.data.live;lvAt=Date.now()}if(r.data&&r.data.lm){const m=r.data.lm;LVM=m;lvmAt=Date.now();if(LG&&m.k!=='s'&&m.row&&m.row[5]!=null&&mDet(m.row)){MDC[mdKey(m.c,m.k,m.r,m.s)]=mDet(m.row);if(LG.lg===m.c)mdFill(LG)}}if(r.data&&r.data.club){const c=r.data.club;CLUBX[c.id]={...c,at:Date.now(),ld:Date.now()};if(!!c.crest!==!!CRS[c.id]&&Date.now()-crsAt>3000)setTimeout(crsLoad,0);if(clubGo===true||clubGo===c.id){clubGo=false;if((!LG||LG.lg!==c.lg)&&LGMEM[c.lg]){const at=LGMEM[c.lg].at;lgTake(LGMEM[c.lg].d);lgAt=at;LGMEM[c.lg].at=at}lgSel=c.lg;lgClubSel=c.id;lgTab='c';lgOld=false;lgTry=0;if(tab!=='liga')goTab('liga')}}
   if(r.data&&r.data.found){const f=r.data.found;if(POS[f.pos]){if(!TOP)TOP={rows:[]};f.avl=1;const o=TOP.rows.find(x=>x.n===f.n);if(o){if(Array.isArray(o.sk))o.sa=o.sk;Object.assign(o,f)}else{f.x=1;TOP.rows.push(f)}if(!r.moved){topSel=f.n;if(tab!=='toplisty')goTab('toplisty')}}}
   if(r.data&&r.data.mydata){try{const bl=new Blob([JSON.stringify(r.data.mydata,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='jedenastka-moje-dane.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);showToast('Plik z Twoimi danymi został pobrany.')}catch(e){showToast('Nie udało się zapisać pliku z danymi.')}}
   if(r.data&&Array.isArray(r.data.sus)){SUS=r.data.sus}
