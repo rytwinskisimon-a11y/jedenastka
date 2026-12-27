@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=90;
+const CORE_V=91;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -213,7 +213,7 @@ function formK(){return .5+.5*form()/100}
 function tire(x){form();S.form=Math.max(0,Math.min(100,S.form-x))}
 // Nici zapisują się od razu, razem z resztą stanu. Wcześniej powstawały dopiero przy pierwszym użyciu, więc samo zaglądanie do fabryki
 // pokazywało zawsze 30. Konta sprzed poprawki (mają fabrykę, a nie mają nici) dostają pełny magazyn, czyli tyle, ile fabryka zdążyła uprząść.
-function ensureTrain(){if(!S.quests)S.quests={};if(S.fs==null)S.fs=um()>=300?FS.length:0;fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
+function ensureTrain(){if(!S.quests)S.quests={};if(S.fs==null){S.fs=um()>=300?FS.length:0;S.fsv=1}if(!S.fsv){if(S.fs>=1)S.fs++;S.fsv=1}fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
 function bestKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]/S.sk[b]-w[a]/S.sk[a])[0]}
 function weakest(){return Object.keys(POS[S.pos].w).sort((a,b)=>S.sk[a]-S.sk[b])[0]}
 function rewEur(){return Math.round(80*wage()/100)*100}
@@ -388,9 +388,11 @@ function leave(){
 const CL_KEEP=['q','kc','kd','kp','kx','st','stF','fm','to','tp','tt','tw','tac','xp','zg','zgb','bld','build','hue','sqt','sqtAt','fans','mats','matF','matAt','stage','budget','sponsor','lastInc'];
 function clubLost(){if(!S.club)return 'Ten gracz nie ma klubu.';const K=S.club,O={};for(const k of CL_KEEP)if(K[k]!==undefined)O[k]=K[k];leave();return {club:O}}
 // Pierwsze kroki: krótka lista celów dla nowego gracza, po kolei. Każdy daje nagrodę, głównie energię, żeby pierwsza wizyta nie skończyła się po kilku minutach.
-// S.fs to numer bieżącego kroku. Konta, które miały już co najmniej 300 um przed wprowadzeniem listy, mają ją od razu zakończoną.
+// S.fs to numer bieżącego kroku. S.fsv=1: numer uwzględnia już krok z karnymi, wstawiony 27.12 na drugie miejsce (starsze konta są przesuwane o jeden).
+// Konta, które miały już co najmniej 300 um przed wprowadzeniem listy, mają ją od razu zakończoną.
 const FS=[
   {id:'t1',n:'Zrób pierwszy trening',d:'Każdy trening dodaje um, czyli punkty umiejętności.',v:()=>um(),t:20,r:['en',20]},
+  {id:'karne',n:'Wykonaj pięć rzutów karnych',d:'Czekają w Mieście, nie kosztują energii, a za każdego gola dostajesz euro.',v:()=>(S.pen&&S.pen.n)||0,t:5,r:['en',30]},
   {id:'u50',n:'Dojdź do 50 um',d:'Do 100 um trenujesz cztery razy szybciej. Do kolejki dodasz pięć treningów naraz.',v:()=>um(),t:50,r:['en',30]},
   {id:'u100',n:'Dojdź do 100 um',d:'Ze 100 um możesz za darmo przejąć własny klub.',v:()=>um(),t:100,r:['en',40]},
   {id:'klub',n:'Weź klub',d:'Przejmij wolny klub albo dołącz do klubu innego gracza. Mecze ligi gra się codziennie.',v:()=>S.club||S.team?1:0,t:1,r:['bud',400]},

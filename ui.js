@@ -1542,6 +1542,7 @@ function rynekPanel(inKlub){
   const how=`<details class="hint trhow" ${trHow?'open':''}><summary>Jak działa rynek</summary><p class="note">Kupiony zawodnik zajmuje miejsce najsłabszego kolegi ze swojej pozycji i zostaje na stałe. Lista jest wspólna dla ligi i zmienia się o północy: kto pierwszy, ten kupuje. Propozycja skauta jest tylko dla Ciebie.</p><p class="note">Płaci budżet klubu, a przy sprzedaży wraca do niego połowa ceny. Ceny rosną razem z Twoją stawką w pracy. Pierwszy zakup Rezerwowego albo Ligowca kosztuje połowę. Procent na karcie mówi, o ile zakup podniesie dziś siłę całej drużyny. Siła na karcie to siła w Twoim klubie: rośnie razem z ligą i rozwojem drużyny, a zawodnik się nie starzeje.</p><p class="note">Siła Twojej drużyny musi mieć co najmniej 70% siły zawodnika; tylko Rezerwowy przyjdzie do każdego. Miejsca są od jednego do czterech (stadion na poziomie 3, 6 i 10), a Gwiazda ligi albo Legenda może być jedna. Skaut sięga teraz do klasy ${MKC[cap]}${capNext?', a od stadionu na poziomie '+capNext+' do klasy '+MKC[cap+1]:''}. Legendy trafiają się tylko na liście ligi.</p></details>`;
   const tb=[['l','Do kupienia'],['m','Moi zawodnicy ('+mine.length+')']].map(x=>`<button type="button" data-act="mktab" data-id="${x[0]}" aria-pressed="${mkTab===x[0]}">${x[1]}</button>`).join('');
   return `<section class="trday span" aria-label="Twój klub na rynku">${inKlub?`<div class="subtabs" role="group" aria-label="Rynek transferowy">${tb}</div>`:''}<div class="kst jobn dst gwn">${st(eurK(bud),'Budżet klubu')}${st(fmt(MK.s),'Siła drużyny')}${st(mine.length+' z '+MK.slots,'Miejsca'+(nextSt?', kolejne: stadion '+nextSt:' na transfery'))}${st(free,'Do kupienia, zmiana o północy')}</div>${half&&mkTab==='l'?'<p class="tdn mkft">Pierwszy transfer jest <b>za pół ceny</b>. Dotyczy to Rezerwowego i Ligowca.</p>':''}${all.some(o=>!o.sold&&mkEur(o.w)>bud)?'<div><button class="lnk" type="button" data-act="ctabgo" data-id="fi">Wpłać do budżetu klubu</button></div>':''}</section>
+  ${mkTab==='l'&&mine.length>=MK.slots?`<section class="trday span"><div class="tdcamp"><span><b>${MK.slots===1?'Jedyne miejsce na transfer jest zajęte.':'Wszystkie miejsca na transfery są zajęte.'}</b> Żeby kupić następnego, sprzedaj kogoś z kupionych${nextSt?' albo rozbuduj stadion do poziomu '+nextSt:''}.</span><button class="tdb" type="button" data-act="mktab" data-id="m">Moi zawodnicy</button>${nextSt?'<button class="tdb gh" type="button" data-act="ctabgo" data-id="s">Stadion</button>':''}</div></section>`:''}
   <div class="span trmin">${mkTab==='m'?(mine.length?`<div class="dgrid">${mine.map(o=>mkCard(o,1)).join('')}</div>`:'<div class="trday"><p class="tdn">Nie masz jeszcze zawodników z rynku.</p></div>'):list.length?`<div class="dgrid">${list.map(o=>mkCard(o,0)).join('')}</div>`:'<div class="trday"><p class="tdn">Dziś lista jest pusta. Wróć jutro.</p></div>'}${how}</div>`;
 }
 function vRynek(back){
@@ -3508,15 +3509,16 @@ document.addEventListener('keydown',e=>{if(tutI>=0&&e.key==='Escape')tutEnd()});
 // Pierwsze kroki: pasek nad każdą zakładką, dopóki nowy gracz nie przejdzie listy. Pokazuje jeden cel, postęp i jeden przycisk, który prowadzi dalej.
 let fsKey='';
 function fsBar(){
-  const i=fsCur();if(i<0||tab==='konto'||tab==='regulamin')return '';const F=FS[i],v=Math.min(F.t,F.v()),ok=fsDone(),um1=F.t>1,noEn=um1&&!ok&&!S.q.length&&energy()<T_EN;let act,sub=F.d;
+  const i=fsCur();if(i<0||tab==='konto'||tab==='regulamin')return '';const F=FS[i],v=Math.min(F.t,F.v()),ok=fsDone(),um1=F.t>1&&F.id!=='karne',noEn=um1&&!ok&&!S.q.length&&energy()<T_EN;let act,sub=F.d;
   if(ok)act='<button type="button" class="tdb" data-act="fsClaim">Odbierz '+fsText(F.r)+'</button>';
   else if(noEn){const m=Math.max(1,Math.ceil((T_EN-energy())*1.5)),full=Math.round((enMax()-energy())*90);sub='Energia się skończyła, ale wraca sama: 1 punkt co 90 sekund. Następny trening za '+m+' min, a pełny zapas o '+LGT.format(now()+full*1000)+'.';act=loginState().last===today()?'':'<button type="button" class="tdb gh" data-act="gotab" data-id="kalendarz">Odbierz nagrodę dnia</button>'}
+  else if(F.id==='karne'){const on=tab==='miasto'&&cityTab==='karne';act=on?'<span class="fsw">wybierz miejsce w bramce</span>':'<button type="button" class="tdb" data-act="fsgo">Strzelaj</button>'}
   else if(F.id==='klub')act='<button type="button" class="tdb" data-act="fsgo">Wybierz klub</button>';
   else if(F.id==='kadra')act='<button type="button" class="tdb" data-act="fsgo">Trenuj kadrę</button>';
   else if(S.q.length>=Q_MAX)act='<span class="fsw">kolejka jest pełna</span>';
   else act='<button type="button" class="tdb" data-act="train" data-id="'+bestKey()+'">Trenuj: '+SK[bestKey()]+'</button>';
   if(um1&&!ok&&S.q.length)sub='W kolejce: '+S.q.length+' z '+Q_MAX+'. '+(S.q.length<Q_MAX&&energy()>=T_EN?'Dodaj kolejny trening, wykonają się po kolei.':'Treningi wykonują się same, także gdy zamkniesz grę.');
-  return `<section class="fsb${ok?' ok':''}" id="fs" aria-label="Pierwsze kroki"><div class="fst"><small>Pierwsze kroki, ${i+1} z ${FS.length}</small><b>${ok?'Gotowe: '+F.n.toLowerCase():F.n}</b><span>${ok?'Odbierz nagrodę i zobacz następny cel.':sub}</span></div><div class="fsp"><i role="img" aria-label="Postęp: ${fmt(v)} z ${fmt(F.t)}"><u style="width:${Math.round(v/F.t*100)}%"></u></i>${um1?`<b class="num">${fmt(v)} / ${fmt(F.t)} um</b>`:''}</div><div class="fsa">${act}${ok?'':`<span class="fsr">nagroda: ${fsText(F.r)}</span>`}</div></section>`;
+  return `<section class="fsb${ok?' ok':''}" id="fs" aria-label="Pierwsze kroki"><div class="fst"><small>Pierwsze kroki, ${i+1} z ${FS.length}</small><b>${ok?'Gotowe: '+F.n.toLowerCase():F.n}</b><span>${ok?'Odbierz nagrodę i zobacz następny cel.':sub}</span></div><div class="fsp"><i role="img" aria-label="Postęp: ${fmt(v)} z ${fmt(F.t)}"><u style="width:${Math.round(v/F.t*100)}%"></u></i>${um1?`<b class="num">${fmt(v)} / ${fmt(F.t)} um</b>`:F.id==='karne'?`<b class="num">${v} / ${F.t}</b>`:''}</div><div class="fsa">${act}${ok?'':`<span class="fsr">nagroda: ${fsText(F.r)}</span>`}</div></section>`;
 }
 // Okno wyboru klubu dla gracza od 100 um bez klubu: trzy wolne kluby z godziną najbliższego meczu, dołączenie do klubu gracza i pełna lista.
 // Samo pokazuje się po dojściu do 100 um; „Później” chowa je na sześć godzin. Dane: club_pick w bazie
@@ -3549,7 +3551,7 @@ function cpkShow(auto){
 // Czy to konto z ostatniej doby i czy okna jeszcze nie było, pamięta baza (seen_first, klucz jutro)
 let jtBusy=false;
 function jtFlag(set){try{if(!set)return !!localStorage.getItem('jd-jt');localStorage.setItem('jd-jt','1')}catch(e){}return false}
-function jtDue(){return !!S&&Number.isInteger(S.fs)&&(S.fs>=FS.length||(S.fs>=2&&energy()<T_EN))}
+function jtDue(){return !!S&&Number.isInteger(S.fs)&&(S.fs>=FS.length||(S.fs>=3&&energy()<T_EN))}
 function jtCheck(){
   if(!jtDue()||jtBusy||jtFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||cpkCan()||!sb||!sb.rpc||navigator.webdriver)return;
   jtBusy=true;const wait=()=>{jtBusy=true;setTimeout(()=>{jtBusy=false},600000)};
@@ -3617,7 +3619,7 @@ function ktShow(){
     if(k==='x')return close();if(k==='b')n--;else if(k==='n'){if(n===P.length-1){close();LOCAL.kdgo();if(none&&!S.kd)karTab='l';return render()}n++}else pk=+k;
     draw();try{w.querySelector(k==='b'||k==='n'?'[data-kt=n]':'.ktc[data-kt="'+k+'"]').focus({preventScroll:true})}catch(e){}});
   draw();document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('[data-kt=n]').focus({preventScroll:true})}catch(e){}}
-function fsGo(){const i=fsCur();if(i<0)return;const id=FS[i].id;if(id==='klub')cpkShow();else if(id==='kadra'){clubTab='rz';tab==='klub'?render():goTab('klub')}else goTab('trening')}
+function fsGo(){const i=fsCur();if(i<0)return;const id=FS[i].id;if(id==='karne'){if(tab==='miasto'){cityTab='karne';render()}else{cityNext='karne';goTab('miasto')}}else if(id==='klub')cpkShow();else if(id==='kadra'){clubTab='rz';tab==='klub'?render():goTab('klub')}else goTab('trening')}
 function render(){
   if(S){const o=document.getElementById('onl');if(o&&o.hidden)onlShow()}
   if(S&&subBack)subKeep();
@@ -3757,7 +3759,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.90';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.91';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
