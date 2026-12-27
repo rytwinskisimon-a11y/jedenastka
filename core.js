@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=94;
+const CORE_V=95;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1158,7 +1158,7 @@ function pvpServe(op,state,data,t){
   if(op==='ppick'){S=state;return {id:pvpDraw(data)}}
   if(op==='card'){S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();return {ok:true,card:pubCard()}}
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();trStart();advance();
-  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data):op==='lost'?clubLost():op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='asst'?asstAct(data):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):op==='tplay'?tfPlay(data):'Nieznana akcja.';
+  const r=op==='fight'?pvpFight(data):op==='claim'?pvpClaim(data):op==='take'?takeClub(data):op==='lost'?clubLost():op==='inbox'?(inboxApply(data)?{}:'Brak nowych nagród.'):op==='asst'?asstAct(data):op==='donOut'?donOut(data):op==='donIn'?donIn(data):op==='pay'?payApply(data):op==='kstart'?kdStart(data):op==='kplay'?kdPlay(data):op==='tplay'?tfPlay(data):'Nieznana akcja.';
   if(typeof r==='string')return {ok:false,err:r};
   advance();if(!sane())return {ok:false,err:'Akcja dała nieprawidłowy stan gry i została cofnięta.'};
   return {ok:true,state:S,view:pub(),card:pubCard(),toasts:outToasts(),nav:null,fx:{},changed:true,rec:r};
@@ -1256,6 +1256,27 @@ function asstAct(d){
   ACT[a].f(g);const n=cleanName(d.n,2)||'Asystent',t=(a==='tx'?'Asystent '+n+' zmienił taktykę':'Asystent '+n+' zmienił skład'),L=S.club.log[0];
   if(L&&L.m===t&&now()-L.t<18e5)L.t=now();else clubLog('info',t);
   return {as:asstView()};
+}
+// Wpłata gracza do klubu, w którym gra, ale którego nie prowadzi. Dwa kroki: donOut pobiera euro graczowi, donIn dodaje je do budżetu w stanie właściciela.
+// Serwer zapisuje oba stany naraz (club_give w bazie). Limit dzienny i kilka dni w klubie są po to, żeby drugie konto nie karmiło klubu.
+const DON_DAYS=2,DON_MIN=500;
+function donCap(){return Math.max(20000,Math.round(40*wage()/1000)*1000)}
+function donLeft(){ensureTrain();return Math.max(0,donCap()-(S.day.don||0))}
+function donOut(d){
+  const x=d&&d.x;if(S.club)return 'Masz własny klub. Wpłacasz do niego w zakładce Finanse i sponsor.';
+  if(!Number.isSafeInteger(x)||x<DON_MIN)return 'Najmniejsza wpłata to '+fmt(DON_MIN)+' €.';
+  if(!(d.at>0)||now()-d.at<DON_DAYS*864e5)return 'Do budżetu wpłacisz, gdy będziesz w klubie co najmniej '+DON_DAYS+' dni.';
+  const left=donLeft();if(x>left)return left<DON_MIN?'Dzisiejszy limit wpłat jest wykorzystany. Wróć jutro.':'Dziś możesz wpłacić jeszcze '+fmt(left)+' €.';
+  if(x>S.eur)return 'Nie masz tyle euro.';
+  S.eur-=x;S.day.don=(S.day.don||0)+x;toast('Wpłacono do budżetu klubu '+fmt(x)+' €');return {};
+}
+function donIn(d){
+  const x=d&&d.x;if(!S.club||!Number.isSafeInteger(x)||x<DON_MIN)return 'Nie udało się wpłacić. Spróbuj ponownie.';
+  const n=cleanName(d.n,2)||'gracz',L=S.club.log[0];S.club.budget+=x;
+  // kolejne wpłaty tego samego gracza sumują się w jednym wpisie, żeby nie zapychały wydarzeń
+  if(L&&L.dn===n&&now()-L.t<432e5){L.ds+=x;L.t=now();L.m=n+' wpłacił do budżetu '+fmt(L.ds)+' €.'}
+  else{clubLog('info',n+' wpłacił do budżetu '+fmt(x)+' €.');S.club.log[0].dn=n;S.club.log[0].ds=x}
+  return {};
 }
 function payApply(d){
   const num=(x,mx)=>Math.max(0,Math.min(mx,+x||0)),c=Math.round(num(d&&d.w,1e5)*wage()/100)*100+Math.round(num(d&&d.eur,1e12)),en=Math.round(num(d&&d.en,200)),cb=Math.round(num(d&&d.bw,1e5)*wage()/100)*100;

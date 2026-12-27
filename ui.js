@@ -3093,6 +3093,11 @@ function vToplisty(){
   <section class="panel jobx"><h2>Szukaj zawodnika</h2><div class="in"><form class="clrn" id="pidform"><input id="f-pid" type="text" maxlength="24" autocomplete="off" aria-label="ID gracza albo imię i nazwisko" placeholder="nazwisko albo ID"><button class="tdb" type="submit">Szukaj</button></form>${me&&me.pid?`<p class="tdn">Twoje ID: ${me.pid}</p>`:''}</div></section></div></div>
   ${c[5]?`<div class="trmin">${clHow('Co to jest atut pozycji','<p class="note">To najważniejsza umiejętność na danej pozycji. Liczy się razem z bonusem ze sprzętu, czyli tak, jak działa w meczu.</p>')}</div>`:''}`);
 }
+// Wpłata do klubu dla gracza, który w nim gra, ale go nie prowadzi. Właściciel ma swoje pole w Finansach
+function donBox(){
+  const t=ME&&+ME.since,from=t?t+DON_DAYS*864e5:0,left=donLeft(),mx=Math.min(left,Math.floor(S.eur)),wait=from>now();
+  return `<section class="panel jobm"><div class="in"><div class="jobh"><i class="jobic" aria-hidden="true"><img src="img/bank/bank.webp" alt=""></i><div><h2>Wesprzyj klub</h2><p>Twoje euro trafią do budżetu klubu</p></div></div>
+    ${!t?'<p class="tdn">Wczytuję…</p>':wait?`<p class="tdn">Wpłacisz po ${DON_DAYS} dniach w klubie: od <b>${LGD.format(from)}, ${LGT.format(from)}</b>.</p>`:left<DON_MIN?'<p class="tdn">Dzisiejszy limit wpłat jest wykorzystany. Wróć jutro.</p>':mx<DON_MIN?`<p class="tdn">Najmniejsza wpłata to ${fmt(DON_MIN)} €, a masz ${fmt(S.eur)} €.</p>`:`<form class="jobf" id="giveform"><div class="jobe"><label for="f-kldon">Wpłać</label><input id="f-kldon" type="number" min="${DON_MIN}" max="${mx}" step="1" required inputmode="numeric" placeholder="euro"><button class="btn" type="submit">Wpłać do klubu</button></div></form><p class="tdn">Masz ${fmt(S.eur)} €, dziś możesz wpłacić jeszcze ${fmt(left)} €. Wpłaty nie da się cofnąć, a właściciel zobaczy ją w wydarzeniach klubu.</p>`}</div></section>`}
 function vKlub(){
   if(!S.club&&S.team){
     if(!LG||Date.now()-lgAt>300000)lgFetch();const m=LG&&LG.mine;if(!ME&&Date.now()-mailAt>60000)mailFetch();
@@ -3109,7 +3114,8 @@ function vKlub(){
     <div class="kst jobn">${clSt(MYN?MYN.place+'.':'–','Miejsce w lidze')}${clSt(n?LGD.format(n.ko):'–',n?'Następny mecz, '+LGT.format(n.ko):'Następny mecz')}${clSt(form()+'%','Twoja forma')}${clSt(fmt(potential()),'Twój potencjał')}</div>
     <div class="ptgo">${m?`<button class="tdb" type="button" data-act="lgclub" data-id="${m.id}">Profil i kadra klubu</button>`:''}${ME&&!lv?'<button class="tdb gh" type="button" data-act="lgapi" data-id="quit||">Odejdź z klubu</button>':''}</div>${lv?`<p class="tdn">Odchodzisz z klubu: wypadniesz z kadry o ${LGT.format(lv)}.</p>`:''}</div></section>
     <section class="panel jobx"><h2>Najbliższy mecz</h2><div class="in">${n?`<div class="clvs"><span>${crest(n.h,1)}<b>${esc(n.h)}</b></span><span>${crest(n.a,1)}<b>${esc(n.a)}</b></span></div><p class="tdn">${n.cup?LGC[MYN.lg]:LGN[MYN.lg]}. Obejrzysz go na żywo w Rozgrywkach.</p>`:'<p class="tdn">Twój klub nie ma teraz wyznaczonego meczu.</p>'}</div></section>
-    <div class="span trmin">${clHow('Jak gra się w cudzym klubie',`<p class="note">Za każdy mecz ligi i pucharu dostajesz te same nagrody co właściciel, a Twój potencjał podnosi siłę drużyny. ${as?'Za rozbudowę i trening kadry płaci budżet klubu, nie Ty. Sponsorem, transferami, nazwą i herbem zarządza właściciel. Rolę asystenta może odebrać w każdej chwili.':'Składem, budżetem i stadionem zarządza właściciel. Może też dać Ci rolę asystenta: wtedy ustawiasz skład i taktykę, umawiasz sparingi i rozbudowujesz klub.'}</p><p class="note">Odejście trwa 3 godziny, żeby nikt nie znikał tuż przed meczem. Własny klub przejmiesz dopiero po odejściu z tego.</p>`)}</div></div></div>`;
+    ${donBox()}
+    <div class="span trmin">${clHow('Jak gra się w cudzym klubie',`<p class="note">Za każdy mecz ligi i pucharu dostajesz te same nagrody co właściciel, a Twój potencjał podnosi siłę drużyny. ${as?'Za rozbudowę i trening kadry płaci budżet klubu, nie Ty. Sponsorem, transferami, nazwą i herbem zarządza właściciel. Rolę asystenta może odebrać w każdej chwili.':'Składem, budżetem i stadionem zarządza właściciel. Możesz wesprzeć klub własnymi euro. Może też dać Ci rolę asystenta: wtedy ustawiasz skład i taktykę, umawiasz sparingi i rozbudowujesz klub.'}</p><p class="note">Odejście trwa 3 godziny, żeby nikt nie znikał tuż przed meczem. Własny klub przejmiesz dopiero po odejściu z tego.</p>`)}</div></div></div>`;
   }
   if(!S.club){
     // Gracz bez klubu: trzy zakładki, wolne kluby i kluby graczy jako kafle
@@ -3785,7 +3791,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.94';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.95';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
@@ -4178,6 +4184,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='passform')passChange();
   else if(f.id==='delform')srv('api','delacc',{name:val('f-del'),lg:lgSel});
   else if(f.id==='donform')srv('donate',+val('f-don')||0);
+  else if(f.id==='giveform')srv('give',Math.floor(+val('f-kldon'))||0).then(ok=>{if(ok)asAt=0});
   else if(f.id==='subform')srv('api','mlive',{t:'sub',out:+val('f-subout'),in:+val('f-subin'),lg:lgSel}).then(()=>{spAt=0});
   else if(f.classList.contains('matbuy')){const n=Math.floor(+f.querySelector('input').value||0);if(n>0)srv('matBuy',f.dataset.t,n)}
   else if(f.id==='pidform')srv('api','find',{name:val('f-pid'),lg:lgSel});

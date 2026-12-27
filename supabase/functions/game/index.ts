@@ -225,6 +225,29 @@ async function asst(uid: string, args: unknown[]): Promise<any> {
   }
   return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
 }
+// Wpłata gracza do klubu, w którym gra: euro schodzi jemu, a budżet rośnie w stanie właściciela. Oba zapisy robi baza w jednym kroku (club_give).
+async function give(uid: string, args: unknown[]): Promise<any> {
+  const x = args[0];
+  for (let i = 0; i < 3; i++) {
+    const now = Date.now();
+    if (typeof x !== "number" || !Number.isSafeInteger(x) || x < 1) return { ok: false, err: "Podaj kwotę wpłaty.", now };
+    const [{ data: g, error: e0 }, { data: row, error: e1 }] = await Promise.all([admin.rpc("member_boss", { p_uid: uid }), admin.from("players").select("state, rev, name").eq("user_id", uid).maybeSingle()]);
+    if (e0 || e1) throw e0 ?? e1;
+    if (!row || !g) return { ok: false, err: "Nie grasz teraz w klubie innego gracza.", now };
+    const { data: own, error: e2 } = await admin.from("players").select("state, rev").eq("user_id", g.boss).maybeSingle();
+    if (e2) throw e2;
+    if (!own) return { ok: false, err: "Ten klub nie ma już właściciela.", now };
+    const b = G.pvp("donIn", own.state, { x, n: row.name }, now);
+    if (!b.ok) return { ok: false, err: b.err, now };
+    const r = G.pvp("donOut", row.state, { x, at: Number(g.at) }, now);
+    if (!r.ok) return { ok: false, err: r.err, now };
+    const { data: done, error: e3 } = await admin.rpc("club_give", { p_uid: uid, p_rev: row.rev, p_state: r.state, p_pub: r.card, p_boss: g.boss, p_brev: own.rev, p_bstate: b.state, p_bpub: b.card });
+    if (e3) throw e3;
+    if (!done) continue;
+    return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V };
+  }
+  return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now: Date.now() };
+}
 async function pvpAction(uid: string, act: string, args: unknown[]): Promise<any> {
   let opp: any = null;
   if (act === "pvp") {
@@ -395,6 +418,7 @@ async function handle(req: Request): Promise<Response> {
     if (act === "lgJoin") return json(await lgJoin(uid, args));
     if (act === "api") return json(await api(uid, args));
     if (act === "asst") return json(await asst(uid, args));
+    if (act === "give") return json(await give(uid, args));
     // Nazwa nowego klubu nie może powtarzać nazwy klubu z ligi
     if (act === "found" && typeof args[0] === "string") {
       const { data: taken, error: e } = await admin.rpc("league_name_taken", { p_name: args[0] });
