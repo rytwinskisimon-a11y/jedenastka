@@ -810,3 +810,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Zmienione: `/gra-pilkarska-przegladarkowa/` celuje w „piłka nożna online”, `/menedzer-pilkarski-online/` w „manager / menadżer piłkarski online” (razem około 1 000 miesięcznie), obie mają pytania i odpowiedzi. Nowa `/poradnik/pozycje-na-boisku/` ze schematem (`img/poradnik/`): pozycje na boisku 880, pozycje piłkarskie 720, pozycje w piłce nożnej 320; w wynikach są tam głównie Pinterest i YouTube.
 - FootballTeam (footballteamgame.com): 100 fraz w pierwszej dziesiątce, prawie cały ruch z własnej nazwy i angielskich fraz („football game”). Po polsku: gra piłkarska online 8. miejsce, manager piłkarski online 10., gra piłkarska przeglądarkowa 5.
 - Następne pomysły: strona z rzutami karnymi do zagrania bez konta (rzuty karne gra 170, gry rzuty karne 210, gry karne 140), poradnik o ustawieniach. Limit narzędzia Senuto do sprawdzania liczby wyszukiwań był 27.12 wyczerpany; sprawdzić pozycje ponownie około 10 stycznia.
+
+## Porządki w dostępie do bazy (27.12.2026, plik 73)
+- Przeglądarka nie czyta tabeli `players`; stan gry zna tylko z odpowiedzi serwera (`pub()`). Nie przywracać tego uprawnienia.
+- Nowa funkcja wołana wprost z przeglądarki, która oddaje dużo danych albo dużo liczy, zaczyna od `rpc_ok('nazwa', ile na 10 minut)`.
+- `build/hostile.mjs`: 24 tysiące prób wszystkich akcji z błędnymi danymi. Uruchamiać po dodaniu nowych akcji.
