@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Nowe twarze zawodników",
+  "x": "Zawodnicy komputera mają nowe, rysowane twarze i koszulki w kolorze swojego klubu. W jednym klubie nikt się nie powtarza. Zobaczysz ich w składzie, na rynku transferowym, w statystykach ligi i w profilach zawodników.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Pierwszy transfer za pół ceny",
   "x": "Rynek transferowy jest łatwiejszy na start: pierwszego Rezerwowego albo Ligowca kupisz za połowę ceny. Na karcie zawodnika widać teraz, o ile procent zakup podniesie siłę całej drużyny. Słabszym klubom nawet najtańszy zawodnik daje często 20–40%. Gdy stać Cię na wzmocnienie, Przegląd klubu sam o tym powie.",
   "img": "wspolny-klub"

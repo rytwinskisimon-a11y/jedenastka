@@ -816,3 +816,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Nowa funkcja wołana wprost z przeglądarki, która oddaje dużo danych albo dużo liczy, zaczyna od `rpc_ok('nazwa', ile na 10 minut)`.
 - `build/hostile.mjs`: 24 tysiące prób wszystkich akcji z błędnymi danymi. Uruchamiać po dodaniu nowych akcji.
 - `usage_tick` (plik 74) co godzinę liczy zużycie i pisze do administratora: przy 50%, 80% i gdy limit ma się skończyć w ciągu 10 dni przed odnowieniem. Dzień odnowienia (20.) jest przyjęty z daty założenia projektu; poprawić w `usage_meta`, gdy właściciel poda datę z panelu.
+
+## Twarze zawodników komputera (27.12.2026)
+- `img/twarze/N.webp` (192×200, około 10 kB), z arkuszy 4×4 od właściciela gry. Wycina je `build/twarze/tnij.py arkusz.png pierwszy_numer`, do gry wstawia `build/pk/twarze_ui.py` (`TWV` = wersja obrazków). Numery 9 i 15 odrzucone (za szerokie szyje).
+- Obrazek ma głowę i szyję, z koszulki tylko cienie; kolor klubu to kształt `TWS` pod spodem. `twKadra(lg,id)` daje klubowi 18 różnych twarzy według kwot `TWQ` dla ligi; kupiony z rynku dostaje twarz spoza kadry klubu. Zmiana grup `TWG` przetasowuje twarze we wszystkich klubach.
