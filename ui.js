@@ -897,7 +897,7 @@ function vStatystyki(){
   const how=(h,b)=>`<details class="hint trhow" ${trHow?'open':''}><summary>${h}</summary>${b}</details>`,se=(k,g,l)=>st(C?C[k]||0:0,l+' <i>· kariera '+fmt(cs(g))+'</i>');
   // Kluczowe umiejętności pozycji stoją pierwsze i są jaśniejsze; dwunaste miejsce zajmuje Talent
   const ks=Object.keys(SK).sort((x,y)=>(w[y]||0)-(w[x]||0));
-  return `<div class="trv3 jobv posv">${tabs}${xmBar()}${drBar()}<div class="szg pog"><div class="poz">
+  return `<div class="trv3 jobv posv">${tabs}${xmBar()}${drBar()}${chBar()}<div class="szg pog"><div class="poz">
   <section class="panel jobm"><div class="in"><div class="jobh"><button type="button" class="poav" data-act="avpick" aria-label="Zmień avatar" title="Zmień avatar"><img src="${av}" alt=""></button><div><h2>${esc(S.name)}</h2><p>${POS[S.pos].n} · ${S.age} lat${NAT[S.nat]?' · '+flag(S.nat)+NAT[S.nat][0]:''}</p><p class="pocl">${cn?`<button class="lnk" type="button" data-act="clubname" data-id="${esc(cn)}">${esc(cn)}</button>`:'Bez klubu'}${sp?' · sponsor: '+esc(sp.n):''}</p></div></div>
     <div class="kst jobn ksn">${clSi('forma',f+'%','Forma')}${clSi('wartosc',eurK(value()),'Wartość')}${clSi('rozwoj',Math.round(devPct()*100)+'%','Idealny rozwój')}${clSi('sprzet','+'+fmt(itemSum()),'Um ze sprzętu')}</div>
     <details class="hint"><summary>Zmień pozycję</summary><form class="form" id="posform"><label class="field">Nowa pozycja<select id="f-newpos">${Object.keys(POS).map(k=>`<option value="${k}" ${k===S.pos?'selected':''}>${POS[k].n}</option>`).join('')}</select></label><button class="btn ghost" type="submit">Zmień za ${fmt(posCost())} €</button><p class="note">Raz dziennie. Umiejętności zostają, zmienia się to, które liczą się w meczu.</p></form></details>
@@ -2604,13 +2604,28 @@ function vPoczta(){
 }
 // Czat ogólny. Wpisy czytamy prosto z bazy (co kilka sekund, gdy zakładka jest otwarta), wysyłamy przez serwer gry, który pilnuje minuty przerwy.
 let CHAT=null,chatAt=0,chatSent=0;
-// Pokoje czatu. Kropka przy pokoju oznacza nowe wpisy innych graczy od ostatniej wizyty w nim (numer ostatniego wpisu trzyma przeglądarka)
-const CHROOM=[['o','Ogólny','Napisz wiadomość','Rozmowy o wszystkim.'],['k','Kluby','Szukasz klubu, graczy albo sparingu? Napisz','Szukasz klubu, graczy do drużyny albo rywala na sparing.'],['m','Mecze','Napisz o meczu','Liga, puchar i sparingi.'],['p','Pomoc','Zadaj pytanie o grę','Pytania o grę i zgłaszanie błędów.']];
-let chRoom='o',chLast={},chTopAt=0,chSeen=null;
-try{const x=localStorage.getItem('jd-chr');if(CHROOM.some(c=>c[0]===x))chRoom=x;chSeen=JSON.parse(localStorage.getItem('jd-chs')||'null')}catch(e){}
-function chSee(){const v=Math.max(chLast[chRoom]||0,(chSeen||{})[chRoom]||0);if(!chSeen)chSeen={};if(chSeen[chRoom]===v)return;chSeen[chRoom]=v;try{localStorage.setItem('jd-chs',JSON.stringify(chSeen))}catch(e){}}
-function chDots(){for(const b of document.querySelectorAll('.chrm button')){const id=b.dataset.id,n=id!==chRoom&&chSeen&&(chLast[id]||0)>(chSeen[id]||0);b.classList.toggle('new',!!n);const t=b.querySelector('i');if(t)t.hidden=!n}}
-function chTop(){chTopAt=Date.now();sb.from('chat').select('id,room,pid').order('id',{ascending:false}).limit(80).then(r=>{if(!r||r.error||!Array.isArray(r.data))return;const L={};for(const m of r.data)if(!(PID&&+m.pid===+PID)&&!(L[m.room]>=m.id))L[m.room]=+m.id;chLast=L;if(!chSeen){chSeen={...L};try{localStorage.setItem('jd-chs',JSON.stringify(chSeen))}catch(e){}}chSee();chDots()},()=>{})}
+// Zakładki czatu. „Wszystko” pokazuje wpisy ze wszystkich pokojów razem z wpisami z gry (pokój s), więc nikt nie trafia do pustego pokoju; reszta to filtry.
+// Liczba przy zakładce i przy ikonie czatu to nowe wpisy innych graczy od ostatniej wizyty (numer ostatniego wpisu trzyma przeglądarka).
+const CHROOM=[['o','Wszystko','Wszystko','Napisz do wszystkich','Czat','Rozmowy graczy i to, co dzieje się w grze.'],['k','Szukam klubu','Kluby','Szukasz klubu, graczy albo sparingu? Napisz','Szukam klubu','Szukasz klubu, graczy do drużyny albo rywala na sparing? Napisz tutaj.'],['p','Pomoc','Pomoc','Zadaj pytanie o grę','Pomoc','Pytania o grę i zgłaszanie błędów.'],['z','Zasady','Zasady','','Zasady czatu','']],CHTAG={k:'klub',m:'mecz',p:'pomoc'};
+let chRoom='o',CHTOP=[],chTopAt=0,chSeen=null;
+try{const x=localStorage.getItem('jd-chr');if(CHROOM.some(c=>c[0]===x&&x!=='z'))chRoom=x;chSeen=JSON.parse(localStorage.getItem('jd-chs')||'null')}catch(e){}
+function chMax(L,all){const v={...(chSeen||{})};for(const m of L)if(m.room&&m.room!=='s'&&(all||chRoom==='o'||m.room===chRoom)&&!(v[m.room]>=+m.id))v[m.room]=+m.id;const t=JSON.stringify(v);if(chSeen&&t===JSON.stringify(chSeen))return;chSeen=v;try{localStorage.setItem('jd-chs',t)}catch(e){}}
+function chSee(){if(tab==='czat'&&chRoom!=='z')chMax([...CHTOP,...(CHAT||[])])}
+function chNew(r){return chSeen?CHTOP.filter(m=>m.room!=='s'&&!(PID&&+m.pid===+PID)&&+m.id>(+chSeen[m.room]||0)&&(r==='o'||m.room===r)).length:0}
+function chDots(){for(const b of document.querySelectorAll('.chrm button')){const n=chNew(b.dataset.id),t=b.querySelector('i');if(t){t.hidden=!n;t.textContent=n>9?'9+':n}}const c=$('#chatb');if(c){const n=chNew('o');c.hidden=!n;c.textContent=n>9?'9+':n;if(c.parentNode&&c.parentNode.classList)c.parentNode.classList.toggle('hasn',!!n)}}
+function chTop(){if(typeof sb==='undefined'||!sb||!sb.from)return;chTopAt=Date.now();sb.from('chat').select('id,room,pid,name,body,at').order('id',{ascending:false}).limit(40).then(r=>{if(!r||r.error||!Array.isArray(r.data))return;CHTOP=r.data;if(!chSeen)chMax(CHTOP,1);chSee();chDots();const b=$('#chb');if(b){const h=chBarIn();b.hidden=!h;if(b.innerHTML!==h)b.innerHTML=h}},()=>{})}
+setInterval(()=>{if(S&&PID&&!document.hidden&&Date.now()-chTopAt>120000)chTop()},5000);
+// Wpis z gry: w bazie jest kod, na przykład „um|2000”, a zdanie układamy tutaj. Nieznany kod pomijamy.
+function chSys(m){
+  const t=String(m.body||''),i=t.indexOf('|'),k=t.slice(0,i),v=t.slice(i+1),w=`<button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>`,c=k==='leg'&&CARDS.find(x=>x.id===v);
+  return k==='um'&&+v>0?`${w} ma już <b>${fmt(+v)} um</b>`:k==='klub'&&v?`${w} prowadzi teraz klub <b>${esc(v)}</b>`:c?`${w} ma kartę legendarną: <b>${esc(c.n)}</b>`:k==='nowy'?`Nowy gracz: ${w}. Przywitaj się!`:'';
+}
+// Jedna linijka z czatu na ekranie Postać: ostatnia wiadomość gracza z dwóch dni, a gdy jej nie ma, ostatni wpis z gry
+function chBarIn(){
+  const m=CHTOP.find(x=>x.room!=='s'&&now()-new Date(x.at).getTime()<1728e5)||CHTOP.find(x=>x.room==='s'&&chSys(x));if(!m)return '';
+  return `<div class="tdcamp"><span>${m.room==='s'?chSys(m):`<b>${esc(m.name)}:</b> ${esc(m.body)}`}</span><a class="tdb gh" href="#czat">Czat</a></div>`;
+}
+function chBar(){const h=chBarIn();return `<section class="trday drb chb" id="chb" aria-label="Ostatnio na czacie" ${h?'':'hidden'}>${h}</section>`}
 // Ile sekund zostało do następnej wiadomości: liczone od własnego ostatniego wpisu na czacie albo od chwili wysłania
 // Filtr czatu po stronie przeglądarki: ta sama lista rdzeni co w bazie (funkcja chat_bad). Ostrzega od razu przy pisaniu; rozstrzyga zawsze serwer.
 const CHAT_BAD=/(kurw|kurew|kurv|qrw|kurla(?![a-z])|huj|jeb|pierd|pizd|cwel|kutas|fiut|(?<![a-z])cip(a|e|ie|y|o|ka|ki|ke|ek|sk)|dziwk|zdzir|(?<![a-z])suk(a|i|o|e|ami|om)(?![a-z])|szmato(?![a-z])|szmaciar|(?<![a-z])dup(a|e|y|ie|ek|ka|ki|sko|ska|cia|ku)(?![a-z])|gowno|gowna|gownie|gownem|gowien|gowniar|gownian|(?<![a-z])(za|wy|po|o|ob|na)?sra(c|m|sz|j|l|la|li|ny|na|cz|ka)(?![a-z])|(?<![a-z])(wy|po|za|prze|roz)?rucha(c|m|sz|l|la|li|ny|nie|j)(?![a-z])|lachociag|obciaga|porno|sperm|penis|debil|kretyn|idiot|imbecyl|(?<![a-z])pedal(y|e|a|em|ow|om|ami|ek|ki|sk[a-z]*)?(?![a-z])|(?<![a-z])ciot(a|y|o|e)(?![a-z])|czarnuch|ciapat|(?<![a-z])zyd|hitler|heil|(?<![a-z])jude|pedofil|gwalc|zabije cie|zabij sie|powies sie|zdychaj|zdechnij|fuck|(?<![a-z])shit|shit(?![a-z])|bitch|cunt|(?<![a-z])dick|ashole|asshole|motherf|whore|(?<![a-z])slut|bastard|fagot|faggot|retard|nigg|(?<![a-z])niga(?![a-z])|(?<![a-z])nigas(?![a-z])|pusy(?![a-z])|pussy|wank)/,CHAT_MASK=/(k[*#]+rw|ku[*#]+w|k[*#]{2,}a(?![a-z])|ch[*#]+j|(?<![a-z])h[*#]+j|j[*#]+b|p[*#]+zd|pi[*#]+d|p[*#]+erd|f[*#]+ck|fu[*#]+k|sh[*#]+t)/,CHAT_TR={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s','!':'i','|':'i'};
@@ -2618,8 +2633,8 @@ function chatBad(x){const t=String(x||'').toLowerCase().replace(/[ąćęłńóś
 // Przerwa między wiadomościami jednego gracza na czacie, taka sama jak w bazie (player_api_chat)
 const CHAT_GAP=15000;let chatDraft='';
 function chatUi(){const i=$('#f-chat');if(!i)return;chatDraft=i.value;const bad=chatBad(chatDraft),w=$('#chatwarn'),c=$('#chatlen'),b=$('#chatsend');if(w)w.hidden=!bad;if(c)c.textContent=chatDraft.length+' / 200';if(b)b.disabled=bad||chatWait()>0;i.classList.toggle('bad',bad)}
-function chatWait(){let last=chatSent;for(const m of CHAT||[])if(PID&&m.pid===PID)last=Math.max(last,new Date(m.at).getTime()-clockFix);return Math.max(0,Math.ceil((last+CHAT_GAP-Date.now())/1000))}
-function chatTick(){const b=document.getElementById('chatsend'),n=document.getElementById('chatwait');if(!b)return;const w=chatWait();b.disabled=w>0||chatBad(chatDraft);b.textContent=w>0?'Za '+w+' s':'Wyślij';if(n)n.textContent=w>0?'Następną wiadomość wyślesz za '+w+' s.':'Możesz pisać.'}
+function chatWait(){let last=chatSent;for(const m of CHAT||[])if(PID&&m.pid===PID&&m.room!=='s')last=Math.max(last,new Date(m.at).getTime()-clockFix);return Math.max(0,Math.ceil((last+CHAT_GAP-Date.now())/1000))}
+function chatTick(){const b=document.getElementById('chatsend'),n=document.getElementById('chatwait');if(!b)return;const w=chatWait();b.disabled=w>0||chatBad(chatDraft);b.textContent=w>0?'Za '+w+' s':'Wyślij';if(n)n.textContent=w>0?'Następną wiadomość wyślesz za '+w+' s.':''}
 setInterval(chatTick,1000);
 const RULES=['Szanuj innych graczy. Bez obrażania, gróźb, nękania i mowy nienawiści.','Bez wulgaryzmów, treści erotycznych i brutalnych.','Bez spamu, reklam, linków i handlu kontami.','Nie podawaj haseł ani danych osobowych, swoich i cudzych.','Nie podszywaj się pod administratora ani innych graczy.','Te same zasady dotyczą wiadomości prywatnych, nazw, opisów i herbów klubów oraz avatarów.','Za złamanie zasad administrator może usunąć treść, wyciszyć gracza na czacie albo zablokować konto.'];
 // Regulamin i polityka prywatności. Ta sama treść jest na stronie głównej (przed logowaniem) i w grze
@@ -2671,7 +2686,12 @@ function susPanel(){
 function chatHtml(){
   const adm=REPORTS!==null;
   const dn=v=>{const d=LGD.format(v);return d===LGD.format(now())?'dziś':d===LGD.format(now()-864e5)?'wczoraj':d};let pd='';
-  return (CHAT||[]).map(m=>{const d=dn(new Date(m.at).getTime()),h=d!==pd?`<p class="chday">${d}</p>`:'';pd=d;return h+`<div class="ev info"><time>${LGT.format(new Date(m.at))}</time>${chatAv(m)}<span><button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>: ${esc(m.body)} <button class="lnk cm" type="button" data-act="lgapi" data-id="chatrep|${m.id}|">zgłoś</button>${adm?` <button class="lnk cm" type="button" data-act="lgapi" data-id="chatdel|${m.id}|">usuń</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|60|${m.pid}">wycisz 1 h</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|1440|${m.pid}">wycisz 24 h</button>`:''}</span></div>`}).join('')||`<p class="empty">${(CHROOM.find(c=>c[0]===chRoom)||CHROOM[0])[3]} Nikt tu jeszcze nie napisał.</p>`;
+  return (CHAT||[]).map(m=>{
+    const y=m.room==='s',z=y?chSys(m):'';if(y&&!z)return '';
+    const d=dn(new Date(m.at).getTime()),h=d!==pd?`<p class="chday">${d}</p>`:'',tm=`<time>${LGT.format(new Date(m.at))}</time>`;pd=d;
+    if(y)return h+`<div class="ev sys">${tm}<span>${z}</span></div>`;
+    const g=chRoom==='o'&&CHTAG[m.room];
+    return h+`<div class="ev msg">${chatAv(m)}<div><p class="chh"><button class="lnk" type="button" data-act="gracz" data-id="${esc(m.name)}"><b>${esc(m.name)}</b></button>${g?(m.room==='m'?`<span class="chtg">${g}</span>`:`<button class="chtg" type="button" data-act="chroom" data-id="${m.room}">${g}</button>`):''}${tm}<span class="chop"><button class="lnk cm" type="button" data-act="lgapi" data-id="chatrep|${m.id}|">zgłoś</button>${adm?` <button class="lnk cm" type="button" data-act="lgapi" data-id="chatdel|${m.id}|">usuń</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|60|${m.pid}">wycisz 1 h</button> <button class="lnk cm" type="button" data-act="lgapi" data-id="chatmute|1440|${m.pid}">wycisz 24 h</button>`:''}</span></p><p class="chtx">${esc(m.body)}</p></div></div>`}).join('')||`<p class="empty">Nikt tu jeszcze nie napisał. Możesz być pierwszy.</p>`;
 }
 // Avatary na czacie: pobierane raz na gracza (paczkami po 12), własny bierzemy od razu ze stanu gry
 const CHAV={};let chavBusy=false;
@@ -2681,22 +2701,24 @@ function chatAv(m){
 }
 function chatAvLoad(){
   if(chavBusy||!CHAT||typeof sb==='undefined'||!sb||!sb.rpc)return;
-  const now=Date.now(),need=[...new Set(CHAT.map(m=>+m.pid))].filter(p=>p&&p!==+PID&&(!CHAV[p]||now-CHAV[p].at>600000)).slice(0,12);if(!need.length)return;
+  const now=Date.now(),need=[...new Set(CHAT.filter(m=>m.room!=='s').map(m=>+m.pid))].filter(p=>p&&p!==+PID&&(!CHAV[p]||now-CHAV[p].at>600000)).slice(0,12);if(!need.length)return;
   chavBusy=true;for(const p of need)CHAV[p]={u:CHAV[p]?CHAV[p].u:'',at:now};
   sb.rpc('chat_avatars',{p_pids:need}).then(r=>{chavBusy=false;if(!r||r.error||!Array.isArray(r.data))return;for(const p of need)CHAV[p]={u:'',at:Date.now()};for(const x of r.data)if(x&&typeof x.av==='string')CHAV[+x.pid]={u:x.av,at:Date.now()};
     const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60,top=el.scrollTop;el.innerHTML=chatHtml();el.scrollTop=low?el.scrollHeight:top}},()=>{chavBusy=false});
 }
 function chatLoad(){
-  if(typeof sb==='undefined'||!sb||!sb.from)return;chatAt=Date.now();const rm=chRoom;if(Date.now()-chTopAt>20000)chTop();
-  sb.from('chat').select('id,pid,name,body,at').eq('room',rm).order('id',{ascending:false}).limit(60).then(r=>{if(!r||r.error||!r.data||rm!==chRoom)return;for(const m of r.data)chLast[rm]=Math.max(chLast[rm]||0,+m.id);if(chSeen)chSee();CHAT=r.data.reverse();const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=chatHtml();if(low)el.scrollTop=el.scrollHeight}const cn=document.getElementById('chatcnt');if(cn)cn.textContent='wpisów: '+CHAT.length;chatAvLoad();},()=>{});
+  if(typeof sb==='undefined'||!sb||!sb.from)return;chatAt=Date.now();const rm=chRoom;if(Date.now()-chTopAt>20000)chTop();if(rm==='z')return;let q=sb.from('chat').select('id,pid,name,body,at,room');if(rm!=='o')q=q.eq('room',rm);
+  q.order('id',{ascending:false}).limit(80).then(r=>{if(!r||r.error||!r.data||rm!==chRoom)return;CHAT=r.data.reverse();if(chSeen)chSee();chDots();const el=document.getElementById('chatlist');if(el){const low=el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=chatHtml();if(low)el.scrollTop=el.scrollHeight}const cn=document.getElementById('chatcnt');if(cn)cn.textContent='wpisów: '+CHAT.length;chatAvLoad();},()=>{});
 }
 setInterval(()=>{if(S&&tab==='czat'&&Date.now()-chatAt>7000)chatLoad()},2000);
 function vCzat(){
   if(!CHAT||Date.now()-chatAt>7000)chatLoad();setTimeout(()=>{const el=document.getElementById('chatlist');if(el)el.scrollTop=el.scrollHeight},0);
-  return `<div class="trv3 jobv"><section class="trday chv2"><div class="tdh"><b>Czat</b><span id="chatwait">${chatWait()?'Następną wiadomość wyślesz za '+chatWait()+' s.':'Możesz pisać.'}</span></div><div class="subtabs chrm" role="group" aria-label="Pokoje czatu">${CHROOM.map(c=>{const n=c[0]!==chRoom&&chSeen&&(chLast[c[0]]||0)>(chSeen[c[0]]||0);return `<button type="button" data-act="chroom" data-id="${c[0]}" aria-pressed="${chRoom===c[0]}">${c[1]}<i class="trdot" role="img" aria-label="nowe wiadomości" ${n?'':'hidden'}></i></button>`}).join('')}</div><div class="evt chatl" id="chatlist">${CHAT?chatHtml():'<p class="tdn">Wczytuję czat.</p>'}</div>
-  <form class="clrn" id="chatform"><input id="f-chat" type="text" maxlength="200" autocomplete="off" placeholder="${(CHROOM.find(c=>c[0]===chRoom)||CHROOM[0])[2]}" aria-label="Wiadomość na czat" aria-describedby="chatwarn" value="${esc(chatDraft)}" class="${chatBad(chatDraft)?'bad':''}"><button class="tdb" type="submit" id="chatsend" ${chatWait()||chatBad(chatDraft)?'disabled':''}>${chatWait()?'Za '+chatWait()+' s':'Wyślij'}</button></form>
-  <div class="chatmeta"><span class="chatwarn" id="chatwarn" role="alert" ${chatBad(chatDraft)?'':'hidden'}>Wiadomość zawiera wulgarne albo zakazane słowo. Popraw ją, żeby wysłać.</span><span class="num" id="chatlen">${chatDraft.length} / 200</span></div></section>
-  <div class="trmin">${clHow('Zasady czatu',`<ol class="chru">${RULES.map(x=>`<li>${x}</li>`).join('')}</ol><p class="note">Między wiadomościami jest 15 sekund przerwy. Do 200 znaków, bez linków. <a class="lnk" href="#regulamin">Cały regulamin gry</a></p>`)}</div>${fbPanel()}${susPanel()}</div>`;
+  const R=CHROOM.find(c=>c[0]===chRoom)||CHROOM[0],tabs=`<div class="toptabs ptt4p chrm" role="group" aria-label="Zakładki czatu">${CHROOM.map(c=>{const n=c[0]==='z'?0:chNew(c[0]);return `<button type="button" data-act="chroom" data-id="${c[0]}" aria-pressed="${chRoom===c[0]}"><span class="lbf">${c[1]}</span><span class="lbs">${c[2]}</span>${c[0]==='z'?'':`<i class="chn num" aria-label="nowe wiadomości" ${n?'':'hidden'}>${n>9?'9+':n}</i>`}</button>`}).join('')}</div>`,adm=fbPanel()+susPanel();
+  if(chRoom==='z')return `<div class="trv3 jobv">${tabs}<section class="trday"><div class="tdh"><b>${R[4]}</b></div><ol class="chru">${RULES.map(x=>`<li>${x}</li>`).join('')}</ol><p class="tdn">Między wiadomościami jest 15 sekund przerwy. Do 200 znaków, bez linków. <a class="lnk" href="#regulamin">Cały regulamin gry</a></p></section>${adm}</div>`;
+  return `<div class="trv3 jobv">${tabs}<section class="trday chv2"><div class="tdh"><b>${R[4]}</b><span>${R[5]}</span></div><div class="evt chatl" id="chatlist">${CHAT?chatHtml():'<p class="tdn">Wczytuję czat.</p>'}</div>
+  <form class="clrn" id="chatform"><input id="f-chat" type="text" maxlength="200" autocomplete="off" placeholder="${R[3]}" aria-label="Wiadomość na czat" aria-describedby="chatwarn" value="${esc(chatDraft)}" class="${chatBad(chatDraft)?'bad':''}"><button class="tdb" type="submit" id="chatsend" ${chatWait()||chatBad(chatDraft)?'disabled':''}>${chatWait()?'Za '+chatWait()+' s':'Wyślij'}</button></form>
+  <div class="chatmeta"><span id="chatwait">${chatWait()?'Następną wiadomość wyślesz za '+chatWait()+' s.':''}</span><span class="chatwarn" id="chatwarn" role="alert" ${chatBad(chatDraft)?'':'hidden'}>Wiadomość zawiera wulgarne albo zakazane słowo. Popraw ją, żeby wysłać.</span><span class="num" id="chatlen">${chatDraft.length} / 200</span></div></section>
+  ${adm}</div>`;
 }
 // Wydarzenia klubu: zapis to jedno zdanie po drugim, tu rozkładamy go na plakietkę (wynik albo ikonę), tytuł, szczegóły i datę.
 // Cały wiersz prowadzi do sprawy, której dotyczy: sparing do zakładki Sparing, liga do strony meczu, puchar do drabinki, prośba do Próśb.
