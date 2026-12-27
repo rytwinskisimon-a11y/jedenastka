@@ -2148,7 +2148,7 @@ function klTodo(){
   const K=S.club,o=[],go=(act,id,t)=>`<button type="button" class="tdb" data-act="${act}"${id?` data-id="${id}"`:''}>${t}</button>`,add=(im,t,d,b)=>o.push(`<li><img src="img/klub/${im}.webp?v=1" alt="" width="44" height="44"><p><b>${t}</b><span>${d}</span></p>${b}</li>`);
   if(K.sponsor)for(const q of SPT)if(q.v()>=q.t&&!(S.day.spc||[]).includes(q.id))add('budzet','Sponsor płaci '+eurK(mgrCost(q.x)),q.n+': zrobione',go('spt',q.id,'Odbierz'));
   if(xiOut())add('ustawienie','Nie ma Cię w jedenastce','mecz minie bez Twoich goli i statystyk',go('ctab','sk','Popraw skład'));
-  if(!K.sponsor)add('budzet','Podpisz sponsora',`do ${eurK(Math.max(...sponsorOffers().map(x=>x.pay)))} po każdym meczu i codzienne zadania`,go('ctab','fi','Wybierz ofertę'));
+  if(!K.sponsor&&!(fsCur()>=0&&FS[fsCur()].id==='sponsor'))add('budzet','Podpisz sponsora',`do ${eurK(Math.max(...sponsorOffers().map(x=>x.pay)))} po każdym meczu i codzienne zadania`,go('ctab','fi','Wybierz ofertę'));
   {const A=clApps();if(A)add('zgranie',A.ap.length===1?'Gracz prosi o dołączenie':'Prośby o dołączenie: '+A.ap.length,'Ty decydujesz, kto zagra w klubie',go('ctab','pr','Zobacz'))}
   if((!MK||Date.now()-mkAt>3600000)&&LG&&LG.mine&&LG.mine.r==='o')mkNeed();
   {const b=mkBest();if(b)add('wartosc','Stać Cię na zawodnika',`${MKC[+b.cls||0]}, ${PN4[b.pos]||''}: siła drużyny ${mkGt(b.g)}, koszt ${eurK(mkEur(b.w))}`,go('ctab','rt','Zobacz'))}
@@ -3521,6 +3521,7 @@ function fsBar(){
   else if(noEn){const m=Math.max(1,Math.ceil((T_EN-energy())*1.5)),full=Math.round((enMax()-energy())*90);sub='Energia się skończyła, ale wraca sama: 1 punkt co 90 sekund. Następny trening za '+m+' min, a pełny zapas o '+LGT.format(now()+full*1000)+'.';act=loginState().last===today()?'':'<button type="button" class="tdb gh" data-act="gotab" data-id="kalendarz">Odbierz nagrodę dnia</button>'}
   else if(F.id==='karne'){const on=tab==='miasto'&&cityTab==='karne';act=on?'<span class="fsw">wybierz miejsce w bramce</span>':'<button type="button" class="tdb" data-act="fsgo">Strzelaj</button>'}
   else if(F.id==='klub')act='<button type="button" class="tdb" data-act="fsgo">Wybierz klub</button>';
+  else if(F.id==='sponsor')act='<button type="button" class="tdb" data-act="fsgo">Wybierz sponsora</button>';
   else if(F.id==='kadra')act='<button type="button" class="tdb" data-act="fsgo">Trenuj kadrę</button>';
   else if(S.q.length>=Q_MAX)act='<span class="fsw">kolejka jest pełna</span>';
   else act='<button type="button" class="tdb" data-act="train" data-id="'+bestKey()+'">Trenuj: '+SK[bestKey()]+'</button>';
@@ -3626,7 +3627,7 @@ function ktShow(){
     if(k==='x')return close();if(k==='b')n--;else if(k==='n'){if(n===P.length-1){close();LOCAL.kdgo();if(none&&!S.kd)karTab='l';return render()}n++}else pk=+k;
     draw();try{w.querySelector(k==='b'||k==='n'?'[data-kt=n]':'.ktc[data-kt="'+k+'"]').focus({preventScroll:true})}catch(e){}});
   draw();document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('[data-kt=n]').focus({preventScroll:true})}catch(e){}}
-function fsGo(){const i=fsCur();if(i<0)return;const id=FS[i].id;if(id==='karne'){if(tab==='miasto'){cityTab='karne';render()}else{cityNext='karne';goTab('miasto')}}else if(id==='klub')cpkShow();else if(id==='kadra'){clubTab='rz';tab==='klub'?render():goTab('klub')}else goTab('trening')}
+function fsGo(){const i=fsCur();if(i<0)return;const id=FS[i].id;if(id==='karne'){if(tab==='miasto'){cityTab='karne';render()}else{cityNext='karne';goTab('miasto')}}else if(id==='klub')cpkShow();else if(id==='sponsor'){clubTab='fi';tab==='klub'?render():goTab('klub')}else if(id==='kadra'){clubTab='rz';tab==='klub'?render():goTab('klub')}else goTab('trening')}
 function render(){
   if(S){const o=document.getElementById('onl');if(o&&o.hidden)onlShow()}
   if(S&&subBack)subKeep();
@@ -3766,7 +3767,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.91';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.92';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
