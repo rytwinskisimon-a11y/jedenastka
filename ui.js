@@ -184,7 +184,7 @@ function propView(back){
   const tile=(o)=>`<div class="sktile mjt${o.cls||''}" style="--c:${o.c||'var(--accent)'}"><b>${o.t}${o.tag?`<span class="tag on">${o.tag}</span>`:''}</b><i aria-hidden="true">${o.img}</i><span class="skl"><strong class="num">${o.v}</strong>${o.em?`<em class="mst hi">${o.em}</em>`:''}</span><span class="skw">${o.mid}</span><span class="skc">${o.act}</span></div>`;
   let body;
   if(t==='m'){
-    const nh=HOUSES[(S.house||0)+1],full=energy()>=enMax()&&form()>=100,why=!rl?'Na dziś koniec odpoczynku. Wróć jutro.':S.eur<rc?'Brakuje '+fmt(rc-S.eur)+' €.':full?'Masz pełną energię i formę.':'Odzyskasz też 5% formy.';
+    const nh=HOUSES[(S.house||0)+1],ovr=energy()>enMax(),full=ovr||(energy()>=enMax()&&form()>=100),why=!rl?'Na dziś koniec odpoczynku. Wróć jutro.':S.eur<rc?'Brakuje '+fmt(rc-S.eur)+' €.':ovr?'Masz więcej energii niż maksimum. Najpierw ją zużyj, bo odpoczynek by ją obniżył.':full?'Masz pełną energię i formę.':'Odzyskasz też 5% formy.';
     const mine=k=>{const T=K[k],i=S[T.k]||0,x=T.l[i||1],fx=propFx(k,x),nx=T.l[i+1],go=`<button type="button" class="skbt" data-act="proptab" data-id="${k}">${T.n}</button>`;
       return i?tile({t:x.n,tag:T.own,img:propPic(k,i),v:fx[0],em:fx[1],mid:nx?'następny: '+nx.n+' · '+eurK(nx.eur):'najlepszy w grze',act:go}):tile({t:k==='c'?'Bez pojazdu':'Bez samolotu',cls:' off',c:'var(--line)',img:propPic(k,1),v:x.n,mid:eurK(x.eur)+' · '+(k==='c'?'trenerzy ':'szycie łatek ')+fx[0],act:go})};
     body=`<section class="panel jobm"><div class="in"><div class="jobh"><span class="mjph" aria-hidden="true">${propPic('h',S.house||0)}</span><div><h2>${H.n}</h2><p>mieszkasz tu</p></div></div>
