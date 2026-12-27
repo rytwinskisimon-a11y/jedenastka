@@ -1536,8 +1536,13 @@ function botFace(lg,id,i,nm,big){i=+i||0;if(i>=30&&i<=40)i-=30;const K=twKadra(l
 // Zawodnik z rynku transferowego: nazwisko i twarz wynikają z jego ziarna, więc na liście rynku i w kadrze to ta sama osoba
 const MKC=['Rezerwowy','Ligowiec','Solidny','Czołowy','Gwiazda ligi','Legenda'];
 function sgName(lg,seed){const N=LGNM[lg]||[FN,LN];seed=(+seed||0)>>>0;return N[0][seed%N[0].length]+' '+N[1][(seed>>>7)%N[1].length]}
-// Zawodnik z rynku ma twarz, której nie ma nikt z kadry tego klubu
-function sgFace(seed,nm,big,lg,id){const K=id?twKadra(lg,id).map(twNr):[],h=Math.imul((+seed||0)>>>0,2654435761)>>>0,q=TWQ[lg]||TWQ.PL;let g=0,x=(h>>>20)%18;while(g<3&&x>=q[g])x-=q[g++];let L=TWG[g].filter(n=>!K.includes(n));if(!L.length)L=TWA.filter(n=>!K.includes(n));return twarz(twL(L[(h>>>4)%L.length],(h>>>1)%8),clubHue(nm),big)}
+// Zawodnik z rynku ma twarz, której nie ma nikt z kadry tego klubu. Ziarno (serwer: market_seed) niesie dzień i miejsce na liście:
+// dzień ustala kolejność twarzy (z wagą ligi), a miejsce wskazuje jedną z nich, więc na liście z jednego dnia nikt się nie powtarza
+const sgH=(a,b)=>{let h=Math.imul(a+1,2654435761)^Math.imul(b+1,1597334677);h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);return ((h^h>>>16)>>>0)/4294967296};
+function sgFace(seed,nm,big,lg,id){
+  const K=id?twKadra(lg,id).map(twNr):[],q=TWQ[lg]||TWQ.PL,s=Math.max(0,(+seed||1)-1),d=Math.floor(s/31250000),k=Math.floor(s%31250000/1953125);
+  const L=TWG.flatMap((g,i)=>g.filter(n=>!K.includes(n)).map(n=>[-Math.log(sgH(n,d)+1e-9)*g.length/q[i],n])).sort((a,b)=>a[0]-b[0]);
+  return twarz(twL(L[k%L.length][1],Math.floor(sgH(s,7)*8)),clubHue(nm),big)}
 // Nazwisko i twarz zawodnika komputera z danych składu: kupiony ma swoje, pozostali wynikają z numeru
 function bNm(lg,c,p,i){return p&&p.sg?sgName(lg,p.sg):lgBot(lg,c.id,p&&p.q!=null?p.q:i)}
 function plFace(n){const me=S&&n===S.name,row=!me&&TOP&&TOP.rows?TOP.rows.find(r=>r&&r.n===n):null,src=me&&typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar)?S.avatar:row&&typeof row.av==='string'&&IMG_RE.test(row.av)?row.av:'';return src?`<img class="bface hum" src="${src}" alt="">`:`<img class="bface hum" src="${AV0}" alt="">`}
