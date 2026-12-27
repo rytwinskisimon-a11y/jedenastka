@@ -840,3 +840,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Szatnia i postać naraz (27.12): `szWarm` pobiera tło, manekina i założony sprzęt po wejściu do gry, `szScene` odsłania scenę dopiero w całości i przy odświeżeniu nie tworzy jej od nowa. Test `build/sz_ui.py` (obrazki z opóźnieniem).
 - Gwiazdki na liście meczów na żywo (27.12, SQL 84): baza podaje `st` = siła obu drużyn z zapisu meczu (`match_str`), gra rysuje `kstRow` nad herbem. Ta sama skala co w profilu klubu.
 - Gwiazdki także w rankingu siły klubów (27.12): podium i kolumna w tabeli, pod spodem skala `starScale`.
+- Obrazki razem (27.12): `imWait` odsłania widoczne obrazki ekranu wspólnie (do 1,5 s), karta zawsze w całości; `imWarm` pobiera w tle listę `img/lista.json` (ok. 2 MB, nie przy oszczędzaniu danych i wolnej sieci). Listę robi `build/imgs_ui.py`: puścić po dodaniu albo zmianie nazw grafik. Test `build/iw_ui.py`.

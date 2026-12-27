@@ -2,7 +2,7 @@
  {
   "d": "27.12.2026",
   "t": "Szybsze przełączanie zakładek",
-  "x": "Liga nie wraca już do poprzednio wybranej, gdy klikasz szybko. To samo z klubami i profilami graczy: otwiera się to, co kliknięte na końcu. Dane o sparingach i lidze wczytują się kilka razy szybciej, więc gra mniej czeka na serwer.",
+  "x": "Liga nie wraca już do poprzednio wybranej, gdy klikasz szybko. To samo z klubami i profilami graczy: otwiera się to, co kliknięte na końcu. Dane o sparingach i lidze wczytują się kilka razy szybciej, więc gra mniej czeka na serwer. Obrazki, karty i postać w szatni pokazują się teraz od razu w całości, a nie po kawałku.",
   "img": "nowe-menu"
  },
  {

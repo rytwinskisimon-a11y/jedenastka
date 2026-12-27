@@ -130,7 +130,7 @@ function kdStrip(K,an){const n=K.r.length,x=K.r[n-1];if(!x)return '';const q=K.q
   return `<div class="kdst ${x[6]?'ok':'no'}${an?' an':''}" role="status"><div>${sd(K.me[x[0]],x[2],x[4],x[6])}</div><strong>${x[6]?'Runda dla Ciebie':'Runda dla rywala'}</strong><div class="o">${sd(K.op[x[1]],x[3],x[5],!x[6])}</div></div>`}
 let kdSeen='';
 // Odznaka dywizji: grafika właściciela (img/dyw), w środku numer dywizji od 5 (Podwórkowa) do 1 (Legendarna)
-function dvBadge(i,sm){return `<span class="dvb d${i}${sm?' sm':''}"${sm?` title="Dywizja ${KDV[i][0]}"`:' aria-hidden="true"'}><img src="img/dyw/${i}.webp" alt="${sm?'Dywizja '+KDV[i][0]:''}" loading="lazy" decoding="async"><b class="num" aria-hidden="true">${5-i}</b></span>`}
+function dvBadge(i,sm){return `<span class="dvb d${i}${sm?' sm':''}"${sm?` title="Dywizja ${KDV[i][0]}"`:' aria-hidden="true"'}><img src="img/dyw/${i}.webp" alt="${sm?'Dywizja '+KDV[i][0]:''}" loading="lazy" decoding="sync"><b class="num" aria-hidden="true">${5-i}</b></span>`}
 function dvHero(){const p=kdvPts(S.kdv),i=kdvIdx(p),nx=KDV[i+1],e=cardSeasonNext();
   return `<div class="dvh">${dvBadge(i)}<div><small>Dywizja</small><b>${KDV[i][0]}</b><span class="num">${p} pkt${nx?`, do awansu brakuje ${nx[1]-p}`:', najwyższa dywizja'}</span><div class="bar"><i style="width:${nx?Math.round(100*(p-KDV[i][1])/(nx[1]-KDV[i][1])):100}%"></i></div><small>Nowy sezon od ${e.d}.${String(e.m).padStart(2,'0')}</small></div></div>`}
 function dvList(){const me=kdvIdx(kdvPts(S.kdv));return `<div class="dvl">${KDV.map((d,i)=>[d,i]).reverse().map(([d,i])=>`<div class="${i===me?'me':''}">${dvBadge(i,1)}<p><b>${d[0]}</b><span>od ${d[1]} pkt</span></p><em>${dvRw(KDV_RW[i])}</em></div>`).join('')}</div>`}
@@ -172,7 +172,7 @@ function kdView(){
 }
 // Majątek: domy, pojazdy i samoloty. Każdy poziom ma własne zdjęcie w img/maj (h = dom, c = pojazd, p = samolot)
 let propTab='m';
-function propPic(kind,i){return `<img${kind==='c'&&i===2?' class="mjl"':''} src="img/maj/${kind}${i}.webp" alt="" width="180" height="120" loading="lazy" decoding="async">`}
+function propPic(kind,i){return `<img${kind==='c'&&i===2?' class="mjl"':''} src="img/maj/${kind}${i}.webp" alt="" width="180" height="120" loading="lazy" decoding="sync">`}
 // Skrót dużych kwot: 1.250.000 → 1,25 mln
 function eurK(n){const f=(x,u)=>String(+x.toFixed(x<10?2:x<100?1:0)).replace('.',',')+' '+u+' €';return n>=1e9?f(n/1e9,'mld'):n>=1e6?f(n/1e6,'mln'):fmt(n)+' €'}
 function propFx(kind,x){const p=v=>'−'+Math.round(v*100)+'%';return kind==='h'?[p(x.cut),'czas treningu','cena −'+Math.round(x.cut*50)+'% · odpoczynek +'+x.rest]:kind==='c'?[p(x.cut),'u trenerów w Ośrodku','tańsze treningi indywidualne']:[p(x.cut),'czas szycia łatek','zapas energii +'+x.en]}
@@ -207,7 +207,7 @@ function dieSvg(v){const P={1:[[20,20]],2:[[11,11],[29,29]],3:[[11,11],[20,20],[
 function coinSvg(side,big){return `<svg class="csv${big?' big':''}" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#c9a227" stroke="#8a6d12" stroke-width="3"/><circle cx="30" cy="30" r="21" fill="none" stroke="#f2d16b" stroke-width="1.500" stroke-dasharray="2 3"/>${side==='o'?'<path d="M30 16l4 6 7-3-3 8 6 5-8 1 1 9-7-5-7 5 1-9-8-1 6-5-3-8 7 3z" fill="#fff3c4" stroke="#8a6d12"/>':'<text x="30" y="40" text-anchor="middle" style="font:900 28px var(--display)" fill="#fff3c4" stroke="#8a6d12">1</text>'}</svg>`}
 // Laboratorium formy: wybór pięciu ćwiczeń z ośmiu i ich kolejność. Zasady i liczenie są w core.js (labCalc), tu jest tylko ekran
 let labP=[],labK='',labKey='';
-const LAB_C={s:'#e58a68',z:'#5fb4e8',t:'#f0b93a',o:'#7ccf6b'},labNm=e=>LAB_K[e.k][1][e.n],labIc=e=>`<img class="lbi" src="img/lab/${e.k}.webp" alt="${LAB_K[e.k][0]}" width="64" height="64" decoding="async">`;
+const LAB_C={s:'#e58a68',z:'#5fb4e8',t:'#f0b93a',o:'#7ccf6b'},labNm=e=>LAB_K[e.k][1][e.n],labIc=e=>`<img class="lbi" src="img/lab/${e.k}.webp" alt="${LAB_K[e.k][0]}" width="64" height="64" decoding="sync">`;
 function labSk(){return SK[labK]&&labK!=='produkcja'?labK:topKey()}
 function labTap(i){const D=labDay(),n=labP.indexOf(i);if(n>=0)labP.splice(n,1);else if(labP.length>=LAB_N)showToast('Plan ma już '+LAB_N+' ćwiczeń. Usuń jedno, żeby dodać inne.');else if(D.x[i])labP.push(i)}
 function labRow(D,ids,ed){
@@ -445,7 +445,7 @@ function bankView(back){
 }
 // Fabryka łatek: menu z boku, a w środku szycie, gotowe łatki albo magazyn i rozbudowa
 let fabTab='a',fabAll=false,ptPick={};
-function patchIcon(t,big){const n=Math.max(1,Math.min(TIERS.length,(+t||0)+1));return `<img class="iico${big?' big':''} ptimg" src="img/latki/latka-${n<10?'0':''}${n}.webp" alt="" width="168" height="168" loading="lazy" decoding="async">`}
+function patchIcon(t,big){const n=Math.max(1,Math.min(TIERS.length,(+t||0)+1));return `<img class="iico${big?' big':''} ptimg" src="img/latki/latka-${n<10?'0':''}${n}.webp" alt="" width="168" height="168" loading="lazy" decoding="sync">`}
 function ptDur(ms){const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' godz.'+(m%60?' '+m%60+' min':'')}
 function fabView(back){
   ensureTrain();const P=S.pt||{cur:null,list:[]},n=nici(),U=um(),top=TIERS.reduce((b,r,t)=>U>=r?t:b,0),cur=P.cur,free=P.list.filter(p=>!p.on).length;
@@ -559,7 +559,7 @@ const xmStar=on=>xmI('gwiazda','xms'+(on?' on':''));
 const xmLamp=()=>`<div class="xml" aria-hidden="true"></div>`;
 const xmSnow=n=>{const t=Date.now()/1000;return `<div class="xmsn" aria-hidden="true">${Array.from({length:n},(_,i)=>{const T=9+i*5%8,s=2+i*7%4;return `<i style="left:${(i*37.7+4)%100}%;width:${s}px;height:${s}px;animation-duration:${T}s;animation-delay:-${((t+i*2.3)%T).toFixed(2)}s"></i>`}).join('')}</div>`};
 // grafiki od właściciela (img/swieta): cztery paczki, otwarta paczka, gwiazda, piłka w czapce i bombka
-const xmI=(n,c)=>`<img class="${c||'xmbx'}" src="img/swieta/${n}.webp?v=1" alt="" width="240" height="240" decoding="async">`,XMC=['czerwony','zielony','granatowy'];
+const xmI=(n,c)=>`<img class="${c||'xmbx'}" src="img/swieta/${n}.webp?v=1" alt="" width="240" height="240" decoding="sync">`,XMC=['czerwony','zielony','granatowy'];
 const xmBox=(i,open,gold)=>xmI(open?'otwarty':gold?'zloty':XMC[i%3]);
 // ile jeszcze czeka dziś: zadania bez gwiazdki i prezenty gotowe do otwarcia
 function xmLeft(){const d=xmDay();if(d<0)return 0;const X=xmState();return 3-X.c.length+XM_G.filter((g,i)=>X.st>=g.t&&!X.g.includes(i)).length}
@@ -603,7 +603,7 @@ function calData(){
   return D;
 }
 // obrazki nagród za obecność i wydarzeń tygodnia
-const LGI={en:'trening/um/kondycja',eur:'klub/budzet',pot:'trening/tal/talent',los:'trening/tal/karty'},WKI={rest:'klub/c',duel:'trening/tal/pojedynek',coach:'klub/a',pen:'trening/tal/karne',pay:'klub/budzet',cards:'trening/tal/karty',match:'klub/tytuly'},clIm=n=>n?`<img src="img/${n}.webp" alt="" loading="lazy" decoding="async">`:'';
+const LGI={en:'trening/um/kondycja',eur:'klub/budzet',pot:'trening/tal/talent',los:'trening/tal/karty'},WKI={rest:'klub/c',duel:'trening/tal/pojedynek',coach:'klub/a',pen:'trening/tal/karne',pay:'klub/budzet',cards:'trening/tal/karty',match:'klub/tytuly'},clIm=n=>n?`<img src="img/${n}.webp" alt="" loading="lazy" decoding="sync">`:'';
 // mecze mojego klubu według dnia, z terminarza jego ligi
 function calMatches(){
   const o={},my=LG&&LG.mine;if(S.club&&(!LG||Date.now()-lgAt>300000))lgFetch();if(!my)return o;
@@ -646,7 +646,7 @@ function wkView(){
   const on=isWeekend(),used=S.wk===wkId(),en=energy(),k=wkSkl();
   return `<section class="trday span wkbx" aria-label="Trening weekendowy"><div class="tdh"><b>Trening weekendowy</b><span>${!on?'otwarty w sobotę i niedzielę':used?'pakiet na ten weekend wybrany':'jeden pakiet na weekend'}</span></div>
   <p class="wkl">Co rozwijasz</p><div class="lbk" role="group" aria-label="Umiejętność">${Object.keys(SK).filter(x=>x!=='produkcja').map(x=>`<button type="button" data-act="wksk" data-id="${x}" aria-pressed="${x===k}">${SK[x]}</button>`).join('')}</div>
-  <div class="wkcs">${WKND.map((p,i)=>{const ok=on&&!used&&en>=p.en;return `<div class="wkcd${on&&!used?'':' off'}" style="--c:${p.c}"><img src="img/trening/weekend/${i+1}.webp" alt="" width="360" height="308" decoding="async"><h3>${p.n} pakiet</h3><b class="num">+${fmt(p.x*trainGain())} um</b><span>talent +${p.x}</span><button type="button" class="btn" data-act="wk" data-id="${i}" ${ok?'':'disabled'} aria-label="${p.n} pakiet: ${SK[k]} +${fmt(p.x*trainGain())} um, talent +${p.x}, koszt ${p.en} energii">${!on?'W weekend':used?'Znowu za tydzień':ok?'Wybierz':'Za mało energii'}<span class="sken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><em class="num">${p.en}</em></span></button></div>`}).join('')}</div>
+  <div class="wkcs">${WKND.map((p,i)=>{const ok=on&&!used&&en>=p.en;return `<div class="wkcd${on&&!used?'':' off'}" style="--c:${p.c}"><img src="img/trening/weekend/${i+1}.webp" alt="" width="360" height="308" decoding="sync"><h3>${p.n} pakiet</h3><b class="num">+${fmt(p.x*trainGain())} um</b><span>talent +${p.x}</span><button type="button" class="btn" data-act="wk" data-id="${i}" ${ok?'':'disabled'} aria-label="${p.n} pakiet: ${SK[k]} +${fmt(p.x*trainGain())} um, talent +${p.x}, koszt ${p.en} energii">${!on?'W weekend':used?'Znowu za tydzień':ok?'Wybierz':'Za mało energii'}<span class="sken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><em class="num">${p.en}</em></span></button></div>`}).join('')}</div>
   <p class="tdn">Wybierasz jeden pakiet na cały weekend i nie da się go zmienić. Większy daje więcej um i talentu, ale kosztuje więcej energii.</p></section>`;
 }
 function bonusPanel(){
@@ -658,7 +658,7 @@ function bonusPanel(){
 let kkLg=-1,kkSet='z';
 const KLS=KLIG.map(l=>l[0].replace('Liga ',''));
 function kkCard(c,n,o){
-  o=o||{};const b=o.big?'':'s',nm=n?esc(c.n):'Nieznany klub',im=(k,f)=>`<img class="${k}" src="img/kk/${f}.webp" alt="" loading="lazy" decoding="async">`,
+  o=o||{};const b=o.big?'':'s',nm=n?esc(c.n):'Nieznany klub',im=(k,f)=>`<img class="${k}" src="img/kk/${f}.webp" alt="" loading="lazy" decoding="sync">`,
     inner=`${im('qkt','t'+c.lg+b)}${im('qkh','h'+c.no)}${im('qkr','r'+c.r+b)}<i class="qkn num">${c.no}</i><b class="qkp">${n?esc(c.n):'?'}</b><span class="qka">${KLS[c.lg]}</span><span class="qkb num">${o.nw?'nowa':n?'×'+n:'brak'}</span>`,cls=`qk r${c.r}${n?'':' none'}${o.big?' big':''}`;
   return o.big||o.st?`<div class="${cls}">${inner}</div>`:`<button type="button" class="${cls}" data-act="kcard" data-id="${c.no}" aria-pressed="${!!o.sel}" aria-label="Karta ${c.no}: ${nm}, ${RAR_N[c.r]}${n?', sztuk: '+n:', brak w kolekcji'}">${inner}</button>`;
 }
@@ -967,12 +967,12 @@ function sponsorView(){
 // Trofea (grafiki od właściciela, img/puchary): duże w gablocie i nagłówkach, małe (-m) przy wpisach
 const TROF=[['liga','Mistrzostwo ligi'],['kraj','Puchar kraju'],['mistrzow','Puchar Mistrzów'],['europejski','Puchar Europejski']];
 // cc: kraj ligi. Puchar i mistrzostwo mają wtedy tarczę z flagą, a medal wstążkę w barwach kraju (build/flagi.py z grafik właściciela)
-const HCC=['PL','EN','ES','IT','DE','FR'],trI=(k,m,cc)=>`<img class="trf-i" src="img/puchary/${k}${HCC.includes(cc)&&(k==='liga'||k==='kraj')?'-'+cc:''}${m?'-m':''}.webp?v=2" alt="" loading="lazy" decoding="async">`;
+const HCC=['PL','EN','ES','IT','DE','FR'],trI=(k,m,cc)=>`<img class="trf-i" src="img/puchary/${k}${HCC.includes(cc)&&(k==='liga'||k==='kraj')?'-'+cc:''}${m?'-m':''}.webp?v=2" alt="" loading="lazy" decoding="sync">`;
 const trKey=t=>/Mistrzów/.test(t)?'mistrzow':/Europejsk/.test(t)?'europejski':/puchar/i.test(t)?'kraj':'liga';
 const MEDN=[['l1','Złoto w lidze'],['l2','Srebro w lidze'],['l3','Brąz w lidze'],['k1','Złoto w pucharze kraju'],['k2','Srebro w pucharze kraju'],['m1','Złoto Pucharu Mistrzów'],['m2','Srebro Pucharu Mistrzów'],['e1','Złoto Pucharu Europejskiego'],['e2','Srebro Pucharu Europejskiego']],
   // nagrody indywidualne ligi: litera, klucz w league_stats, nazwa, pozycja, która w niej startuje, pełna nazwa klasyfikacji
   INDK=[['g','g','Gole','NAP','Gole napastników'],['a','a','Asysty','POM','Asysty pomocników'],['i','iv','Odbiory','OBR','Odbiory obrońców'],['c','cs','Czyste konta','BR','Czyste konta bramkarzy']],INDN=[1,2,3].flatMap(p=>INDK.map(k=>[k[0]+p,k[2]+', '+p+'. miejsce']));
-const mdI=(k,cc)=>`<img class="md-i" src="img/medale/${k}${HCC.includes(cc)&&'lkgaic'.includes(k[0])?'-'+cc:''}.webp?v=2" alt="" loading="lazy" decoding="async">`;
+const mdI=(k,cc)=>`<img class="md-i" src="img/medale/${k}${HCC.includes(cc)&&'lkgaic'.includes(k[0])?'-'+cc:''}.webp?v=2" alt="" loading="lazy" decoding="sync">`;
 // Gablota z danych gracza albo z serwera: przepuszczamy tylko znane klucze i liczby. Wynik: suma i podział na kraje.
 function honRead(h,part){const o={};const x=h&&typeof h==='object'&&h[part]&&typeof h[part]==='object'?h[part]:{};
   for(const k in x){const m=(part==='t'?/^([lkme])([A-Z]{2})?$/:/^([lkmegaic][123])([A-Z]{2})?$/).exec(k),n=Math.min(999,Math.floor(+x[k]||0));if(!m||n<1)continue;const e=o[m[1]]=o[m[1]]||{n:0,c:[]};e.n+=n;if(m[2]&&NAT[m[2]])e.c.push([m[2],n])}return o}
@@ -1270,7 +1270,7 @@ function drawBall(it){
 function pieceSvg(it){return ({ko:drawShirt,sp:drawShorts,ge:drawSocks,kr:drawBoots,op:drawBand,pi:drawBall})[kitKind(it)](it)}
 const KIT_VB={ko:'62 88 176 168',sp:'98 234 104 88',ge:'106 356 88 104',kr:'104 444 48 50',op:'194 134 44 36',pi:'222 450 56 56'};
 // Sprzęt ma gotowe grafiki w img/sprzet: miniatury do list (folder m) i warstwy założone na manekina (folder w).
-function itemIcon(it,big){return `<img class="iico${big?' big':''}" src="img/sprzet/m/${it.id}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">`}
+function itemIcon(it,big){return `<img class="iico${big?' big':''}" src="img/sprzet/m/${it.id}.webp" alt="" width="144" height="144" loading="lazy" decoding="sync">`}
 // Piłkarz w szatni. Ciało jest stałe, a na nim leżą warstwy założonego sprzętu
 function bodyTop(SK1){return `  <path d="M100 106Q84 112 80 150L76 196 96 198 104 150ZM200 106Q216 112 220 150L224 196 204 198 196 150Z" fill="${SK1}"/>
   <path d="M76 196Q70 230 74 262L90 262Q96 230 96 198ZM224 196Q230 230 226 262L210 262Q204 230 204 198Z" fill="${SK1}"/>
@@ -1287,7 +1287,7 @@ function bodyTop(SK1){return `  <path d="M100 106Q84 112 80 150L76 196 96 198 10
 const NKIT={PL:['#f2f2f2','#d4213d',7],BR:['#f4d35e','#1f7a3a',11],IT:['#1f55b5','#f2f2f2',11],ES:['#b8202a','#f2c230',11],DE:['#f2f2f2','#1c1c1c',9],AR:['#f2f2f2','#74acdf',1],FR:['#1f3a8a','#d4213d',9]};
 const rarTag=c=>c.r?` <span class="tag rar r${c.r}">${RAR_N[c.r]}</span>`:'';
 // Karta legendy: rysowany piłkarz przypisany do numeru karty (img/legendy/N.webp, mniejszy Ns.webp). To wymyślone postacie, nie podobizny.
-function kcFig(c,big){return c.fig||`<img class="lgfig" src="img/legendy/${c.no}${big?'':'s'}.webp?v=3" alt="" loading="lazy" decoding="async">`}
+function kcFig(c,big){return c.fig||`<img class="lgfig" src="img/legendy/${c.no}${big?'':'s'}.webp?v=3" alt="" loading="lazy" decoding="sync">`}
 // Karta legendy: portret, cztery statystyki (te same, które liczą się w pojedynkach), nazwisko. Kropki to poziomy ulepszenia: pełne masz, puste możesz jeszcze zdobyć.
 // o.l: poziom (domyślnie z kolekcji gracza), o.st: statystyka, która liczy się w tej rundzie, o.pic: sama karta bez przycisku
 const KD_SA=['ATA','OBR','TEC','SZY'];
@@ -1321,6 +1321,25 @@ function szWarm(){
   if(!S||!S.items)return;const k=SLOT.map(x=>S.items[x]||'').join('|');if(k===szKey)return;szKey=k;
   const t=document.createElement('template');t.innerHTML=lockerBg()+mannequin();
   for(const i of t.content.querySelectorAll('img')){const u=i.getAttribute('src');if(SZIMG[u])continue;const m=SZIMG[u]=new Image();m.src=u;if(m.decode)m.decode().catch(()=>{delete SZIMG[u]})}
+}
+// Obrazki na ekranie pokazują się razem, a nie jeden po drugim. imWait zaraz po narysowaniu ekranu chowa te, których jeszcze nie ma, i odsłania je wspólnie,
+// gdy przyjdą wszystkie widoczne (najpóźniej po 1,5 sekundy). Karta to dwa obrazki, szablon i postać: zawsze odsłania się w całości.
+// imWarm pobiera w tle najczęstsze obrazki gry (img/lista.json, robi ją build/imgs_ui.py), więc kolejne ekrany otwierają się już gotowe.
+const IMG={};let imEnd=0,imW=0;
+function imGet(u){if(IMG[u])return IMG[u];const i=new Image(),e=IMG[u]={i,ok:false};e.p=new Promise(r=>{i.onload=()=>{e.ok=true;r()};i.onerror=()=>{e.ok=true;delete IMG[u];r()}});i.src=u;if(i.complete&&i.naturalWidth)e.ok=true;return e}
+function imWait(){
+  const v=$('#view');if(!v)return;const M=new Map(),add=(el,q)=>{const k=el.closest('.kc')||el,a=M.get(k);if(a)a.push(q);else M.set(k,[q])};
+  for(const i of v.querySelectorAll('img')){if(i.complete||i.closest('.lock-scene,#chatlist'))continue;add(i,new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))}
+  for(const e of v.querySelectorAll('[style*="url(img/"]')){const m=e.getAttribute('style').match(/url\((img\/[^)]+)\)/),g=m&&imGet(m[1]);if(g&&!g.ok)add(e,g.p)}
+  if(!M.size)return;const t=Date.now();if(t>imEnd+600)imEnd=t+1500;if(t>=imEnd)return;
+  const vis=[],H=innerHeight;
+  for(const [k,a] of M){const r=k.getBoundingClientRect();if(r.width&&r.top<H&&r.bottom>0){vis.push([k,a]);k.classList.add('iw')}else if(k.classList.contains('kc')){k.classList.add('iw');Promise.all(a).then(()=>k.classList.remove('iw'))}}
+  if(!vis.length)return;let d=0;const end=()=>{if(d)return;d=1;for(const [k] of vis)k.classList.remove('iw')};
+  Promise.all(vis.map(x=>Promise.all(x[1]))).then(end);setTimeout(end,imEnd-t);
+}
+function imWarm(){
+  if(imW||!S||(navigator.webdriver&&!self.IMT))return;imW=1;const c=navigator.connection;if(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')))return;
+  setTimeout(()=>fetch('img/lista.json').then(r=>r.ok?r.json():[]).then(L=>{if(!Array.isArray(L))return;const phone=innerWidth<=700,q=L.filter(x=>typeof x[0]==='string'&&(x[1]===2||(x[1]===1)===phone)).map(x=>'img/'+x[0]);let n=0;const go=()=>{if(n>=q.length||!S)return;const e=imGet(q[n++]);if(e.ok)go();else e.p.then(go)};for(let k=0;k<4;k++)go()}).catch(()=>{}),2500);
 }
 function szScene(old){
   document.querySelectorAll('#view .lock-scene').forEach((n,k)=>{
@@ -2404,7 +2423,7 @@ function buildBox(){
 }
 // Rysunki materiałów i budynków (własne, wektorowe), żeby rozbudowa nie była samą tabelą
 // Ikony klubu: budynki i materiały budowlane (grafiki od właściciela, img/klub)
-const kico=(f,sz)=>`<img src="img/klub/${f}.webp" alt="" width="${sz}" height="${sz}" loading="lazy" decoding="async">`,MAT_ICO={},BLD_ICO={};
+const kico=(f,sz)=>`<img src="img/klub/${f}.webp" alt="" width="${sz}" height="${sz}" loading="lazy" decoding="sync">`,MAT_ICO={},BLD_ICO={};
 for(const t in MATS)MAT_ICO[t]=kico('m'+t,26);
 for(const k of ['st','a','b','c','d','e','f','g'])BLD_ICO[k]=kico(k,64);
 function matSum(){const M=S.club.mats||{};return Object.keys(MATS).reduce((a,t)=>a+(M[t]||0),0)}
@@ -2778,7 +2797,7 @@ function evRow(e){
   else{const p=cut(t);ti=p[0]||'';de=p.slice(1).filter(x=>!/^(Prośba czeka|Odpowiedz w zakładce)/.test(x))}
   de=de.filter(x=>x!=='Grałeś w tym meczu').map(x=>low(x.replace(/^Bilety ze sparingu: budżet klubu /,'Bilety ').replace(/^Grałeś w jedenastce: /,'')));
   const g=evGo(t),d=LGD.format(e.t),dn=d===LGD.format(now())?'dziś':d===LGD.format(now()-864e5)?'wczoraj':d,
-    bd=sc?`<i class="evb ${['win','draw','loss'].includes(e.k)?e.k:''} num">${sc}</i>`:`<i class="evb ic"><img src="img/klub/${evIcon(t)}.webp" alt="" loading="lazy" decoding="async"></i>`,
+    bd=sc?`<i class="evb ${['win','draw','loss'].includes(e.k)?e.k:''} num">${sc}</i>`:`<i class="evb ic"><img src="img/klub/${evIcon(t)}.webp" alt="" loading="lazy" decoding="sync"></i>`,
     body=`${bd}<span class="evx"><b>${esc(ti)}</b>${de.length?`<small>${de.map(x=>`<span>${esc(x)}</span>`).join('')}</small>`:''}</span><time class="num"><b>${LGT.format(e.t)}</b>${dn}</time>${g?'<i class="evar" aria-hidden="true"></i>':''}`;
   return `<li>${!g?`<div class="evr">${body}</div>`:g[0][0]==='#'?`<a class="evr go" href="${g[0]}" title="${g[2]}">${body}</a>`:`<button class="evr go" type="button" data-act="${g[0]}" data-id="${g[1]}" title="${g[2]}">${body}</button>`}</li>`;
 }
@@ -3499,7 +3518,7 @@ function render(){
   {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em')].some(e=>!e.hidden)}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
-  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
+  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);imWait();imWarm();mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
 }
 let rlKey='';let subBack=false;function subKeep(){try{sessionStorage.setItem('jd-sub',JSON.stringify({t:tab,c:cityTab,k:clubTab}))}catch(e){}}
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
@@ -3761,7 +3780,7 @@ function loadPublic(){
 // Obrazek do wpisu: ten podany w news.json albo dobrany po słowach z tytułu, z grafik, które gra już ma
 const NPIC=[[/laborator/i,'kafle/lab'],[/rozegraj akcj/i,'mecz/akcja'],[/rzuty karne/i,'mecz/karne'],[/świąt|święta|paczk/i,'swieta/pilka'],[/kart/i,'start/il-karty-legend'],[/trofe|medal|nagrod|puchar|sezon|\blig[aięy]|kolejk|rozgryw|zwycięzc|rankin|toplist/i,'start/b-rozgrywki-ligowe'],[/rynek|transfer|kupieni/i,'start/il-transfer'],[/prac[aęy]|ekonomi|kasyno|finans|miast|gospodark/i,'start/il-miasto'],[/dom i|majątk/i,'kafle/dom'],[/fabryk/i,'kafle/fabryka'],[/trik|pojedyn/i,'kafle/pojedynek'],[/gwiazd/i,'kafle/gwiazdy'],[/szatni|sprzęt|sklep/i,'kafle/sklep'],[/karne/i,'kafle/karne'],[/taktyk|skład/i,'start/il-taktyka'],[/mecz|silnik|goli|wynik|spar|zmęcz/i,'start/il-mecz-na-zywo'],[/trening|kondycj|umiejętn/i,'start/il-trening'],[/stadion|budynk|ośrod|rozbudow|cegł/i,'start/il-klub-i-stadion'],[/klub|dołącz|czat|poczt|gracz/i,'start/b-wspolny-klub'],[/menu|wygląd|zakładk|samouczek|pasek|wersj/i,'start/b-nowe-menu']];
 function newsPic(n){return ['nowe-menu','rozgrywki-ligowe','wspolny-klub'].includes(n.img)?'start/b-'+n.img:(NPIC.find(p=>p[0].test(n.t||''))||[0,'start/b-ogolny'])[1]}
-const newsImg=n=>{const p=newsPic(n);return `<span class="npic${p[0]==='k'?' k':p[0]==='s'&&p[1]==='w'?' c':''}"><img src="img/${p}.webp" alt="" loading="lazy" decoding="async"></span>`};
+const newsImg=n=>{const p=newsPic(n);return `<span class="npic${p[0]==='k'?' k':p[0]==='s'&&p[1]==='w'?' c':''}"><img src="img/${p}.webp" alt="" loading="lazy" decoding="sync"></span>`};
 // Lista zmian: najnowszy wpis duży, reszta pogrupowana po dniach; starsze dni po kliknięciu
 let newsN=9;
 function newsList(){
@@ -3822,7 +3841,7 @@ function renderAuth(){
   else if(pubTab==='priv')html=`<div class="pubpage">${privHtml()}${cta}</div>`;
   else if(pubTab==='o'){
     // kafel: obrazek, dwa zdania i rozwinięcie ze szczegółami
-    const c=(im,h,p,m)=>`<article class="ogc"><div class="ogi">${im}</div><div class="ogt"><h3>${h}</h3><p>${p}</p>${m?`<details class="hint"><summary>Czytaj więcej</summary><p>${m}</p></details>`:''}</div></article>`,im=(f,k)=>`<img${k?` class="${k}"`:''} src="img/${f}.webp" alt="" loading="lazy" decoding="async">`,md=['g','a','i','c'].map((k,i)=>`<img src="img/medale/${k}1-${['PL','EN','ES','IT'][i]}.webp?v=2" alt="" loading="lazy">`).join('');
+    const c=(im,h,p,m)=>`<article class="ogc"><div class="ogi">${im}</div><div class="ogt"><h3>${h}</h3><p>${p}</p>${m?`<details class="hint"><summary>Czytaj więcej</summary><p>${m}</p></details>`:''}</div></article>`,im=(f,k)=>`<img${k?` class="${k}"`:''} src="img/${f}.webp" alt="" loading="lazy" decoding="sync">`,md=['g','a','i','c'].map((k,i)=>`<img src="img/medale/${k}1-${['PL','EN','ES','IT'][i]}.webp?v=2" alt="" loading="lazy">`).join('');
     html=`<div class="pubpage wide"><section class="ogh"><p class="hk">O grze</p><h2>Jeden piłkarz. Twoja kariera.</h2><p>Jedenastka to przeglądarkowa gra o karierze piłkarza. Tworzysz jednego zawodnika i prowadzisz go od podwórka do światowej czołówki, razem z innymi graczami.</p>
     <ul class="ogf"><li><b class="num">0 €</b><span>bez mikropłatności i reklam</span></li><li><b class="num">6</b><span>lig po 16 klubów</span></li><li><b class="num">2</b><span>mecze ligowe dziennie</span></li><li><b class="num">15 min</b><span>trwa mecz na żywo</span></li></ul></section>
     <div class="ogg">
@@ -3839,7 +3858,7 @@ function renderAuth(){
   else if(pubTab==='guide')html=`<div class="pubpage wide"><section class="ogh"><p class="hk">Poradnik</p><h2>Pierwszy dzień w grze</h2><p>Te kroki wystarczą, żeby dobrze zacząć. Szczegóły znajdziesz w poradnikach niżej.</p></section>
     <ol class="stp"><li><b>Stwórz piłkarza</b><span>Wybierz pozycję, na której chcesz grać. Od niej zależy, które umiejętności są kluczowe.</span></li><li><b>Trenuj to, co zielone</b><span>W Treningu kluczowe umiejętności mają zielony pasek. Trener podpowiada, co teraz da najwięcej.</span></li><li><b>Wykorzystaj dzienny limit</b><span>Zwykły trening ma limit 400 energii dziennie. Resztę energii przeznacz na pracę w Mieście.</span></li><li><b>Odbieraj nagrody</b><span>Codziennie czeka nagroda za obecność w Kalendarzu, a w Zadaniach nagrody za postępy i poziomy Drogi do legendy.</span></li><li><b>Przejmij klub</b><span>Od 100 um w zakładce Klub albo w Rozgrywkach (Liga, Kluby) możesz przejąć klub bez właściciela i zacząć grać w lidze.</span></li><li><b>Ustaw skład</b><span>W zakładce Klub, Skład i taktyka zamienisz zawodników dwoma kliknięciami. Siła drużyny liczy się z pierwszej jedenastki. Patrz na formę: zmęczonego zawodnika lepiej zamienić na wypoczętego z ławki.</span></li></ol>
     <details class="hint stpm"><summary>Co dalej: kolejne sześć kroków</summary><ol class="stp" start="7"><li><b>Rozwijaj drużynę</b><span>W zakładce Klub, Rozwój drużyny zobaczysz, co wzmacnia zawodników komputera w Twoim klubie: mecze, trening kadry i budynki.</span></li><li><b>Wzmocnij skład transferem</b><span>W zakładce Klub, Rynek transferowy (albo w Mieście) kupisz zawodnika, który zastąpi najsłabszego na swojej pozycji. Płaci budżet klubu, więc najpierw wpłać do niego euro w Finansach albo uzbieraj z meczów. Przy każdej ofercie widać, o ile nowy zawodnik jest mocniejszy.</span></li><li><b>Oglądaj mecze</b><span>Zakładka Na żywo pokazuje wszystkie trwające mecze. Swój mecz możesz prowadzić: zmieniać taktykę i robić zmiany. Zmiana zaczyna działać po około pół minuty i przelicza resztę meczu.</span></li><li><b>Zbieraj karty</b><span>Losowania kart dostajesz za trening i zadania. Kartami płacisz za sprzęt w Szatni, a sprzęt dodaje umiejętności.</span></li><li><b>Ucz się trików</b><span>Triki dają um i są Twoją bronią w pojedynkach z innymi graczami.</span></li><li><b>Podpisz sponsora</b><span>Od 250 um w Statystykach czeka pierwszy kontrakt, a kolejni sponsorzy odblokowują się razem z um.</span></li></ol></details>
-    <h2 class="lh ogl">Poradniki</h2><div class="gdg"><a class="gdc" href="/poradnik/trening-pilkarza/"><span class="gdi "><img src="img/start/il-trening.webp" alt="" loading="lazy" decoding="async"></span><b>Trening piłkarza</b><small>energia, talent, dzienny limit</small></a><a class="gdc" href="/poradnik/pozycje-i-umiejetnosci/"><span class="gdi gp"><img src="img/start/bialy.webp" alt="" loading="lazy" decoding="async"></span><b>Pozycje i umiejętności</b><small>co trenować na każdej pozycji</small></a><a class="gdc" href="/poradnik/jak-prowadzic-klub/"><span class="gdi "><img src="img/start/il-klub-i-stadion.webp" alt="" loading="lazy" decoding="async"></span><b>Jak prowadzić klub</b><small>drużyna, stadion, budynki, budżet</small></a><a class="gdc" href="/poradnik/sklad-i-taktyka/"><span class="gdi "><img src="img/start/il-taktyka.webp" alt="" loading="lazy" decoding="async"></span><b>Skład i taktyka</b><small>ustawienia z liczbami</small></a><a class="gdc" href="/poradnik/rynek-transferowy/"><span class="gdi"><img src="img/start/il-transfer.webp" alt="" loading="lazy" decoding="async"></span><b>Rynek transferowy</b><small>klasy, ceny, skaut</small></a><a class="gdc" href="/poradnik/mecz-na-zywo/"><span class="gdi "><img src="img/start/il-mecz-na-zywo.webp" alt="" loading="lazy" decoding="async"></span><b>Mecz na żywo</b><small>zmiany, kartki, kontuzje</small></a><a class="gdc" href="/poradnik/liga-i-puchary/"><span class="gdi "><img src="img/start/b-rozgrywki-ligowe.webp" alt="" loading="lazy" decoding="async"></span><b>Liga i puchary</b><small>sezon, nagrody, awans</small></a><a class="gdc" href="/poradnik/miasto-i-pieniadze/"><span class="gdi "><img src="img/start/il-miasto.webp" alt="" loading="lazy" decoding="async"></span><b>Miasto i pieniądze</b><small>praca, dom, karty, sprzęt</small></a></div>
+    <h2 class="lh ogl">Poradniki</h2><div class="gdg"><a class="gdc" href="/poradnik/trening-pilkarza/"><span class="gdi "><img src="img/start/il-trening.webp" alt="" loading="lazy" decoding="sync"></span><b>Trening piłkarza</b><small>energia, talent, dzienny limit</small></a><a class="gdc" href="/poradnik/pozycje-i-umiejetnosci/"><span class="gdi gp"><img src="img/start/bialy.webp" alt="" loading="lazy" decoding="sync"></span><b>Pozycje i umiejętności</b><small>co trenować na każdej pozycji</small></a><a class="gdc" href="/poradnik/jak-prowadzic-klub/"><span class="gdi "><img src="img/start/il-klub-i-stadion.webp" alt="" loading="lazy" decoding="sync"></span><b>Jak prowadzić klub</b><small>drużyna, stadion, budynki, budżet</small></a><a class="gdc" href="/poradnik/sklad-i-taktyka/"><span class="gdi "><img src="img/start/il-taktyka.webp" alt="" loading="lazy" decoding="sync"></span><b>Skład i taktyka</b><small>ustawienia z liczbami</small></a><a class="gdc" href="/poradnik/rynek-transferowy/"><span class="gdi"><img src="img/start/il-transfer.webp" alt="" loading="lazy" decoding="sync"></span><b>Rynek transferowy</b><small>klasy, ceny, skaut</small></a><a class="gdc" href="/poradnik/mecz-na-zywo/"><span class="gdi "><img src="img/start/il-mecz-na-zywo.webp" alt="" loading="lazy" decoding="sync"></span><b>Mecz na żywo</b><small>zmiany, kartki, kontuzje</small></a><a class="gdc" href="/poradnik/liga-i-puchary/"><span class="gdi "><img src="img/start/b-rozgrywki-ligowe.webp" alt="" loading="lazy" decoding="sync"></span><b>Liga i puchary</b><small>sezon, nagrody, awans</small></a><a class="gdc" href="/poradnik/miasto-i-pieniadze/"><span class="gdi "><img src="img/start/il-miasto.webp" alt="" loading="lazy" decoding="sync"></span><b>Miasto i pieniądze</b><small>praca, dom, karty, sprzęt</small></a></div>
     <p class="note">W grze przy dłuższych opisach jest odnośnik „Jak to działa”, który rozwija szczegóły danej zakładki. <a class="lnk" href="/poradnik/">Wszystkie poradniki na jednej stronie</a></p>${cta}</div>`;
   else if(pubTab==='news')html=`<div class="pubpage wide"><section class="ogh"><p class="hk">Aktualności</p><h2>Co nowego w grze</h2><p>Grę rozwijamy codziennie. Tu znajdziesz każdą ważną zmianę.</p></section>${newsList()}${cta}</div>`;
   else if(pubTab==='rank'){const lr=lastRes(6);html=`<div class="pubpage wide"><section class="ogh"><p class="hk">Ranking</p><h2>Kto jest na szczycie</h2></section><div class="rkg"><section class="panel"><div class="in">${rankPub()}</div></section>${lr?`<section class="panel rkl"><h2>Ostatnie mecze ligi</h2><div class="in">${lr}<p class="note">Liga gra codziennie od 12:00 do 15:45 i od 18:00 do 21:45.</p></div></section>`:''}</div>${cta}</div>`}
