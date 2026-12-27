@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Dodatkowe miejsce w klubie",
+  "x": "Właściciel może mieć teraz w klubie dwóch graczy zamiast jednego. Asystent dalej jest jeden: wybiera go właściciel w zakładce Zarząd. Na liście „Dołącz do klubu” widać, ile wolnych miejsc ma każdy klub. Do końca sezonu, czyli do 9 stycznia, liczba miejsc już się nie zmieni.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Sponsor daje codziennie energię",
   "x": "Twój sponsor daje już nie tylko euro. Codziennie, gdy wejdziesz do gry, dostajesz od niego energię: od 30 u pierwszej firmy do 200 u najlepszej. Wpada sama, także ponad pełny zapas. Kto ma już kontrakt, dostaje ją od dziś.",
   "img": "ogolny"
