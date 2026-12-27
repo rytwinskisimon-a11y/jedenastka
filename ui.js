@@ -1338,14 +1338,23 @@ function imWait(){
   if(!vis.length)return;let d=0;const end=()=>{if(d)return;d=1;for(const [k] of vis)k.classList.remove('iw')};
   Promise.all(vis.map(x=>Promise.all(x[1]))).then(end);setTimeout(end,imEnd-t);
 }
+// Sprzęt: okienka (m) i warstwy na postaci (w). Po wejściu do gry pobieramy to, co gracz ma i co kupi niedługo, a po wejściu do Szatni resztę sklepu,
+// dzięki czemu założenie, zdjęcie i przeglądanie półek nie czeka na obrazki.
+let itW=0;
+function itWarm(all){
+  if(!S||itW>=(all?2:1)||(navigator.webdriver&&!self.IMT))return;itW=all?2:1;const c=navigator.connection;if(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')))return;
+  const M=id=>'img/sprzet/m/'+id+'.webp',W=id=>'img/sprzet/w/'+id+'.webp',own=[...new Set([...SLOT.map(x=>S.items[x]),...(S.inv||[])].filter(id=>ITEM[id]))],t0=TIERS.filter(q=>q<=um()).length-1,q=[...own.map(M)];
+  for(const it of ITEMS)if(it.t<99&&(all||Math.abs(it.t-t0)<=2))q.push(M(it.id));if(all)for(const id of own){q.push(W(id));if(ITEM[id].slot==='Opaska')q.push('img/sprzet/w/r_'+id+'.webp')}
+  let n=0;const go=()=>{if(n>=q.length||!S)return;const e=imGet(q[n++]);if(e.ok)go();else e.p.then(go)};for(let k=0;k<4;k++)go();
+}
 function imWarm(){
   if(imW||!S||(navigator.webdriver&&!self.IMT))return;imW=1;const c=navigator.connection;if(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')))return;
-  setTimeout(()=>fetch('img/lista.json').then(r=>r.ok?r.json():[]).then(L=>{if(!Array.isArray(L))return;const phone=innerWidth<=700,q=L.filter(x=>typeof x[0]==='string'&&(x[1]===2||(x[1]===1)===phone)).map(x=>'img/'+x[0]);let n=0;const go=()=>{if(n>=q.length||!S)return;const e=imGet(q[n++]);if(e.ok)go();else e.p.then(go)};for(let k=0;k<4;k++)go()}).catch(()=>{}),2500);
+  setTimeout(()=>fetch('img/lista.json').then(r=>r.ok?r.json():[]).then(L=>{if(!Array.isArray(L))return;const phone=innerWidth<=700,q=L.filter(x=>typeof x[0]==='string'&&(x[1]===2||(x[1]===1)===phone)).map(x=>'img/'+x[0]);let n=0;const go=()=>{if(n>=q.length||!S)return;const e=imGet(q[n++]);if(e.ok)go();else e.p.then(go)};itWarm();for(let k=0;k<4;k++)go()}).catch(()=>{}),2500);
 }
 function szScene(old){
   document.querySelectorAll('#view .lock-scene').forEach((n,k)=>{
     const h=n.outerHTML,o=old[k];if(o&&o._h===h){n.replaceWith(o);return}n._h=h;
-    const L=[...n.querySelectorAll('.szbg,.mnq img')].filter(i=>!(i.complete&&i.naturalWidth));if(!L.length||(o&&L.length<3))return;
+    const L=[...n.querySelectorAll('.szbg,.mnq img,.gvs img')].filter(i=>!(i.complete&&i.naturalWidth));for(const i of L)i.loading='eager';if(!L.length||(o&&L.length<3))return;
     n.classList.add('scw');let d=0;const end=()=>{if(!d){d=1;n.classList.remove('scw')}};
     Promise.all(L.map(i=>i.decode?i.decode().catch(()=>{}):0)).then(end);setTimeout(end,8000)});
 }
@@ -3559,7 +3568,7 @@ function render(){
   {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em')].some(e=>!e.hidden)}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
-  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);imWait();imWarm();mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
+  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);imWait();imWarm();if(tab==='szatnia')itWarm(1);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
 }
 let rlKey='';let subBack=false;function subKeep(){try{sessionStorage.setItem('jd-sub',JSON.stringify({t:tab,c:cityTab,k:clubTab}))}catch(e){}}
 function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
