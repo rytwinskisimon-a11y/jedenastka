@@ -3495,7 +3495,7 @@ function route(){navN++;clubGo=false;accAsk=false;if(!S){if(pubOn&&!recovering){
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game?forceFunctionRegion=eu-west-2',HOME=location.origin+location.pathname;
 let sb=null,busy=false,pending=[],syncAt=0,syncWait=2500,forceSync=false,authTab=(()=>{try{return localStorage.getItem('jd-was')?'in':'up'}catch(e){return 'in'}})(),authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
 function navClose(){document.body.classList.remove('navopen');const m=$('#navmore');if(m)m.setAttribute('aria-expanded','false')}
-function shell(on){document.body.classList.toggle('playing',on);if(on)authOpen=false;if(!on){navClose();tutHide();tutChk=false;const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;if(!on&&$('#srb')){$('#srb').hidden=true;srX=srLv=-1}$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links'),fg=$('#foot-game'),fc=$('#fclock');if(n)n.hidden=true;if(f)f.hidden=true;if(fg)fg.hidden=!on;if(fc){fc.hidden=!on;if(on)clockTick()}}
+function shell(on){if(on){const c=$('#ck');if(c)c.remove()}document.body.classList.toggle('playing',on);if(on)authOpen=false;if(!on){navClose();tutHide();tutChk=false;const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;if(!on&&$('#srb')){$('#srb').hidden=true;srX=srLv=-1}$('#side').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links'),fg=$('#foot-game'),fc=$('#fclock');if(n)n.hidden=true;if(f)f.hidden=true;if(fg)fg.hidden=!on;if(fc){fc.hidden=!on;if(on)clockTick()}}
 function box(title,inner){return `<section class="panel auth"><h2>${title}</h2><div class="in">${inner}</div></section>`}
 // Jedno żądanie do serwera gry. Wysyła nazwę akcji i jej dane, dostaje nowy stan gry
 async function api(act,args){
@@ -3683,18 +3683,18 @@ function fbShow(auto,rep){
 // Pilnuje tego baza (poll_state, poll_send), wyniki czyta tylko administrator (poll_list). Koniec ankiety: POLL=null
 const POLL='tryby',PL_T0=Date.now();let plBusy=false,plSt=null;
 function plFlag(k,v){try{const st=k==='later'?sessionStorage:localStorage,key='jd-pl-'+POLL+(k==='later'?'-later':'');if(v===undefined)return !!st.getItem(key);st.setItem(key,'1')}catch(e){}return false}
-// Informacja o ciasteczkach: raz na przeglądarkę, pasek na dole ekranu, niczego nie blokuje. To nie jest prośba o zgodę,
+// Informacja o ciasteczkach: tylko na stronie głównej (w grze znika, decyzja właściciela), raz na przeglądarkę, pasek na dole ekranu, niczego nie blokuje. To nie jest prośba o zgodę,
 // bo gra zapisuje tylko rzeczy niezbędne. Gdyby kiedyś doszły statystyki albo reklamy, potrzebna będzie prawdziwa zgoda z wyborem.
 function ckShow(){
   try{if(localStorage.getItem('jd-ck'))return}catch(e){}
-  if($('#ck')||(navigator.webdriver&&!self.CKT))return;
+  if(S||!pubOn||$('#ck')||(navigator.webdriver&&!self.CKT))return;
   const w=document.createElement('div');w.id='ck';w.className='ckb';w.setAttribute('role','region');w.setAttribute('aria-label','Informacja o ciasteczkach');
   w.innerHTML='<div class="ckt"><h2>Pliki cookie i podobne technologie</h2><p>Jedenastka zapisuje w Twojej przeglądarce tylko to, co jest potrzebne do działania: klucz logowania, żeby nie logować się za każdym razem, zabezpieczenie formularza przed botami i kilka ustawień gry.<span> Nie używamy plików cookie do reklam ani statystyk, nie śledzimy Cię i nikomu nie przekazujemy danych do celów reklamowych. Dlatego nie ma tu nic do włączania ani odrzucania.</span></p></div><div class="ckg"><button class="btn" type="button" data-ck="x">Rozumiem</button><button class="btn ghost" type="button" data-ck="i">Polityka prywatności</button></div>';
-  w.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;if(b.dataset.ck==='x'){try{localStorage.setItem('jd-ck','1')}catch(_){}w.remove()}else if(S)goTab('regulamin');else{const q=document.querySelector('[data-pub=priv]');if(q)q.click()}});
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;if(b.dataset.ck==='x'){try{localStorage.setItem('jd-ck','1')}catch(_){}w.remove()}else{const q=document.querySelector('[data-pub=priv]');if(q)q.click()}});
   document.body.appendChild(w);
 }
 // na telefonie, na stronie głównej, dopiero po przewinięciu: inaczej zasłania przycisk „Zagraj za darmo”
-setTimeout(()=>{if(S||innerWidth>700||scrollY>60)ckShow();else addEventListener('scroll',ckShow,{once:true,passive:true})},1200);
+setTimeout(()=>{if(innerWidth>700||scrollY>60)ckShow();else addEventListener('scroll',ckShow,{once:true,passive:true})},1200);
 function plFoot(){const b=$('[data-ankieta]');if(b)b.hidden=!(POLL&&S&&plSt===0)}
 function plCheck(){
   plFoot();if(!POLL||!S||um()<200||plBusy||plFlag('done')||!sb||!sb.rpc||navigator.webdriver||document.hidden)return;
