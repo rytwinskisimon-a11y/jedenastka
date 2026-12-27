@@ -803,3 +803,10 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Plik 72: `market_first` (dzień pierwszego zakupu), `market_cost` (Rezerwowy i Ligowiec za połowę; zniżka zależy od dnia oferty, więc zwrot zawsze równa się zapłacie), `market_gain` i pola `g` (procent siły drużyny), `w0` (pełna cena) w `market_state`. Zakup bez zysku jest zablokowany.
 - **Skład klubu zmienia się teraz w `club_team_try`** (trzeci parametr to przymierzany zawodnik); `club_team` tylko ją woła.
 - Podpowiedź „Stać Cię na zawodnika” w `klTodo`, od +2% siły (`mkBest`). Ocenić po kilku dniach liczbą wierszy w `market_first`.
+
+## SEO: przegląd słów kluczowych (27.12.2026)
+- Google zna już stronę: na „jedenastka gra” 9. miejsce (Senuto, 27.12). Na „gra piłkarska online” jeszcze nas nie ma w pierwszej dwudziestce.
+- Luka: słów „piłka nożna” nie było na żadnej stronie, a mają kilka razy więcej wyszukiwań niż „gra piłkarska” (gry piłki nożnej 5 400, piłka nożna gra 4 400, gry piłka nożna 3 600; gra piłkarska 2 400). Te frazy trzymają duże portale z grami, więc liczyć raczej na dłuższe odmiany.
+- Zmienione: `/gra-pilkarska-przegladarkowa/` celuje w „piłka nożna online”, `/menedzer-pilkarski-online/` w „manager / menadżer piłkarski online” (razem około 1 000 miesięcznie), obie mają pytania i odpowiedzi. Nowa `/poradnik/pozycje-na-boisku/` ze schematem (`img/poradnik/`): pozycje na boisku 880, pozycje piłkarskie 720, pozycje w piłce nożnej 320; w wynikach są tam głównie Pinterest i YouTube.
+- FootballTeam (footballteamgame.com): 100 fraz w pierwszej dziesiątce, prawie cały ruch z własnej nazwy i angielskich fraz („football game”). Po polsku: gra piłkarska online 8. miejsce, manager piłkarski online 10., gra piłkarska przeglądarkowa 5.
+- Następne pomysły: strona z rzutami karnymi do zagrania bez konta (rzuty karne gra 170, gry rzuty karne 210, gry karne 140), poradnik o ustawieniach. Limit narzędzia Senuto do sprawdzania liczby wyszukiwań był 27.12 wyczerpany; sprawdzić pozycje ponownie około 10 stycznia.
