@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=96;
+const CORE_V=97;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1176,7 +1176,8 @@ function collect(){fixJob()}
 // Sprzęt kupuje się za karty legend, nie za euro. Im wyższa klasa przedmiotu, tym więcej kart, a kolekcja zależy od rodzaju i klasy,
 // więc na komplet stroju jednej klasy potrzeba kart z różnych kolekcji
 const COLK=['sn','rz','df','br'],KARTN=['karta','karty','kart'];
-function itemCost(it){const si=Math.max(0,SLOTDEF.findIndex(d=>it.id.startsWith(d[0]+'_')));return {n:1+Math.floor(it.t/2),col:COLK[(si+it.t)%4]}}
+// Pierwsza klasa (t 0) jest za darmo dla każdego, więc nic też nie oddaje przy rozbieraniu
+function itemCost(it){const si=Math.max(0,SLOTDEF.findIndex(d=>it.id.startsWith(d[0]+'_')));return {n:it.t?1+Math.floor(it.t/2):0,col:COLK[(si+it.t)%4]}}
 function colCount(col){let n=0;for(const c of CARDS)if(c.col===col)n+=S.cards[c.id]||0;return n}
 // Czym zapłacić: gra proponuje najpierw powtórki zwykłych i rzadkich, potem ostatnie sztuki zwykłych, a najcenniejsze na końcu.
 // Karty z talii i ulepszone ruszamy później niż inne tej samej wartości. Gracz może wybrać inne karty z tej samej kolekcji (picks).
@@ -1187,23 +1188,32 @@ function payPlan(col,n){
 }
 function payOk(col,n,P){const h={};return Array.isArray(P)&&P.length===n&&P.every(id=>{const c=typeof id==='string'&&CARDS.find(x=>x.id===id);if(!c||c.col!==col)return false;h[id]=(h[id]||0)+1;return h[id]<=(S.cards[id]||0)})}
 function payCards(col,n,P){for(const id of P||payPlan(col,n))useCard(id)}
+// Darmowy strój na start: brakujące przedmioty pierwszej klasy, od razu założone tam, gdzie miejsce jest puste.
+// Kto wcześniej zapłacił za nie kartami, dostaje raz tyle losowań, ile ich ma (S.k0 pamięta, że rozliczone).
+function kit0List(){return SLOTDEF.map(d=>ITEM[d[0]+'_0']).filter(it=>it&&!S.inv.includes(it.id)&&!S.inv.some(id=>ITEM[id]&&ITEM[id].slot===it.slot))}
+function kit0(){
+  ensureTrain();ensureKit();const L=kit0List();if(!L.length)return toast('Masz już sprzęt w każdym miejscu.');
+  for(const it of L){S.inv.push(it.id);if(!S.items[it.slot])S.items[it.slot]=it.id}
+  toast('Masz strój na start: '+pl(L.length,['przedmiot','przedmioty','przedmiotów'])+'. Od razu założone.');
+}
+function kit0Back(){if(S.k0)return 0;S.k0=1;const n=(S.inv||[]).filter(id=>ITEM[id]&&!ITEM[id].x&&ITEM[id].t===0).length;if(!n)return 0;S.draws=(S.draws||0)+n;toast('Pierwsza klasa sprzętu jest teraz za darmo. Oddajemy Ci '+pl(n,LOS)+(n===1?' karty':' kart')+'.');return 1}
 function buy(id,sk,P){
   ensureTrain();ensureKit();const it=ITEM[id];if(!it||it.x||S.inv.includes(id))return;if(um()<it.req)return toast('Ten przedmiot wymaga '+fmt(it.req)+' um łącznie.');
   const c=itemCost(it),have=colCount(c.col);if(have<c.n)return toast('Za mało kart. Ten przedmiot kosztuje '+pl(c.n,KARTN)+' z kolekcji '+COLS[c.col].n+', masz '+have+'.');
-  if(P&&!payOk(c.col,c.n,P))return toast('Te karty już się zmieniły. Wybierz je jeszcze raz.');
-  payCards(c.col,c.n,P);S.inv.push(id);if(sk)(S.isk=S.isk||{})[id]=sk;const cu=ITEM[S.items[it.slot]];
-  if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast('Kupiono i założono: '+it.n)}else toast('Kupiono: '+it.n+'. Leży w Szatni jako zapasowy.');
+  if(P&&c.n&&!payOk(c.col,c.n,P))return toast('Te karty już się zmieniły. Wybierz je jeszcze raz.');
+  if(c.n)payCards(c.col,c.n,P);S.inv.push(id);if(sk)(S.isk=S.isk||{})[id]=sk;const cu=ITEM[S.items[it.slot]];
+  if(!cu||itemRank(cu)<itemRank(it)){S.items[it.slot]=id;toast((c.n?'Kupiono':'Odebrano')+' i założono: '+it.n)}else toast((c.n?'Kupiono: ':'Odebrano: ')+it.n+'. Leży w Szatni jako zapasowy.');
 }
 // Rozbieranie starego sprzętu: oddaje nici, a za przedmioty kupione za dwie karty i więcej także losowania (połowa ceny w kartach, w dół).
 // Bez podanego przedmiotu rozbiera wszystko, co jest słabsze od założonego. Założonych i sprzętu legend nie rusza, łatka wraca do fabryki.
-function gearBack(it){return {los:Math.floor(itemCost(it).n/2),nici:20*(it.t+1)}}
+function gearBack(it){return it.t?{los:Math.floor(itemCost(it).n/2),nici:20*(it.t+1)}:{los:0,nici:0}}
 function gearOld(){return S.inv.map(id=>ITEM[id]).filter(it=>{const w=it&&ITEM[S.items[it.slot]];return it&&!it.x&&w&&w.id!==it.id&&itemRank(w)>=itemRank(it)})}
 function gearOut(id){
   ensureTrain();ensureKit();const it=id==null?null:ITEM[id],L=id==null?gearOld():it&&!it.x&&S.inv.includes(id)?[it]:[];
   if(!L.length)return toast(id==null?'Nie masz słabszego sprzętu do rozebrania.':'Tego przedmiotu nie da się rozebrać.');
   if(it&&S.items[it.slot]===id)return toast('Ten przedmiot masz na sobie. Najpierw go zdejmij.');
   nici();let n=0,l=0;for(const x of L){const g=gearBack(x),p=ptOf(x.id);n+=g.nici;l+=g.los;if(p)p.on=null;S.inv=S.inv.filter(y=>y!==x.id);if(S.isk)delete S.isk[x.id]}
-  S.nici+=n;if(l)addDraw(l);toast((L.length===1?'Rozebrano: '+L[0].n:'Rozebrano przedmioty: '+L.length)+'. Masz +'+fmt(n)+' nici'+(l?' i '+pl(l,LOS)+(l===1?' karty':' kart'):'')+'.');
+  S.nici+=n;if(l)addDraw(l);toast((L.length===1?'Rozebrano: '+L[0].n:'Rozebrano przedmioty: '+L.length)+'.'+(n?' Masz +'+fmt(n)+' nici'+(l?' i '+pl(l,LOS)+(l===1?' karty':' kart'):'')+'.':''));
 }
 const CLUB_UM=100;
 // Nagrody z bazy (mecze ligi i pucharu, koniec sezonu). Każda ma numer; gracz pamięta ostatni odebrany, więc żadna nie wpadnie dwa razy.
@@ -1733,6 +1743,7 @@ const ACT={
   buy:{v:a=>own(ITEM,a[0])&&(a[1]==null||a[1]==='key'||skT(a[1]))&&isPay(a[2]),f:a=>buy(a[0],a[1],a[2])},
   wear:{v:a=>own(ITEM,a[0]),f:a=>wear(a[0])},
   unwear:{v:a=>SLOT.includes(a[0]),f:a=>unwear(a[0])},
+  kit0:{f:()=>kit0()},
   gearOut:{v:a=>a[0]==null||own(ITEM,a[0]),f:a=>gearOut(a[0]==null?null:a[0])},
   ptSew:{v:a=>isInt(a[0],0,TIERS.length-1)&&isPay(a[1]),f:a=>ptSew(a[0],a[1])},
   ptOn:{v:a=>isInt(a[0],1,1e9)&&own(ITEM,a[1]),f:a=>ptOn(a[0],a[1])},
@@ -1888,7 +1899,7 @@ function serve(state,act,args,t){
   }
   if(!state)return {ok:true,state:null,view:null,toasts:[],nav:null,fx:{},changed:false};
   S=state;ensurePot();ensureCareer();ensureTrain();ensureClub();trSeed();trStart();
-  let ch=advance();
+  let ch=advance();if(kit0Back())ch=1;
   if(act!=='sync'){
     if(!own(ACT,act))return fail('Nieznana akcja.');
     const A=ACT[act];

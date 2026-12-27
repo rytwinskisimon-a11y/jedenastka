@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Strój na start za darmo",
+  "x": "Sprzęt pierwszej klasy nie kosztuje już kart. Wejdź do Sklepu albo Szatni i jednym kliknięciem odbierz to, czego Ci brakuje. Jeśli wcześniej zapłaciłeś za taki sprzęt kartami, oddajemy je w losowaniach: jedno za każdy przedmiot, który masz.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Sprzęt: wybierasz kartę, a stary rozbierasz",
   "x": "Przy kupowaniu sprzętu i szyciu łatki gra pokaże, które karty znikną, i możesz je zamienić na inne z tej samej kolekcji. Gdy oddajesz ostatnią sztukę, ostrzeże Cię. A stary sprzęt nie musi już leżeć: w Szatni rozbierzesz go na nici do łatek, a droższe klasy oddadzą też losowania kart.",
   "img": "ogolny"
