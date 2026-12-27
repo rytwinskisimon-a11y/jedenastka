@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Triki bez kartki i długopisu",
+  "x": "Gra sama pamięta liczby, które odgadłeś, także te sprzed zmiany. Na nowym poziomie szukasz tylko jednej liczby, a każda zła zostaje skreślona. Triki znajdziesz w Treningu: podnoszą umiejętności i dają przewagę w pojedynkach.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Trening jednym kliknięciem",
   "x": "W kolejce mieści się teraz 10 treningów zamiast 5, a przycisk „Zapełnij kolejkę” sam dobiera umiejętności najlepsze na Twojej pozycji. Na górze Treningu widać postęp dnia i prezenty do odebrania, a kropka przypomina o treningu weekendowym. Dzienny limit 400 energii i zyski z treningu są bez zmian.",
   "img": "ogolny"

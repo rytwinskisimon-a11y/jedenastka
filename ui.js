@@ -584,9 +584,10 @@ function xmShow(){
 // Pasek dnia nad zwykłym treningiem: postęp, kolejka jednym przyciskiem i nagrody, które przepadają o północy
 function trDay(){
   const D=S.day,q=S.q.length,P=fillPlan(),n=P.L.length,gf=D.gift||[],G=GIFTS.filter(g=>g.t<DAY_CAP&&D.done>=g.t&&!gf.includes(g.t)),full=D.used+T_EN>DAY_CAP,ms=q?Math.max(0,S.qAt+tMs()-now())+(q-1)*tMs():0,
-    nx=GIFTS.find(g=>D.done<g.t),t=q?`W kolejce ${q} z ${Q_MAX}, koniec za ${wkDur(ms)}.`:full?'Dzienny limit wykorzystany, wróć jutro.':n?'Kolejka jest pusta.':energy()<T_EN?'Energia się skończyła, wraca 1 co 90 sekund.':S.eur<tEur(bestKey())?'Brakuje euro, zarobisz w Mieście.':'';
-  return `<section class="trday span trq" aria-label="Dzisiejszy trening"><div class="tdh"><b>Dziś ${D.done} z ${DAY_CAP}</b><span>${nx?'przy '+nx.t+': '+(nx.t>=DAY_CAP?'nagroda do wyboru':nx.n):'pełny trening zrobiony'}</span></div><div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div>
-  <div class="tdcamp"><span>${t}${n?` <b>Zapełnij</b> dobierze ${pl(n,['trening','treningi','treningów'])} za ${fmt(P.cost)} €.`:''}</span>${n?`<button type="button" class="tdb" data-act="trfill">Zapełnij kolejkę<span class="sken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><em class="num">${n*T_EN}</em></span></button>`:''}</div>
+    nx=GIFTS.find(g=>D.done<g.t),t=q?`W kolejce ${pl(q,['trening','treningi','treningów'])}, koniec o ${LGT.format(now()+ms)}. Możesz zamknąć grę, zrobią się same.`:full?'':n?'Kolejka jest pusta.':energy()<T_EN?'Energia się skończyła, wraca 1 co 90 sekund.':S.eur<tEur(bestKey())?'Brakuje euro, zarobisz w Mieście.':'';
+  return `<section class="trday span trq" aria-label="Dzisiejszy trening"><div class="tdh"><b>Dzisiejszy trening</b><span class="num">${D.done} z ${DAY_CAP} energii</span></div><div class="bar"><i style="width:${Math.min(100,D.done/DAY_CAP*100)}%"></i></div>
+  <p class="tdn trqn">${nx?`Jeszcze ${nx.t-D.done} energii treningu i dostaniesz: <b>${nx.t>=DAY_CAP?'nagrodę do wyboru':nx.n}</b>.`:'Pełny trening zrobiony. Jutro zaczynasz od nowa.'}</p>
+  ${t||n?`<div class="tdcamp"><span>${t}${n?` <b>Zapełnij</b> dobierze ${pl(n,['trening','treningi','treningów'])} za ${fmt(P.cost)} €.`:''}</span>${n?`<button type="button" class="tdb" data-act="trfill">Zapełnij kolejkę<span class="sken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><em class="num">${n*T_EN}</em></span></button>`:''}</div>`:''}
   ${G.map(g=>`<div class="tdcamp trqg"><span><b>Prezent za ${g.t} energii treningu:</b> ${g.n}. Przepada o północy.</span><button type="button" class="tdb" data-act="gift" data-id="${g.t}">Odbierz</button></div>`).join('')}
   ${D.done>=DAY_CAP&&!D.bonus?`<div class="tdr"><span>Wybierz nagrodę</span>${Object.keys(REW).map(id=>`<button type="button" class="tdb" data-act="claim" data-id="${id}">${REW[id][0]} <i>${REW[id][1]()}</i></button>`).join('')}</div>`:''}</section>`}
 function restBar(){const l=Math.max(0,REST_MAX-(S.day.rest||0));if(energy()>=T_EN||!l)return '';const rc=restCost(),re=Math.min(enMax()-energy(),Math.round(house().rest*(evToday('rest')?1.5:1))),ok=S.eur>=rc;
@@ -1137,22 +1138,23 @@ function vTrening(){
     const st=TRICKS.find(x=>x[0]===trSel);
     if(st&&trLvl(st[0])<TR_MAX){
       // ekran jednego triku: współczynniki do zaznaczenia, po jednym na każdy poziom
-      const lv=trLvl(st[0]),n=lv+1,k1=S.trK&&S.trK[st[0]],H=S.trH&&S.trH[st[0]]&&S.trH[st[0]].l===n?S.trH[st[0]]:null;
-      if(k1&&trPick[0]==null)trPick[0]=k1;if(H&&H.yes&&trPick[n-1]==null)trPick[n-1]=H.yes;
+      const lv=trLvl(st[0]),n=lv+1,kn=(S.trN&&S.trN[st[0]])||[],H=S.trH&&S.trH[st[0]]&&S.trH[st[0]].l===n?S.trH[st[0]]:null,no=H?H.no:[],left=10-no.length;
+      if(H&&H.yes&&trPick[0]==null)trPick[0]=H.yes;if(no.includes(trPick[0]))trPick[0]=null;
       body=`<section class="panel span"><h2>Triki <span class="num">${pl(total,['poziom','poziomy','poziomów'])}</span></h2><div class="in">
       <button class="lnk trback" data-act="trback">${CHL}Lista trików</button>${prog}
       <h3 class="sec">${st[1]}, poziom: ${n} <span>rozwija: ${SK[st[2]]} · nagroda +${fmt(trReward(n))} um · próba trwa ${trDur(lv)}</span></h3>
-      <form id="trform" class="trf">${Array.from({length:n},(_,i)=>`<div class="coef" role="radiogroup" aria-label="Współczynnik ${i+1}"><b>Współczynnik ${i+1}${i===n-1&&n>1?' <span class="tag on">nowy</span>':''}${!i&&k1?` <span class="tag">od nas: ${k1}</span>`:''}${i===n-1&&H?` <span class="tag on">${H.yes?'znasz: '+H.yes:'skreślone: '+H.no.join(', ')}</span>`:''}</b><div class="cf">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<label${i===n-1&&H&&(H.yes?H.yes!==v:H.no.includes(v))?' class="xx"':''}><input type="radio" name="tr-${i}" value="${v}" data-trk="${i}" ${trPick[i]===v?'checked':''}><span>${v}</span></label>`).join('')}</div></div>`).join('')}
+      <form id="trform" class="trf">${kn.length?`<div class="coef trkn"><b>Odgadnięte</b><div class="trkl" role="img" aria-label="Odgadnięte liczby: ${kn.join(', ')}">${kn.map(x=>`<span class="num">${x}</span>`).join('')}</div></div>`:''}
+      <div class="coef" role="radiogroup" aria-label="Nowa liczba"><b>${H&&H.yes?'Znasz już tę liczbę':n===1?'Zgadnij liczbę':'Zgadnij następną'}${no.length&&!(H&&H.yes)?` <span class="tag">${left===1?'została jedna':'zostało '+left}</span>`:''}</b><div class="cf">${[1,2,3,4,5,6,7,8,9,10].map(v=>{const x=H&&H.yes?H.yes!==v:no.includes(v);return `<label${x?' class="xx"':''}><input type="radio" name="tr-0" value="${v}" data-trk="0" ${trPick[0]===v?'checked':''} ${x?'disabled':''}><span>${v}</span></label>`}).join('')}</div></div>
       <div class="trgo"><button class="btn" type="submit" ${cur?'disabled':''}>Spróbuj się nauczyć</button><span class="note">Próba kosztuje ${TR_EN} energii.${cur?' Najpierw musi się skończyć trwająca nauka.':''}</span></div></form>
       <h3 class="sec">Jak się nauczyć triku?</h3>
-      <div class="howto"><p>Każdy poziom triku ma swój współczynnik: tajną liczbę od 1 do 10. Im wyższy poziom, tym więcej współczynników trzeba zaznaczyć: wszystkie z poprzednich poziomów i jeden nowy.</p><p>Zaznacz liczby i kliknij „Spróbuj się nauczyć”. Po odczekaniu czasu próby dowiesz się, czy trafiłeś, a jeśli nie, to przy którym współczynniku była pomyłka.</p><p>Gra nie pokazuje ani nie przypomina trafionych liczb, więc zapisuj je na kartce. Szyfr jest inny na każdym koncie. Podpowiedzi możesz wygrać w pojedynkach na triki.</p></div></div></section>`;
+      <div class="howto"><p>Każdy poziom triku to jedna tajna liczba od 1 do 10. Wybierasz ją, czekasz na wynik próby i od razu wiesz, czy trafiłeś.</p><p>Gra pamięta za Ciebie: złe liczby skreśla, a trafione zostają odgadnięte. Na kolejnym poziomie szukasz już tylko nowej.</p><p>Liczby są inne na każdym koncie. Podpowiedzi możesz wygrać w pojedynkach na triki.</p></div></div></section>`;
     }else{
       // Lista trików jako kafle. Trwająca nauka pokazuje pasek na swoim kaflu.
       body=`<div class="span trmin"><div class="trz"><div class="sktiles">${list.map(t=>{const l=trLvl(t[0]),mx=l>=TR_MAX,on=cur&&cur.id===t[0];return tile({c:stripe(t[2]),t:t[1],src:trPic(t[0]),cls:(on?' run':'')+(mx?' off':''),tag:on?'<span class="tag on">trwa nauka</span>':mx?'<span class="tag on">opanowany</span>':'',
         big:`<strong class="num">${mx?'MAX':l}</strong>${mx?'':`<em class="mst hi">z ${TR_MAX} poziomów</em>`}`,
-        mid:on?`<span class="skw skrun"><span class="skbar"><i id="tr-bar"></i></span><span id="tr-left" class="num"></span></span>`:`<span class="skw">rozwija: ${SK[t[2]]}${mx?'':' · próba '+trDur(l)}</span>`,
+        mid:on?`<span class="skw skrun"><span class="skbar"><i id="tr-bar"></i></span><span id="tr-left" class="num"></span></span>`:`<span class="skw">rozwija: ${SK[t[2]]}${mx?'':' · próba '+trDur(l)}${!mx&&S.trH&&S.trH[t[0]]&&S.trH[t[0]].l===l+1&&S.trH[t[0]].no.length?' · '+(S.trH[t[0]].yes?'znasz liczbę':'zostało '+(10-S.trH[t[0]].no.length)):''}</span>`,
         act:mx?'<span class="skp">wszystkie poziomy opanowane</span>':on?`<button type="button" class="skx" data-act="unlearn">Przerwij</button><span class="skp">wynik po zakończeniu</span>`:`<button type="button" class="skbt" data-act="trsel" data-id="${t[0]}" aria-label="${l?'Ucz się dalej':'Ucz się'}: ${t[1]}, ${TR_EN} energii, nagroda +${fmt(trReward(l+1))} um">${l?'Ucz się dalej':'Ucz się'}${en(TR_EN)}</button><span class="skp">+${fmt(trReward(l+1))} um</span>`})}).join('')}</div>
-      <details class="hint trhow" ${trHow?'open':''}><summary>Jak działają triki</summary><p class="note">Każdy trik ma ${TR_MAX} poziomów i rozwija jedną umiejętność. Żeby się go nauczyć, zgadujesz tajne liczby, o ile masz dobrą pamięć i szczęście. Próba kosztuje ${TR_EN} energii, a im wyższy poziom, tym dłużej czekasz na wynik: od ${trDur(0)} na pierwszym poziomie do ${trDur(TR_MAX-1)} na ostatnim. Uczysz się jednego triku naraz. Razem masz ${pl(total,['poziom','poziomy','poziomów'])}.</p></details></div></div>`;
+      <details class="hint trhow" ${trHow?'open':''}><summary>Jak działają triki</summary><p class="note">Każdy trik ma ${TR_MAX} poziomów i rozwija jedną umiejętność. Żeby się go nauczyć, zgadujesz tajną liczbę od 1 do 10, po jednej na każdy poziom. Gra skreśla te, które już sprawdziłeś. Próba kosztuje ${TR_EN} energii, a im wyższy poziom, tym dłużej czekasz na wynik: od ${trDur(0)} na pierwszym poziomie do ${trDur(TR_MAX-1)} na ostatnim. Uczysz się jednego triku naraz. Razem masz ${pl(total,['poziom','poziomy','poziomów'])}.</p></details></div></div>`;
     }
   }else if(trainTab==='w'){body=wkView();
   }else if(trainTab==='g'){
@@ -3775,7 +3777,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.93';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.94';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
@@ -4184,8 +4186,8 @@ document.addEventListener('submit',e=>{
   else if(f.id==='renform')srv('ren',val('f-ren'));
   else if(f.id==='dsetform'){const ids=[...new Set([0,1,2].map(i=>val('f-ds-'+i)).filter(Boolean))];if(!ids.length)return showToast('Wybierz przynajmniej jeden trik.');srv('dset',ids)}
 
-  else if(f.id==='trform'){const n=trLvl(trSel)+1,seq=[];for(let i=0;i<n;i++)seq.push(+trPick[i]);
-    if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast(n===1?'Zaznacz liczbę od 1 do 10.':'Zaznacz liczbę przy każdym z '+n+' współczynników.');
+  else if(f.id==='trform'){const seq=((S.trN&&S.trN[trSel])||[]).concat(+trPick[0]);
+    if(seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return showToast('Zaznacz liczbę od 1 do 10.');
     srv('learn',trSel,seq).then(ok=>{if(ok&&S&&S.tr.cur){trPick=[];render()}})}
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='f-pass')pwMeter();if(e.target.id==='f-bank'){bkIn=e.target.value;const x=$('#bk-prev');if(x)x.textContent=bankPrev()}if(e.target.id==='f-bout')bkOut=e.target.value;if(e.target.id==='f-chat')chatUi();if(e.target.id==='f-stake')casStake=+e.target.value||0;if(e.target.id==='f-work'){const en=Math.min(energy(),workLeft());workN=Math.max(0,Math.min(en,Math.floor(+e.target.value||0)));const J=JOBS[jobNow()],q=(i,t)=>{const x=$('#'+i);if(x)x.textContent=t};q('wk-pay',fmt(workPay(J,workN))+' €');q('wk-time',workN?wkDur(workN*WORK_MS):'0 min');q('wk-prod','+'+fmt(Math.floor(workN/2)));q('wk-left',energy()-workN)}if(e.target.dataset&&e.target.dataset.trk!=null)trPick[+e.target.dataset.trk]=+e.target.value||undefined});

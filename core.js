@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=93;
+const CORE_V=94;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -488,13 +488,17 @@ function trHint(full,cnt){
   const id=L[Math.floor(Math.random()*L.length)],n=trLvl(id)+1,c=trCode(id,n),T=S.trH=S.trH||{},H=T[id]&&T[id].l===n?T[id]:T[id]={l:n,no:[]};
   if(!full){const w=[1,2,3,4,5,6,7,8,9,10].filter(x=>x!==c&&!H.no.includes(x));for(let i=0;i<cnt&&w.length;i++)H.no.push(w.splice(Math.floor(Math.random()*w.length),1)[0]);H.no.sort((a,b)=>a-b)}
   if(full||H.no.length>=9)H.yes=c;return {id,n,yes:H.yes||0}}
+// Pamięć trików: gracz zgaduje tylko nową liczbę. Trafione liczby zna serwer (trCode), strona dostaje je w pub() jako trN, a sprawdzone złe są skreślane w S.trH.
+function trKnown(id){return Array.from({length:trLvl(id)},(_,i)=>trCode(id,i+1))}
+function trMiss(id,n,x){const T=S.trH=S.trH||{},H=T[id]&&T[id].l===n?T[id]:T[id]={l:n,no:[]};if(!H.no.includes(x))H.no.push(x);H.no.sort((a,b)=>a-b);if(H.no.length>=9)H.yes=[1,2,3,4,5,6,7,8,9,10].find(v=>!H.no.includes(v));return 10-H.no.length}
 function trReward(l){return Math.round(10*l*potMult())}
 function learn(id,seq){
   ensureTrain();const t=TRICKS.find(x=>x[0]===id);if(!t||trLvl(id)>=TR_MAX)return;const n=trLvl(id)+1;
   if(S.tr.cur)return toast('Uczysz się już innego triku.');
-  if(!Array.isArray(seq)||seq.length!==n||seq.some(x=>!(Number.isInteger(x)&&x>=1&&x<=10)))return toast(n===1?'Wybierz liczbę od 1 do 10.':'Podaj liczbę od 1 do 10 dla każdego z '+n+' poziomów.');
+  const x=Array.isArray(seq)?seq[seq.length-1]:null;if(!(Number.isInteger(x)&&x>=1&&x<=10))return toast('Wybierz liczbę od 1 do 10.');
+  const H=S.trH&&S.trH[id];if(H&&H.l===n&&H.no.includes(x))return toast('Liczba '+x+' jest już skreślona. Wybierz inną.');
   if(energy()<TR_EN)return toast('Za mało energii. Próba kosztuje '+TR_EN+'.');
-  S.en-=TR_EN;S.tr.cur={id,end:now()+trTime(trLvl(id)),seq:seq.slice()};trPick=[];
+  S.en-=TR_EN;S.tr.cur={id,end:now()+trTime(trLvl(id)),seq:trKnown(id).concat(x)};trPick=[];
 }
 function cancelLearn(){ensureTrain();if(!S.tr.cur)return;energy();S.en+=TR_EN;S.tr.cur=null;toast('Nauka przerwana. Energia wróciła.')}
 function processTrick(){
@@ -502,8 +506,10 @@ function processTrick(){
   const t=TRICKS.find(x=>x[0]===c.id),l=trLvl(c.id);S.tr.cur=null;if(!t)return 1;
   if(!c.seq){energy();S.en+=TR_EN;toast(t[1]+': nauka triku wymaga teraz podania liczb. Energia wróciła.');return 1}
   const bad=c.seq.findIndex((x,i)=>x!==trCode(c.id,i+1));
-  if(bad<0&&c.seq.length===l+1){const g=trReward(l+1);S.tr.lv[c.id]=l+1;S.sk[t[2]]+=g;S.pot+=1;toast(t[1]+': trafione! Poziom '+(l+1)+'. '+SK[t[2]]+' +'+fmt(g)+' um. Zapisz liczbę '+c.seq[l]+' na kartce.')}
-  else toast(bad<l?t[1]+': pomyłka już przy liczbie poziomu '+(bad+1)+'. Sprawdź swoje zapiski.':t[1]+': liczba '+c.seq[l]+' dla poziomu '+(l+1)+' jest zła. Skreśl ją i spróbuj innej.');
+  if(bad<0&&c.seq.length===l+1){const g=trReward(l+1);S.tr.lv[c.id]=l+1;S.sk[t[2]]+=g;S.pot+=1;toast(t[1]+': trafione! Poziom '+(l+1)+'. '+SK[t[2]]+' +'+fmt(g)+' um.')}
+  // próba zaczęta przed zmianą mogła mieć pomyłkę we wcześniejszej liczbie: wtedy niczego nie skreślamy
+  else if(bad<l)toast(t[1]+': pomyłka przy wcześniejszej liczbie. Teraz gra już je pamięta, spróbuj jeszcze raz.');
+  else{const z=trMiss(c.id,l+1,c.seq[l]);toast(t[1]+': '+c.seq[l]+' to nie ta liczba. Skreślona, '+(z===1?'została już tylko jedna.':'do sprawdzenia: '+z+'.'))}
   return 1;
 }
 // Losowanie: karta losuje się według wag rzadkości. Co dziesiąte losowanie bez lepszej karty daje kartę co najmniej rzadką.
@@ -1803,7 +1809,7 @@ function advance(){
 // Stan gry w wersji dla przeglądarki. Bez szyfru trików, a w trakcie meczu tylko z tym, co już widać na boisku i z kilkoma minutami zapasu,
 // żeby nikt nie podejrzał wyniku przed końcem i nie zmieniał pod niego taktyki
 function pub(){
-  const P=JSON.parse(JSON.stringify(S));delete P.trSeed;if(P.tf)delete P.tf.nx;const M=P.match;
+  const P=JSON.parse(JSON.stringify(S));delete P.trSeed;if(S.trSeed&&S.tr&&S.tr.lv){P.trN={};for(const id in S.tr.lv)if(S.tr.lv[id]>0)P.trN[id]=trKnown(id)}if(P.tf)delete P.tf.nx;const M=P.match;
   if(M&&!M.done){
     const cut=Math.min(90,Math.max(0,matchMin())+Math.max(3,Math.ceil(8000/minMs())+1));
     M.ev=M.ev.filter(e=>e.m<=cut&&(cut>=90||!/^Koniec meczu/.test(e.t)));M.cut=cut;
