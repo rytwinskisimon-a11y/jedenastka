@@ -838,3 +838,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Szybkość bazy (27.12, SQL 83): `cross join lateral (select club_team(...) as t offset 0)`. Bez `offset 0` siła drużyny liczy się po kilka razy na klub. Sparingi 1884 → 321 ms, liga 519 → 175 ms. Pisać tak każde nowe zapytanie z `club_team`.
 - Ciasteczka (27.12): `ckShow`, informacja raz na przeglądarkę (`jd-ck`), bez zgody, bo zapisujemy tylko rzeczy niezbędne. Statystyki lub reklamy wymagałyby prawdziwej zgody z wyborem.
 - Szatnia i postać naraz (27.12): `szWarm` pobiera tło, manekina i założony sprzęt po wejściu do gry, `szScene` odsłania scenę dopiero w całości i przy odświeżeniu nie tworzy jej od nowa. Test `build/sz_ui.py` (obrazki z opóźnieniem).
+- Gwiazdki na liście meczów na żywo (27.12, SQL 84): baza podaje `st` = siła obu drużyn z zapisu meczu (`match_str`), gra rysuje `kstRow` nad herbem. Ta sama skala co w profilu klubu.
