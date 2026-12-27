@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Sponsor płaci codziennie",
+  "x": "Twój sponsor nie płaci już tylko raz. Przy podpisie dostajesz dużą kwotę, a potem codziennie kolejną, gdy wejdziesz do gry. Wypłata rośnie razem z Tobą, także w trakcie umowy. Kto ma już kontrakt, dostaje codzienne wypłaty od dziś.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Strój na start za darmo",
   "x": "Sprzęt pierwszej klasy nie kosztuje już kart. Nowy gracz odbiera cały strój jednym kliknięciem w Szatni albo Sklepie, a pozostali mogą wziąć w Sklepie pojedyncze rzeczy. Jeśli wcześniej zapłaciłeś za taki sprzęt kartami, oddajemy je w losowaniach: jedno za każdy przedmiot, który masz.",
   "img": "ogolny"
