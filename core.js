@@ -546,19 +546,18 @@ function reroll(){
 // losowanie kosztuje 72–80 stawek z pracy, a średnia karta oddana w zestawach jest warta około 72 stawek albo 33 energii.
 const BUY_MAX=5,CARD={um:.5,pot:1,en:20,eur:40,los:.5,one:{um:.25,en:10,eur:20},star:3,starPot:2,draw:80};
 function wage(){if(BOSS)return BOSS.w;return jobRate(JOBS[bestJob()])}
-// Sponsor zawodnika: kontrakt na 7 dni. Część od razu przy podpisie, a potem codziennie druga część, liczona z bieżącej stawki, więc umowa rośnie razem z graczem. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
+// Sponsor zawodnika: kontrakt na 7 dni. Euro od razu przy podpisie, a do tego codziennie energia: mniej więcej trzecia część pełnego zapasu gracza na danym etapie. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
 // Kwota to równowartość określonej liczby energii przepracowanej w najlepszej dostępnej pracy, więc rośnie razem z graczem.
-const PSP=[['Warzywniak Burak',250,200,'#8a2346'],['Myjnia Bąbel',2000,240,'#2a7fb8'],['Meble Sęk',10000,280,'#8a5a2b'],['Radio Trybuna',50000,330,'#c7462e'],['Napoje Źródło',200000,380,'#1f8a70'],['Bank Skarbonka',1000000,430,'#b8860b'],['Linie Bocian',3000000,480,'#3d4fb8'],['Piekarnia Kłos',800,215,'#b07a2a'],['Wulkanizacja Bieżnik',5000,260,'#4a4f57'],['Drukarnia Czcionka',25000,305,'#6b3fa0'],['Mleczarnia Łaciata',100000,355,'#2f6fb0'],['Hurtownia Paleta',500000,405,'#a0522d'],['Telefonia Zasięg',2000000,455,'#0f7d8c']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3]})),PSP_DAYS=7;
+const PSP=[['Warzywniak Burak',250,200,'#8a2346'],['Myjnia Bąbel',2000,240,'#2a7fb8'],['Meble Sęk',10000,280,'#8a5a2b'],['Radio Trybuna',50000,330,'#c7462e'],['Napoje Źródło',200000,380,'#1f8a70'],['Bank Skarbonka',1000000,430,'#b8860b'],['Linie Bocian',3000000,480,'#3d4fb8'],['Piekarnia Kłos',800,215,'#b07a2a'],['Wulkanizacja Bieżnik',5000,260,'#4a4f57'],['Drukarnia Czcionka',25000,305,'#6b3fa0'],['Mleczarnia Łaciata',100000,355,'#2f6fb0'],['Hurtownia Paleta',500000,405,'#a0522d'],['Telefonia Zasięg',2000000,455,'#0f7d8c']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3],en:[30,40,60,100,140,170,200,35,50,80,120,155,185][i]})),PSP_DAYS=7;
 function pspVal(i){return Math.round(PSP[i].k*wage()/100)*100}
 function pspOn(){return S.psp&&now()<S.psp.until?S.psp:null}
-function pspDay(i){return Math.round(PSP[i].k*wage()/PSP_DAYS/100)*100}
-// Codzienna wypłata wpada sama przy pierwszym wejściu danego dnia, pierwszy raz dzień po podpisaniu
-function pspPay(){const p=pspOn(),d=today();if(!p||p.d===d||!PSP[p.i])return 0;p.d=d;p.dv=pspDay(p.i);S.eur+=p.dv;toast('Sponsor '+p.n+' płaci za dziś '+fmt(p.dv)+' €.');return 1}
+// Codzienna energia wpada sama przy pierwszym wejściu danego dnia, także ponad pełny zapas. Pierwsza porcja jest już przy podpisie
+function pspPay(){const p=pspOn(),d=today();if(!p||p.d===d||!PSP[p.i])return 0;p.d=d;const v=PSP[p.i].en;energy();S.en+=v;toast('Sponsor '+p.n+' daje na dziś +'+v+' energii.');return 1}
 function pspSign(i){
   ensureTrain();const o=PSP[i];if(!o)return;
   if(pspOn())return toast('Masz już sponsora. Nowy kontrakt podpiszesz, gdy obecny wygaśnie.');
   if(um()<o.req)return toast(o.n+' podpisuje kontrakty od '+fmt(o.req)+' um z treningu.');
-  const v=pspVal(i);S.eur+=v;S.psp={i,n:o.n,val:v,at:now(),until:now()+PSP_DAYS*864e5,d:today()};S.pspN=(S.pspN||0)+1;toast('Kontrakt podpisany: '+o.n+'. Na konto wpływa '+fmt(v)+' €, a od jutra codziennie około '+fmt(pspDay(i))+' €.');
+  const v=pspVal(i);S.eur+=v;energy();S.en+=o.en;S.psp={i,n:o.n,val:v,at:now(),until:now()+PSP_DAYS*864e5,d:today()};S.pspN=(S.pspN||0)+1;toast('Kontrakt podpisany: '+o.n+'. Masz '+fmt(v)+' € i +'+o.en+' energii, a kolejna energia jutro.');
 }
 function drawPrice(n){return Math.round(CARD.draw*wage()*(n>=5?4.5:1)/100)*100}
 function buyMax(){return BUY_MAX+(evToday('cards')?3:0)}
