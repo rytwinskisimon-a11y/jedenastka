@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Ranking graczy ma strony",
+  "x": "W Toplistach przejrzysz już wszystkich, a nie tylko pierwszą pięćdziesiątkę. Strony mają po 50 miejsc, a przycisk „Moje miejsce” od razu pokazuje Twój wiersz. Działa to w każdym rankingu graczy i w Top tygodnia.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Herby dopasowują się same",
   "x": "Wgrany herb gra sama dopasowuje: usuwa jednolite tło, przycina puste brzegi i ustawia właściwy rozmiar. Zadziałało to też na herby dodane wcześniej. Własny herb widać teraz wszędzie: w tabeli, terminarzu, rankingu i meczach na żywo, a zmianę inni gracze zobaczą w ciągu około dwóch minut. Herb dodasz w zakładce Klub, Zarząd.",
   "img": "wspolny-klub"
