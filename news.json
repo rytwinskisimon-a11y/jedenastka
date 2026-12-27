@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Sprzęt: wybierasz kartę, a stary rozbierasz",
+  "x": "Przy kupowaniu sprzętu i szyciu łatki gra pokaże, które karty znikną, i możesz je zamienić na inne z tej samej kolekcji. Gdy oddajesz ostatnią sztukę, ostrzeże Cię. A stary sprzęt nie musi już leżeć: w Szatni rozbierzesz go na nici do łatek, a droższe klasy oddadzą też losowania kart.",
+  "img": "ogolny"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Wesprzyj swój klub",
   "x": "Grasz w klubie innego gracza? Możesz teraz wpłacić własne euro do jego budżetu. Pole „Wesprzyj klub” znajdziesz w zakładce Klub. Wpłacisz po 2 dniach w klubie, najmniej 500 €, a dzienny limit to 20.000 € i rośnie razem z Twoją stawką w pracy. Wpłaty nie da się cofnąć. Właściciel zobaczy w wydarzeniach klubu, kto ile dał.",
   "img": "ogolny"
