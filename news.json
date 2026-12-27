@@ -1,6 +1,12 @@
 [
  {
   "d": "27.12.2026",
+  "t": "Kluby nieobecnych graczy można przejąć",
+  "x": "Jeśli właściciela nie ma w grze od 4 dni, jego klub może przejąć inny gracz. Pierwszeństwo ma zawodnik, który gra w tym klubie. Dopóki nikt klubu nie weźmie, właściciel może wrócić i nic nie traci. Jeśli wróci później, zachowuje zawodnika, a stadion, budynki, kadra i budżet przechodzą do jego następnego klubu.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "27.12.2026",
   "t": "Nowe logo gry",
   "x": "Jedenastka ma nowy emblemat: tarczę z jedenastką. Zobaczysz go na stronie głównej, w poradniku i na karcie przeglądarki.",
   "img": "nowe-menu"

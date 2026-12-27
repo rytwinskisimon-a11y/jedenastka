@@ -103,6 +103,28 @@ async function lgInfo(uid: string, want?: unknown, fresh = false): Promise<any> 
   return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg, r: mine.r } : null,
     clubs: (Array.isArray(clubs) ? clubs : []).map(({ oid: _oid, ...c }: any) => c) };
 }
+// Klub gracza, którego nie było w grze 4 dni. Czy można go przejąć, decyduje baza (club_idle_info). Dorobek starego właściciela
+// zostaje odłożony w jego stanie gry, a zmianę obu stron baza zapisuje w jednym kroku (club_seize).
+async function lgSeize(uid: string, id: number, row: any, now: number): Promise<any> {
+  const { data: z, error } = await admin.rpc("club_idle_info", { p_uid: uid, p_id: id });
+  if (error) throw error;
+  if (!z) return { ok: false, err: "Ten klub ma już właściciela.", now };
+  const { data: old, error: e1 } = await admin.from("players").select("state, rev").eq("user_id", z.old).maybeSingle();
+  if (e1) throw e1;
+  if (!old) return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
+  const r = G.pvp("take", row.state, { name: z.mem ? z.name : z.bot, mem: z.mem === true }, now);
+  if (!r.ok) return { ok: false, err: r.err, now };
+  const lost = G.pvp("lost", old.state, { sg: z.sg }, now);
+  if (!lost.ok) return { ok: false, err: "Tego klubu nie można teraz przejąć. Wybierz inny.", now };
+  const { data: got, error: e2 } = await admin.rpc("club_seize", { p_uid: uid, p_id: id, p_rev: old.rev, p_state: lost.state, p_pub: lost.card });
+  if (e2) throw e2;
+  if (!got) return { ok: false, err: "Właściciel właśnie wrócił albo ktoś był szybszy.", now };
+  if (!(await saveRow(uid, row, r.state, now, r.card))) {
+    await admin.rpc("league_leave", { p_uid: uid });
+    return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
+  }
+  return { ok: true, state: r.view, toasts: r.toasts, nav: null, fx: {}, now, v: G.CORE_V, lg: await lgInfo(uid, undefined, true) };
+}
 // Gracz przejmuje klub bez właściciela i zostaje jego właścicielem.
 async function lgJoin(uid: string, args: unknown[]): Promise<any> {
   const id = args[0];
@@ -113,7 +135,8 @@ async function lgJoin(uid: string, args: unknown[]): Promise<any> {
   if (!row) return { ok: false, err: "Najpierw stwórz piłkarza.", now };
   const { data: club, error: e1 } = await admin.from("clubs").select("name, owner").eq("id", id).maybeSingle();
   if (e1) throw e1;
-  if (!club || club.owner) return { ok: false, err: "Ten klub ma już właściciela.", now };
+  if (!club) return { ok: false, err: "Nie ma takiego klubu.", now };
+  if (club.owner) return await lgSeize(uid, id, row, now);
   // Klub czołówki przechodzi ze stadionem i częścią kibiców
   const { data: gift, error: eg } = await admin.rpc("club_gift", { p_id: id });
   if (eg) throw eg;
