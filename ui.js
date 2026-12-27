@@ -44,6 +44,8 @@ function trName(id){const t=TRICKS.find(x=>x[0]===id);return t?t[1]:'brak triku'
 // Odznaki za triki: brązowa od 4. poziomu, srebrna od 7., złota za 10. Grafika właściciela, tnie ją build/odznaki/tnij.py
 const TRO=[['brązowa',4],['srebrna',7],['złota',10]],trOdT=l=>l>=10?3:l>=7?2:l>=4?1:0;
 const trOdI=(t,x)=>`<img class="tro" src="img/triki/o${t}.webp"${x?'':` alt="${TRO[t-1][0]} odznaka" title="${TRO[t-1][0]} odznaka"`}${x?' alt=""':''} loading="lazy" decoding="sync">`;
+// Metalowy krążek z cyfrą w kolorze odznaki: na kaflu poziom triku, w profilu liczba odznak
+const trCo=(n,t)=>`<span class="tco c${t}"><b class="num">${n}</b></span>`;
 const trOdN=lv=>{const o=[0,0,0];for(const k in lv||{})if(trOdT(+lv[k]))o[trOdT(+lv[k])-1]++;return o};
 function trPic(id){return TRICKS.some(x=>x[0]===id)?`img/triki/${id}.webp`:'img/trening/tryb/triki.webp'}
 // Jedna runda to jeden wiersz: mój trik, wynik, trik rywala
@@ -1004,7 +1006,7 @@ function trCase(h,ps,od){const T=honRead(h,'t'),M=honRead(h,'m'),K=['l','k','m',
   <section class="trday"><div class="tdh"><b>Nagrody indywidualne</b><span>${ni?'zdobyte: '+ni:(ik?ik[4]+', p':'P')+'ierwsza trójka ligi na koniec sezonu'}</span></div><div class="trcase mds ind">${INDK.flatMap(k=>[1,2,3].filter(p=>!ik||k===ik||M[k[0]+p]).map(p=>fig(mdI(k[0]+p,honCC(M[k[0]+p])),M[k[0]+p],k[2]+', '+p+'. miejsce'))).join('')}</div></section>${trOdS(od)}`}
 // Odznaki za triki w Karierze; o = [brązowe, srebrne, złote]
 const trOdC=o=>[0,1,2].map(i=>Array.isArray(o)?Math.max(0,Math.min(TRICKS.length,Math.floor(+o[i]||0))):0);
-function trOdS(o){if(!Array.isArray(o))return '';const c=trOdC(o),n=c[0]+c[1]+c[2];return `<section class="trday"><div class="tdh"><b>Odznaki za triki</b><span>${n?'triki z odznaką: '+n+' z '+TRICKS.length:'pierwsza za 4. poziom triku'}</span></div><div class="trcase mds od3">${TRO.map((x,i)=>`<figure class="${c[i]?'':'no'}">${trOdI(i+1,1)}<figcaption><b class="num">${c[i]?'×'+c[i]:'0'}</b><span>${x[0][0].toUpperCase()+x[0].slice(1)}, ${x[1]}. poziom</span></figcaption></figure>`).join('')}</div></section>`}
+function trOdS(o){if(!Array.isArray(o))return '';const c=trOdC(o),n=c[0]+c[1]+c[2];return `<section class="trday"><div class="tdh"><b>Odznaki za triki</b><span>${n?'triki z odznaką: '+n+' z '+TRICKS.length:'pierwsza za 4. poziom triku'}</span></div><div class="trcase mds od3">${TRO.map((x,i)=>`<figure class="${c[i]?'':'no'}"><div class="tcw">${trOdI(i+1,1)}${c[i]?trCo(c[i],i+1):''}</div><figcaption><span>${x[0][0].toUpperCase()+x[0].slice(1)}, ${x[1]}. poziom</span></figcaption></figure>`).join('')}</div></section>`}
 // Historia klubu: trofea (z serwera, razem z profilem klubu), bilans sezonu z terminarza oraz bilans i sezony od przejęcia klubu (z Kariery gracza)
 function clHistV(){
   const my=LG&&LG.mine,D=my?(LG.lg===my.lg?LG:LGMEM[my.lg]&&LGMEM[my.lg].d):null,id=my?my.id:LGX?LGX.id:0,X=id?CLUBX[id]:null;
@@ -1023,7 +1025,7 @@ function clHistV(){
     ${ss.length?`<table class="drk clhB"><thead><tr><th>Sezon</th><th>Liga</th><th>Miejsce</th></tr></thead><tbody>${ss.map(x=>`<tr><td class="num">${x.no}</td><td>${LGN[x.lg]||'–'}</td><td class="num">${x.place}.</td></tr>`).join('')}</tbody></table>`:LGX&&!my?'':'<p class="tdn">Miejsca z zakończonych sezonów dopiszą się tutaj same, pierwsze po ostatniej kolejce tego sezonu.</p>'}</section>`}`;
 }
 // Krótki pasek zdobytych medali pod wizytówką zawodnika
-function medRow(h,od){const M=honRead(h,'m'),L=MEDN.concat(INDN).filter(x=>M[x[0]]),O=trOdC(od);return L.length||O.some(x=>x)?`<div class="mdrow" aria-label="Medale i odznaki">${L.map(x=>`<span title="${x[1]}">${mdI(x[0],honCC(M[x[0]]))}<b class="num">×${M[x[0]].n}</b></span>`).join('')}${[2,1,0].filter(i=>O[i]).map(i=>`<span title="Triki, ${TRO[i][0]} odznaka">${trOdI(i+1,1)}<b class="num">×${O[i]}</b></span>`).join('')}</div>`:''}
+function medRow(h,od){const M=honRead(h,'m'),L=MEDN.concat(INDN).filter(x=>M[x[0]]),O=trOdC(od);return L.length||O.some(x=>x)?`<div class="mdrow" aria-label="Medale i odznaki">${L.map(x=>`<span title="${x[1]}">${mdI(x[0],honCC(M[x[0]]))}<b class="num">×${M[x[0]].n}</b></span>`).join('')}${[2,1,0].filter(i=>O[i]).map(i=>`<span title="Triki, ${TRO[i][0]} odznaka">${trOdI(i+1,1)}${trCo(O[i],i+1)}</span>`).join('')}</div>`:''}
 function vKariera(){
   const H=S.career;
   if(!H.length)return `<div class="trv3 jobv">${postacTabs('k')}<section class="trday"><p class="tdn"><b>Nie grałeś jeszcze w żadnym klubie.</b> Przejmij klub albo dołącz do innego gracza, a historia pojawi się tutaj.</p><div><a class="tdb" href="#liga">Przejdź do Rozgrywek</a></div></section></div>`;
@@ -1162,7 +1164,7 @@ function vTrening(){
     }else{
       // Lista trików jako kafle. Trwająca nauka pokazuje pasek na swoim kaflu.
       body=`<div class="span trmin"><div class="trz"><div class="sktiles">${list.map(t=>{const l=trLvl(t[0]),mx=l>=TR_MAX,on=cur&&cur.id===t[0];return tile({c:stripe(t[2]),t:t[1],src:trPic(t[0]),od:trOdT(l)?trOdI(trOdT(l),1):'',cls:(on?' run':'')+(mx?' trmx':''),tag:on?'<span class="tag on">trwa nauka</span>':mx?'<span class="tag on">opanowany</span>':'',
-        big:`<strong class="num">${mx?'MAX':l}</strong>${mx?'':`<em class="mst hi">z ${TR_MAX} poziomów</em>`}`,
+        big:`${trCo(l,trOdT(l))}<em class="mst hi">z ${TR_MAX} poziomów</em>`,
         mid:on?`<span class="skw skrun"><span class="skbar"><i id="tr-bar"></i></span><span id="tr-left" class="num"></span></span>`:`<span class="skw">rozwija: ${SK[t[2]]}${mx?'':' · próba '+trDur(l)}${!mx&&S.trH&&S.trH[t[0]]&&S.trH[t[0]].l===l+1&&S.trH[t[0]].no.length?' · '+(S.trH[t[0]].yes?'znasz liczbę':'zostało '+(10-S.trH[t[0]].no.length)):''}</span>`,
         act:mx?'<span class="skp">wszystkie poziomy opanowane</span>':on?`<button type="button" class="skx" data-act="unlearn">Przerwij</button><span class="skp">wynik po zakończeniu</span>`:`<button type="button" class="skbt" data-act="trsel" data-id="${t[0]}" aria-label="${l?'Ucz się dalej':'Ucz się'}: ${t[1]}, ${TR_EN} energii, nagroda +${fmt(trReward(l+1))} um">${l?'Ucz się dalej':'Ucz się'}${en(TR_EN)}</button><span class="skp">+${fmt(trReward(l+1))} um</span>`})}).join('')}</div>
       <details class="hint trhow" ${trHow?'open':''}><summary>Jak działają triki</summary><p class="note">Każdy trik ma ${TR_MAX} poziomów i rozwija jedną umiejętność. Żeby się go nauczyć, zgadujesz tajną liczbę od 1 do 10, po jednej na każdy poziom. Gra skreśla te, które już sprawdziłeś. Próba kosztuje ${TR_EN} energii, a im wyższy poziom, tym dłużej czekasz na wynik: od ${trDur(0)} na pierwszym poziomie do ${trDur(TR_MAX-1)} na ostatnim. Uczysz się jednego triku naraz. Za 4. poziom dostajesz brązową odznakę triku, za 7. srebrną, a za 10. złotą. Razem masz ${pl(total,['poziom','poziomy','poziomów'])}.</p></details></div></div>`;
