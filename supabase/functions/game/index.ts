@@ -103,8 +103,8 @@ async function lgInfo(uid: string, want?: unknown, fresh = false): Promise<any> 
   return { ...rest, my: mine && mine.lg === d.lg ? mine.id : null, mine: mine ? { id: mine.id, lg: mine.lg, r: mine.r } : null,
     clubs: (Array.isArray(clubs) ? clubs : []).map(({ oid: _oid, ...c }: any) => c) };
 }
-// Klub gracza, którego nie było w grze 4 dni. Czy można go przejąć, decyduje baza (club_idle_info). Dorobek starego właściciela
-// zostaje odłożony w jego stanie gry, a zmianę obu stron baza zapisuje w jednym kroku (club_seize).
+// Klub gracza, którego nie było w grze 4 dni. Czy można go przejąć, decyduje baza (club_idle_info). Klub przechodzi w całości:
+// dorobek bierzemy ze stanu starego właściciela, a zmianę obu stron baza zapisuje w jednym kroku (club_seize).
 async function lgSeize(uid: string, id: number, row: any, now: number): Promise<any> {
   const { data: z, error } = await admin.rpc("club_idle_info", { p_uid: uid, p_id: id });
   if (error) throw error;
@@ -112,10 +112,10 @@ async function lgSeize(uid: string, id: number, row: any, now: number): Promise<
   const { data: old, error: e1 } = await admin.from("players").select("state, rev").eq("user_id", z.old).maybeSingle();
   if (e1) throw e1;
   if (!old) return { ok: false, err: "Serwer jest zajęty. Spróbuj ponownie.", now };
-  const r = G.pvp("take", row.state, { name: z.mem ? z.name : z.bot, mem: z.mem === true }, now);
-  if (!r.ok) return { ok: false, err: r.err, now };
-  const lost = G.pvp("lost", old.state, { sg: z.sg }, now);
+  const lost = G.pvp("lost", old.state, null, now);
   if (!lost.ok) return { ok: false, err: "Tego klubu nie można teraz przejąć. Wybierz inny.", now };
+  const r = G.pvp("take", row.state, { name: z.name, mem: z.mem === true, club: lost.rec.club }, now);
+  if (!r.ok) return { ok: false, err: r.err, now };
   const { data: got, error: e2 } = await admin.rpc("club_seize", { p_uid: uid, p_id: id, p_rev: old.rev, p_state: lost.state, p_pub: lost.card });
   if (e2) throw e2;
   if (!got) return { ok: false, err: "Właściciel właśnie wrócił albo ktoś był szybszy.", now };
