@@ -1,5 +1,11 @@
 [
  {
+  "d": "28.12.2026",
+  "t": "Wygodniejsze menu na telefonie",
+  "x": "Menu na telefonie otwiera się teraz jako mały panel nad dolnym paskiem i mieści się na jednym ekranie. Są w nim tylko te miejsca, których nie ma na pasku: Szatnia, zadania, Poczta, Czat, Kalendarz, Sparing, Na żywo i Toplisty. Zamkniesz je dotknięciem obok panelu.",
+  "img": "ogolny"
+ },
+ {
   "d": "27.12.2026",
   "t": "Dodatkowe miejsce w klubie",
   "x": "Właściciel może mieć teraz w klubie dwóch graczy zamiast jednego. Asystent dalej jest jeden: wybiera go właściciel w zakładce Zarząd. Na liście „Dołącz do klubu” widać, ile wolnych miejsc ma każdy klub. Do końca sezonu, czyli do 9 stycznia, liczba miejsc już się nie zmieni.",
