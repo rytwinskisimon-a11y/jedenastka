@@ -879,3 +879,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Discord (28.12): przed pisaniem gracz akceptuje 4 zasady serwera (Ustawienia serwera, Dostęp), bez trybu Społeczność.
 - Jednorazowe okno „Nasz Discord wystartował” (28.12, SQL 103): `dcCheck`/`dcShow`, klucz `dc` w `seen_first`, raz na konto od 100 um. Test `build/dc3_ui.py`.
 - Niski górny pasek na komputerze (28.12): 54 px zamiast 98, poziom sezonu stoi w tym samym rzędzie co ikony i liczby. Reguły na końcu stylów w index.html, trzy zakresy szerokości: od 1501, 1181–1500, 1025–1180. Test `build/hd_ui.py`.
+- Postać > Ten sezon (28.12): obrony, odbiory i puszczone gole czytane z wpisu kariery (`sv`, `iv`, `ga`), bo dawne liczniki `sok`/`sconc` nie rosły w lidze serwerowej. **Przed końcem sezonu 1 (9 stycznia) w najbliższym wydaniu rdzenia dopisać w `inboxApply`: `C.ssv`, `C.siv`, `C.sconc` (dodawanie po meczu i zerowanie przy `d.sez`)**, inaczej w sezonie 2 pokażą 0.
