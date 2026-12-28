@@ -2988,7 +2988,7 @@ const TOPCAT=[['um','Najlepsi gracze','wszystkie um','UM łącznie',x=>x.um],['p
 const skAt=(x,i,k)=>+(Array.isArray(x.sa)?x.sa[i]:Array.isArray(x.sk)?x.sk[i]:x.sk&&x.sk[k])||0;
 const TOPKEY=[['kBR','Bronienie','bramkarze','Bronienie',x=>skAt(x,3,'bronienie'),'BR'],['kOBR','Obrona','obrońcy','Obrona',x=>skAt(x,1,'obrona'),'OBR'],['kPOM','Podania','pomocnicy','Podania',x=>skAt(x,2,'podania'),'POM'],['kNAP','Atak','napastnicy','Atak',x=>skAt(x,0,'atak'),'NAP']],TOPALL=TOPCAT.concat(TOPKEY);
 let topKf='a',topY=0;
-function wkRange(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),k=(d.getDay()+6)%7,a=new Date(d),b=new Date(d);a.setDate(d.getDate()-k);b.setDate(d.getDate()-k+6);const f=x=>x.toLocaleDateString('pl-PL',{day:'numeric',month:'long'});return {t:(a.getMonth()===b.getMonth()?a.getDate():f(a))+'–'+f(b),left:7-k}}
+function wkRange(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),k=(d.getDay()+6)%7,a=new Date(d),b=new Date(d);a.setDate(d.getDate()-k);b.setDate(d.getDate()-k+6);const f=x=>x.toLocaleDateString('pl-PL',{day:'numeric',month:'long'});const g=x=>x.getDate()+'.'+String(x.getMonth()+1).padStart(2,'0');/* tydzień na przełomie miesięcy: krótko, bo dwie pełne nazwy nie mieszczą się na telefonie */return {t:a.getMonth()===b.getMonth()?a.getDate()+'–'+f(b):g(a)+' – '+g(b),left:7-k}}
 // Profil innego gracza: ten sam układ co własna Postać, w zakładkach statystyki, kariera i karty
 let prTab='i';
 function playerProfile(pr,rows){
