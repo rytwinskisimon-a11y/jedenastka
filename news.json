@@ -1,6 +1,12 @@
 [
  {
   "d": "28.12.2026",
+  "t": "Discord Jedenastki",
+  "x": "Gra ma swojego Discorda. Możesz tam porozmawiać z innymi graczami, zadać pytanie, zgłosić błąd, podrzucić pomysł albo poszukać klubu. Wejdziesz przez ikonę Discorda na dole strony albo przez adres discord.gg/dga5RGKfxY.",
+  "img": "wspolny-klub"
+ },
+ {
+  "d": "28.12.2026",
   "t": "Przestawianie zawodników w linii",
   "x": "Zawodnik ustawiony ręcznie zostaje dokładnie tam, gdzie go postawisz. Wcześniej gra potrafiła przesunąć go ze środka na bok. Dwóch zawodników z tej samej linii możesz teraz zamienić miejscami wprost na boisku: kliknij jednego, a potem drugiego. Na siłę drużyny miejsce w linii nie wpływa.",
   "img": "ogolny"
