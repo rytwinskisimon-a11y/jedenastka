@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=99;
+const CORE_V=100;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -393,7 +393,7 @@ function clubLost(){if(!S.club)return 'Ten gracz nie ma klubu.';const K=S.club,O
 // Konta, które miały już co najmniej 300 um przed wprowadzeniem listy, mają ją od razu zakończoną.
 const FS=[
   {id:'t1',n:'Zrób pierwszy trening',d:'Każdy trening dodaje um, czyli punkty umiejętności.',v:()=>um(),t:20,r:['en',20]},
-  {id:'karne',n:'Wykonaj pięć rzutów karnych',d:'Czekają w Mieście, nie kosztują energii, a za każdego gola dostajesz euro.',v:()=>(S.pen&&S.pen.n)||0,t:5,r:['en',30]},
+  {id:'karne',n:'Wykonaj pięć rzutów karnych',d:'Czekają w Mieście, nie kosztują energii, a za każdego gola dostajesz euro.',v:()=>(S.pen&&S.pen.n)||0,t:5,r:['en',30],s:50},
   {id:'u50',n:'Dojdź do 50 um',d:'Do 100 um trenujesz cztery razy szybciej. Jednym przyciskiem ustawisz w kolejce nawet dziesięć treningów.',v:()=>um(),t:50,r:['en',30]},
   {id:'u100',n:'Dojdź do 100 um',d:'Ze 100 um możesz za darmo przejąć własny klub.',v:()=>um(),t:100,r:['en',40]},
   {id:'klub',n:'Weź klub',d:'Przejmij wolny klub albo dołącz do klubu innego gracza. Mecze ligi gra się codziennie.',v:()=>S.club||S.team?1:0,t:1,r:['bud',400]},
@@ -404,6 +404,8 @@ const FS=[
 function fsAmt(r){return r[0]==='bud'?Math.round(r[1]*(S.team&&!S.club?.25:1)*wage()/100)*100:r[1]}
 function fsText(r){return r[0]==='en'?'+'+r[1]+' energii':r[0]==='los'?pl(r[1],LOS)+' kart':'+'+fmt(fsAmt(r))+' €'+(S.team&&!S.club?'':' do budżetu klubu')}
 function fsCur(){return Number.isInteger(S.fs)&&S.fs>=0&&S.fs<FS.length?S.fs:-1}
+// Krok z polem s nie zatrzymuje listy: od tylu um przechodzi dalej bez nagrody (gracze, którzy pomijali karne, nie dostawali kolejnych nagród ani wskazówek)
+function fsSkip(){const F=FS[fsCur()];if(F&&F.s&&F.v()<F.t&&um()>=F.s)S.fs++}
 function fsDone(){const i=fsCur();return i>=0&&FS[i].v()>=FS[i].t}
 function fsClaim(){
   ensureTrain();if(!fsDone())return toast(fsCur()<0?'Pierwsze kroki są już za Tobą.':'Ten krok nie jest jeszcze gotowy.');const got=[];let en=0;
@@ -1242,7 +1244,7 @@ function inboxApply(rows){
       S.team=null;S.cup=null;S.club={name:nm,q:22*PU};S.lg=newLeague(nm,8);ensureClub();clubLog('info','Nowy właściciel klubu: '+S.name+'.')}}
     // koniec sezonu wspólnej ligi: wpis w karierze (sezon, liga, miejsce), licznik czołowej ósemki i mistrzostw, a statystyki „tego sezonu” liczą się od nowa
     if(d.sez&&typeof d.sez==='object'&&S.career&&S.career.length&&!cur().to){const C=cur(),no=num(d.sez.s,9999),plc=num(d.sez.pl,99);
-      if(no&&plc&&!C.seasons.some(x=>x.no===no&&x.lg)){if(plc<=3&&honAdd('l',plc,String(d.sez.lg||'').slice(0,2),(C.sm||0)>=MED_MIN))club+=' Medal jest w Twojej gablocie.'+titCard('l',plc,String(d.sez.lg||'').slice(0,2),no);C.seasons.push({no,level:0,lg:String(d.sez.lg||'').slice(0,2),place:plc,m:C.sm,g:C.sg,a:C.sa});C.sm=C.sg=C.sa=C.sok=C.sconc=0;if(plc<=8)C.promo=(C.promo||0)+1;if(plc===1){S.titles=(S.titles||0)+1;C.titles=(C.titles||0)+1}if(S.lg)S.lg.season=no+1}}
+      if(no&&plc&&!C.seasons.some(x=>x.no===no&&x.lg)){if(plc<=3&&honAdd('l',plc,String(d.sez.lg||'').slice(0,2),(C.sm||0)>=MED_MIN))club+=' Medal jest w Twojej gablocie.'+titCard('l',plc,String(d.sez.lg||'').slice(0,2),no);C.seasons.push({no,level:0,lg:String(d.sez.lg||'').slice(0,2),place:plc,m:C.sm,g:C.sg,a:C.sa});C.sm=C.sg=C.sa=C.sok=C.sconc=C.ssv=C.siv=0;if(plc<=8)C.promo=(C.promo||0)+1;if(plc===1){S.titles=(S.titles||0)+1;C.titles=(C.titles||0)+1}if(S.lg)S.lg.season=no+1}}
     // finał Pucharu kraju wygrany we wspólnych rozgrywkach
     if(d.tro&&S.career&&S.career.length){S.trophies=(S.trophies||0)+1;cur().cups=(cur().cups||0)+1}
     // finał pucharu: trofeum dla zwycięzcy i medal dla obu drużyn, jeśli zawodnik zagrał w tej edycji choć raz
@@ -1251,7 +1253,7 @@ function inboxApply(rows){
     if(d.ind&&typeof d.ind==='object'&&HONI.includes(String(d.ind.c||'-'))&&honAdd(String(d.ind.c),+d.ind.pl,String(d.ind.lg||''),true))club+=' Medal jest w Twojej gablocie.';
     if(d.st&&typeof d.st==='object'&&(S.club||S.team)&&S.career&&S.career.length){const C=cur(),gf=num(d.st.gf,20),ga=num(d.st.ga,20),sc=SCORE[S.pos]||[0,0];let g=0,a=0;
       if(d.st.g!=null){g=Math.min(gf,num(d.st.g,20));a=Math.min(gf-g,num(d.st.a,20))}else for(let i=0;i<gf;i++){const x=Math.random();if(x<sc[0])g++;else if(x<sc[0]+sc[1])a++}
-      C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;C.iv=(C.iv||0)+num(d.st.iv,60);C.sv=(C.sv||0)+num(d.st.sv,60);
+      C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;C.iv=(C.iv||0)+num(d.st.iv,60);C.sv=(C.sv||0)+num(d.st.sv,60);C.siv=(C.siv||0)+num(d.st.iv,60);C.ssv=(C.ssv||0)+num(d.st.sv,60);C.sconc=(C.sconc||0)+ga;
       // dzień meczowy klubu właściciela: bilety (tylko u siebie), sklep kibica, sponsor i kibice
       if(!S.club){S.day.lm=(S.day.lm||0)+1;if(d.st.r==='w')S.day.lw=(S.day.lw||0)+1}
       if(S.club){ensureClub();const K=S.club,win=d.st.r==='w',draw=d.st.r==='d',home=typeof d.t==='string'&&d.t.indexOf(': '+K.name+' '+gf+':'+ga+' ')>=0;let sp=0;
@@ -1809,7 +1811,7 @@ const ACT={
 // Nagrody, które wpadają same: Pierwsze kroki i gwiazdki świąteczne. Wielu graczy nie zauważało, że trzeba je odebrać.
 // Komunikaty zbierają się osobno i na końcu łączą z komunikatem akcji, bo strona pokazuje tylko ostatni.
 function autoGive(){
-  let n=0;const k=OUT.toasts.length,d=xmDay();if(fsDone()){fsClaim();n++}
+  let n=0;const k=OUT.toasts.length,d=xmDay();fsSkip();if(fsDone()){fsClaim();n++}
   if(d>=0){const X=xmState();xmTasks(d).forEach((q,i)=>{if(!X.c.includes(i)&&XM_K[q[0]].v()>=q[1]){xmTask(i);n++}})}
   OUT.gave.push(...OUT.toasts.splice(k));return n;
 }

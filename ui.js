@@ -3621,7 +3621,7 @@ function fsBar(){
   const i=fsCur();if(i<0||tab==='konto'||tab==='regulamin')return '';const F=FS[i],v=Math.min(F.t,F.v()),ok=fsDone(),um1=F.t>1&&F.id!=='karne',noEn=um1&&!ok&&!S.q.length&&energy()<T_EN;let act,sub=F.d;
   if(ok)act='<button type="button" class="tdb" data-act="fsClaim">Odbierz '+fsText(F.r)+'</button>';
   else if(noEn){const m=Math.max(1,Math.ceil((T_EN-energy())*1.5)),full=Math.round((enMax()-energy())*90);sub='Energia się skończyła, ale wraca sama: 1 punkt co 90 sekund. Następny trening za '+m+' min, a pełny zapas o '+LGT.format(now()+full*1000)+'.';act=loginState().last===today()?'':'<button type="button" class="tdb gh" data-act="gotab" data-id="kalendarz">Odbierz nagrodę dnia</button>'}
-  else if(F.id==='karne'){const on=tab==='miasto'&&cityTab==='karne';act=on?'<span class="fsw">wybierz miejsce w bramce</span>':'<button type="button" class="tdb" data-act="fsgo">Strzelaj</button>'}
+  else if(F.id==='karne'){const on=tab==='miasto'&&cityTab==='karne';act=on?'<span class="fsw">wybierz miejsce w bramce</span>':'<button type="button" class="tdb" data-act="fsgo">Strzelaj</button>'+(S.q.length<Q_MAX&&energy()>=T_EN?`<button type="button" class="tdb gh" data-act="${fillPlan().L.length>1?'trfill':'train'}" data-id="${bestKey()}">Trenuj dalej</button>`:'')}
   else if(F.id==='klub')act='<button type="button" class="tdb" data-act="fsgo">Wybierz klub</button>';
   else if(F.id==='sponsor')act='<button type="button" class="tdb" data-act="fsgo">Wybierz sponsora</button>';
   else if(F.id==='kadra')act='<button type="button" class="tdb" data-act="fsgo">Trenuj kadrę</button>';
@@ -3901,7 +3901,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.99';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.991';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
