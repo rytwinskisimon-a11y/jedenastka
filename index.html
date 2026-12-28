@@ -2570,9 +2570,30 @@ button.clnx{width:100%;margin:-5px 0;padding:5px 8px 5px 0;font:inherit;color:in
 @media(max-width:560px){.foot{padding:4px 10px;gap:0 14px}body:not(.playing) .foot .fmeta{width:auto}body:not(.playing) .foot .soc{order:9}.playing .foot .flinks{flex:1 1 0;min-width:0;justify-content:space-between;gap:0 10px}.playing .foot .soc{margin-left:0}.foot .fmeta{min-height:24px}}
 @media(max-width:360px){.fmeta>:not([hidden])~:not([hidden]){margin-left:8px;padding-left:8px}.playing .foot{column-gap:8px}.playing .foot .flinks{gap:0 6px}.playing .foot .flinks .lnk{font-size:12px;padding:0}}
 .pollb.dcb{padding:0 0 16px;max-height:calc(100dvh - 32px);overflow:auto}.dcb img{display:block;width:100%;height:auto;margin:0 0 18px}.dcb h2,.dcb .pollq{padding:0 22px}.dcb .btn{display:flex;align-items:center;justify-content:center;margin:0 22px 10px;text-decoration:none}.dcb .lnk{min-height:36px;padding:0 14px}.dcb small{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+/* Niski górny pasek na komputerze: jeden rząd, a poziom sezonu stoi w nim obok ikon zamiast w osobnym rzędzie */
+@media(min-width:1025px){
+.playing.nav2 .head{gap:8px!important;padding:5px 14px!important}
+.playing.nav2 .head>.who{order:0}.playing.nav2 .head #hico{order:1}.playing.nav2 .head .stats{order:3}
+.playing.nav2 .head>.who .badge{width:40px;height:40px;font-size:17px}.playing.nav2 .head>.who>div{gap:2px}
+.playing.nav2 .head .stats{gap:0 clamp(24px,2vw,38px)!important;justify-content:flex-start!important}.playing.nav2 .head .stat{height:44px;padding:0!important;row-gap:2px}.playing.nav2 .head .stat:first-child{margin-left:auto}.playing.nav2 .head .stat b{font-size:22px!important}.playing.nav2 .head .stat svg{width:22px!important;height:22px!important}
+.playing #hico a{width:38px;height:38px}.playing #hico a svg{width:22px;height:22px}
+.playing.nav2 .head .srb{order:2;flex:0 0 168px;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:center;gap:6px 8px;height:40px;margin:0;padding:0 14px;border-left:1px solid var(--line);border-radius:0}
+.playing.nav2 .head .srb[hidden]{display:none}
+.playing.nav2 .head .srb .srn{grid-area:1/2;white-space:nowrap}.playing.nav2 .head .srb .sre{grid-area:1/3;font-size:12px}.playing.nav2 .head .srb .srl{grid-area:2/2/3/4;width:auto;height:4px}.playing.nav2 .head .srb>img{grid-area:1/1/3/2;align-self:center;width:24px;height:22px}
+.playing.nav2 .head .srb .srw{display:none}.playing.nav2 .head .srb.rdy .srw{display:block;grid-area:1/2/3/4;padding:7px 6px;min-width:0}.playing.nav2 .head .srb.rdy .srn,.playing.nav2 .head .srb.rdy .sre,.playing.nav2 .head .srb.rdy .srl{display:none}
+}
+@media(min-width:1025px) and (max-width:1500px){
+.playing.nav2 .head{gap:4px!important;padding:5px 10px!important}
+.playing.nav2 .head .stats{gap:0 clamp(12px,1.5vw,20px)!important}.playing.nav2 .head .stat{column-gap:7px!important}.playing.nav2 .head .stat svg{width:18px!important;height:18px!important}.playing.nav2 .head .stat b{font-size:18px!important}
+.playing.nav2 .head>.who{gap:9px}.playing.nav2 .head>.who .note{max-width:clamp(140px,13vw,190px)}.playing.nav2 .head>.who b{max-width:clamp(140px,13vw,190px);overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.playing #hico{margin-left:2px;padding:0 4px 0 6px;gap:0}.playing #hico a{width:34px}
+.playing.nav2 .head .srb{flex-basis:166px;padding:0 9px;column-gap:6px}.playing.nav2 .head .srb>img{display:none}
+}
+@media(min-width:1025px) and (max-width:1180px){.playing.nav2 .head .srb{flex-basis:152px;padding:0 6px}.playing.nav2 .head>.who .note,.playing.nav2 .head>.who b{max-width:112px}}
+@media(min-width:1025px){.trday.tphd{display:flex;align-items:center;gap:8px 22px;padding-top:10px;padding-bottom:10px}.trday.tphd .tdh{display:contents}.trday.tphd .tdh b{order:0}.trday.tphd .subtabs{order:1;flex:1;margin:0}.trday.tphd .tdh span{order:2}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=109"></script>
-<script src="ui.js?v=506"></script>
+<script src="ui.js?v=507"></script>
 </body>
 </html>
