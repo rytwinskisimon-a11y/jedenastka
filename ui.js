@@ -1132,7 +1132,8 @@ function vTrening(){
     ${src('Dzienny trening','dzienny-cel','+5 i +15','+5 za 300 energii, +15 za pełny',go('ttab','z','Zobacz postęp')+'<span class="skp">'+D.done+' / '+DAY_CAP+'</span>')}
     ${src('Obóz talentów','oboz','+25','każdy kolejny o 20% droższy','<button type="button" class="skbt" data-act="camp">Jedź</button><span class="skp">'+fmt(campCost())+' €</span>')}
     ${src('Mecze ligi i pucharu','karne','+2 / +1','wygrana +2, remis +1',lk('liga','Rozgrywki'))}
-    ${src('Miejsce w lidze','gwiazdy','do +'+PRZ.l.p1[2],'na koniec sezonu, miejsca 1–12',lk('liga','Tabela'))}
+    ${src('Miejsce w lidze','gwiazdy','do +'+PRZ.l.p1[2],'na koniec sezonu, zależnie od miejsca',lk('liga','Tabela'))}
+    ${src('Typer i Top tygodnia','karty','do +200','co tydzień, pierwsza dziesiątka',lk('typer','Typer'))}
     ${src('Pojedynki','pojedynek','do +12','losowa nagroda za wygraną na triki',lk('miasto','Miasto'))}
     ${src('Nagrody i karty','karty','różnie','kalendarz, zadania, zestawy kart',lk('kalendarz','Kalendarz'))}
     </div></div></div>`;
@@ -3872,7 +3873,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.98';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.99';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).

@@ -1,0 +1,5 @@
+-- Więcej talentu za miejsce w lidze, puchary i klasyfikacje indywidualne; pieniądze i losowania bez zmian. Te same kwoty co PRZ w core.js.
+create or replace function public.prize(p_comp text, p_stage text) returns integer[] language sql immutable set search_path to ''
+as $function$
+  select array(select jsonb_array_elements_text(coalesce('{"l":{"p1":[1500,4000,500,20],"p2":[900,2400,350,12],"p3":[600,1600,250,8],"p4":[400,1200,180,5],"p5":[240,700,100,4],"p9":[120,400,50,2],"p13":[50,200,20,0]},"k":{"r1":[60,60,10,0],"r2":[80,100,20,0],"r3":[110,150,40,0],"r4":[900,2000,230,14],"f":[350,700,120,6],"x":[10,0,0,0]},"e":{"in":[50,150,20,1],"w":[50,40,3,0],"d":[20,15,1,0],"x":[8,0,0,0],"r1":[90,100,25,0],"r2":[130,170,40,0],"r3":[180,280,60,0],"r4":[1400,2500,300,16],"f":[600,1100,150,8]},"m":{"in":[100,400,40,2],"w":[80,100,4,0],"d":[32,40,2,0],"x":[12,0,0,0],"r1":[150,250,40,0],"r2":[220,450,60,0],"r3":[300,700,90,0],"r4":[3000,6000,500,25],"f":[1300,2800,250,12]},"s":{"p1":[150,0,60,2],"p2":[100,0,40,1],"p3":[60,0,25,1]}}'::jsonb->p_comp->p_stage, '[0,0,0,0]'::jsonb))::int)
+$function$;
