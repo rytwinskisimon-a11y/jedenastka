@@ -2544,7 +2544,7 @@ const OSR={"st":[1400,850,566,283],"f":[1172,459,202,101],"c":[895,598,202,101],
 // mały plac budowy dla budynków (stadion ma własny), rozmiar dla działki o połowie szerokości 202
 const OSRP=[339.9,317.6,158.6,226.5];
 let osrSel='',osrX=null,osrD=null;
-const osrNm=k=>k==='st'?'Stadion':BLD[k].n,osrMax=k=>k==='st'?15:BLD_MAX,osrLv=k=>k==='st'?S.club.st:bld(k),osrImg=(k,l)=>`img/osrodek/${k}${l}.webp?v=4`,osrBu=k=>k==='st'?'img/osrodek/budowa.webp?v=4':'img/osrodek/plac.webp?v=2';
+const osrNm=k=>k==='st'?'Stadion':BLD[k].n,osrMax=k=>k==='st'?15:BLD_MAX,osrLv=k=>k==='st'?S.club.st:bld(k),osrImg=(k,l)=>`img/osrodek/${k}${l}.webp?v=5`,osrBu=k=>k==='st'?'img/osrodek/budowa.webp?v=4':'img/osrodek/plac.webp?v=2';
 // co daje budynek na poziomie l: [opis, wartość]
 function osrFx(k,l){
   const at=c=>Math.min(c,S.club.fans),pp='+'+(1.2*l).toLocaleString('pl-PL')+'%';
