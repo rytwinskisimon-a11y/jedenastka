@@ -877,3 +877,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Discord gry (28.12): bezterminowe zaproszenie `https://discord.gg/dga5RGKfxY` wpisane w `SOCIAL` (ui.js), ikona w stopce i na stronie głównej. Kanały: zasady, ogłoszenia, zmiany-w-grze (pisze tylko administrator), ogólny, pytania, pomysły, błędy, szukam-klubu. Nagłówki kanałów są złożone z grafik z gry. Wpisy na Discordzie dodaje się ręcznie.
 - Pomysł na sezon 2: reprezentacje krajów (zapowiedziane graczom 28.12, sposób działania jeszcze nieustalony). Najpierw puchary międzynarodowe, potrzebne na start sezonu 2.
 - Discord (28.12): przed pisaniem gracz akceptuje 4 zasady serwera (Ustawienia serwera, Dostęp), bez trybu Społeczność.
+- Jednorazowe okno „Nasz Discord wystartował” (28.12, SQL 103): `dcCheck`/`dcShow`, klucz `dc` w `seen_first`, raz na konto od 100 um. Test `build/dc3_ui.py`.

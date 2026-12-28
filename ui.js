@@ -3724,6 +3724,19 @@ function ktFlag(set){try{if(!set)return !!localStorage.getItem('jd-kt');localSto
 function ktCheck(){
   if(!S||um()<KT_UM||ktBusy||ktFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||(cityTab&&cityTab!=='karty')||typing()||!sb||!sb.rpc||navigator.webdriver)return;
   ktBusy=true;sb.rpc('seen_first',{p_k:'kd'}).then(r=>{ktBusy=false;const v=r&&!r.error?r.data:null;if(v===1){ktFlag(1);if(!$('#pollw'))ktShow()}else if(v===0)ktFlag(1);else{ktBusy=true;setTimeout(()=>{ktBusy=false},600000)}},()=>{ktBusy=true;setTimeout(()=>{ktBusy=false},600000)})}
+// Jednorazowa informacja o Discordzie: każdy gracz od 100 um widzi ją raz (pamięta to baza, seen_first, klucz dc)
+let dcBusy=false;
+function dcFlag(set){try{if(!set)return !!localStorage.getItem('jd-dc');localStorage.setItem('jd-dc','1')}catch(e){}return false}
+function dcCheck(){
+  if(!S||um()<100||dcBusy||dcFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||!sb||!sb.rpc||navigator.webdriver)return;
+  dcBusy=true;const wait=()=>{dcBusy=true;setTimeout(()=>{dcBusy=false},600000)};
+  sb.rpc('seen_first',{p_k:'dc'}).then(r=>{dcBusy=false;const v=r&&!r.error?r.data:null;if(v===1){dcFlag(1);if(!$('#pollw'))dcShow()}else if(v===0)dcFlag(1);else wait()},wait)}
+function dcShow(){
+  const u=(SOCIAL.find(x=>x[0]==='dc')||[])[2];if($('#pollw')||!u)return;const w=document.createElement('div');w.id='pollw';w.className='pollw';
+  w.innerHTML=`<div class="pollb dcb" role="dialog" aria-modal="true" aria-labelledby="dc-h"><img src="img/start/b-wspolny-klub.webp" alt="" width="800" height="420"><h2 id="dc-h">Nasz Discord wystartował</h2><p class="pollq">Pogadasz tam z innymi graczami, zadasz pytanie, zgłosisz błąd i poszukasz klubu.</p><a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-dc>Wejdź na Discorda</a><button class="lnk" type="button" data-dc>Zamknij</button><small>Link znajdziesz też na dole strony.</small></div>`;
+  const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-dc]'))setTimeout(close,0)});
+  document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}}
 function ktShow(){
   if($('#pollw')||!S)return;let n=0,pk=-1;const w=document.createElement('div');w.id='pollw';w.className='pollw';
   const v=(id,q)=>kdStats(id,0)[q],best=KT_C.reduce((b,id,i)=>v(id,KT_S)>v(KT_C[b],KT_S)?i:b,0),none=!CARDS.some(c=>S.cards[c.id]>0)&&(S.draws||0)>0;
@@ -4328,7 +4341,7 @@ async function start(){
   });
   nav2Place();try{NAV2_MQ.addEventListener('change',()=>{nav2Place();if(S)render()})}catch(e){}
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(plCheck,9000);setInterval(jtCheck,7000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(plCheck,9000);setInterval(jtCheck,7000);setInterval(dcCheck,8000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
