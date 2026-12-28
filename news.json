@@ -1,8 +1,14 @@
 [
  {
   "d": "28.12.2026",
+  "t": "Większe nagrody za tydzień",
+  "x": "Top tygodnia i Typer dają teraz dużo więcej, a nagrody dostaje pierwsza dziesiątka. 1. miejsce: talent +200 i 12 losowań kart. 2. miejsce: talent +120 i 8 losowań. 3. miejsce: talent +80 i 5 losowań. Miejsca 4–10: talent +40 i 2 losowania. Strzał tygodnia w Typerze to 3 losowania. W Typerze jest też lista najlepszych trafień tygodnia.",
+  "img": "ogolny"
+ },
+ {
+  "d": "28.12.2026",
   "t": "Typer: typuj mecze i zbieraj punkty",
-  "x": "Codziennie dostajesz sześć meczów ligowych, po jednym z każdego kraju. Wskaż, kto wygra, albo wybierz remis. Im trudniejszy typ trafisz, tym więcej punktów. Typer jest darmowy: nie stawiasz euro i nic nie tracisz. Za pierwsze trzy miejsca w tygodniu są talent i losowania kart, a najtrudniejszy trafiony typ to Strzał tygodnia. Zwycięzcy dostają też odznaki do profilu. Meczu własnego klubu nie da się typować. Znajdziesz go w menu, w zakładce Typer.",
+  "x": "Codziennie dostajesz sześć meczów ligowych, po jednym z każdego kraju. Wskaż, kto wygra, albo wybierz remis. Im trudniejszy typ trafisz, tym więcej punktów. Typer jest darmowy: nie stawiasz euro i nic nie tracisz. Za pierwsze dziesięć miejsc w tygodniu są talent i losowania kart, a najtrudniejszy trafiony typ to Strzał tygodnia. Pierwsza trójka i Strzał tygodnia dają też odznaki do profilu. Meczu własnego klubu nie da się typować. Znajdziesz go w menu, w zakładce Typer.",
   "img": "ogolny"
  },
  {
