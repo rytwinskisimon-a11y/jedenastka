@@ -1,6 +1,12 @@
 [
  {
   "d": "28.12.2026",
+  "t": "Typer: typuj mecze i zbieraj punkty",
+  "x": "Codziennie dostajesz sześć meczów ligowych, po jednym z każdego kraju. Wskaż, kto wygra, albo wybierz remis. Im trudniejszy typ trafisz, tym więcej punktów. Typer jest darmowy: nie stawiasz euro i nic nie tracisz. Za pierwsze trzy miejsca w tygodniu są talent i losowania kart, a najtrudniejszy trafiony typ to Strzał tygodnia. Meczu własnego klubu nie da się typować. Znajdziesz go w menu, w zakładce Typer.",
+  "img": "ogolny"
+ },
+ {
+  "d": "28.12.2026",
   "t": "Wygodniejsze menu na telefonie",
   "x": "Menu na telefonie otwiera się teraz jako mały panel nad dolnym paskiem i mieści się na jednym ekranie. Są w nim tylko te miejsca, których nie ma na pasku: Szatnia, zadania, Poczta, Czat, Kalendarz, Sparing, Na żywo i Toplisty. Zamkniesz je dotknięciem obok panelu.",
   "img": "ogolny"
