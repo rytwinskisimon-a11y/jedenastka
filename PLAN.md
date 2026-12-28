@@ -880,3 +880,9 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Jednorazowe okno „Nasz Discord wystartował” (28.12, SQL 103): `dcCheck`/`dcShow`, klucz `dc` w `seen_first`, raz na konto od 100 um. Test `build/dc3_ui.py`.
 - Niski górny pasek na komputerze (28.12): 54 px zamiast 98, poziom sezonu stoi w tym samym rzędzie co ikony i liczby. Reguły na końcu stylów w index.html, trzy zakresy szerokości: od 1501, 1181–1500, 1025–1180. Test `build/hd_ui.py`.
 - Postać > Ten sezon (28.12): obrony, odbiory i puszczone gole czytane z wpisu kariery (`sv`, `iv`, `ga`), bo dawne liczniki `sok`/`sconc` nie rosły w lidze serwerowej. **Przed końcem sezonu 1 (9 stycznia) w najbliższym wydaniu rdzenia dopisać w `inboxApply`: `C.ssv`, `C.siv`, `C.sconc` (dodawanie po meczu i zerowanie przy `d.sez`)**, inaczej w sezonie 2 pokażą 0.
+
+## 2026-12-28 Silnik po trzech dniach ligi (270 meczów, tylko odczyt)
+- Silnik zgodny z pomiarami sprzed startu: przy sile do 1,5× 2,72 gola i 17% remisów, 2,3 żółtej, 0,16 czerwonej, 0,36 karnego, 21 strzałów na mecz. Zapis goli i wyników bez rozbieżności, żaden mecz nie zaległ.
+- Remisów w całej lidze jest 7%, bo 53% meczów ma różnicę siły co najmniej 3×. Przy różnicy od 2× faworyt wygrał 162 z 163 meczów (1 remis).
+- Przyczyna to drabina: kluby komputera od mnożnika 1,10 gonią lidera ligi. Mediana ich siły 26–28.12: 4,6 → 8,2 → 12,6 tys.; klubów graczy 670 → 864. Gracze kontra te kluby: 4 wygrane, 5 remisów, 91 porażek.
+- Propozycja na sezon 2 (czeka na decyzję): podział krajów na dwie ligi według siły oraz kluby komputera z czołówki na poziomie 0,9–1,1 lidera zamiast 1,10–1,25. W sezonie 1 bez zmian.
