@@ -7,7 +7,7 @@ Notatki o tym, co jest ustalone na przyszłość, żeby bieżące zmiany tego ni
 Ustalone 22.12.2026.
 
 - W sezonie 2 w każdym z sześciu krajów dochodzi druga liga.
-- Spadków i awansów jeszcze nie ma. Obecne kluby zostają w pierwszej lidze.
+- ~~Spadków i awansów jeszcze nie ma. Obecne kluby zostają w pierwszej lidze.~~ Zmienione 28.12.2026: podział na ligi według siły (szczegóły na końcu pliku, „Dwie ligi w kraju: próby”).
 - Kluby drugiej ligi są słabsze od klubów pierwszej ligi.
 - Start sezonu 1 przełożony z 23 na 26 grudnia 2026 (prośba właściciela gry, żeby doszło więcej graczy). Sezon 1 kończy się 9 stycznia 2027 wieczorem, więc druga liga i puchary europejskie muszą być gotowe przed 10 stycznia.
 
@@ -886,3 +886,11 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Remisów w całej lidze jest 7%, bo 53% meczów ma różnicę siły co najmniej 3×. Przy różnicy od 2× faworyt wygrał 162 z 163 meczów (1 remis).
 - Przyczyna to drabina: kluby komputera od mnożnika 1,10 gonią lidera ligi. Mediana ich siły 26–28.12: 4,6 → 8,2 → 12,6 tys.; klubów graczy 670 → 864. Gracze kontra te kluby: 4 wygrane, 5 remisów, 91 porażek.
 - Propozycja na sezon 2 (czeka na decyzję): podział krajów na dwie ligi według siły oraz kluby komputera z czołówki na poziomie 0,9–1,1 lidera zamiast 1,10–1,25. W sezonie 1 bez zmian.
+
+## 2026-12-28 Dwie ligi w kraju: próby (na lokalnej kopii bazy, prawdziwy silnik, nic nie wdrożone)
+- Właściciel gry zatwierdził kierunek: dwie ligi według siły od sezonu 2 i słabsza czołówka komputera. Do potwierdzenia: miejsca 1–8 z tabeli sezonu 1 zostają w I lidze, 9–16 grają w II.
+- Układ: 12 lig po 16 klubów (96 nowych klubów komputera, po 8 w każdej lidze). II liga ma własny poziom, bo `league_levels` liczy się osobno dla każdego `lg`.
+- Próba obecnego układu (72 sezony) zgadza się z żywą ligą: 3,55 gola, 9% remisów, 56% meczów z różnicą siły od 3×. Mistrzem zostaje gracz tylko w 4% sezonów, 15 z 58 klubów graczy wygrywa mniej niż 15% meczów.
+- Dwie ligi i czołówka komputera × 0,78 (kod: gałąź `f0 >= 1.05` w `club_factor` mnożona przez 0,78, a górny koniec środkowej gałęzi 1,05 × 0,78): I liga 3,1 gola, 13% remisów, 29% meczów z różnicą 3×; II liga 2,6 gola, 21% remisów, 5–6%. Mistrzem I ligi gracz w 28–47% sezonów. Klubów z mniej niż 15% wygranych: 3 z 58. Mediana wygranych graczy 29% → 39%.
+- Mnożniki nowych klubów: I liga 1,0 / 0,95 / 0,9 / 0,85 / 0,8 / 0,75 / 0,65 / 0,55; II liga 1,08 / 1,0 / 0,95 / 0,9 / 0,8 / 0,7 / 0,6 / 0,5. Poniżej 1,10, żeby `club_need` nie wymagał um w II lidze.
+- Do zrobienia na serwerze: nowe `lg` w `leagues`, przydział klubów w `league_tick` przy zmianie sezonu, `league_sync` i wybór klubu (nowi do II ligi), puchar kraju dla obu lig, Typer, `honours`, `europe_now` (tylko I liga), profil i wybór ligi na stronie.
