@@ -960,7 +960,7 @@ Rdzeń 102, `core.js?v=112`, ui 528.
 - Zadań za Typera i zaproszenia nie ma: dane są tylko w tabelach serwera.
 - Toplisty: limit 500 kont zamiast 300.
 
-## 2026-12-29 Puchar Świata reprezentacji, część 1 (SQL 110, na razie podgląd administracji)
+## 2026-12-29 Puchar Świata reprezentacji, część 1 (SQL 110–116)
 Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo i wzoru pucharu), bez eliminacji, turniej w przerwie po sezonie 2, 16 krajów, każdy gracz losuje raz (od 100 um), najlepszych 16 dostaje selekcjonerów. Zawodnicy komputera tylko wtedy, gdy zabraknie graczy.
 - Baza: `nt_cfg` (open), `nt_teams`, `nt_squad`, `nt_matches`; funkcje `nt_info`, `nt_draw`, `nt_start`, `nt_coaches` (cron 3:41). Wejście: `api inv {nt:1}` (odczyt) i `api ntdraw`.
 - Wylosowany kraj zastępuje `state.nat` i `pub.nat`, więc przy graczu widać tylko jego kadrę.
@@ -971,7 +971,6 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Gospodarz sezonu 2: Polska (`nt_cfg.host`), gra mecz otwarcia; miasta w `nt_matches.city`.
 - Siła kadry = suma potencjału jedenastki / 11 (`ntXI`). `nt_pick` (SQL 116) wyrównuje sumę potencjału: mocny gracz trafia do najsłabszej kadry, słabszy na brakującą pozycję. Z kadry nie można odejść. Nagrody w `NTPZ` (ui.js); serwer musi mieć te same. Mistrz z kompletem zwycięstw: 1680 stawek, 223 talentu, 13 losowań i karta legendarna (mistrz ligi ma około 2100 stawek i 500 talentu za 15 dni). Jedenastka 100%, ławka 50%, selekcjoner zawsze 100% i osobny puchar; tylko gracze aktywni w ostatnich 3 dniach.
 - Puchar jest (`img/puchary/swiata.webp`, `swiata-m.webp`). Medale: `img/medale/n1..n3.webp`. Czeka: logo turnieju od właściciela.
-- Podgląd: `nt_cfg.open=false`, w ui.js `NT_OPEN=false`. Administracja losuje bez limitu, reszta kadr to przykład liczony z rankingu, innym graczom nic się nie zapisuje.
 - Podział (SQL 113, rdzeń 103): `nt_tick` co 5 minut sam przydziela kadry graczom od 100 um, od drugiego dnia gry, aktywnym w ostatnich 3 dniach: brakująca pozycja, liczba graczy, potencjał. Selekcjoner może zwolnić miejsce kogoś, kto nie gra 3 dni (`ntkick`), po 5 dniach zwalnia się samo. Kadry zamykają się 24 stycznia o 22:00.
 - Kraju nie wybiera się już przy zakładaniu konta; `S.nat` wpisuje tylko baza. Okno „Odkryj swoją kadrę”: `ntPop`, `ntShow`, znacznik `jd-nt` w przeglądarce.
 - Przed turniejem: zawodnicy komputera na wolnych miejscach mają wyrównać siły (słabsza kadra dostaje mocniejszych).
@@ -979,5 +978,5 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Skład kadry: plansza `.ntlu` w `ntProfile()` (lista 1–11, selekcjoner, boisko). Ustawienie dobiera się samo tak, żeby zmieścić najwięcej graczy na ich pozycjach; docelowo wybiera selekcjoner.
 - Profil reprezentacji: `ntProfile()` (Profil, Kadra, Mecze) w układzie profilu klubu; otwiera go kliknięcie kraju (`ntc`).
 - Selekcjonerzy zamrożeni 29.12 w `nt_teams.plan` (SQL 114): podgląd i `nt_start` biorą ich stamtąd.
-- OTWARCIE: `select public.nt_start()` (czyści podgląd, wyznacza selekcjonerów, zdejmuje stare flagi, rozdaje kadry), zaraz potem `NT_OPEN=true` w ui.js, nowy `ui.js?v`, wpis w aktualnościach.
+- OTWARTE 29.12.2026: `nt_start()` i `NT_OPEN=true`.
 - PRZED 25 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); około 20 stycznia policzyć graczy i zdecydować o zawodnikach komputera.

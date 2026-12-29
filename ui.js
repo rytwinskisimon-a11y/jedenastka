@@ -2498,8 +2498,8 @@ function vPuchar(){
   <div class="trmin">${clHow('Zasady i zwycięzcy',`<p class="note">${lm?'Grają cztery najlepsze kluby z każdej z sześciu lig.':'Grają kluby z miejsc od piątego do ósmego z każdej z sześciu lig.'} W każdej grupie jest po jednym klubie z każdego z czterech miejsc w tabeli, każdy z innego kraju. W grupie każdy gra z każdym raz. Dalej przechodzą dwa najlepsze kluby z każdej grupy i cztery najlepsze z trzecich miejsc, a od 1/8 finału gra się jeden mecz o awans. Miejsca w grupach zapełnią się po ostatniej kolejce sezonu. Puchar kraju daje nagrody, ale nie daje miejsca w tych rozgrywkach.</p>${honTable(lm?'M':'E',['Zwycięzca','Finalista'],(+LG.season||1)<2?'pierwsza edycja ruszy w sezonie 2':'edycja trwa, zwycięzcę poznamy po finale')}`)}</div>`);
 }
 // ===== Puchar Świata reprezentacji: losowanie kadry, selekcjonerzy, grupy i terminarz =====
-// Do otwarcia dla graczy całość widzi tylko konto administracji (pilnuje tego też serwer: nt_cfg.open). Otwarcie: NT_OPEN=true i nt_cfg.open=true.
-const NT_OPEN=false,NT_END=Date.UTC(2027,0,24,21),ntOn=()=>NT_OPEN||REPORTS!==null;
+// Otwarte dla graczy 29.12.2026 (nt_cfg.open w bazie).
+const NT_OPEN=true,NT_END=Date.UTC(2027,0,24,21),ntOn=()=>NT_OPEN||REPORTS!==null;
 let NT=null,ntAt=0,ntTry=0,ntTab='g',ntRnd=0,ntSel='',ntPt='i',ntSpin=0,ntFl=0;
 // Siła kadry: suma potencjału jedenastki dzielona przez 11, formacje tak samo na swoje miejsca. Wolne miejsce to zero, więc każdy nowy gracz tylko wzmacnia kadrę.
 const NTPO=['BR','OBR','POM','NAP'],ntPot=s=>+s[4]||0;
