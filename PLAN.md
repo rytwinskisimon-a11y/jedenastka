@@ -969,7 +969,7 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - DO ZROBIENIA: typowanie meczów Pucharu Świata w Typerze, żeby w przerwie grali też ci, którzy odpadli.
 - Turniej co dwa sezony (po 2, 4, 6…), za każdym razem inny gospodarz i nowe losowanie kadr.
 - Gospodarz sezonu 2: Polska (`nt_cfg.host`), gra mecz otwarcia; miasta w `nt_matches.city`.
-- Siła kadry = średnia ataku, pomocy i obrony z potencjału (`ntXI`), losowanie wyrównuje potencjał (`nt_pot`). Nagrody w `NTPZ` (ui.js) są propozycją do potwierdzenia; serwer musi mieć te same.
+- Siła kadry = średnia ataku, pomocy i obrony z potencjału (`ntXI`), losowanie wyrównuje potencjał (`nt_pot`). Nagrody w `NTPZ` (ui.js); serwer musi mieć te same. Mistrz z kompletem zwycięstw: 1680 stawek, 223 talentu, 13 losowań i karta legendarna (mistrz ligi ma około 2100 stawek i 500 talentu za 15 dni). Jedenastka 100%, ławka 50%, selekcjoner zawsze 100% i osobny puchar; tylko gracze aktywni w ostatnich 3 dniach.
 - Puchar jest (`img/puchary/swiata.webp`, `swiata-m.webp`). Medale: `img/medale/n1..n3.webp`. Czeka: logo turnieju od właściciela.
 - Podgląd: `nt_cfg.open=false`, w ui.js `NT_OPEN=false`. Administracja losuje bez limitu, reszta kadr to przykład liczony z rankingu, innym graczom nic się nie zapisuje.
 - Podział (SQL 113, rdzeń 103): `nt_tick` co 5 minut sam przydziela kadry graczom od 100 um, od drugiego dnia gry, aktywnym w ostatnich 3 dniach: brakująca pozycja, liczba graczy, potencjał. Selekcjoner może zwolnić miejsce kogoś, kto nie gra 3 dni (`ntkick`), po 5 dniach zwalnia się samo. Kadry zamykają się 24 stycznia o 22:00.
@@ -978,5 +978,6 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Wygląd zakładki: własne barwy w `.ntv,.ntp` (złoto, bordo, kość słoniowa), tablica meczu `.ntsb` z flagami po bokach. Własny projekt, bez oficjalnych znaków i wzorów turnieju.
 - Skład kadry: plansza `.ntlu` w `ntProfile()` (lista 1–11, selekcjoner, boisko). Ustawienie dobiera się samo tak, żeby zmieścić najwięcej graczy na ich pozycjach; docelowo wybiera selekcjoner.
 - Profil reprezentacji: `ntProfile()` (Profil, Kadra, Mecze) w układzie profilu klubu; otwiera go kliknięcie kraju (`ntc`).
+- Selekcjonerzy zamrożeni 29.12 w `nt_teams.plan` (SQL 114): podgląd i `nt_start` biorą ich stamtąd.
 - OTWARCIE: `select public.nt_start()` (czyści podgląd, wyznacza selekcjonerów, zdejmuje stare flagi, rozdaje kadry), zaraz potem `NT_OPEN=true` w ui.js, nowy `ui.js?v`, wpis w aktualnościach.
 - PRZED 25 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); około 20 stycznia policzyć graczy i zdecydować o zawodnikach komputera.
