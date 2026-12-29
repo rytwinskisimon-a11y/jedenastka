@@ -563,7 +563,7 @@ let cityNext=null;
 const XMI={t:['trening/tal/zwykly','trening','Trenuj'],w:['praca/19','miasto:praca','Do pracy'],p:['trening/tal/karne','miasto:karne','Strzelaj'],g:['trening/tal/karne','miasto:karne','Strzelaj'],l:['trening/tal/dzienny-cel','','']};
 const xmStar=on=>xmI('gwiazda','xms'+(on?' on':''));
 // lampki: sznur co 40 px z żarówkami w pięciu kolorach; śnieg: miejsce płatka wynika z zegara, więc odświeżenie widoku go nie cofa
-// grafiki od właściciela (img/swieta): cztery paczki, otwarta paczka, gwiazda, piłka w czapce i bombka
+// grafiki od właściciela (img/swieta): pięć paczek, otwarta paczka i gwiazda
 const xmI=(n,c)=>`<img class="${c||'xmbx'}" src="img/swieta/${n}.webp?v=2" alt="" width="240" height="240" decoding="sync">`,XMC=['zielony','kremowy','bordo','zloty','legenda'];
 // paczka dnia: trzy zwykłe na zmianę, złota w Sylwestra, najlepsza na koniec; prezenty za gwiazdki idą po kolei od najskromniejszego
 const xmDc=i=>XMC[i===12?4:i===6?3:i%3];
@@ -571,7 +571,7 @@ const xmBox=(i,open)=>xmI(open?'otwarty':xmDc(i));
 // ile jeszcze czeka dziś: zadania bez gwiazdki i prezenty gotowe do otwarcia
 function xmLeft(){const d=xmDay();if(d<0)return 0;const X=xmState();return 3-X.c.length+XM_G.filter((g,i)=>X.st>=g.t&&!X.g.includes(i)).length}
 // pozycja w menu tylko na czas zabawy
-function xmNav(){const n=$('#nav');if(!n)return;const a=$('#nav-xm');if(xmDay()<0){if(a)a.remove();return}if(a)return;const e=document.createElement('a');e.id='nav-xm';e.href='#swieta';e.innerHTML=xmI('pilka','xmni')+'<span>Święta</span><em id="nb-swieta" hidden></em>';n.insertBefore(e,n.firstChild)}
+function xmNav(){const n=$('#nav');if(!n)return;const a=$('#nav-xm');if(xmDay()<0){if(a)a.remove();return}if(a)return;const e=document.createElement('a');e.id='nav-xm';e.href='#swieta';e.innerHTML=xmI('zloty','xmni')+'<span>Święta</span><em id="nb-swieta" hidden></em>';n.insertBefore(e,n.firstChild)}
 // okno raz dziennie: dzisiejsze zadania i paczka. Nie wchodzi na samouczek, ankietę ani mecz na żywo; automatyczne testy otwierają je same
 function xmPop(){
   if(!S||xmDay()<0||$('#xmw')||$('#pollw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||navigator.webdriver)return;
@@ -4075,7 +4075,7 @@ function loadPublic(){
   if(!NEWS)fetch('news.json?v='+VER+'-'+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(d=>{NEWS=Array.isArray(d)?d:[]}).catch(()=>{NEWS=[]}).then(()=>fillPublic());
 }
 // Obrazek do wpisu: ten podany w news.json albo dobrany po słowach z tytułu, z grafik, które gra już ma
-const NPIC=[[/laborator/i,'kafle/lab'],[/rozegraj akcj/i,'mecz/akcja'],[/rzuty karne/i,'mecz/karne'],[/świąt|święta|paczk/i,'swieta/pilka'],[/kart/i,'start/il-karty-legend'],[/trofe|medal|nagrod|puchar|sezon|\blig[aięy]|kolejk|rozgryw|zwycięzc|rankin|toplist/i,'start/b-rozgrywki-ligowe'],[/rynek|transfer|kupieni/i,'start/il-transfer'],[/prac[aęy]|ekonomi|kasyno|finans|miast|gospodark/i,'start/il-miasto'],[/dom i|majątk/i,'kafle/dom'],[/fabryk/i,'kafle/fabryka'],[/trik|pojedyn/i,'kafle/pojedynek'],[/gwiazd/i,'kafle/gwiazdy'],[/szatni|sprzęt|sklep/i,'kafle/sklep'],[/karne/i,'kafle/karne'],[/taktyk|skład/i,'start/il-taktyka'],[/mecz|silnik|goli|wynik|spar|zmęcz/i,'start/il-mecz-na-zywo'],[/trening|kondycj|umiejętn/i,'start/il-trening'],[/stadion|budynk|ośrod|rozbudow|cegł/i,'start/il-klub-i-stadion'],[/klub|dołącz|czat|poczt|gracz/i,'start/b-wspolny-klub'],[/menu|wygląd|zakładk|samouczek|pasek|wersj/i,'start/b-nowe-menu']];
+const NPIC=[[/laborator/i,'kafle/lab'],[/rozegraj akcj/i,'mecz/akcja'],[/rzuty karne/i,'mecz/karne'],[/świąt|święta|paczk/i,'swieta/legenda'],[/kart/i,'start/il-karty-legend'],[/trofe|medal|nagrod|puchar|sezon|\blig[aięy]|kolejk|rozgryw|zwycięzc|rankin|toplist/i,'start/b-rozgrywki-ligowe'],[/rynek|transfer|kupieni/i,'start/il-transfer'],[/prac[aęy]|ekonomi|kasyno|finans|miast|gospodark/i,'start/il-miasto'],[/dom i|majątk/i,'kafle/dom'],[/fabryk/i,'kafle/fabryka'],[/trik|pojedyn/i,'kafle/pojedynek'],[/gwiazd/i,'kafle/gwiazdy'],[/szatni|sprzęt|sklep/i,'kafle/sklep'],[/karne/i,'kafle/karne'],[/taktyk|skład/i,'start/il-taktyka'],[/mecz|silnik|goli|wynik|spar|zmęcz/i,'start/il-mecz-na-zywo'],[/trening|kondycj|umiejętn/i,'start/il-trening'],[/stadion|budynk|ośrod|rozbudow|cegł/i,'start/il-klub-i-stadion'],[/klub|dołącz|czat|poczt|gracz/i,'start/b-wspolny-klub'],[/menu|wygląd|zakładk|samouczek|pasek|wersj/i,'start/b-nowe-menu']];
 function newsPic(n){return ['nowe-menu','rozgrywki-ligowe','wspolny-klub'].includes(n.img)?'start/b-'+n.img:(NPIC.find(p=>p[0].test(n.t||''))||[0,'start/b-ogolny'])[1]}
 const newsImg=n=>{const p=newsPic(n);return `<span class="npic${p[0]==='k'?' k':p[0]==='s'&&p[1]==='w'?' c':''}"><img src="img/${p}.webp" alt="" loading="lazy" decoding="sync"></span>`};
 // Lista zmian: najnowszy wpis duży, reszta pogrupowana po dniach; starsze dni po kliknięciu

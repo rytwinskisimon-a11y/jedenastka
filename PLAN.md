@@ -923,5 +923,5 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## 2026-12-29 Pasek świąt na Postaci i nowe karty
 - Pasek świąt: `img/swieta/pasek-zima.webp` (komputer i tablet) i `pasek-zima-m.webp` (telefon, przezroczyste brzegi), tło #0d1f17, niższy niż wcześniej. Baner w zakładce Święta i na stronie głównej z tej samej sceny: `baner-zima.webp` (szeroki ekran), `baner-zima-m.webp` (do 1400 px i telefon), okienko z paczką: `okno-zima.webp`.
-- Prezenty świąteczne: `zielony, kremowy, bordo, zloty, legenda, otwarty` w `img/swieta/` (matowy papier, satynowe wstążki). Za gwiazdki idą po kolei od najskromniejszego, paczka dnia `xmDc()`.
+- Prezenty świąteczne: `zielony, kremowy, bordo, zloty, legenda, otwarty` w `img/swieta/` (matowy papier, satynowe wstążki). Za gwiazdki idą po kolei od najskromniejszego, paczka dnia `xmDc()`. Pozycja Święta w menu: zielona ze złotą kreską i złotym prezentem zamiast czerwonej z piłką w czapce.
 - Karty legend, wersja druga: osobne obrazki bez liter, wspólna ramka dla klasy, a numer, flagę, nazwisko, liczby i ruszającą się folię rysuje gra. Gotowe złote 10 i 25, w planie pozostałe 48; podmiana całego kompletu naraz.
