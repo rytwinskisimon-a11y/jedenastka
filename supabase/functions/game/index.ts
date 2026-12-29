@@ -74,7 +74,7 @@ async function topInfo(uid: string, now: number): Promise<any> {
       const c = G.pvp("card", o.state, null, now);
       if (c && c.ok) await admin.from("players").update({ pub: c.card }).eq("user_id", o.user_id).is("pub", null);
     }
-    const { data, error } = await admin.rpc("top_players", { p_limit: 300 });
+    const { data, error } = await admin.rpc("top_players", { p_limit: 500 });
     if (error) throw error;
     topCache = { at: Date.now(), rows: (data ?? []).map((p: any) => ({ u: p.user_id, row: { n: p.name, ...(p.pub ?? {}) } })) };
   }

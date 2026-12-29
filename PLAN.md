@@ -950,3 +950,12 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## 2026-12-29 Kafle treningu: „cel” i „masz”
 - Zgłoszenie gracza: „waga 30% · u Ciebie 66%” zrozumiał jako zachętę do dalszego trenowania najważniejszej umiejętności. Teraz: „cel 30% · masz 66%” i dopisek „za dużo” zamiast „masz zapas”.
+
+## 2026-12-29 Zadania „Do zrobienia”: przegląd
+Rdzeń 102, `core.js?v=112`, ui 528.
+- Z 94 aktywnych kont 40 miało nieodebrane nagrody, a 24 nie odebrały jeszcze żadnej. Najczęściej gracze ze 100–500 um. Dlatego akcja `questall` (`claimAll`), przycisk „Odbierz wszystkie” i pasek `qsBar()` na Postaci oraz w zwykłym treningu.
+- Wypłata jest w jednym miejscu: `questPay()`. `claimAll` powtarza listę, bo nagroda może domknąć następne zadanie.
+- `qFit`: „Mistrz…” dla umiejętności bez wagi na pozycji gracza jest ukryty, dopóki gracz nie ma połowy pierwszego progu albo odebranego poziomu.
+- Nowe zadanie `spar` (Król sparingów), licznik `S.spW` rośnie u gospodarza przy odbiorze wygranej. Liczy od dziś.
+- Zadań za Typera i zaproszenia nie ma: dane są tylko w tabelach serwera.
+- Toplisty: limit 500 kont zamiast 300.

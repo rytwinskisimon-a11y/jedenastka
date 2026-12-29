@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=101;
+const CORE_V=102;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -764,16 +764,28 @@ const QUESTS=[
   {id:'duel',g:'kol',n:'Król podwórka',d:t=>'Wygraj '+t+' pojedynków na triki (sparingi i gracze)',v:()=>S.duelWins||0,t:[5,25,100,300],r:['los',[2,4,8,15]]},
   {id:'pvpw',g:'kol',n:'Postrach graczy',d:t=>'Wygraj '+t+' pojedynków na triki z graczami',v:()=>(S.pvp&&S.pvp.w)||0,t:[5,25,100,300],r:['pot',[10,30,80,200]]},
   {id:'kdw',g:'kol',n:'Mistrz talii',d:t=>'Wygraj '+pl(t,['pojedynek','pojedynki','pojedynków'])+' na karty',v:()=>(S.kds&&S.kds.w)||0,t:[5,25,100,300],r:['los',[2,4,8,15]]},
+  {id:'spar',g:'mecz',n:'Król sparingów',d:t=>'Wygraj '+pl(t,['sparing','sparingi','sparingów'])+' swojego klubu',v:()=>S.spW||0,t:[1,5,20,60],r:['pot',[10,30,80,200]]},
   {id:'gw',g:'kol',n:'Pogromca gwiazd',d:t=>t>=STARS_N?'Pokonaj wszystkie '+t+' gwiazd':'Pokonaj '+t+' gwiazd w pojedynkach',v:()=>Object.keys(S.stars||{}).length,t:[10,25,50,75,100],r:['pot',[20,50,120,250,600]]},
   {id:'kolek',g:'kol',n:'Łowca zadań',d:t=>'Wykonaj '+t+' poziomów zadań',v:()=>questDone(),t:[10,25,50,100,150],r:['pot',[20,50,120,300,600]]}];
 const ACH_PTS=10,QTOT=QUESTS.reduce((s,q)=>s+q.t.length,0);
 function qRew(q,l){const x=q.r[1][l],k=q.r[0];return k==='eur'?fmt(x)+' €':k==='w'?fmt(Math.round(x*wage()/100)*100)+' €':k==='pot'?'+'+x+' talentu':k==='los'?pl(x,LOS)+(x===1?' karty':' kart'):k==='nici'?x+' nici':SK[topKey()]+' +'+fmt(x*trainGain())+' um'}
+function questPay(q,l){
+  const x=q.r[1][l],k=q.r[0],txt=qRew(q,l),o={eur:0,pot:0,los:0,nici:0,um:0};
+  if(k==='eur')o.eur=x;else if(k==='w')o.eur=Math.round(x*wage()/100)*100;else if(k==='pot')o.pot=x;else if(k==='los')o.los=x;else if(k==='nici')o.nici=x;else o.um=x*trainGain();
+  S.eur+=o.eur;S.pot+=o.pot;if(o.los)addDraw(o.los);if(o.nici){nici();S.nici+=o.nici}S.sk[topKey()]+=o.um;
+  S.quests[q.id]=l+1;(S.qlog=S.qlog||[]).unshift({id:q.id,l,t:now(),r:txt});if(S.qlog.length>250)S.qlog.length=250;return {txt,o};
+}
 function claimQuest(id){
   ensureTrain();const q=QUESTS.find(x=>x.id===id),l=q?S.quests[id]||0:0;if(!q||l>=q.t.length||q.v()<q.t[l])return;
-  const x=q.r[1][l],k=q.r[0],txt=qRew(q,l);
-  if(k==='eur')S.eur+=x;else if(k==='w')S.eur+=Math.round(x*wage()/100)*100;else if(k==='pot')S.pot+=x;else if(k==='los')addDraw(x);else if(k==='nici'){nici();S.nici+=x}else S.sk[topKey()]+=x*trainGain();
-  S.quests[id]=l+1;(S.qlog=S.qlog||[]).unshift({id,l,t:now(),r:txt});if(S.qlog.length>250)S.qlog.length=250;
-  toast('Zadanie wykonane: ['+(l+1)+'] '+q.n+'. Nagroda: '+txt+', +'+ACH_PTS+' pkt');
+  toast('Zadanie wykonane: ['+(l+1)+'] '+q.n+'. Nagroda: '+questPay(q,l).txt+', +'+ACH_PTS+' pkt');
+}
+// Wszystkie gotowe nagrody naraz. Nagroda może domknąć następne zadanie (talent, um, liczba poziomów), więc sprawdzamy listę do skutku
+function claimAll(){
+  ensureTrain();const T={eur:0,pot:0,los:0,nici:0,um:0};let n=0,go=true;
+  while(go&&n<200){go=false;for(const q of QUESTS){const s=questState(q);if(!s.ok)continue;const o=questPay(q,s.l).o;for(const k in T)T[k]+=o[k];n++;go=true}}
+  if(!n)return toast('Nie ma teraz nagród do odebrania.');
+  const p=[T.eur?fmt(T.eur)+' €':'',T.pot?'talent +'+T.pot:'',T.los?pl(T.los,LOS)+(T.los===1?' karty':' kart'):'',T.nici?T.nici+' nici':'',T.um?'+'+fmt(T.um)+' um':''].filter(Boolean).join(', ');
+  toast('Odebrano '+pl(n,['nagrodę','nagrody','nagród'])+' za zadania: '+p+'.');
 }
 function bankMax(){return Math.max(20000,Math.round(2000*wage()/1000)*1000)}
 function bankBal(){const b=S.bank;if(!b.amt)return 0;return Math.floor(b.amt+Math.min(b.amt,bankMax())*BANK_RATE*Math.min(BANK_DAYS,(now()-b.at)/864e5))}
@@ -1264,7 +1276,7 @@ function inboxApply(rows){
         const up=1+.1*bld('b'),fd=win?Math.round((.03*K.fans+40)*up):draw?Math.round((.01*K.fans+10)*up):-Math.round(.01*K.fans);matAdd(matMix(mat));K.fans=Math.max(200,Math.min(Math.round(stCap()*1.3),K.fans+fd));
         const xg=win?SQX_WIN:draw?SQX_DRAW:0;K.xp=Math.min(SQX_MAX,sqx()+xg);K.budget+=tick+shop+sp;K.lastInc=tick+shop+sp;K.zg=Math.min(100,K.zg+1);S.day.lm=(S.day.lm||0)+1;if(win){S.day.lw=(S.day.lw||0)+1;kcAdd(2)}else if(draw)kcAdd(1);club=' Budżet klubu +'+fmt(tick+shop+sp)+' €'+(att?' ('+fmt(att)+' widzów)':'')+', materiały +'+mat+', kibice '+(fd>=0?'+':'')+fmt(fd)+(xg?', ogranie kadry +'+xg:'')+'.'}}
     // sparing: bilety są tańsze niż na meczu o stawkę. Gospodarz dostaje ćwierć zwykłych wpływów z biletów, gość dziesiątą część swoich
-    if(d.sp&&S.club&&!d.st){ensureClub();const tk=Math.round(homeInc()*(+d.sp===1?.25:.1)/10)*10;if(tk>0){S.club.budget+=tk;club+=' Bilety ze sparingu: budżet klubu +'+fmt(tk)+' €.'}}
+    if(d.sp&&S.club&&!d.st){ensureClub();if(+d.sp===1&&d.k==='win')S.spW=(S.spW||0)+1;const tk=Math.round(homeInc()*(+d.sp===1?.25:.1)/10)*10;if(tk>0){S.club.budget+=tk;club+=' Bilety ze sparingu: budżet klubu +'+fmt(tk)+' €.'}}
     if(typeof d.tc==='string'){const c=TCARDS.find(x=>x.id===d.tc);if(c){if(tcN(c.id)>0)S.tc[c.id]--;if(S.tcOn===c.id)S.tcOn=null;club+=' Zagrana karta taktyczna: '+c.n+'.'}}
     if(typeof d.t==='string'){last=d.t.slice(0,140);if(S.club){ensureClub();clubLog(['win','loss','draw','info'].includes(d.k)?d.k:'info',last+(e?' Premia '+fmt(e)+' €.':'')+club)}}
     n++;
@@ -1736,6 +1748,7 @@ const ACT={
   xmt:{v:a=>isInt(a[0],0,2),f:a=>xmTask(a[0])},
   xmg:{v:a=>isInt(a[0],0,XM_G.length-1),f:a=>xmGift(a[0])},
   quest:{v:a=>byId(QUESTS,a[0]),f:a=>claimQuest(a[0])},
+  questall:{f:()=>claimAll()},
   pos:{v:a=>own(POS,a[0]),f:a=>changePos(a[0])},
   nat:{v:a=>own(NAT,a[0])&&!own(NAT,S.nat),f:a=>{S.nat=a[0];toast('Grasz dla reprezentacji: '+NAT[a[0]][0])}},
   avatar:{v:a=>isStr(a[0],60000)&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a[0]),f:a=>{S.avatar=a[0];toast('Avatar ustawiony')}},

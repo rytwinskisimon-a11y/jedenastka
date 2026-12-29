@@ -1,6 +1,12 @@
 [
  {
   "d": "29.12.2026",
+  "t": "Wszystkie nagrody za zadania naraz",
+  "x": "Gotowe nagrody za zadania odbierzesz teraz jednym przyciskiem „Odbierz wszystkie”. Przypomnienie zobaczysz też na Postaci i w Treningu. Na liście nie ma już zadań za umiejętności, które na Twojej pozycji nic nie dają w meczu. Doszło nowe zadanie: Król sparingów, za wygrane sparingi Twojego klubu.",
+  "img": "ogolny"
+ },
+ {
+  "d": "29.12.2026",
   "t": "Dokładniejsze toplisty",
   "x": "Gole, asysty i mecze graczy, których chwilę nie ma w grze, liczą się teraz w toplistach od razu po meczu. Wcześniej dopisywały się dopiero po ich wejściu do gry. Doszły też dwa rankingi: Talent i Poziom sezonu, a z Toplist przejdziesz prosto do rankingów Typera, kart i trików.",
   "img": "ogolny"
