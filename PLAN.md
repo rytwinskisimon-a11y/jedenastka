@@ -907,3 +907,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## 2026-12-29 Podpowiedź o zaniedbanych umiejętnościach
 - `trGap()` w zwykłym Treningu: od 100 um, gdy idealny rozwój jest poniżej 60%. Pokazuje do trzech braków i potencjał po jednej pełnej kolejce (dobór jak w `fillPlan`). Wzór na potencjał bez zmian.
 - Dotyczyło 16 z 77 aktywnych graczy od 100 um, 15 z nich poniżej 1500 um.
+
+## 2026-12-29 Klub po odejściu właściciela (migracja 105)
+- Dziedziczy tylko gracz z drużyny obecny w grze w ciągu ostatnich 4 dni, w innym razie klub wraca do komputera. Wcześniej klub mógł trafić do kogoś, kto nie zagląda do gry.
+- Data przejęcia nie jest już ustawiana tydzień w przód. Przed zwolnieniem chroni nowego właściciela nieodebrana wiadomość (`heir_wait`, do 7 dni).

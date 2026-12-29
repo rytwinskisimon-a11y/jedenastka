@@ -2743,7 +2743,7 @@ function mgrBoard(){
   ${SPT.map((q,i)=>{const ok=K.sponsor&&q.v()>=q.t,got=done.includes(q.id);return card({t:q.n,tag:'od sponsora',img:i?'praca/16':'praca/23',v:Math.min(q.t,q.v())+' z '+q.t,d:'liczą się mecze ligi i pucharu',off:!ok&&!got,act:got?'<span class="dok">odebrane</span>':ok?`<button type="button" class="skbt" data-act="spt" data-id="${q.id}">Odbierz</button><span>${eurK(mgrCost(q.x))}</span>`:`<span class="mkwhy">${K.sponsor?'nagroda dla klubu':'najpierw podpisz umowę'}</span><span>${eurK(mgrCost(q.x))}</span>`})}).join('')}
   ${card({t:'Kontuzje i pauzy',img:'praca/05',v:B.length||'0',em:B.length===1?'zawodnik pauzuje':'zawodników pauzuje',d:B.length?B.map(b=>esc(b.n||'gracz')+': '+W(b)).join(', '):'wszyscy mogą grać',act:'<button type="button" class="skx" data-act="ctab" data-id="sk">Skład</button>'})}
   ${card({t:'Nazwa klubu',tag:eurK(rc),d:'od 3 do 24 znaków, płaci budżet klubu',f:`<form class="dfoot clrn" id="renform"><input id="f-ren" maxlength="24" required aria-label="Nowa nazwa klubu" placeholder="${esc(K.name)}"><button class="skbt" type="submit">Zmień</button></form>`})}
-  ${card({t:'Odejście z klubu',d:askLeave?'Na pewno? Oddajesz klub razem z budżetem, a jego miejsce przejmuje komputer.':'oddajesz klub razem z budżetem, potem możesz przejąć inny',act:askLeave?'<button type="button" class="skx" data-act="leaveNo">Zostaję</button><button type="button" class="skx cldg" data-act="leaveYes">Odchodzę</button>':'<button type="button" class="skx" data-act="mgrLeave">Odejdź z klubu</button>'})}</div>
+  ${card({t:'Odejście z klubu',d:askLeave?'Na pewno? Oddajesz klub razem z budżetem. Przejmie go gracz z Twojej drużyny, który ostatnio grał, a gdy takiego nie ma, komputer.':'oddajesz klub razem z budżetem, potem możesz przejąć inny',act:askLeave?'<button type="button" class="skx" data-act="leaveNo">Zostaję</button><button type="button" class="skx cldg" data-act="leaveYes">Odchodzę</button>':'<button type="button" class="skx" data-act="mgrLeave">Odejdź z klubu</button>'})}</div>
   ${clHow('Jak działa zarząd','<p class="note">Zgranie rośnie tylko przez granie: o 1 po każdym meczu ligi, pucharu i po sparingu. Przy zerowym drużyna gra na 80% siły, przy pełnym na 100%.</p><p class="note">Kontuzja wyłącza zawodnika na 1–3 mecze ligowe, czerwona kartka i czwarta żółta na jeden. Zadania od sponsora są codziennie nowe. Własny herb wgrasz jako PNG, JPG albo WebP, gra zmniejszy go do 128 pikseli.</p>')}</div>`;
 }
 // Ilu graczy poza właścicielem mieści klub. Ten sam limit pilnuje baza (player_api, v_max).
@@ -3943,7 +3943,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.993';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.994';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
