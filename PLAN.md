@@ -978,5 +978,5 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Skład kadry: plansza `.ntlu` w `ntProfile()` (lista 1–11, selekcjoner, boisko). Ustawienie dobiera się samo tak, żeby zmieścić najwięcej graczy na ich pozycjach; docelowo wybiera selekcjoner.
 - Profil reprezentacji: `ntProfile()` (Profil, Kadra, Mecze) w układzie profilu klubu; otwiera go kliknięcie kraju (`ntc`).
 - Selekcjonerzy zamrożeni 29.12 w `nt_teams.plan` (SQL 114): podgląd i `nt_start` biorą ich stamtąd.
-- OTWARTE 29.12.2026: `nt_start()` i `NT_OPEN=true`.
+- OTWARTE 29.12.2026: `nt_start()` i `NT_OPEN=true`. Menu „Kadra” pod „Klub” (`#kadra`) otwiera własną reprezentację.
 - PRZED 25 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); około 20 stycznia policzyć graczy i zdecydować o zawodnikach komputera.
