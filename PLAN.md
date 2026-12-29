@@ -938,3 +938,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Zasady: 1 sparing dziennie (liczy się tylko umówiony przez klub), bez utraty formy, zgranie +1. Poziom rywala `spar_lv`: do 0,9 siły łatwy, od 1,1 trudny; liczony ze składów przy pierwszym gwizdku (`spar_kick`, zapas 5%), więc osłabianie składu przy umawianiu nic nie daje. Nagrody `spar_rw`: wygrana 10/20/30 stawek i talent 1/2/5, z trudnym jeszcze 2 losowania.
 - Klub gracza wyzywa się bez zgody (`pvp`), najwyżej 3 razy dziennie jeden klub. Wyzwany dostaje wynik w powiadomieniu, nie traci formy ani limitu i nie steruje tym meczem (`mlive` patrzy tylko na własne sparingi). Zaproszenia (`spar_invites`) wyłączone.
 - Strona: `vMecz` ma Rywali (`sparDay`: trzech na dziś, zapamiętani do północy) i Historię, pełna lista pod przyciskiem. Zakładka Klub > Sparingi usunięta. Test `build/spn_ui.py`.
+
+## 2026-12-29 Typer: przegląd po dwóch dniach
+- 28.12: 26 graczy, 144 typy, połowa trafiona; 29.12: 27 graczy, 157 typów. 18 z 35 typowało w oba dni. Wyniki zgodne z ligą, żaden typ nie wszedł po gwizdku.
+- SQL 108: przy równych punktach i trafieniach o miejscu decyduje, kto typował wcześniej (`tip_lead`), wcześniej decydował alfabet. Remisy są częste, bo wielu graczy bierze same najwyższe albo same najniższe punkty.
