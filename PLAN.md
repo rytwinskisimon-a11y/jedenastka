@@ -942,3 +942,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## 2026-12-29 Typer: przegląd po dwóch dniach
 - 28.12: 26 graczy, 144 typy, połowa trafiona; 29.12: 27 graczy, 157 typów. 18 z 35 typowało w oba dni. Wyniki zgodne z ligą, żaden typ nie wszedł po gwizdku.
 - SQL 108: przy równych punktach i trafieniach o miejscu decyduje, kto typował wcześniej (`tip_lead`), wcześniej decydował alfabet. Remisy są częste, bo wielu graczy bierze same najwyższe albo same najniższe punkty.
+
+## 2026-12-29 Toplisty: przegląd
+- SQL 109: `top_players` dolicza statystyki z nieodebranych wpisów (`rewards.d->'st'`), bo wizytówka gracza zmienia się dopiero po jego wejściu. Przed poprawką 48 graczy miało zaniżone liczby (mecze 242 zamiast 464, gole 124 zamiast 187).
+- Nowe rankingi: Talent (`tal`) i Poziom sezonu (`sl`), panel „Inne rankingi” (Typer, Karty, Triki). Test `build/tpl_ui.py`.
+- Do pamiętania: toplisty mieszczą 300 graczy (dziś 145). Przed około 250 graczami podnieść limit w `topInfo`.
