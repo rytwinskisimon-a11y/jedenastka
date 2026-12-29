@@ -959,3 +959,13 @@ Rdzeń 102, `core.js?v=112`, ui 528.
 - Nowe zadanie `spar` (Król sparingów), licznik `S.spW` rośnie u gospodarza przy odbiorze wygranej. Liczy od dziś.
 - Zadań za Typera i zaproszenia nie ma: dane są tylko w tabelach serwera.
 - Toplisty: limit 500 kont zamiast 300.
+
+## 2026-12-29 Puchar Świata reprezentacji, część 1 (SQL 110, na razie podgląd administracji)
+Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo i wzoru pucharu), bez eliminacji, cały turniej w sezonie 2, 16 krajów, każdy gracz losuje raz (od 100 um), najlepszych 16 dostaje selekcjonerów. Zawodnicy komputera tylko wtedy, gdy zabraknie graczy.
+- Baza: `nt_cfg` (open), `nt_teams`, `nt_squad`, `nt_matches`; funkcje `nt_info`, `nt_draw`, `nt_start`, `nt_coaches` (cron 3:41). Wejście: `api inv {nt:1}` (odczyt) i `api ntdraw`.
+- Wylosowany kraj zastępuje `state.nat` i `pub.nat`, więc przy graczu widać tylko jego kadrę.
+- Terminy: grupy 14, 16 i 18 stycznia, ćwierćfinały 20, półfinały 22, finał 24 stycznia, zawsze 17:30 (poza ligą i pucharami).
+- Podgląd: `nt_cfg.open=false`, w ui.js `NT_OPEN=false`. Administracja losuje bez limitu, reszta kadr to przykład liczony z rankingu, innym graczom nic się nie zapisuje.
+- Podział: 16 najlepszych z rankingu um zostaje selekcjonerami od razu na starcie (`nt_start`), reszta losuje; najpierw brakująca pozycja, potem liczba graczy (różnica do dwóch), potem siła kadry.
+- OTWARCIE: `select public.nt_start()` (sam czyści podgląd i otwiera), `NT_OPEN=true`, usunąć wybór kraju przy zakładaniu konta i akcję `nat` w core, zdjąć stare flagi (`nat`) wszystkim, dodać przypomnienie o losowaniu na Postaci, wpis w aktualnościach.
+- PRZED 14 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); 8–9 stycznia policzyć graczy i zdecydować o zawodnikach komputera.
