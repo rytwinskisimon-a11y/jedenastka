@@ -967,15 +967,16 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Terminy (SQL 112, decyzja 29.12): turniej w czterodniowej przerwie po sezonie 2, 25–28 stycznia. Poniedziałek i wtorek kolejki 1–2 (18:00–21:30, każdy mecz o innej godzinie), środa kolejka 3 i ćwierćfinały, czwartek półfinały i finał o 21:00.
 - DO ZROBIENIA przed 24 stycznia: sezon 3 zaczyna się 29 stycznia, a nie 25. Przerwa po każdym parzystym sezonie musi przesunąć ligę (`league_schedule`), puchary, sezon kart i Drogę do legendy (`KSEZ0`, `KSEZ_DAYS`, `cardSeason` w core i odpowiedniki w bazie) oraz nagrody zależne od sezonu.
 - DO ZROBIENIA: typowanie meczów Pucharu Świata w Typerze, żeby w przerwie grali też ci, którzy odpadli.
-- Losowanie kadr otworzyć najlepiej 10 stycznia, razem ze startem sezonu 2.
 - Turniej co dwa sezony (po 2, 4, 6…), za każdym razem inny gospodarz i nowe losowanie kadr.
 - Gospodarz sezonu 2: Polska (`nt_cfg.host`), gra mecz otwarcia; miasta w `nt_matches.city`.
 - Siła kadry = średnia ataku, pomocy i obrony z potencjału (`ntXI`), losowanie wyrównuje potencjał (`nt_pot`). Nagrody w `NTPZ` (ui.js) są propozycją do potwierdzenia; serwer musi mieć te same.
-- Puchar jest (`img/puchary/swiata.webp`, `swiata-m.webp`). Czeka: trzy medale i logo turnieju od właściciela.
+- Puchar jest (`img/puchary/swiata.webp`, `swiata-m.webp`). Medale: `img/medale/n1..n3.webp`. Czeka: logo turnieju od właściciela.
 - Podgląd: `nt_cfg.open=false`, w ui.js `NT_OPEN=false`. Administracja losuje bez limitu, reszta kadr to przykład liczony z rankingu, innym graczom nic się nie zapisuje.
-- Podział: 16 najlepszych z rankingu um zostaje selekcjonerami od razu na starcie (`nt_start`), reszta losuje; najpierw brakująca pozycja, potem liczba graczy (różnica do dwóch), potem siła kadry.
+- Podział (SQL 113, rdzeń 103): `nt_tick` co 5 minut sam przydziela kadry graczom od 100 um, od drugiego dnia gry, aktywnym w ostatnich 3 dniach: brakująca pozycja, liczba graczy, potencjał. Selekcjoner może zwolnić miejsce kogoś, kto nie gra 3 dni (`ntkick`), po 5 dniach zwalnia się samo. Kadry zamykają się 24 stycznia o 22:00.
+- Kraju nie wybiera się już przy zakładaniu konta; `S.nat` wpisuje tylko baza. Okno „Odkryj swoją kadrę”: `ntPop`, `ntShow`, znacznik `jd-nt` w przeglądarce.
+- Przed turniejem: zawodnicy komputera na wolnych miejscach mają wyrównać siły (słabsza kadra dostaje mocniejszych).
 - Wygląd zakładki: własne barwy w `.ntv,.ntp` (złoto, bordo, kość słoniowa), tablica meczu `.ntsb` z flagami po bokach. Własny projekt, bez oficjalnych znaków i wzorów turnieju.
 - Skład kadry: plansza `.ntlu` w `ntProfile()` (lista 1–11, selekcjoner, boisko). Ustawienie dobiera się samo tak, żeby zmieścić najwięcej graczy na ich pozycjach; docelowo wybiera selekcjoner.
 - Profil reprezentacji: `ntProfile()` (Profil, Kadra, Mecze) w układzie profilu klubu; otwiera go kliknięcie kraju (`ntc`).
-- OTWARCIE: `select public.nt_start()` (sam czyści podgląd i otwiera), `NT_OPEN=true`, usunąć wybór kraju przy zakładaniu konta i akcję `nat` w core, zdjąć stare flagi (`nat`) wszystkim, dodać przypomnienie o losowaniu na Postaci, wpis w aktualnościach.
+- OTWARCIE: `select public.nt_start()` (czyści podgląd, wyznacza selekcjonerów, zdejmuje stare flagi, rozdaje kadry), zaraz potem `NT_OPEN=true` w ui.js, nowy `ui.js?v`, wpis w aktualnościach.
 - PRZED 25 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); około 20 stycznia policzyć graczy i zdecydować o zawodnikach komputera.

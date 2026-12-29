@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=102;
+const CORE_V=103;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -416,7 +416,7 @@ function newPlayer(name,pos,nat){
   // Nowy piłkarz zaczyna od 10 um: po 1 w każdej umiejętności piłkarskiej, Produkcja od zera
   const sk={};for(const k in SK)sk[k]=1;sk.produkcja=0;
   const pot=Math.round(80+(Math.random()+Math.random())*40);
-  S={v:2,pv:1,name,pos,nat:NAT[nat]?nat:'PL',pot,sk,en:100,enAt:now(),eur:3000,job:null,items:{},club:null,lg:null,age:17,camps:0,ti:'n',career:[],draws:3,fs:0};
+  S={v:2,pv:1,name,pos,...(NAT[nat]?{nat}:{}),pot,sk,en:100,enAt:now(),eur:3000,job:null,items:{},club:null,lg:null,age:17,camps:0,ti:'n',career:[],draws:3,fs:0};
   ensureTrain();
 }
 function ensureKitSafe(){if(S&&!S.inv)ensureKit()}
@@ -1750,7 +1750,6 @@ const ACT={
   quest:{v:a=>byId(QUESTS,a[0]),f:a=>claimQuest(a[0])},
   questall:{f:()=>claimAll()},
   pos:{v:a=>own(POS,a[0]),f:a=>changePos(a[0])},
-  nat:{v:a=>own(NAT,a[0])&&!own(NAT,S.nat),f:a=>{S.nat=a[0];toast('Grasz dla reprezentacji: '+NAT[a[0]][0])}},
   avatar:{v:a=>isStr(a[0],60000)&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a[0]),f:a=>{S.avatar=a[0];toast('Avatar ustawiony')}},
   avatarDel:{f:()=>{delete S.avatar;toast('Avatar usunięty')}},
   work:{v:a=>isInt(a[0],0,JOBS.length-1)&&isNum(a[1]),f:a=>work(a[0],a[1])},
@@ -1912,8 +1911,9 @@ function serve(state,act,args,t){
   if(act==='create'){
     if(state)return fail('Masz już piłkarza.');
     const n=cleanName(args[0],2);if(n===null)return fail('Imię i nazwisko: od 2 do 24 znaków, litery, cyfry, spacja, kropka, myślnik.');
-    if(!own(POS,args[1])||!own(NAT,args[2]))return fail('Wybierz pozycję i reprezentację.');
-    newPlayer(n,args[1],args[2]);ensureCareer();ensureClub();trSeed();trStart();checkAch(true);toast('Witaj w grze. Startowy talent: '+S.pot);
+    // Kraju nie wybiera się przy zakładaniu konta: kadrę na Puchar Świata przydziela baza (nt_tick) i to ona wpisuje S.nat
+    if(!own(POS,args[1]))return fail('Wybierz pozycję.');
+    newPlayer(n,args[1]);ensureCareer();ensureClub();trSeed();trStart();checkAch(true);toast('Witaj w grze. Startowy talent: '+S.pot);
     return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true};
   }
   if(!state)return {ok:true,state:null,view:null,toasts:[],nav:null,fx:{},changed:false};
