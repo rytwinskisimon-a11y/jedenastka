@@ -964,7 +964,7 @@ Rdzeń 102, `core.js?v=112`, ui 528.
 Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo i wzoru pucharu), bez eliminacji, turniej w przerwie po sezonie 2, 16 krajów, każdy gracz losuje raz (od 100 um), najlepszych 16 dostaje selekcjonerów. Zawodnicy komputera tylko wtedy, gdy zabraknie graczy.
 - Baza: `nt_cfg` (open), `nt_teams`, `nt_squad`, `nt_matches`; funkcje `nt_info`, `nt_draw`, `nt_start`, `nt_coaches` (cron 3:41). Wejście: `api inv {nt:1}` (odczyt) i `api ntdraw`.
 - Wylosowany kraj zastępuje `state.nat` i `pub.nat`, więc przy graczu widać tylko jego kadrę.
-- Terminy (SQL 112, decyzja 29.12): turniej w czterodniowej przerwie po sezonie 2, 25–28 stycznia. Poniedziałek i wtorek kolejki 1–2 (18:00–21:30, każdy mecz o innej godzinie), środa kolejka 3 i ćwierćfinały, czwartek półfinały i finał o 21:00.
+- Terminy (SQL 112, decyzja 29.12): turniej w czterodniowej przerwie po sezonie 2, 25–28 stycznia. Poniedziałek i wtorek kolejki 1–2 (18:00–21:30, każdy mecz o innej godzinie), środa kolejka 3 i ćwierćfinały, czwartek półfinały 19:00 i 19:30, mecz o 3. miejsce 20:15 (SQL 115), finał 21:00.
 - DO ZROBIENIA przed 24 stycznia: sezon 3 zaczyna się 29 stycznia, a nie 25. Przerwa po każdym parzystym sezonie musi przesunąć ligę (`league_schedule`), puchary, sezon kart i Drogę do legendy (`KSEZ0`, `KSEZ_DAYS`, `cardSeason` w core i odpowiedniki w bazie) oraz nagrody zależne od sezonu.
 - DO ZROBIENIA: typowanie meczów Pucharu Świata w Typerze, żeby w przerwie grali też ci, którzy odpadli.
 - Turniej co dwa sezony (po 2, 4, 6…), za każdym razem inny gospodarz i nowe losowanie kadr.
