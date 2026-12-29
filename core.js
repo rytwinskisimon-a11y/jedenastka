@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=100;
+const CORE_V=101;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1233,7 +1233,9 @@ function inboxApply(rows){
     if(d.bw&&!msg){const be=Math.round(num(d.bw,1e5)*wage()/100)*100;if(S.club){ensureClub();S.club.budget+=be;club+=' Do budżetu klubu wraca '+fmt(be)+' €.'}else{S.eur+=be;eur+=be}}
     // premia klubu za rozgrywki, liczona w stawkach właściciela
     if(d.kb&&S.club&&!msg){ensureClub();const kb=Math.round(num(d.kb,1e4)*wage()/100)*100;S.club.budget+=kb;kbS+=kb;club+=' Premia dla klubu: '+fmt(kb)+' €.'}
-    if(msg){mails++;last='Nowa wiadomość od: '+String(d.from||'gracz').slice(0,24)+'.';n++;continue}S.pot+=p;if(l)addDraw(l);if(d.fat)tire(num(d.fat,30));if(d.zg&&S.club){ensureClub();S.club.zg=Math.min(100,(S.club.zg||0)+num(d.zg,2))}eur+=e;pot+=p;los+=l;
+    if(msg){mails++;last='Nowa wiadomość od: '+String(d.from||'gracz').slice(0,24)+'.';n++;continue}S.pot+=p;if(l)addDraw(l);
+    // zaproszenia: energia dla nowego gracza i pewna karta wybranej rzadkości (najpierw taka, której gracz nie ma)
+    if(d.en){const en=num(d.en,200);energy();S.en+=en}if(d.kar){const kr=num(d.kar,2);if(kr)club+=' Karta: '+cardSure(kr).n+'.'}if(d.fat)tire(num(d.fat,30));if(d.zg&&S.club){ensureClub();S.club.zg=Math.min(100,(S.club.zg||0)+num(d.zg,2))}eur+=e;pot+=p;los+=l;
     // przyjęcie do klubu innego gracza albo odejście z niego: zawodnik bez własnego klubu dostaje wpis w karierze
     if('team' in d){
       if(d.team&&typeof d.team==='object'&&!S.club){const nm=cleanName(String(d.team.n||''),3);if(nm){ensureCareer();if(S.team){const O=cur();if(O&&!O.to)O.to=now()}S.team={n:nm,lg:String(d.team.lg||'').slice(0,2)};S.career.push(newEntry(nm))}}

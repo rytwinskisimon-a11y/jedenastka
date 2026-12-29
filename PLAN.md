@@ -896,3 +896,10 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Dwie ligi i czołówka komputera × 0,78 (kod: gałąź `f0 >= 1.05` w `club_factor` mnożona przez 0,78, a górny koniec środkowej gałęzi 1,05 × 0,78): I liga 3,1 gola, 13% remisów, 29% meczów z różnicą 3×; II liga 2,6 gola, 21% remisów, 5–6%. Mistrzem I ligi gracz w 28–47% sezonów. Klubów z mniej niż 15% wygranych: 3 z 58. Mediana wygranych graczy 29% → 39%.
 - Mnożniki nowych klubów: I liga 1,0 / 0,95 / 0,9 / 0,85 / 0,8 / 0,75 / 0,65 / 0,55; II liga 1,08 / 1,0 / 0,95 / 0,9 / 0,8 / 0,7 / 0,6 / 0,5. Poniżej 1,10, żeby `club_need` nie wymagał um w II lidze.
 - Do zrobienia na serwerze: nowe `lg` w `leagues`, przydział klubów w `league_tick` przy zmianie sezonu, `league_sync` i wybór klubu (nowi do II ligi), puchar kraju dla obu lig, Typer, `honours`, `europe_now` (tylko I liga), profil i wybór ligi na stronie.
+
+## 2026-12-29 Zaproszenia (reguły 101, migracja 104)
+- Link `/?z=kod` (7 znaków). Kod czeka w przeglądarce do rejestracji, trafia do danych konta (`inv`), a wyzwalacz `players_invite` łączy nowego piłkarza z zapraszającym. Starego konta nie da się podpiąć.
+- Nagrody nalicza `invite_tick` (cron co 10 minut) przez `rewards`. Zapraszający: 300 um i 3 dni gry, 1000 um i 4 dni, 5000 um i 7 dni; najwyżej 10 znajomych na sezon (liczy się pierwszy próg). Znajomy: 100 um i klub (50 energii, 3 losowania), 1000 um (5 losowań).
+- Dzień gry = ukończony trening tego dnia. `invite_net` trzyma tylko skróty adresów osób połączonych zaproszeniem, 60 dni. Gdy co najmniej połowa dni znajomego ma ten sam adres co zapraszający albo wcześniejszy zaproszony, nagroda zapraszającego czeka (`held`); od 2 takich kont ostrzeżenie do administratora. Ręczne odblokowanie: `update public.invites set okd = true where friend = …`.
+- Nowe pola nagród w `inboxApply`: `en` (energia, do 200) i `kar` (pewna karta: 1 rzadka, 2 epicka).
+- Strona `#zapros`: na komputerze ikona w górnym pasku, na telefonie w Menu. Polityka prywatności: wydanie 8 (`PRIV_VT`), regulamin bez zmian.
