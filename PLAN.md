@@ -915,3 +915,8 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 
 ## 2026-12-29 Grafika zakładki Święta
 - Lampki, padający śnieg i bombka usunięte. Baner (`img/swieta/baner.webp`, na telefonie `baner-m`) i pasek na Postaci (`pasek.webp`, `pasek-m`) to teraz jedna scena na całą szerokość. Ten sam baner jest w okienku świątecznym i na stronie głównej.
+
+## 2026-12-29 Nowy wygląd kart legend (projekt gotowy, wstrzymany)
+- Wybrany styl: realistyczna fotografia meczowa, prostokątna karta, kolor całej ramy według rzadkości (szara, niebieska, fioletowa, złota), flaga, nazwisko i cztery liczby w panelu na dole. Folia, która się mieni, tylko na legendarnej. Bez stylu fantasy.
+- Talia w pojedynku: pięć podświetlonych szafek w szatni.
+- Gotowe 4 z 50 kart (numery 3, 4, 5, 10) i tło szatni. Reszta i podmiana całego kompletu naraz dopiero na decyzję właściciela gry.
