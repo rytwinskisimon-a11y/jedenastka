@@ -971,7 +971,7 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Turniej co dwa sezony (po 2, 4, 6…), za każdym razem inny gospodarz i nowe losowanie kadr.
 - Gospodarz sezonu 2: Polska (`nt_cfg.host`), gra mecz otwarcia; miasta w `nt_matches.city`.
 - Siła kadry = średnia ataku, pomocy i obrony z potencjału (`ntXI`), losowanie wyrównuje potencjał (`nt_pot`). Nagrody w `NTPZ` (ui.js) są propozycją do potwierdzenia; serwer musi mieć te same.
-- Czeka: grafiki pucharu i trzech medali od właściciela.
+- Puchar jest (`img/puchary/swiata.webp`, `swiata-m.webp`). Czeka: trzy medale i logo turnieju od właściciela.
 - Podgląd: `nt_cfg.open=false`, w ui.js `NT_OPEN=false`. Administracja losuje bez limitu, reszta kadr to przykład liczony z rankingu, innym graczom nic się nie zapisuje.
 - Podział: 16 najlepszych z rankingu um zostaje selekcjonerami od razu na starcie (`nt_start`), reszta losuje; najpierw brakująca pozycja, potem liczba graczy (różnica do dwóch), potem siła kadry.
 - Wygląd zakładki: własne barwy w `.ntv,.ntp` (złoto, bordo, kość słoniowa), tablica meczu `.ntsb` z flagami po bokach. Własny projekt, bez oficjalnych znaków i wzorów turnieju.
