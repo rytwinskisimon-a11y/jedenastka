@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=103;
+const CORE_V=104;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -195,21 +195,40 @@ function potential(){if(BOSS)return BOSS.p;return Math.round(2*(um()-S.sk.produk
 function potMult(){return 1+.43*Math.pow(S.pot/400,.9)}
 // Kondycja w meczu: ile trzeba jej mieć (część potencjału), żeby prawie nie tracić sił w drugiej połowie. Te same liczby są w bazie (fat_coef).
 const KND={BR:.0125,OBR:.045,POM:.06,NAP:.045},KNL={BR:.10,OBR:.40,POM:.50,NAP:.40};
-function kondNeed(){return Math.max(1,Math.round(potential()*KND[S.pos]))}
-function enMax(){return Math.min(600,100+Math.floor(eff('kondycja')/15))+plane().en}
+function kondNeed(){return Math.max(1,Math.round(potential()*KND[S.pos]/(1+TS_K.ko*tsL(1))))}
+// Gwiazdki talentu (od sezonu 2): każdy próg talentu daje gwiazdkę, a gracz wkłada ją w jedną z trzech ścieżek po pięć poziomów. Talent się przy tym nie wydaje.
+// S.ts = [Trening, Boisko, Kariera], S.tsS = sezon ostatniej zmiany wyboru
+const TST=[150,300,500,800,1200,2000,3000,4500,6000,8000],TS_MAX=5,TS_K={tm:.03,fo:.05,ko:.08,eur:.02,en:5},TSN=['Trening','Boisko','Kariera'];
+function tsOn(){return cardSeason()>=2}
+function tsSum(){return Array.isArray(S.ts)?S.ts.reduce((a,b)=>a+(+b||0),0):0}
+function tsFree(){return Math.max(0,TST.filter(x=>S.pot>=x).length-tsSum())}
+function tsL(i){return tsOn()&&Array.isArray(S.ts)?Math.max(0,Math.min(TS_MAX,Math.floor(+S.ts[i]||0))):0}
+function tsAdd(i){
+  if(!tsOn())return toast('Gwiazdki talentu ruszają 10 stycznia, razem z sezonem 2.');if(![0,1,2].includes(i))return;
+  if(!Array.isArray(S.ts))S.ts=[0,0,0];
+  if(S.ts[i]>=TS_MAX)return toast('Ta ścieżka ma już wszystkie gwiazdki.');
+  if(!tsFree()){const n=TST[tsSum()];return toast(n?'Następna gwiazdka czeka przy '+fmt(n)+' punktach talentu.':'Masz już wszystkie gwiazdki.')}
+  energy();S.ts[i]++;toast('Gwiazdka dodana: '+TSN[i]+', poziom '+S.ts[i]+' z '+TS_MAX+'.');
+}
+function tsReset(){
+  if(!tsOn()||!tsSum())return;if(S.tsS===cardSeason()){const n=cardSeasonNext();return toast('Wybór można zmienić raz w sezonie. Następna zmiana od '+n.d+'.'+(n.m<10?'0':'')+n.m+'.')}
+  energy();S.ts=[0,0,0];S.tsS=cardSeason();toast('Gwiazdki są znowu wolne. Rozdaj je od nowa.');
+}
+function formMs(){return Math.round(FORM_MS*(1-.05*bld('c'))*(1-TS_K.fo*tsL(1)))}
+function enMax(){return Math.min(600,100+Math.floor(eff('kondycja')/15))+plane().en+TS_K.en*tsL(2)}
 function energy(){const mx=enMax();if(S.en>=mx){S.enAt=now();return S.en}const g=Math.floor((now()-S.enAt)/EN_MS);if(g>0){S.en=Math.min(mx,S.en+g);S.enAt+=g*EN_MS}return S.en}
 function value(){return Math.round((um()*150+S.pot*400)/100)*100}
 function trainGain(){return Math.round(T_EN*potMult())}
 // Cena zwykłego treningu: T_EUR i pół euro za każdy punkt trenowanej umiejętności. Lepszy dom obniża ją o połowę tego, o ile skraca trening
 function tCut(){return house().cut/2}
-function tEur(k){return Math.max(T_EUR,Math.round((T_EUR+.5*Math.max(0,S.sk[k]||0))*(1-tCut())/5)*5)}
+function tEur(k){return Math.max(T_EUR,Math.round((T_EUR+.5*Math.max(0,S.sk[k]||0))*(1-tCut())*(1-TS_K.tm*tsL(0))/5)*5)}
 function qCost(){if(!Array.isArray(S.qc)||S.qc.length!==S.q.length)S.qc=S.q.map(()=>T_EUR);return S.qc}
 let evDay=null;
 const WEEK={1:{id:'rest',n:'Dzień odnowy',d:'Odpoczynek w domu oddaje o połowę więcej energii.',w:'Miasto, Dom'},2:{id:'duel',n:'Dzień pojedynków',d:'Wygrany sparing na triki płaci o połowę więcej.',w:'Miasto, Pojedynki'},3:{id:'coach',n:'Szkółka treningowa',d:'Trening w Ośrodku szkoleniowym daje o 25% więcej um.',w:'Trening, Ośrodek szkoleniowy'},4:{id:'pen',n:'Dzień karnych',d:'Każdy gol z rzutów karnych daje dwa razy więcej euro.',w:'Miasto, Rzuty karne'},5:{id:'pay',n:'Dzień wypłaty',d:'Każda praca płaci o 25% więcej.',w:'Miasto, Praca'},6:{id:'cards',n:'Dzień kolekcjonera',d:'Możesz kupić 8 losowań kart zamiast 5. Trwa też trening weekendowy.',w:'Miasto, Karty'},0:{id:'match',n:'Dzień meczowy',d:'Premia za mecz ligowy jest o 25% wyższa. Trwa też trening weekendowy.',w:'Klub i liga'}};
 function evToday(id){const e=WEEK[evNow()];return !!e&&e.id===id}
 function dkey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 const FORM_MS=90*60000;
-function form(){if(S.form==null){S.form=95;S.formAt=now()}const fm=FORM_MS*(1-.05*bld('c')),n=Math.floor((now()-S.formAt)/fm);if(n>0){S.form=Math.min(100,S.form+n);S.formAt+=n*fm}if(S.form>=100)S.formAt=now();return S.form}
+function form(){if(S.form==null){S.form=95;S.formAt=now()}const fm=formMs(),n=Math.floor((now()-S.formAt)/fm);if(n>0){S.form=Math.min(100,S.form+n);S.formAt+=n*fm}if(S.form>=100)S.formAt=now();return S.form}
 function formK(){return .5+.5*form()/100}
 function tire(x){form();S.form=Math.max(0,Math.min(100,S.form-x))}
 // Nici zapisują się od razu, razem z resztą stanu. Wcześniej powstawały dopiero przy pierwszym użyciu, więc samo zaglądanie do fabryki
@@ -228,7 +247,7 @@ function house(){return HOUSES[S.house||0]}
 // Nowy gracz trenuje cztery razy szybciej, dopóki nie dojdzie do 100 um, czyli do progu własnego klubu
 const FAST_UM=100,FAST_K=.25;
 function fastStart(){return um()<FAST_UM}
-function tMs(){return T_MS*(1-house().cut)*(fastStart()?FAST_K:1)}
+function tMs(){return T_MS*(1-house().cut)*(1-TS_K.tm*tsL(0))*(fastStart()?FAST_K:1)}
 function car(){return CARS[S.car||0]||CARS[0]}
 function plane(){return PLANES[S.plane||0]||PLANES[0]}
 function prestige(){return (S.house||0)*10+(S.car||0)*10+(S.plane||0)*15}
@@ -551,7 +570,7 @@ function wage(){if(BOSS)return BOSS.w;return jobRate(JOBS[bestJob()])}
 // Sponsor zawodnika: kontrakt na 7 dni. Euro od razu przy podpisie, a do tego codziennie energia: mniej więcej trzecia część pełnego zapasu gracza na danym etapie. Im więcej um z treningu, tym więcej firm chce podpisać umowę.
 // Kwota to równowartość określonej liczby energii przepracowanej w najlepszej dostępnej pracy, więc rośnie razem z graczem.
 const PSP=[['Warzywniak Burak',250,200,'#8a2346'],['Myjnia Bąbel',2000,240,'#2a7fb8'],['Meble Sęk',10000,280,'#8a5a2b'],['Radio Trybuna',50000,330,'#c7462e'],['Napoje Źródło',200000,380,'#1f8a70'],['Bank Skarbonka',1000000,430,'#b8860b'],['Linie Bocian',3000000,480,'#3d4fb8'],['Piekarnia Kłos',800,215,'#b07a2a'],['Wulkanizacja Bieżnik',5000,260,'#4a4f57'],['Drukarnia Czcionka',25000,305,'#6b3fa0'],['Mleczarnia Łaciata',100000,355,'#2f6fb0'],['Hurtownia Paleta',500000,405,'#a0522d'],['Telefonia Zasięg',2000000,455,'#0f7d8c']].map((x,i)=>({i,n:x[0],req:x[1],k:x[2],c:x[3],en:[30,40,60,100,140,170,200,35,50,80,120,155,185][i]})),PSP_DAYS=7;
-function pspVal(i){return Math.round(PSP[i].k*wage()/100)*100}
+function pspVal(i){return Math.round(PSP[i].k*wage()*(1+TS_K.eur*tsL(2))/100)*100}
 function pspOn(){return S.psp&&now()<S.psp.until?S.psp:null}
 // Codzienna energia wpada sama przy pierwszym wejściu danego dnia, także ponad pełny zapas. Pierwsza porcja jest już przy podpisie
 function pspPay(){const p=pspOn(),d=today();if(!p||p.d===d||!PSP[p.i])return 0;p.d=d;const v=PSP[p.i].en;energy();S.en+=v;toast('Sponsor '+p.n+' daje na dziś +'+v+' energii.');return 1}
@@ -1156,14 +1175,14 @@ function kdPlay(i){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,tt:S.tit&&S.tit.length?S.tit.slice(-6):null,sl:S.sr?srInfo().l:null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,tt:S.tit&&S.tit.length?S.tit.slice(-6):null,sl:S.sr?srInfo().l:null,ts:tsOn()&&tsSum()?S.ts.slice(0,3):null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // finanse klubu do profilu, który widzą inni: kibice, dochód z ostatniego meczu i sponsor
     kf:K?Math.round(+K.fans||0):null,ki:K?Math.round(+K.lastInc||0):null,ks:K&&K.sponsor&&K.sponsor.n?String(K.sponsor.n).slice(0,40):null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
     fm:K?(FORMS.includes(K.fm)?K.fm:'4-4-2'):null,tx:K?(TAC[K.tac]?K.tac:'n')+(['n','s','w'].includes(K.tp)?K.tp:'s')+(['w','n','s'].includes(K.tt)?K.tt:'n')+(['s','m','c'].includes(K.tw)?K.tw:'m')+(K.to?1:0):null,zg:K?Math.round(+K.zg||0):null,
-    f:[S.form==null?95:S.form,S.formAt||now(),Math.round(FORM_MS*(1-.05*bld('c')))],rw:S.rwId||0,
+    f:[S.form==null?95:S.form,S.formAt||now(),formMs()],rw:S.rwId||0,
     // umiejętności do pojedynków w meczu (atak, obrona, podania, bronienie, celność, strzały, dośrodkowania, skuteczność, szybkość, kondycja) i ręcznie wybrana jedenastka
-    sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc','kondycja'].map(k=>Math.round((+S.sk[k]||0)+bonus(k))),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
+    sk:['atak','obrona','podania','bronienie','celnosc','strzaly','dosrodkowania','skutecznosc','szybkosc','kondycja'].map(k=>Math.round(((+S.sk[k]||0)+bonus(k))*(k==='kondycja'?1+TS_K.ko*tsL(1):1))),lx:K&&Array.isArray(K.lx)?K.lx.filter(x=>Number.isInteger(x)&&x>0).slice(0,11):null};
 }
 function pvpServe(op,state,data,t){
   clockAt=t;OUT.toasts=[];OUT.gave=[];OUT.nav=null;
@@ -1186,7 +1205,7 @@ function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosz
 const WORK_CAP=300,WORK_MS=6000;
 function wkDur(ms){const m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' godz.'+(m%60?' '+m%60+' min':''):m+' min'}
 function workLeft(){ensureTrain();return Math.max(0,WORK_CAP-(S.day.wkE||0))}
-function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(S.shift)return toast('Jesteś teraz w pracy. Zmiana kończy się za '+wkDur(S.shift.end-now())+'.');{const left=workLeft();if(left<=0)return toast('Dzienny limit pracy ('+WORK_CAP+' energii) jest wykorzystany. Wróć jutro.');if(n>left)n=left}if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1));const pr=Math.floor((n+(S.wkR||0))/2);S.wkR=(n+(S.wkR||0))%2;S.en-=n;S.day.wkE=(S.day.wkE||0)+n;S.shift={i,n,pay:p,pr,at:now(),end:now()+n*WORK_MS};toast(j.n+': zmiana potrwa '+wkDur(n*WORK_MS)+'. Wypłata '+fmt(p)+' € po jej zakończeniu.')}
+function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(S.shift)return toast('Jesteś teraz w pracy. Zmiana kończy się za '+wkDur(S.shift.end-now())+'.');{const left=workLeft();if(left<=0)return toast('Dzienny limit pracy ('+WORK_CAP+' energii) jest wykorzystany. Wróć jutro.');if(n>left)n=left}if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1)*(1+TS_K.eur*tsL(2)));const pr=Math.floor((n+(S.wkR||0))/2);S.wkR=(n+(S.wkR||0))%2;S.en-=n;S.day.wkE=(S.day.wkE||0)+n;S.shift={i,n,pay:p,pr,at:now(),end:now()+n*WORK_MS};toast(j.n+': zmiana potrwa '+wkDur(n*WORK_MS)+'. Wypłata '+fmt(p)+' € po jej zakończeniu.')}
 function processWork(){const w=S.shift;if(!w||now()<w.end)return 0;ensureTrain();const p=Math.max(0,Math.floor(+w.pay||0)),pr=Math.max(0,Math.floor(+w.pr||0));S.eur+=p;S.sk.produkcja+=pr;S.day.wk=(S.day.wk||0)+p;S.earned=(S.earned||0)+p;S.shift=null;toast((JOBS[w.i]?JOBS[w.i].n:'Praca')+': koniec zmiany, wypłata '+fmt(p)+' €'+(pr?', Produkcja +'+pr:''));return 1}
 function collect(){fixJob()}
 // Sprzęt kupuje się za karty legend, nie za euro. Im wyższa klasa przedmiotu, tym więcej kart, a kolekcja zależy od rodzaju i klasy,
@@ -1738,6 +1757,7 @@ const ACT={
   learn:{v:a=>typeof a[0]==='string'&&TRICKS.some(t=>t[0]===a[0])&&Array.isArray(a[1])&&a[1].length<=TR_MAX&&a[1].every(x=>isInt(x,1,10)),f:a=>learn(a[0],a[1])},
   unlearn:{f:()=>cancelLearn()},
   camp:{f:()=>camp()},
+  tsAdd:{v:a=>isInt(a[0],0,2),f:a=>tsAdd(a[0])},tsReset:{f:()=>tsReset()},
   wk:{v:a=>isInt(a[0],0,WKND.length-1)&&skT(a[1]),f:a=>weekendTrain(a[0],a[1])},
   kdSet:{v:a=>Array.isArray(a[0])&&a[0].length<=5&&a[0].every(x=>isStr(x,4)),f:a=>kdSet(a[0])},
   srClaim:{v:a=>isInt(a[0],0,SR_LV),f:a=>srClaim(a[0])},

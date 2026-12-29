@@ -985,3 +985,11 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 ## Zmiana ustawienia w trakcie meczu (29.12.2026, SQL 119)
 - Akcja `mlive` {t:'tx', fm:'4-3-3'}: wspólny limit trzech zmian taktyki, tylko na ten mecz. `match_refm` rozstawia zawodników, `match_resim` przelicza mecz.
 - Protokół: `[minuta, strona, 'fm', nowe, [numery w nowej kolejności], poprzednie]`, a `sim.fm` to ustawienie po wszystkich zmianach. W ui.js ustawienie w danej minucie zawsze przez `mFm`/`mCn`, nigdy prosto z `D.fm`.
+
+## Gwiazdki talentu (decyzja właściciela 29.12.2026, start 10.01.2027 razem z sezonem 2)
+- Progi talentu: 150, 300, 500, 800, 1200, 2000, 3000, 4500, 6000, 8000. Każdy daje jedną gwiazdkę, talent się nie wydaje i mnożnik treningu zostaje.
+- Trzy ścieżki po 5 poziomów, gwiazdka za poziom: Trening (treningi krótsze i tańsze o 3%), Boisko (wolniejsze męczenie się w meczu i mniejszy spadek formy), Kariera (2% więcej z pracy i od sponsora, 5 więcej maksymalnej energii).
+- 10 gwiazdek na 15 miejsc, wybór można zmienić raz w sezonie, gwiazdki widać na profilu. Zakładka Talent: na górze gwiazdki i pasek do następnej, niżej źródła talentu.
+- Zrobione 29.12 (core 104, ui 551): `tsAdd`, `tsReset`, `S.ts`, `S.tsS`, stałe `TST`, `TS_K`. Włącza się samo przy `cardSeason()>=2` (10.01.2027), do tego czasu ekran widzi tylko administracja (`tsShow`). Ścieżka Boisko: forma wraca 5% szybciej za poziom i Kondycja w meczu liczy się 8% mocniej (zamiast mniejszego spadku formy, bo spadek liczy baza). Na profil idzie `pub.ts`.
+- Symulacja 180 dni gracza, który robi wszystko: 1,131 mln um bez gwiazdek, 1,143 z gwiazdkami (+1%).
+- Do zrobienia 10.01: wpis w aktualnościach.
