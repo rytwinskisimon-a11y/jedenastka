@@ -1,6 +1,12 @@
 [
  {
   "d": "29.12.2026",
+  "t": "Podpowiedź, gdy potencjał jest za niski",
+  "x": "Potencjał zależy od wszystkich umiejętności, które liczą się na Twojej pozycji. Jeśli któreś są mocno zaniedbane, w Treningu zobaczysz teraz, których brakuje i do ilu wzrośnie potencjał po jednej pełnej kolejce treningu. Kolejkę zapełnisz jednym kliknięciem.",
+  "img": "ogolny"
+ },
+ {
+  "d": "29.12.2026",
   "t": "Zaproś znajomych",
   "x": "Masz teraz własny link z zaproszeniem: ikona osoby z plusem u góry, a na telefonie w Menu. Gdy znajomy założy z niego konto, za 100 um i własny klub dostanie 50 energii i 3 losowania kart, a za 1000 um kolejne 5 losowań. Ty dostaniesz nagrody, gdy będzie grał dalej: 40 talentu i 3 losowania za jego 300 um, 100 talentu i 5 losowań za 1000 um oraz 200 talentu i pewną kartę epicką za 5000 um. Liczą się tylko osoby, które naprawdę grają, a drugie konto tej samej osoby nie da nagrody. Zmieniliśmy przez to politykę prywatności: dopisaliśmy, jakie dane zapisujemy przy zaproszeniach.",
   "img": "wspolny-klub"

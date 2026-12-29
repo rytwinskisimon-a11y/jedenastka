@@ -903,3 +903,7 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Dzień gry = ukończony trening tego dnia. `invite_net` trzyma tylko skróty adresów osób połączonych zaproszeniem, 60 dni. Gdy co najmniej połowa dni znajomego ma ten sam adres co zapraszający albo wcześniejszy zaproszony, nagroda zapraszającego czeka (`held`); od 2 takich kont ostrzeżenie do administratora. Ręczne odblokowanie: `update public.invites set okd = true where friend = …`.
 - Nowe pola nagród w `inboxApply`: `en` (energia, do 200) i `kar` (pewna karta: 1 rzadka, 2 epicka).
 - Strona `#zapros`: na komputerze ikona w górnym pasku, na telefonie w Menu. Polityka prywatności: wydanie 8 (`PRIV_VT`), regulamin bez zmian.
+
+## 2026-12-29 Podpowiedź o zaniedbanych umiejętnościach
+- `trGap()` w zwykłym Treningu: od 100 um, gdy idealny rozwój jest poniżej 60%. Pokazuje do trzech braków i potencjał po jednej pełnej kolejce (dobór jak w `fillPlan`). Wzór na potencjał bez zmian.
+- Dotyczyło 16 z 77 aktywnych graczy od 100 um, 15 z nich poniżej 1500 um.
