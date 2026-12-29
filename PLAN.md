@@ -981,3 +981,7 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - OTWARTE 29.12.2026: `nt_start()` i `NT_OPEN=true`. Menu „Kadra” pod „Klub” (`#kadra`) otwiera własną reprezentację.
 - Skład selekcjonera (SQL 118): `nt_teams.lineup` {f, x: 11 miejsc BR, OBR, POM, NAP}, akcja `ntline`. Wolne miejsca uzupełnia najmocniejszy rezerwowy z tej pozycji, gracz nie na swojej pozycji daje 0,75 potencjału. Silnik meczów na serwerze musi liczyć tak samo jak `ntFill`/`ntXI` w ui.js. Przed meczami dodać blokadę zmian na czas meczu i taktykę.
 - PRZED 25 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); około 20 stycznia policzyć graczy i zdecydować o zawodnikach komputera.
+
+## Zmiana ustawienia w trakcie meczu (29.12.2026, SQL 119)
+- Akcja `mlive` {t:'tx', fm:'4-3-3'}: wspólny limit trzech zmian taktyki, tylko na ten mecz. `match_refm` rozstawia zawodników, `match_resim` przelicza mecz.
+- Protokół: `[minuta, strona, 'fm', nowe, [numery w nowej kolejności], poprzednie]`, a `sim.fm` to ustawienie po wszystkich zmianach. W ui.js ustawienie w danej minucie zawsze przez `mFm`/`mCn`, nigdy prosto z `D.fm`.

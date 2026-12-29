@@ -2258,8 +2258,8 @@ html{scrollbar-gutter:stable}
 .mpt{contain:layout paint}.mpitch{contain:layout}
 @media(max-width:700px){.mpp::before{left:-9px;top:7px;width:18px;height:6px}.mpp.hb::after{left:-20px;top:-21px;width:40px;height:40px}}
 .mltc{display:block}.mlop{margin:0 0 12px;font-size:14.5px;line-height:1.45;color:var(--muted)}.mlop b{color:#fff}.mlop .up{color:var(--accent);font-weight:600}.mlop .dn{color:#ff9d8f;font-weight:600}
-.mltr{display:grid;grid-template-columns:96px minmax(0,auto) minmax(0,1fr);gap:4px 12px;align-items:center;padding:5px 0}.mltr>span{font-size:14px;color:#fff}.mltr small{font-size:12.5px;line-height:1.3;color:var(--muted)}.mpct .mltr .seg{margin:0;flex-wrap:nowrap}.mltr .btn{padding:7px 10px;font-size:13px}
-@media(max-width:1500px){.mltr{grid-template-columns:96px minmax(0,1fr)}.mltr small{grid-column:2}}@media(max-width:620px){.mltr{grid-template-columns:minmax(0,1fr);padding:7px 0}.mltr small{grid-column:1}.mltr .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.mltr .btn{padding:10px 4px}}
+.mlfm .seg{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.mltr.mlfm .btn{padding:7px 8px}.mltr{display:grid;grid-template-columns:96px minmax(0,auto) minmax(0,1fr);gap:4px 12px;align-items:center;padding:5px 0}.mltr>span{font-size:14px;color:#fff}.mltr small{font-size:12.5px;line-height:1.3;color:var(--muted)}.mpct .mltr .seg{margin:0;flex-wrap:nowrap}.mltr .btn{padding:7px 10px;font-size:13px}
+@media(max-width:1500px){.mltr{grid-template-columns:96px minmax(0,1fr)}.mltr small{grid-column:2}}@media(max-width:620px){#view .mlfm .seg{grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr))}.mltr{grid-template-columns:minmax(0,1fr);padding:7px 0}.mltr small{grid-column:1}.mltr .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.mltr .btn{padding:10px 4px}}
 @media(min-width:621px) and (max-width:1380px){.mlb .board.sqb{aspect-ratio:1000/720}}
 .clapb .cpap{padding:8px 0}.clapb .cpap+.cpap{border-top:1px solid var(--line)}
 /* Liczba pod koszulką na ciemnej plakietce: mieści się każda wielkość */
@@ -2652,6 +2652,6 @@ button.clnx{width:100%;margin:-5px 0;padding:5px 8px 5px 0;font:inherit;color:in
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=113"></script>
-<script src="ui.js?v=549"></script>
+<script src="ui.js?v=550"></script>
 </body>
 </html>
