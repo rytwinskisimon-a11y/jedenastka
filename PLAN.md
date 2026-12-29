@@ -922,5 +922,5 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Gotowe 4 z 50 kart (numery 3, 4, 5, 10) i tło szatni. Reszta i podmiana całego kompletu naraz dopiero na decyzję właściciela gry.
 
 ## 2026-12-29 Pasek świąt na Postaci i nowe karty
-- Pasek świąt: `img/swieta/pasek-zima.webp` (komputer i tablet) i `pasek-zima-m.webp` (telefon, przezroczyste brzegi), tło #0d1f17, niższy niż wcześniej. Baner w zakładce Święta i na stronie głównej bez zmian.
+- Pasek świąt: `img/swieta/pasek-zima.webp` (komputer i tablet) i `pasek-zima-m.webp` (telefon, przezroczyste brzegi), tło #0d1f17, niższy niż wcześniej. Baner w zakładce Święta i na stronie głównej z tej samej sceny: `baner-zima.webp` (szeroki ekran), `baner-zima-m.webp` (do 1400 px i telefon), okienko z paczką: `okno-zima.webp`.
 - Karty legend, wersja druga: osobne obrazki bez liter, wspólna ramka dla klasy, a numer, flagę, nazwisko, liczby i ruszającą się folię rysuje gra. Gotowe złote 10 i 25, w planie pozostałe 48; podmiana całego kompletu naraz.
