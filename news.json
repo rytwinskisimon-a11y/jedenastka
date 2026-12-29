@@ -1,6 +1,12 @@
 [
  {
   "d": "29.12.2026",
+  "t": "Nowe sparingi",
+  "x": "Codziennie masz trzech rywali do wyboru: łatwego, równego i trudnego, a im mocniejszy, tym lepsza nagroda. Za wygraną z trudnym dostajesz dwa losowania kart i talent. Sparing nie zabiera już formy, więc możesz spokojnie sprawdzić taktykę przed ligą. Klub innego gracza wyzywasz od razu, bez czekania na zgodę, a mecz zaczynasz jednym kliknięciem albo za 5 minut, jeśli chcesz najpierw ustawić skład. Wyzwany klub niczego nie traci. Wszystko, razem z historią, jest teraz w zakładce Sparing.",
+  "img": "ogolny"
+ },
+ {
+  "d": "29.12.2026",
   "t": "Podpowiedź, gdy potencjał jest za niski",
   "x": "Potencjał zależy od wszystkich umiejętności, które liczą się na Twojej pozycji. Jeśli któreś są mocno zaniedbane, w Treningu zobaczysz teraz, których brakuje i do ilu wzrośnie potencjał po jednej pełnej kolejce treningu. Kolejkę zapełnisz jednym kliknięciem.",
   "img": "ogolny"

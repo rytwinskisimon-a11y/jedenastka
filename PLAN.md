@@ -932,3 +932,9 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - 38 z 47 graczy poniżej 500 um nie miało darmowego stroju, więc `kitBar` jest teraz także na Postaci i w zwykłym treningu, przed przypomnieniem o losowaniach.
 - Kafle Miasta mają żółtą kropkę (`cityRdy`), gdy coś darmowego czeka: losowania, strój na start, pełny magazyn fabryki (71 z 93 miało pełny).
 - Telefon: przyciski w panelach mają 36 px, w kaflach 32 px; kropki w zakładkach Kart nie wchodzą na nazwy.
+
+## 2026-12-29 Sparingi od nowa (SQL 107)
+- Powód: 65 klubów graczy, a 2–5 sparingów dziennie; z 37 zaproszeń przyjęto 5. Nagroda nie równoważyła 4% formy.
+- Zasady: 1 sparing dziennie (liczy się tylko umówiony przez klub), bez utraty formy, zgranie +1. Poziom rywala `spar_lv`: do 0,9 siły łatwy, od 1,1 trudny; liczony ze składów przy pierwszym gwizdku (`spar_kick`, zapas 5%), więc osłabianie składu przy umawianiu nic nie daje. Nagrody `spar_rw`: wygrana 10/20/30 stawek i talent 1/2/5, z trudnym jeszcze 2 losowania.
+- Klub gracza wyzywa się bez zgody (`pvp`), najwyżej 3 razy dziennie jeden klub. Wyzwany dostaje wynik w powiadomieniu, nie traci formy ani limitu i nie steruje tym meczem (`mlive` patrzy tylko na własne sparingi). Zaproszenia (`spar_invites`) wyłączone.
+- Strona: `vMecz` ma Rywali (`sparDay`: trzech na dziś, zapamiętani do północy) i Historię, pełna lista pod przyciskiem. Zakładka Klub > Sparingi usunięta. Test `build/spn_ui.py`.
