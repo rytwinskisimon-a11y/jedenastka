@@ -967,5 +967,6 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Terminy: grupy 14, 16 i 18 stycznia, ćwierćfinały 20, półfinały 22, finał 24 stycznia, zawsze 17:30 (poza ligą i pucharami).
 - Podgląd: `nt_cfg.open=false`, w ui.js `NT_OPEN=false`. Administracja losuje bez limitu, reszta kadr to przykład liczony z rankingu, innym graczom nic się nie zapisuje.
 - Podział: 16 najlepszych z rankingu um zostaje selekcjonerami od razu na starcie (`nt_start`), reszta losuje; najpierw brakująca pozycja, potem liczba graczy (różnica do dwóch), potem siła kadry.
+- Profil reprezentacji: `ntProfile()` (Profil, Kadra, Mecze) w układzie profilu klubu; otwiera go kliknięcie kraju (`ntc`).
 - OTWARCIE: `select public.nt_start()` (sam czyści podgląd i otwiera), `NT_OPEN=true`, usunąć wybór kraju przy zakładaniu konta i akcję `nat` w core, zdjąć stare flagi (`nat`) wszystkim, dodać przypomnienie o losowaniu na Postaci, wpis w aktualnościach.
 - PRZED 14 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); 8–9 stycznia policzyć graczy i zdecydować o zawodnikach komputera.
