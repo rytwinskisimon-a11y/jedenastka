@@ -961,11 +961,14 @@ Rdzeń 102, `core.js?v=112`, ui 528.
 - Toplisty: limit 500 kont zamiast 300.
 
 ## 2026-12-29 Puchar Świata reprezentacji, część 1 (SQL 110, na razie podgląd administracji)
-Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo i wzoru pucharu), bez eliminacji, cały turniej w sezonie 2, 16 krajów, każdy gracz losuje raz (od 100 um), najlepszych 16 dostaje selekcjonerów. Zawodnicy komputera tylko wtedy, gdy zabraknie graczy.
+Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo i wzoru pucharu), bez eliminacji, turniej w przerwie po sezonie 2, 16 krajów, każdy gracz losuje raz (od 100 um), najlepszych 16 dostaje selekcjonerów. Zawodnicy komputera tylko wtedy, gdy zabraknie graczy.
 - Baza: `nt_cfg` (open), `nt_teams`, `nt_squad`, `nt_matches`; funkcje `nt_info`, `nt_draw`, `nt_start`, `nt_coaches` (cron 3:41). Wejście: `api inv {nt:1}` (odczyt) i `api ntdraw`.
 - Wylosowany kraj zastępuje `state.nat` i `pub.nat`, więc przy graczu widać tylko jego kadrę.
-- Terminy (SQL 111): kolejki 1–2 w dniach 14–17 stycznia, każdy mecz o innej godzinie (17:00, 17:30, 22:00, 22:30); kolejka 3 w dniach 18–19, oba mecze grupy naraz; ćwierćfinały 20–21, półfinały 22, finał 24 stycznia 17:30. Godziny omijają ligę. Uwaga: puchary europejskie planować na 16:00 i 16:30.
-- Turniej co dwa sezony (2, 4, 6…), za każdym razem inny gospodarz i nowe losowanie kadr.
+- Terminy (SQL 112, decyzja 29.12): turniej w czterodniowej przerwie po sezonie 2, 25–28 stycznia. Poniedziałek i wtorek kolejki 1–2 (18:00–21:30, każdy mecz o innej godzinie), środa kolejka 3 i ćwierćfinały, czwartek półfinały i finał o 21:00.
+- DO ZROBIENIA przed 24 stycznia: sezon 3 zaczyna się 29 stycznia, a nie 25. Przerwa po każdym parzystym sezonie musi przesunąć ligę (`league_schedule`), puchary, sezon kart i Drogę do legendy (`KSEZ0`, `KSEZ_DAYS`, `cardSeason` w core i odpowiedniki w bazie) oraz nagrody zależne od sezonu.
+- DO ZROBIENIA: typowanie meczów Pucharu Świata w Typerze, żeby w przerwie grali też ci, którzy odpadli.
+- Losowanie kadr otworzyć najlepiej 10 stycznia, razem ze startem sezonu 2.
+- Turniej co dwa sezony (po 2, 4, 6…), za każdym razem inny gospodarz i nowe losowanie kadr.
 - Gospodarz sezonu 2: Polska (`nt_cfg.host`), gra mecz otwarcia; miasta w `nt_matches.city`.
 - Siła kadry = średnia ataku, pomocy i obrony z potencjału (`ntXI`), losowanie wyrównuje potencjał (`nt_pot`). Nagrody w `NTPZ` (ui.js) są propozycją do potwierdzenia; serwer musi mieć te same.
 - Czeka: grafiki pucharu i trzech medali od właściciela.
@@ -975,4 +978,4 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Skład kadry: plansza `.ntlu` w `ntProfile()` (lista 1–11, selekcjoner, boisko). Ustawienie dobiera się samo tak, żeby zmieścić najwięcej graczy na ich pozycjach; docelowo wybiera selekcjoner.
 - Profil reprezentacji: `ntProfile()` (Profil, Kadra, Mecze) w układzie profilu klubu; otwiera go kliknięcie kraju (`ntc`).
 - OTWARCIE: `select public.nt_start()` (sam czyści podgląd i otwiera), `NT_OPEN=true`, usunąć wybór kraju przy zakładaniu konta i akcję `nat` w core, zdjąć stare flagi (`nat`) wszystkim, dodać przypomnienie o losowaniu na Postaci, wpis w aktualnościach.
-- PRZED 14 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); 8–9 stycznia policzyć graczy i zdecydować o zawodnikach komputera.
+- PRZED 25 STYCZNIA: silnik meczów kadr, powołania i taktyka selekcjonera, nagrody, tabele grup, awans do par (`hl`, `al`); około 20 stycznia policzyć graczy i zdecydować o zawodnikach komputera.
