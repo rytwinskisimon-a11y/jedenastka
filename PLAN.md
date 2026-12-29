@@ -964,7 +964,11 @@ Rdzeń 102, `core.js?v=112`, ui 528.
 Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo i wzoru pucharu), bez eliminacji, cały turniej w sezonie 2, 16 krajów, każdy gracz losuje raz (od 100 um), najlepszych 16 dostaje selekcjonerów. Zawodnicy komputera tylko wtedy, gdy zabraknie graczy.
 - Baza: `nt_cfg` (open), `nt_teams`, `nt_squad`, `nt_matches`; funkcje `nt_info`, `nt_draw`, `nt_start`, `nt_coaches` (cron 3:41). Wejście: `api inv {nt:1}` (odczyt) i `api ntdraw`.
 - Wylosowany kraj zastępuje `state.nat` i `pub.nat`, więc przy graczu widać tylko jego kadrę.
-- Terminy: grupy 14, 16 i 18 stycznia, ćwierćfinały 20, półfinały 22, finał 24 stycznia, zawsze 17:30 (poza ligą i pucharami).
+- Terminy (SQL 111): kolejki 1–2 w dniach 14–17 stycznia, każdy mecz o innej godzinie (17:00, 17:30, 22:00, 22:30); kolejka 3 w dniach 18–19, oba mecze grupy naraz; ćwierćfinały 20–21, półfinały 22, finał 24 stycznia 17:30. Godziny omijają ligę. Uwaga: puchary europejskie planować na 16:00 i 16:30.
+- Turniej co dwa sezony (2, 4, 6…), za każdym razem inny gospodarz i nowe losowanie kadr.
+- Gospodarz sezonu 2: Polska (`nt_cfg.host`), gra mecz otwarcia; miasta w `nt_matches.city`.
+- Siła kadry = średnia ataku, pomocy i obrony z potencjału (`ntXI`), losowanie wyrównuje potencjał (`nt_pot`). Nagrody w `NTPZ` (ui.js) są propozycją do potwierdzenia; serwer musi mieć te same.
+- Czeka: grafiki pucharu i trzech medali od właściciela.
 - Podgląd: `nt_cfg.open=false`, w ui.js `NT_OPEN=false`. Administracja losuje bez limitu, reszta kadr to przykład liczony z rankingu, innym graczom nic się nie zapisuje.
 - Podział: 16 najlepszych z rankingu um zostaje selekcjonerami od razu na starcie (`nt_start`), reszta losuje; najpierw brakująca pozycja, potem liczba graczy (różnica do dwóch), potem siła kadry.
 - Wygląd zakładki: własne barwy w `.ntv,.ntp` (złoto, bordo, kość słoniowa), tablica meczu `.ntsb` z flagami po bokach. Własny projekt, bez oficjalnych znaków i wzorów turnieju.
