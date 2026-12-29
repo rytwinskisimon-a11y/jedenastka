@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=104;
+const CORE_V=105;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -464,7 +464,7 @@ function cancelTrain(i){
 }
 function processQueue(){
   ensureTrain();let n=0,last='',card=null;
-  qCost();while(S.q.length&&now()>=S.qAt+tMs()){const tm=tMs(),k=S.q.shift(),g=trainGain();S.qc.shift();S.sk[k]+=g;S.pot+=1;S.day.done+=T_EN;S.qAt+=tm;n++;last=SK[k]+' +'+g+' um';if(Math.random()<.02){addDraw(1);card=1}}
+  qCost();while(S.q.length&&now()>=S.qAt+tMs()){const tm=tMs(),k=S.q.shift(),g=trainGain();S.qc.shift();S.sk[k]+=g;S.pot+=1;S.day.done+=T_EN;pioAdd(0,1);S.qAt+=tm;n++;last=SK[k]+' +'+g+' um';if(Math.random()<.02){addDraw(1);card=1}}
   if(n)toast((n===1?'Trening ukończony: '+last:'Ukończone treningi: '+n)+(card?'. Zdobyto losowanie karty':''));
   return n;
 }
@@ -701,7 +701,7 @@ function penShot(z){
   ensureTrain();if((S.day.pen||0)>=PEN_MAX)return toast('Na dziś koniec strzałów. Wróć jutro.');
   const col=z%3,top=z<3,C=S.day.penC=Array.isArray(S.day.penC)&&S.day.penC.length===3?S.day.penC:[0,0,0];let kr=Math.random()*(6+C[0]+C[1]+C[2]),kc=0;for(;kc<2;kc++){kr-=2+(+C[kc]||0);if(kr<0)break}C[col]=(+C[col]||0)+1;
   const miss=top&&Math.random()<.15,saved=!miss&&kc===col&&(!top||Math.random()<.5),goal=!miss&&!saved,P=S.pen||(S.pen={n:0,g:0,s5:0});
-  S.day.pen=(S.day.pen||0)+1;P.n++;let e=0,card=0;
+  S.day.pen=(S.day.pen||0)+1;P.n++;pioAdd(2,1);let e=0,card=0;
   if(goal){P.g++;S.day.penG=(S.day.penG||0)+1;e=penPrize();S.eur+=e;S.day.penE=(S.day.penE||0)+e}
   if(S.day.pen===PEN_MAX&&(S.day.penG||0)===PEN_MAX){addDraw(1);card=1;P.s5++}
   penRes={z,kc,goal:goal?1:0,miss:miss?1:0,e,card};(S.penLog=S.penLog||[]).unshift({z,g:goal?1:0,m:miss?1:0,t:now()});if(S.penLog.length>10)S.penLog.length=10;
@@ -1175,7 +1175,7 @@ function kdPlay(i){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,tt:S.tit&&S.tit.length?S.tit.slice(-6):null,sl:S.sr?srInfo().l:null,ts:tsOn()&&tsSum()?S.ts.slice(0,3):null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,tt:S.tit&&S.tit.length?S.tit.slice(-6):null,sl:S.sr?srInfo().l:null,ts:tsOn()&&tsSum()?S.ts.slice(0,3):null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,fg:S.fig||0,sn:S.skin||null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // finanse klubu do profilu, który widzą inni: kibice, dochód z ostatniego meczu i sponsor
     kf:K?Math.round(+K.fans||0):null,ki:K?Math.round(+K.lastInc||0):null,ks:K&&K.sponsor&&K.sponsor.n?String(K.sponsor.n).slice(0,40):null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
@@ -1205,7 +1205,7 @@ function camp(){const c=campCost();if(S.eur<c)return toast('Obóz talentów kosz
 const WORK_CAP=300,WORK_MS=6000;
 function wkDur(ms){const m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' godz.'+(m%60?' '+m%60+' min':''):m+' min'}
 function workLeft(){ensureTrain();return Math.max(0,WORK_CAP-(S.day.wkE||0))}
-function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(S.shift)return toast('Jesteś teraz w pracy. Zmiana kończy się za '+wkDur(S.shift.end-now())+'.');{const left=workLeft();if(left<=0)return toast('Dzienny limit pracy ('+WORK_CAP+' energii) jest wykorzystany. Wróć jutro.');if(n>left)n=left}if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1)*(1+TS_K.eur*tsL(2)));const pr=Math.floor((n+(S.wkR||0))/2);S.wkR=(n+(S.wkR||0))%2;S.en-=n;S.day.wkE=(S.day.wkE||0)+n;S.shift={i,n,pay:p,pr,at:now(),end:now()+n*WORK_MS};toast(j.n+': zmiana potrwa '+wkDur(n*WORK_MS)+'. Wypłata '+fmt(p)+' € po jej zakończeniu.')}
+function work(i,n){const j=JOBS[i];n=Math.floor(n);if(!j)return;if(S.shift)return toast('Jesteś teraz w pracy. Zmiana kończy się za '+wkDur(S.shift.end-now())+'.');{const left=workLeft();if(left<=0)return toast('Dzienny limit pracy ('+WORK_CAP+' energii) jest wykorzystany. Wróć jutro.');if(n>left)n=left}if(um()<j.req)return toast('Ta praca wymaga '+fmt(j.req)+' um łącznie.');if(!(n>=1))return toast('Podaj, ile energii chcesz przeznaczyć na pracę.');if(n>energy())return toast('Masz tylko '+S.en+' energii.');const p=Math.round(jobRate(j)*n*(evToday('pay')?1.25:1)*(1+TS_K.eur*tsL(2)));const pr=Math.floor((n+(S.wkR||0))/2);S.wkR=(n+(S.wkR||0))%2;S.en-=n;S.day.wkE=(S.day.wkE||0)+n;pioAdd(1,n);S.shift={i,n,pay:p,pr,at:now(),end:now()+n*WORK_MS};toast(j.n+': zmiana potrwa '+wkDur(n*WORK_MS)+'. Wypłata '+fmt(p)+' € po jej zakończeniu.')}
 function processWork(){const w=S.shift;if(!w||now()<w.end)return 0;ensureTrain();const p=Math.max(0,Math.floor(+w.pay||0)),pr=Math.max(0,Math.floor(+w.pr||0));S.eur+=p;S.sk.produkcja+=pr;S.day.wk=(S.day.wk||0)+p;S.earned=(S.earned||0)+p;S.shift=null;toast((JOBS[w.i]?JOBS[w.i].n:'Praca')+': koniec zmiany, wypłata '+fmt(p)+' €'+(pr?', Produkcja +'+pr:''));return 1}
 function collect(){fixJob()}
 // Sprzęt kupuje się za karty legend, nie za euro. Im wyższa klasa przedmiotu, tym więcej kart, a kolekcja zależy od rodzaju i klasy,
@@ -1770,6 +1770,8 @@ const ACT={
   quest:{v:a=>byId(QUESTS,a[0]),f:a=>claimQuest(a[0])},
   questall:{f:()=>claimAll()},
   pos:{v:a=>own(POS,a[0]),f:a=>changePos(a[0])},
+  fig:{v:a=>isInt(a[0],0,FIG_N-1),f:a=>{S.fig=a[0]}},
+  skin:{v:a=>a[0]===''||skHas(a[0]),f:a=>{S.skin=a[0]||null}},
   avatar:{v:a=>isStr(a[0],60000)&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a[0]),f:a=>{S.avatar=a[0];toast('Avatar ustawiony')}},
   avatarDel:{f:()=>{delete S.avatar;toast('Avatar usunięty')}},
   work:{v:a=>isInt(a[0],0,JOBS.length-1)&&isNum(a[1]),f:a=>work(a[0],a[1])},
@@ -1867,6 +1869,16 @@ const SR_DAY=SR_SRC.reduce((a,x)=>a+x[3],0);
 const SR_Q=[['log',10,'Zagraj w 10 różnych dniach'],['ful',7,'Zrób pełny trening w 7 dniach'],['lm',20,'Rozegraj 20 meczów ligowych'],['lw',8,'Wygraj 8 meczów ligowych'],['kdw',20,'Wygraj 20 pojedynków na karty'],['pvw',35,'Wygraj 35 pojedynków na triki'],['pen',30,'Strzel 30 goli z rzutów karnych'],['akg',10,'Strzel 10 goli w Rozegraj akcję'],['wk',2000,'Przepracuj 2000 energii'],['lab',8,'Wykonaj 8 planów w Laboratorium']];
 // Nagrody za poziomy, im wyżej, tym lepsze. en energia, e stawki w euro, t talent, n nici, c losowania kart, h i H podpowiedzi do triku, k pewna karta danej klasy
 const SR_RW=[['en',20],['e',40],['t',3],['n',20],['c',1],['en',30],['e',80],['t',6],['h',3],['k',1],['en',50],['e',120],['t',10],['n',40],['c',3],['en',70],['e',180],['t',15],['H',1],['k',2],['en',100],['e',250],['t',22],['n',80],['c',5],['en',140],['e',350],['t',35],['c',7],['k',3]];
+// Wygląd: S.fig to numer postaci (0–4), S.skin założony strój, S.skn zdobyte stroje. Zmienia tylko obrazek, na grę nie wpływa.
+// Pionier jest dla każdego, kto gra w sezonie 1: trzy lekkie zadania, postęp w S.pio. Po końcu sezonu nie da się go już zdobyć.
+const FIG_N=5,PIO=[{n:'Zrób 10 treningów',t:10},{n:'Przepracuj 40 energii',t:40},{n:'Oddaj 5 strzałów z rzutu karnego',t:5}];
+function skHas(id){return typeof id==='string'&&Array.isArray(S.skn)&&S.skn.includes(id)}
+function pioLive(){return cardSeason()<2&&!skHas('pionier')}
+function pioV(i){return Math.min(PIO[i].t,Math.max(0,Math.floor(+(S.pio||[])[i]||0)))}
+function pioAdd(i,n){
+  if(!pioLive())return;if(!Array.isArray(S.pio))S.pio=[0,0,0];S.pio[i]=Math.min(PIO[i].t,pioV(i)+n);
+  if(PIO.every((x,k)=>pioV(k)>=x.t)){(S.skn=S.skn||[]).push('pionier');delete S.pio;OUT.gave.push('Masz skina Pionier. Załóż go w Szatni.')}
+}
 function srDay(){const D=S.day,a=D.ak||{},n=x=>Math.max(0,+x||0);return {log:1,tr:n(D.done),ful:n(D.done)>=400?1:0,lm:n(D.lm),lw:n(D.lw),kd:n(D.kd),kdw:n(D.kdw),pvp:n(D.pvp),pvw:n(D.pvW),pen:n(D.penG),ak:n(a.n),akg:n(a.g),wk:n(D.wkE),lab:D.lab?1:0}}
 function srPart(m,x){return Math.min(x[3],Math.max(0,x[4](m)))}
 function srSum(k){const R=S.sr||{};return ((R.b||{})[k]||0)+((R.m||{})[k]||0)}
@@ -1933,7 +1945,7 @@ function serve(state,act,args,t){
     const n=cleanName(args[0],2);if(n===null)return fail('Imię i nazwisko: od 2 do 24 znaków, litery, cyfry, spacja, kropka, myślnik.');
     // Kraju nie wybiera się przy zakładaniu konta: kadrę na Puchar Świata przydziela baza (nt_tick) i to ona wpisuje S.nat
     if(!own(POS,args[1]))return fail('Wybierz pozycję.');
-    newPlayer(n,args[1]);ensureCareer();ensureClub();trSeed();trStart();checkAch(true);toast('Witaj w grze. Startowy talent: '+S.pot);
+    newPlayer(n,args[1]);if(isInt(args[2],1,FIG_N-1))S.fig=args[2];ensureCareer();ensureClub();trSeed();trStart();checkAch(true);toast('Witaj w grze. Startowy talent: '+S.pot);
     return {ok:true,state:S,view:pub(),card:pubCard(),toasts:OUT.toasts,nav:null,fx:{},changed:true};
   }
   if(!state)return {ok:true,state:null,view:null,toasts:[],nav:null,fx:{},changed:false};
