@@ -911,3 +911,4 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 ## 2026-12-29 Klub po odejściu właściciela (migracja 105)
 - Dziedziczy tylko gracz z drużyny obecny w grze w ciągu ostatnich 4 dni, w innym razie klub wraca do komputera. Wcześniej klub mógł trafić do kogoś, kto nie zagląda do gry.
 - Data przejęcia nie jest już ustawiana tydzień w przód. Przed zwolnieniem chroni nowego właściciela nieodebrana wiadomość (`heir_wait`, do 7 dni).
+- Migracja 106: odziedziczony klub ma od razu siłę startową (zawodnicy komputera co najmniej 220), także zanim nowy właściciel się zaloguje. Wcześniej baza pokazywała im 1.
