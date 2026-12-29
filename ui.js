@@ -1434,7 +1434,7 @@ function skOn(){return skHas(S.skin)?S.skin:''}
 // Zadania na skina Pionier: do końca sezonu 1, licznik prowadzi serwer (S.pio)
 function pioN(){return PIO.filter((x,i)=>pioV(i)>=x.t).length}
 function pioEnd(){const n=cardSeasonNext(),d=new Date(Date.UTC(n.y,n.m-1,n.d-1));return d.toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})}
-function pioBar(){return pioLive()?`<section class="trday drb"><div class="tdcamp"><span><b>Skin Pionier za darmo</b> trzy lekkie zadania do ${pioEnd()}, masz ${pioN()} z 3</span><button class="tdb" type="button" data-act="pio">Zobacz</button></div></section>`:''}
+function pioBar(){return pioLive()?`<section class="trday drb"><div class="tdcamp"><span><b>Skin Pionier za darmo</b> trzy zadania do ${pioEnd()}, masz ${pioN()} z 3</span><button class="tdb" type="button" data-act="pio">Zobacz</button></div></section>`:''}
 function skView(){
   const on=skOn(),f=figOk(S.fig);
   const L=SKINY.filter(x=>skHas(x.id)||(x.id==='pionier'&&pioLive()));if(!L.length)return '';
