@@ -947,3 +947,6 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - SQL 109: `top_players` dolicza statystyki z nieodebranych wpisów (`rewards.d->'st'`), bo wizytówka gracza zmienia się dopiero po jego wejściu. Przed poprawką 48 graczy miało zaniżone liczby (mecze 242 zamiast 464, gole 124 zamiast 187).
 - Nowe rankingi: Talent (`tal`) i Poziom sezonu (`sl`), panel „Inne rankingi” (Typer, Karty, Triki). Test `build/tpl_ui.py`.
 - Do pamiętania: toplisty mieszczą 300 graczy (dziś 145). Przed około 250 graczami podnieść limit w `topInfo`.
+
+## 2026-12-29 Kafle treningu: „cel” i „masz”
+- Zgłoszenie gracza: „waga 30% · u Ciebie 66%” zrozumiał jako zachętę do dalszego trenowania najważniejszej umiejętności. Teraz: „cel 30% · masz 66%” i dopisek „za dużo” zamiast „masz zapas”.
