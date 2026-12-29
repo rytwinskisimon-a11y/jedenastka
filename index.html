@@ -1550,6 +1550,9 @@ body:not(.playing) .head>.who,body:not(.playing) #hico{display:none!important}
 #view .city .tile:disabled{background:#081c12}#view .city .tile:disabled>i{filter:grayscale(1) brightness(.62)}#view .city .tile:disabled b{color:var(--muted);border-left-color:var(--dim)}#view .city .tile:disabled small,#view .city .tile:disabled span{color:var(--dim)}
 @media(max-width:1180px){#view .city{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:640px){#view .city{grid-template-columns:minmax(0,1fr);gap:10px}}
+#view .city .tile b .cdot{flex:none;width:9px;height:9px;margin-left:auto;border-radius:50%;background:var(--gold)}
+/* telefon: przyciski w panelach wygodne dla palca, kropki i liczniki w zakładkach kart bez ścisku */
+@media(max-width:700px){#view .tdb{min-height:36px}#view .skbt{min-height:32px}#view .jobx .lnk,#view .tdn>.lnk,#view .rtk .lnk{min-height:32px}.toptabs.ptt6 button{position:relative}.toptabs.ptt6 .trdot{position:absolute;top:5px;right:4px;width:6px;height:6px}#view .qstc button{padding-left:4px;padding-right:4px;font-size:12.5px;gap:5px}#view .qstc small{margin:0;padding:1px 5px}#view .qstc .trdot{margin-left:3px}}
 /* ===== Trening: kafle umiejętności w stylu Miasta (ikony od właściciela) ===== */
 .vmenu .ski.trim{width:26px;height:26px;margin-right:8px;vertical-align:middle;flex:none}
 .sktiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 8px}@media(min-width:1800px){.sktiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -2604,6 +2607,6 @@ button.clnx{width:100%;margin:-5px 0;padding:5px 8px 5px 0;font:inherit;color:in
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=111"></script>
-<script src="ui.js?v=520"></script>
+<script src="ui.js?v=521"></script>
 </body>
 </html>

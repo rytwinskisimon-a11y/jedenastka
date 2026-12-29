@@ -925,3 +925,10 @@ k0–k3 nowe (750×1050 i 300×420, `?v=2`), wspólny motyw: ten sam stadion noc
 - Pasek świąt: `img/swieta/pasek-zima.webp` (komputer i tablet) i `pasek-zima-m.webp` (telefon, przezroczyste brzegi), tło #0d1f17, niższy niż wcześniej. Baner w zakładce Święta i na stronie głównej z tej samej sceny: `baner-zima.webp` (szeroki ekran), `baner-zima-m.webp` (do 1400 px i telefon), okienko z paczką: `okno-zima.webp`.
 - Prezenty świąteczne: `zielony, kremowy, bordo, zloty, legenda, otwarty` w `img/swieta/` (matowy papier, satynowe wstążki). Za gwiazdki idą po kolei od najskromniejszego, paczka dnia `xmDc()`. Pozycja Święta w menu: zielona ze złotą kreską i złotym prezentem zamiast czerwonej z piłką w czapce.
 - Karty legend, wersja druga: osobne obrazki bez liter, wspólna ramka dla klasy, a numer, flagę, nazwisko, liczby i ruszającą się folię rysuje gra. Gotowe złote 10 i 25, w planie pozostałe 48; podmiana całego kompletu naraz.
+
+## 2026-12-29 Przegląd Miasta
+- Wszystkie akcje Miasta przechodzą test `mia_ui.py`, serwer przez dobę bez błędów. Test wyglądu wszystkich zakładek na komputerze i telefonie: `build/mia2_ui.py`.
+- Grający tego dnia (53): praca 31, karne 31, akcja 26, odpoczynek 26, trener gwiazd 26, laboratorium 23, karty 15, triki 14, sparing 7, zakup w sklepie 1. Akcja: 30% goli (27.12 było 22%). Karne: 70%. Laboratorium: średnio 86% planu.
+- 38 z 47 graczy poniżej 500 um nie miało darmowego stroju, więc `kitBar` jest teraz także na Postaci i w zwykłym treningu, przed przypomnieniem o losowaniach.
+- Kafle Miasta mają żółtą kropkę (`cityRdy`), gdy coś darmowego czeka: losowania, strój na start, pełny magazyn fabryki (71 z 93 miało pełny).
+- Telefon: przyciski w panelach mają 36 px, w kaflach 32 px; kropki w zakładkach Kart nie wchodzą na nazwy.
