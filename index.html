@@ -2879,15 +2879,25 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(hover:hover) and (min-width:701px){.cwo{position:relative}.cwo span{position:absolute;right:0;top:100%;margin-top:1px;padding-left:12px}}
 .playing #view #chatwait{display:none}
 /* zdjęcia umiejętności (własne kadry: motyw po prawej, tekst po lewej) */
-.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"])){--pp:100% 62%}
+.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"]),:has(img[src*="um/obrona"]),:has(img[src*="um/podania"]),:has(img[src*="um/dosrodkowania"])){--pp:100% 62%}
 .playing #view .sktile:has(img[src*="um/atak"]){--ph:url(img/tla/um-atak.webp)}.playing #view .sktile:has(img[src*="um/skutecznosc"]){--ph:url(img/tla/um-skutecznosc.webp)}.playing #view .sktile:has(img[src*="um/strzaly"]){--ph:url(img/tla/um-strzaly.webp)}.playing #view .sktile:has(img[src*="um/celnosc"]){--ph:url(img/tla/um-celnosc.webp)}.playing #view .sktile:has(img[src*="um/szybkosc"]){--ph:url(img/tla/um-szybkosc.webp)}.playing #view .sktile:has(img[src*="um/kondycja"]){--ph:url(img/tla/um-kondycja.webp)}
-.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"]))::before{inset:42px 0 0;filter:none;opacity:1;background:linear-gradient(90deg,rgba(6,11,10,.5),rgba(6,11,10,0) 66%),var(--ph) 100% 50%/auto 100% no-repeat,#060b0a}
+.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"]),:has(img[src*="um/obrona"]),:has(img[src*="um/podania"]),:has(img[src*="um/dosrodkowania"]))::before{inset:42px 0 0;filter:none;opacity:1;background:linear-gradient(90deg,rgba(6,11,10,.5),rgba(6,11,10,0) 66%),var(--ph) 100% 50%/auto 100% no-repeat,#060b0a}
 .playing #view .sktile:has(img[src*="img/trening/um/"])>*:not(b:first-child):not(i){text-shadow:0 1px 3px rgba(0,0,0,.85)}
-@media(max-width:480px){.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"]))::before{background:linear-gradient(90deg,rgba(6,11,10,.78) 40%,rgba(6,11,10,.46) 72%,rgba(6,11,10,0) 96%),var(--ph) 100% 50%/auto 100% no-repeat,#060b0a}}
+@media(max-width:480px){.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"]),:has(img[src*="um/obrona"]),:has(img[src*="um/podania"]),:has(img[src*="um/dosrodkowania"]))::before{background:linear-gradient(90deg,rgba(6,11,10,.78) 40%,rgba(6,11,10,.46) 72%,rgba(6,11,10,0) 96%),var(--ph) 100% 50%/auto 100% no-repeat,#060b0a}}
+.playing #view .sktile:has(img[src*="um/obrona"]){--ph:url(img/tla/um-obrona.webp)}.playing #view .sktile:has(img[src*="um/podania"]){--ph:url(img/tla/um-podania.webp)}.playing #view .sktile:has(img[src*="um/dosrodkowania"]){--ph:url(img/tla/um-dosrodkowania.webp)}
+.playing #view .tcamp{--ph:url(img/tla/tr-oboz.webp)}.playing #view .trq{--ph:url(img/tla/tr-dzis.webp)}.playing #view .trday:is(.tcamp,.trq):not(.x):not(.y)::before{filter:none;opacity:1;background:linear-gradient(90deg,rgba(6,11,10,.4),rgba(6,11,10,.12)),var(--ph) 100% var(--py2,46%)/min(100%,620px) auto no-repeat,#060b0a}
+.playing #view .tcamp{--py2:52%}.playing #view :is(.tcamp,.trq) :is(p,span,b){text-shadow:0 1px 3px rgba(0,0,0,.85)}
+/* zdjęcia kafli Miasta */
+.playing #view .city .tile[data-id=akcja]{--tp:url(img/tla/ms-akcja.webp)}.playing #view .city .tile[data-id=lab]{--tp:url(img/tla/ms-lab.webp)}.playing #view .city .tile[data-id=karty]{--tp:url(img/tla/ms-karty.webp)}.playing #view .city .tile[data-id=praca]{--tp:url(img/tla/ms-praca.webp)}.playing #view .city .tile[data-id=karne]{--tp:url(img/tla/ms-karne.webp)}.playing #view .city .tile[data-id=pojedynek]{--tp:url(img/tla/ms-pojedynek.webp)}
+.playing #view .city .tile:is([data-id=akcja],[data-id=lab],[data-id=karty],[data-id=praca],[data-id=karne],[data-id=pojedynek])::before{inset:36px 0 0;filter:none;opacity:1;background:linear-gradient(90deg,rgba(6,11,10,.5),rgba(6,11,10,0) 66%),var(--tp) 100% 50%/auto 100% no-repeat,#060b0a}
+.playing #view .city .tile:is([data-id=akcja],[data-id=lab],[data-id=karty],[data-id=praca],[data-id=karne],[data-id=pojedynek]) :is(small,span){text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.playing #view .tcamp .tdb.gh{background:rgba(6,14,10,.86)}
+@media(max-width:480px){.playing #view .city .tile:is([data-id=akcja],[data-id=lab],[data-id=karty],[data-id=praca],[data-id=karne],[data-id=pojedynek])::before{background:linear-gradient(90deg,rgba(6,11,10,.78) 40%,rgba(6,11,10,.46) 72%,rgba(6,11,10,0) 96%),var(--tp) 100% 50%/auto 100% no-repeat,#060b0a}}
+@media(max-width:700px){.playing #view .trday:is(.tcamp,.trq):not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(6,11,10,.74),rgba(6,11,10,.5)),var(--ph) 100% 50%/cover no-repeat,#060b0a}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=600"></script>
+<script src="ui.js?v=601"></script>
 </body>
 </html>
