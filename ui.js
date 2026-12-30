@@ -1440,7 +1440,7 @@ function szScene(old){
 const SKINY=[{id:'pionier',n:'Pionier',d:'Dla tych, którzy grają od sezonu 1. Później nie da się go zdobyć ani kupić.',do:'9 stycznia 2027',z:'Za trzy zadania w sezonie 1. Później nie da się go zdobyć ani kupić.'},
   {id:'xi',n:'Drużyna sezonu',tw:1,d:'Dla jedenastu najlepszych graczy sezonu.',z:'Dla jedenastu najlepszych graczy sezonu we wszystkich ligach. Nie da się go kupić ani zdobyć inaczej.',det:['Wyszywany herb','Haft XI z laurem','Ręcznie szyte korki']}];
 const FIGS=['Szatyn','Blondyn','Krótkie czarne włosy','Kręcone włosy i broda','Proste czarne włosy'];
-const figSrc=f=>f>0&&f<FIG_N?'img/postac/p'+f+'.webp?v=2':SZ_MN,skSrc=(id,f)=>'img/skiny/'+id+(f>0&&f<FIG_N?'-'+f:'')+'.webp?v=3',figOk=f=>Number.isInteger(f)&&f>0&&f<FIG_N?f:0;
+const figSrc=f=>f>0&&f<FIG_N?'img/postac/p'+f+'.webp?v=2':SZ_MN,skSrc=(id,f)=>'img/skiny/'+id+(f>0&&f<FIG_N?'-'+f:'')+'.webp?v=4',figOk=f=>Number.isInteger(f)&&f>0&&f<FIG_N?f:0;
 const figPick=(on,act)=>`<div class="fgs" role="group" aria-label="Wygląd zawodnika">${FIGS.map((n,i)=>act?`<button type="button" data-act="${act}" data-id="${i}" aria-pressed="${on===i}" aria-label="${n}" title="${n}"><img src="img/postac/t${i}.webp?v=2" alt="" width="176" height="176"></button>`:`<label title="${n}"><input type="radio" name="fig" value="${i}" aria-label="${n}"${on===i?' checked':''}><img src="img/postac/t${i}.webp?v=2" alt="" width="176" height="176"></label>`).join('')}</div>`;
 function figView(){return `<section class="trday fgv" aria-label="Wygląd"><div class="tdh"><b>Wygląd</b><span>nie wpływa na grę</span></div>${figPick(figOk(S.fig),'fig')}</section>`}
 function skOn(){return skHas(S.skin)?S.skin:''}
@@ -1455,7 +1455,7 @@ function skRank(id,t){
   return [+t>0?A.filter(e=>+e[1]>0&&+e[1]<+t).length+1:0,A.length];
 }
 const SKDET=['Wyszywany herb','Haft sezonu','Ręcznie szyte korki'];
-const skFrame=(x,a,b,off)=>`<div class="skr${off?' off':''}${x.tw?' tw':''}"><img src="img/skiny/${x.id}-g.webp?v=1" alt="Koszulka ze skina ${x.n} w gablocie" width="780" height="991"><p><b>${a}</b><span>${b}</span></p></div>`;
+const skFrame=(x,a,b,off)=>`<div class="skr${off?' off':''}${x.tw?' tw':''}"><img src="img/skiny/${x.id}-g.webp?v=2" alt="Koszulka ze skina ${x.n} w gablocie" width="780" height="991"><p><b>${a}</b><span>${b}</span></p></div>`;
 const skFree=n=>`<div class="skfr">${`<div><img src="img/skiny/gablota.webp?v=1" alt="" width="420" height="534" loading="lazy"></div>`.repeat(n)}</div>`;
 function skItem(x,o){
   const [nr,n0]=skRank(x.id,o.t),n=o.has&&n0?Math.max(n0,nr):n0,d=skDay(o.t),r=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
@@ -2507,7 +2507,7 @@ function xiSk(){
   return `<dl>${r('Sztuk na sezon','11')}${end?r('Najbliższe wręczenie',end):''}${m&&m.pl?r('Twoje miejsce',m.pl+'. wśród '+XI_WS[m.pos])+r(+m.pl<=n?'Teraz':'Do składu brakuje',+m.pl<=n?'jesteś w składzie':d?pl(d,['punkt','punkty','punktów']):'jednej pozycji'):''}</dl>`}
 // Co jest do wygrania: skin w gablocie i nagroda za Drużynę dnia
 function xiPrize(day){
-  const cs=`<div class="skr tw"><img src="img/skiny/xi-g.webp?v=1" alt="Koszulka ze skina Drużyna sezonu w gablocie" width="780" height="991"><p><b>Drużyna sezonu</b><span>sezon ${+XJ.s||1}</span></p></div>`;
+  const cs=`<div class="skr tw"><img src="img/skiny/xi-g.webp?v=2" alt="Koszulka ze skina Drużyna sezonu w gablocie" width="780" height="991"><p><b>Drużyna sezonu</b><span>sezon ${+XJ.s||1}</span></p></div>`;
   if(day)return `<section class="trday xipd"><div><h3>Nagroda za dzień</h3><div class="xipi"><span><img src="img/nag/pot.webp" alt="" width="52" height="52"><b>+15</b><i>talentu</i></span><span><img src="img/nag/los.webp" alt="" width="52" height="52"><b>1</b><i>losowanie karty</i></span></div><p>Każdy z jedenastu graczy dostaje ją od razu po ostatnim meczu dnia. Nic nie trzeba odbierać.</p></div><div class="xipn">${cs}<div><h3>Grasz też o skina</h3><p>Punkty z każdego dnia liczą się do Drużyny sezonu.</p><button type="button" class="btn ghost" data-act="lgtab" data-id="j">Zobacz skład</button></div></div></section>`;
   const x=SKINY.find(s=>s.id==='xi'),end=XJ.end?XI_D.format(Date.parse(XJ.end+'T12:00:00Z')):'';
   return `<section class="trday xipz">${cs}
@@ -4103,7 +4103,7 @@ function nwBar(){
   w.addEventListener('click',e=>{const b=e.target.closest('[data-nwb]');if(!b)return;if(b.dataset.nwb==='x')nwPut([]);w.remove();if(b.dataset.nwb==='1')nwShow()});document.body.appendChild(w)}
 function nwShow(){
   if($('#pollw')||!S)return;const V=nwGet();{const o=$('#nwbar');if(o)o.remove()}const w=document.createElement('div');w.id='pollw';w.className='pollw';
-  w.innerHTML=`<div class="pollb nwb" role="dialog" aria-modal="true" aria-labelledby="nw-h"><div class="nwi"><img src="img/nowosci/${NW_K}.webp?v=1" alt="Koszulki ze skinów Pionier i Drużyna sezonu w gablotach" width="1120" height="520"></div><div class="nwc"><h2 id="nw-h">Co nowego w grze</h2><p class="pollq">Dodaliśmy to od wczoraj. Kliknij i zobacz, potem wrócisz do listy.</p><ul class="jtl nwl">${NW_L.map((x,i)=>`<li${V.includes(i)?' class="ok"':''}><button type="button" data-nw="${i}"><img src="img/${x[0]}.webp" alt="" width="52" height="52"><span><b>${x[1]}</b><small>${x[2]}</small></span></button></li>`).join('')}</ul><p class="nwx">W trakcie meczu zmienisz teraz też ustawienie, a wszystkie nagrody za zadania odbierzesz jednym przyciskiem.</p></div><div class="nwf"><button class="btn" type="button" data-nw="x">Gram dalej</button><button class="lnk" type="button" data-nw="a">Wszystkie aktualności</button></div></div>`;
+  w.innerHTML=`<div class="pollb nwb" role="dialog" aria-modal="true" aria-labelledby="nw-h"><div class="nwi"><img src="img/nowosci/${NW_K}.webp?v=2" alt="Koszulki ze skinów Pionier i Drużyna sezonu w gablotach" width="1120" height="520"></div><div class="nwc"><h2 id="nw-h">Co nowego w grze</h2><p class="pollq">Dodaliśmy to od wczoraj. Kliknij i zobacz, potem wrócisz do listy.</p><ul class="jtl nwl">${NW_L.map((x,i)=>`<li${V.includes(i)?' class="ok"':''}><button type="button" data-nw="${i}"><img src="img/${x[0]}.webp${x[0]==='nowosci/pionier'?'?v=2':''}" alt="" width="52" height="52"><span><b>${x[1]}</b><small>${x[2]}</small></span></button></li>`).join('')}</ul><p class="nwx">W trakcie meczu zmienisz teraz też ustawienie, a wszystkie nagrody za zadania odbierzesz jednym przyciskiem.</p></div><div class="nwf"><button class="btn" type="button" data-nw="x">Gram dalej</button><button class="lnk" type="button" data-nw="a">Wszystkie aktualności</button></div></div>`;
   const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape'){close();nwPut([])}};
   w.addEventListener('click',e=>{const b=e.target.closest('[data-nw]');if(e.target===w){close();return nwPut([])}if(!b)return;const k=b.dataset.nw;if(k==='a'){window.open('/aktualnosci/','_blank','noopener');return}close();if(NW_L[+k]){nwPut([...new Set([...nwGet(),+k])]);NW_L[+k][3]();render();scrollTo(0,0);nwBar()}else nwPut([])});
   document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}}
