@@ -995,6 +995,7 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Do zrobienia 10.01: wpis w aktualnościach.
 
 ## Skiny i wygląd zawodnika (decyzja właściciela 30.12.2026, wdrożone)
+- Skiny zakłada się tylko w Postaci, w zakładce Skiny (nie w Szatni, decyzja właściciela). Komunikat z core o Szatni poprawia `showToast`; przy następnej zmianie core wpisać tam właściwy tekst.
 - Skin zmienia tylko wygląd postaci w Szatni i na profilu, um ze sprzętu zostaje. Zdobywa się go w grze, nie kupuje. Bez skrzynek i losowania.
 - Pionier: dla każdego z sezonu 1, za trzy lekkie zadania do 9 stycznia (`PIO` w core.js: 10 treningów, 40 energii w pracy, 5 karnych). Postęp `S.pio`, zdobyte `S.skn`, założony `S.skin`. Po sezonie 1 nie da się go zdobyć.
 - Pięć postaci do wyboru (`S.fig` 0–4), w Szatni za darmo i przy zakładaniu konta. Grafiki: `img/postac/p1–p4.webp`, miniatury `t0–t4.webp`, postać 0 to `img/sprzet/manekin.webp`.
