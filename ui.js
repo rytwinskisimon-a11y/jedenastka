@@ -2496,9 +2496,9 @@ function xiSk(){
   return `<dl>${r('Sztuk na sezon','11')}${end?r('Najbliższe wręczenie',end):''}${m&&m.pl?r('Twoje miejsce',m.pl+'. wśród '+XI_WS[m.pos])+r(+m.pl<=n?'Teraz':'Do składu brakuje',+m.pl<=n?'jesteś w składzie':d?pl(d,['punkt','punkty','punktów']):'jednej pozycji'):''}</dl>`}
 // Co jest do wygrania: skin w gablocie i nagroda za Drużynę dnia
 function xiPrize(){
-  const x=SKINY.find(s=>s.id==='xi'),end=XJ.end?XI_D.format(Date.parse(XJ.end+'T12:00:00Z')):'',m=XJ.me&&XI_N[XJ.me.pos]?XJ.me.pos:S.pos;
-  return `<section class="trday xipz"><div class="skr tw"><img src="img/skiny/xi-g.webp?v=1" alt="Koszulka ze skina Drużyna sezonu w gablocie" width="780" height="991"><p><b>${x.n}</b><span>sezon ${+XJ.s||1}, ${XPN[m]||'piłkarz'}</span></p></div>
-    <div><h3>Nagroda za sezon</h3><p>${end?end.charAt(0).toUpperCase()+end.slice(1)+' j':'J'}edenastu graczy dostanie skina Drużyna sezonu. Na tabliczce będzie sezon i pozycja. Nie da się go kupić ani zdobyć inaczej.</p><p>Do tego znaczek XI przy nazwie przez cały następny sezon.</p>
+  const x=SKINY.find(s=>s.id==='xi'),end=XJ.end?XI_D.format(Date.parse(XJ.end+'T12:00:00Z')):'';
+  return `<section class="trday xipz"><div class="skr tw"><img src="img/skiny/xi-g.webp?v=1" alt="Koszulka ze skina Drużyna sezonu w gablocie" width="780" height="991"><p><b>${x.n}</b><span>sezon ${+XJ.s||1}</span></p></div>
+    <div><h3>Nagroda za sezon</h3><p>${end?end.charAt(0).toUpperCase()+end.slice(1)+' j':'J'}edenastu graczy dostanie skina Drużyna sezonu. Na tabliczce każdy będzie miał sezon i swoją pozycję. Nie da się go kupić ani zdobyć inaczej.</p><p>Do tego znaczek XI przy nazwie przez cały następny sezon.</p>
     <div class="xith">${x.det.map((k,i)=>`<img src="img/skiny/xi-d${i+1}.webp?v=2" alt="${k}" title="${k}" width="504" height="680" loading="lazy">`).join('')}</div>
     <h3>Nagroda za dzień</h3><p>Każdy gracz z Drużyny dnia dostaje talent +15 i losowanie karty, codziennie po ostatnim meczu.</p></div></section>`}
 function vXi(){
