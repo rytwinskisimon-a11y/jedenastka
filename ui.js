@@ -938,7 +938,7 @@ function postacTabs(cur){return `<nav class="toptabs ptt4p" aria-label="Postać"
 function vStatystyki(){
   const w=POS[S.pos].w,eq=Object.values(S.items).map(id=>ITEM[id]).filter(Boolean),tabs=postacTabs(statTab==='p'||statTab==='w'?statTab:'s'),st=(v,l)=>`<div><b class="num">${v}</b><span>${l}</span></div>`;
   if(statTab==='p')return `<div class="trv3 jobv">${tabs}<div class="cols">${sponsorView()}</div></div>`;
-  if(statTab==='w')return `<div class="trv3 jobv szv">${tabs}<div class="szg"><section class="lock-scene szm skws" aria-label="Twój zawodnik">${lockerBg()}${mannequin(null,'',skOn())}</section><div class="skw1">${skView()}${figView()}</div></div></div>`;
+  if(statTab==='w')return `<div class="trv3 jobv szv">${tabs}<div class="szg"><section class="lock-scene szm skws" aria-label="Twój zawodnik">${lockerBg()}${mannequin(null,'',skOn())}</section><div class="skw1">${skView()}</div></div></div>`;
   const av=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar)?S.avatar:AV0,C=S.club&&S.career.length?S.career[S.career.length-1]:null,cs=careerSum,f=form(),sp=pspOn(),cn=S.club?S.club.name:S.team&&S.team.n,gk=S.pos==='BR';
   // Dopóki w tym klubie nie skończył się żaden sezon (sm = m), liczby z całego wpisu kariery są liczbami tego sezonu. Później liczy je serwer (sconc, ssv, siv)
   const how=(h,b)=>`<details class="hint trhow" ${trHow?'open':''}><summary>${h}</summary>${b}</details>`,se=(k,g,l)=>st(C?(C.sm===C.m?C[g]:C[k])||0:0,l+' <i>· kariera '+fmt(cs(g))+'</i>');
@@ -4214,7 +4214,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.9994';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.9995';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
