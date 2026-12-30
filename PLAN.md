@@ -1046,3 +1046,6 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 
 ## Strona główna: tła sekcji (30.12)
 Sąsiednie sekcje nigdy nie mają tego samego tła: „Zobacz grę” wzór `img/tla/ciemne.webp` (smugi i cienkie ukośne kreski po bokach), „Co robisz w grze” jaśniejsza zieleń z grupami ukośnych kresek `img/tla/kreski.webp`, „Teraz w grze” przyciemnione `img/mecz/tlo-stadion.webp`, „Aktualności” ten sam wzór w lustrze, „Zagraj dziś” stadion strony. Bez linii boiska w tle.
+
+## Okno konta (30.12)
+Herb, tytuł, pola, jeden przycisk. Bez zakładek i bez napisu o stanie serwera (pojawia się tylko przy awarii). Cloudflare Turnstile w trybie `interaction-only`: widać go wyłącznie wtedy, gdy trzeba coś kliknąć, a `authSubmit` czeka na wynik do 15 sekund. Test: `au_ui.py`, `au2_ui.py`.
