@@ -1054,3 +1054,13 @@ Herb, tytuł, pola, jeden przycisk. Bez zakładek i bez napisu o stanie serwera 
 
 Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok; `G_APP` w ui.js). Na Androidzie przycisk otwiera wtedy Chrome (`googleOut`, adres `?wejdz=google`, z kodem zaproszenia) i od razu wybór konta Google; gdy się nie uda, jest podpowiedź. Na iPhonie przycisku nie ma. Test: `ga_ui.py`.
 `GOOGLE_LIVE` w `ui.js` włącza przycisk i zapisy w polityce prywatności (wydanie 9). Nowe konto z Google dostaje ekran „Prawie gotowe” ze zgodami (`needOk`), a zapis idzie do danych konta tak jak przy zwykłej rejestracji, razem z kodem zaproszenia. Konta na ten sam adres e-mail Supabase łączy samo. Do zrobienia: nazwa gry zamiast technicznego adresu w oknie Google (weryfikacja marki). Test: `gg_ui.py`.
+
+## Wygląd „kafle” (30.12)
+- Style na końcu index.html, między znacznikami `/* KAFLE */` i `/* /KAFLE */`; źródło roboczo w build/kaf/game.css (wkłada `wstaw.py`).
+- Kafelek = pasek tytułu + zdjęcie w cieniu (`--ph`, `--pp`, dobierane po `#view[data-t][data-s]`) + półprzezroczyste wiersze. Jeden wzór przycisków i zakładek w całej grze, Puchar Świata ma ten sam układ w bordo i złocie.
+- Zakładki z podstronami: `rolTabs()` (mysz: najechanie, klik otwiera pierwszą podstronę; dotyk i klawiatura: klik rozwija).
+- Górny pasek i stopka stoją w miejscu, pod nimi `.hbg` z tym samym nieruchomym tłem, więc treść jest równo ucięta. Skos liczy `headCut()`.
+- Telefon: trzy liczby naraz, reszta po przesunięciu; profil z um; menu wysuwane z lewej (`navSet`, klasa `railopen`); dolny pasek ma pięć skrótów, bez „Menu”.
+- Zdjęcia kafelków (`KFOTO`) pobierają się po wejściu do gry; `kfw` trzyma kafelki ciemne, aż zdjęcie jest gotowe.
+- Przy zmianie sezonu na letni trzeba zmienić też tło w `.hbg i`.
+- Zrzuty z gry są tylko układem odniesienia, niczego nie kopiujemy z innych gier.

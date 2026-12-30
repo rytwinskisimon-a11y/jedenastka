@@ -1425,15 +1425,20 @@ function szWarm(){
 // imWarm pobiera w tle najczęstsze obrazki gry (img/lista.json, robi ją build/imgs_ui.py), więc kolejne ekrany otwierają się już gotowe.
 const IMG={};let imEnd=0,imW=0;
 function imGet(u){if(IMG[u])return IMG[u];const i=new Image(),e=IMG[u]={i,ok:false};e.p=new Promise(r=>{i.onload=()=>{e.ok=true;r()};i.onerror=()=>{e.ok=true;delete IMG[u];r()}});i.src=u;if(i.complete&&i.naturalWidth)e.ok=true;return e}
+// Zdjęcia pod kafelkami: wszystkie pobierają się zaraz po wejściu do gry i zostają w pamięci. Dopóki brakuje zdjęcia do otwieranego ekranu,
+// kafelki są ciemne (klasa kfw), a potem zdjęcia i ikony odsłaniają się razem.
+const KFOTO=['mecz/tlo-gol.webp','start/b-ogolny.webp','start/b-rozgrywki-ligowe.webp','start/b-wspolny-klub.webp','start/il-karty-legend.webp','start/il-mecz-na-zywo.webp','start/il-taktyka.webp','start/il-transfer.webp','start/il-trening.webp','tla/ciemne.webp?v=2','tla/k-boisko.webp?v=1','tla/k-bramka.webp?v=1','tla/k-klub.webp?v=1','tla/k-miasto.webp?v=1','tla/k-murawa.webp?v=1','tla/k-noc.webp?v=1','tla/k-trybuny.webp?v=1'],KFS='.panel,.trday,.dcard,.sktile,.fsb,.gwc,.city .tile';let kfW=0;
+function kfWarm(){if(kfW||(navigator.webdriver&&!self.IMT))return;kfW=1;const c=navigator.connection;if(c&&c.saveData)return;for(const u of KFOTO)imGet('img/'+u)}
+function kfNeed(v){const o=new Map(),H=innerHeight;for(const e of v.querySelectorAll(KFS)){const b=e.getBoundingClientRect();if(!b.width||b.top>H||b.bottom<0)continue;const c=getComputedStyle(e),m=((e.matches('.tile')&&c.getPropertyValue('--tp'))||c.getPropertyValue('--ph')).match(/img\/[^)"']+/);if(m&&!o.has(m[0])){const g=imGet(m[0]);if(!g.ok)o.set(m[0],g.p)}}return [...o.values()]}
 function imWait(){
-  const v=$('#view');if(!v)return;const M=new Map(),add=(el,q)=>{const k=el.closest('.kc')||el,a=M.get(k);if(a)a.push(q);else M.set(k,[q])};
+  const v=$('#view');if(!v)return;v.classList.remove('kfw');const F=kfNeed(v),M=new Map(),add=(el,q)=>{const k=el.closest('.kc')||el,a=M.get(k);if(a)a.push(q);else M.set(k,[q])};
   for(const i of v.querySelectorAll('img')){if(i.complete||i.closest('.lock-scene,#chatlist'))continue;add(i,new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))}
   for(const e of v.querySelectorAll('[style*="url(img/"]')){if(!e.closest('.kc')&&e.textContent.trim())continue;/* napis na grafice nie czeka na tło */const m=e.getAttribute('style').match(/url\((img\/[^)]+)\)/),g=m&&imGet(m[1]);if(g&&!g.ok)add(e,g.p)}
-  if(!M.size)return;const t=Date.now();if(t>imEnd+600)imEnd=t+1500;if(t>=imEnd)return;
+  if(!M.size&&!F.length)return;const t=Date.now();if(t>imEnd+600)imEnd=t+1500;if(t>=imEnd)return;if(F.length)v.classList.add('kfw');
   const vis=[],H=innerHeight;
   for(const [k,a] of M){const r=k.getBoundingClientRect();if(r.width&&r.top<H&&r.bottom>0){vis.push([k,a]);k.classList.add('iw')}else if(k.classList.contains('kc')){k.classList.add('iw');Promise.all(a).then(()=>k.classList.remove('iw'))}}
-  if(!vis.length)return;let d=0;const end=()=>{if(d)return;d=1;for(const [k] of vis)k.classList.remove('iw')};
-  Promise.all(vis.map(x=>Promise.all(x[1]))).then(end);setTimeout(end,imEnd-t);
+  if(!vis.length&&!F.length)return;let d=0;const n=v._kf=(v._kf||0)+1,end=()=>{if(d)return;d=1;if(v._kf===n)v.classList.remove('kfw');for(const [k] of vis)k.classList.remove('iw')};
+  Promise.all(vis.map(x=>Promise.all(x[1])).concat(F)).then(end);setTimeout(end,imEnd-t);
 }
 // Sprzęt: okienka (m) i warstwy na postaci (w). Po wejściu do gry pobieramy to, co gracz ma i co kupi niedługo, a po wejściu do Szatni resztę sklepu,
 // dzięki czemu założenie, zdjęcie i przeglądanie półek nie czeka na obrazki.
@@ -2462,15 +2467,15 @@ const invBar=c=>INV?`<p class="invb ${c||''}">Zaprasza Cię <b class="invn">${es
 const NAV2_MQ=matchMedia('(min-width:1025px)'),NAV2_Q=['kalendarz','poczta','czat','zapros'];
 // Na komputerze wizytówka gracza i skróty (kalendarz, poczta, czat, zaproszenia) siedzą w górnym pasku; na telefonie wracają do wysuwanego menu.
 // Zadania zostają w bocznym pasku pod Treningiem, z krótszym podpisem.
-// Górny pasek na komputerze to dwa skośne bloki, a między nimi widać stadion. Gdy brakuje na to miejsca albo strona jest przewinięta, pasek jest cały.
+// Górny pasek na komputerze to dwa skośne bloki, a między nimi widać stadion. Pod nimi leży to samo nieruchome tło co pod stroną (.hbg),
+// więc przewijana treść jest równo ucięta pod paskiem i nie prześwituje. Gdy brakuje miejsca na wycięcie, pasek jest cały.
 function headCut(){
   const h=document.querySelector('.head'),st=$('#status');if(!h||!st||!document.body.classList.contains('playing'))return;
-  if(!NAV2_MQ.matches){h.classList.toggle('hfull',scrollY>6);h.style.setProperty('--h1',Math.round(st.getBoundingClientRect().height)+'px');return}
+  if(!NAV2_MQ.matches){h.classList.remove('hfull');h.style.setProperty('--h1',Math.round(st.getBoundingClientRect().height)+'px');return}
   const w=h.getBoundingClientRect(),L=[...h.querySelectorAll('.who,#hico,#srb')].reduce((a,e)=>{const r=e.getBoundingClientRect();return r.width?Math.max(a,r.right):a},0),f=st.querySelector('.stat');if(!f||!L)return;
   const l=L-w.left+34,r=w.right-f.getBoundingClientRect().left+34;
-  h.classList.toggle('hfull',scrollY>6||l+r>w.width+8);h.style.setProperty('--hl',Math.round(l)+'px');h.style.setProperty('--hr',Math.round(r)+'px');
+  h.classList.toggle('hfull',l+r>w.width+8);h.style.setProperty('--hl',Math.round(l)+'px');h.style.setProperty('--hr',Math.round(r)+'px');
 }
-addEventListener('scroll',headCut,{passive:true});
 // Telefon: w górnym pasku są naraz trzy liczby, następne trzy po przesunięciu palcem albo strzałką
 function stPage(){const st=$('#status'),b=$('#stnx');if(!st||!b)return;const w=st.clientWidth,p=w&&st.scrollLeft>w/2?1:0;b.classList.toggle('back',!!p);st.dataset.p=p}
 {const st=$('#status'),b=$('#stnx');if(st&&b){st.addEventListener('scroll',stPage,{passive:true});b.addEventListener('click',()=>st.scrollTo({left:st.dataset.p==='1'?0:st.scrollWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}}
@@ -4212,7 +4217,7 @@ function render(){
   {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||tab==='reprezentacje'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),hb=document.querySelector('.hbd');if(tb){tb.hidden=false;if(hb)hb.hidden=![...document.querySelectorAll('#nav a em,#nav a .mb')].some(e=>!e.hidden&&!tb.querySelector('a[href="'+e.parentNode.getAttribute('href')+'"]'))}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
-  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);imWait();imWarm();if(tab==='szatnia')itWarm(1);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();{const V=$('#view'),s=tab==='miasto'?cityTab:tab==='klub'?clubTab:tab==='kalendarz'?calTab:'';if(V.dataset.t!==tab)V.dataset.t=tab;if((V.dataset.s||'')!==(s||''))V.dataset.s=s||''}
+  const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);imWait();kfWarm();imWarm();if(tab==='szatnia')itWarm(1);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();{const V=$('#view'),s=tab==='miasto'?cityTab:tab==='klub'?clubTab:tab==='kalendarz'?calTab:tab==='liga'?(lgOld?'':lgTab):'';if(V.dataset.t!==tab)V.dataset.t=tab;if((V.dataset.s||'')!==(s||''))V.dataset.s=s||''}
 }
 let rlKey='';let subBack=false;function subKeep(){try{sessionStorage.setItem('jd-sub',JSON.stringify({t:tab,c:cityTab,k:clubTab}))}catch(e){}}
 function goTab(t){if(tab===t)return;subClk=Date.now();tab=t;try{location.hash=t}catch(e){}}
