@@ -1079,3 +1079,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **Klub (ui 607):** zdjęcia `kl-*` (klub, taktyka, stadion, budowa, finanse, kibice). Od ui 608 ikony paska i nagród to zestaw wektorowy z ChatGPT (`img/nag/p-*.webp`, wycina `kaf/ikony.py`).
 - **Kolory pucharów (ui 609):** Mistrzów granat ze srebrem, Europejski miedź, Świata bordo. `#view[data-t=europa][data-s=lm|le]`.
 - Duże ikony w sześciokątach zostają (decyzja właściciela 30.12).
+- **Tła pucharów (ui 610):** `pu-mistrzow.webp`, `pu-europejski.webp`. Czekają: liga i puchar kraju (prompt wysłany 30.12).
