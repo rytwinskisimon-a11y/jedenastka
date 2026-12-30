@@ -1459,7 +1459,7 @@ const skFree=n=>`<div class="skfr">${`<div><img src="img/skiny/gablota.webp?v=1"
 function skItem(x,o){
   const [nr,n0]=skRank(x.id,o.t),n=o.has&&n0?Math.max(n0,nr):n0,d=skDay(o.t),r=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
   return `<article class="skf">${skFrame(x,x.n,o.has?(nr?'nr '+nr:'sezon 1'):'do zdobycia',!o.has)}
-    <div class="skd"><h3>${x.n}</h3><p>${x.z}</p>${o.has?`<dl>${d?r('Zdobyty',d):''}${nr?r('Kolejność',nr+'. zdobywca'):''}${n?r('W grze',pl(n,['gracz ma','graczy ma','graczy ma'])+' ten skin'):''}${x.do?r('Dostępny','tylko do '+x.do):''}</dl>`:o.extra||''}${o.act||''}</div><div class="skz">${(x.det||SKDET).map((k,i)=>`<figure><img src="img/skiny/${x.id}-d${i+1}.webp?v=2" alt="" width="504" height="680" loading="lazy"><figcaption>${k}</figcaption></figure>`).join('')}</div></article>`;
+    <div class="sktx"><h3>${x.n}</h3><p>${x.z}</p>${o.has?`<dl>${d?r('Zdobyty',d):''}${nr?r('Kolejność',nr+'. zdobywca'):''}${n?r('W grze',pl(n,['gracz ma','graczy ma','graczy ma'])+' ten skin'):''}${x.do?r('Dostępny','tylko do '+x.do):''}</dl>`:o.extra||''}${o.act||''}</div><div class="skph">${(x.det||SKDET).map((k,i)=>`<figure><img src="img/skiny/${x.id}-d${i+1}.webp?v=2" alt="" width="504" height="680" loading="lazy"><figcaption>${k}</figcaption></figure>`).join('')}</div></article>`;
 }
 // Skiny na profilu: co gracz ma, za co i od kiedy. Kto nie ma żadnego, nie ma tej zakładki
 function skProf(pr){
