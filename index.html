@@ -2939,15 +2939,29 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 /* górne zdjęcie nie jest rozciągane: najwyżej 1000 px szerokości przy prawej krawędzi, w lewo przechodzi w ciemne tło */
 @media(min-width:1025px){.playing #view:not([data-t=europa]) .hb:not(.xmh):not(.xmb):not(.srh)::before{background:linear-gradient(90deg,rgb(var(--hv)) calc(100% - 1000px),rgba(var(--hv),.62) calc(100% - 620px),rgba(var(--hv),.14)),var(--ph) 100% var(--py3,45%)/1000px auto no-repeat,rgb(var(--hv))!important}}
 .playing #view .trq.hb{--py3:36%}
-/* Dzisiejszy trening: dwóch zawodników po prawej, przed przyciskiem; reszta okna przezroczysta */
-.playing #view .trq.hb.hb{--ph:url(img/tla/tr-pas.webp?v=5)}
-@media(min-width:701px){.playing #view .trday.trq.hb:not(.xmh):not(.xmb):not(.srh):not(.x)::before{inset:43px 0 0!important;background:var(--ph) 100% 50%/auto 100% no-repeat,linear-gradient(180deg,#0b0f0c,#0a120a)!important}}
-@media(max-width:700px){.playing #view .trq.hb.hb{--ph:url(img/tla/tr-pas-m.webp?v=5)}.playing #view .trday.trq.hb:not(.xmh):not(.xmb):not(.srh):not(.x)::before{background:linear-gradient(180deg,rgba(6,11,9,.62),rgba(6,11,9,.6)),var(--ph) 50% 50%/cover no-repeat!important}}
-@media(min-width:701px) and (max-width:1300px){.playing #view .trday.trq.hb:not(.xmh):not(.xmb):not(.srh):not(.x)::before{background:linear-gradient(90deg,rgba(6,11,9,.92) 30%,rgba(6,11,9,.4) 48%,rgba(6,11,9,0) 60%),var(--ph) 100% 50%/auto 100% no-repeat,#0a110b!important}}
+/* szerokie banery pas-*: zdjęcie na wysokość okna przy prawej krawędzi, pod paskiem nazwy */
+.playing #view[data-t=typer] .hb{--ph:url(img/tla/pas-typer.webp)!important}.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb::before{inset:43px 0 0!important;background:var(--ph) 100% 50%/auto 100% no-repeat,linear-gradient(180deg,#0c110d,#0a100b)!important}
+@media(max-width:1100px){.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb::before{background:linear-gradient(90deg,rgba(7,12,9,.72),rgba(7,12,9,.42)),var(--ph) 82% 50%/cover no-repeat,#0a100b!important}}
+.playing #view[data-t=osiagniecia] .hb:not(.srh){--ph:url(img/tla/pas-zadania.webp)!important}.playing #view[data-t=osiagniecia] .hb.hb.hb.hb.hb.hb:not(.srh)::before{inset:43px 0 0!important;background:var(--ph) 100% 50%/auto 100% no-repeat,linear-gradient(180deg,#0c110d,#0a100b)!important}
+@media(max-width:1100px){.playing #view[data-t=osiagniecia] .hb.hb.hb.hb.hb.hb:not(.srh)::before{background:linear-gradient(90deg,rgba(7,12,9,.72),rgba(7,12,9,.42)),var(--ph) 82% 50%/cover no-repeat,#0a100b!important}}
+.playing #view[data-t=trening] .talh.hb{--ph:url(img/tla/pas-talent.webp)!important}.playing #view[data-t=trening] .talh.hb.hb.hb.hb.hb.hb::before{inset:43px 0 0!important;background:var(--ph) 100% 50%/auto 100% no-repeat,linear-gradient(180deg,#0c110d,#0a100b)!important}
+@media(max-width:1100px){.playing #view[data-t=trening] .talh.hb.hb.hb.hb.hb.hb::before{background:linear-gradient(90deg,rgba(7,12,9,.72),rgba(7,12,9,.42)),var(--ph) 82% 50%/cover no-repeat,#0a100b!important}}
+.playing #view[data-t=trening] .talh.hb.hb.hb.hb.hb.hb::before{inset:59px 0 0!important;background:linear-gradient(90deg,rgba(7,12,9,.5) 55%,rgba(7,12,9,.36)),var(--ph) 100% 50%/auto 100% no-repeat,#0b100c!important}
+@media(max-width:1100px){.playing #view[data-t=trening] .talh.hb.hb.hb.hb.hb.hb::before{background:linear-gradient(90deg,rgba(7,12,9,.78),rgba(7,12,9,.66)),var(--ph) 62% 50%/cover no-repeat,#0a100b!important}.playing #view[data-t=osiagniecia] .hb:not(.srh).hb.hb.hb.hb.hb::before{background:linear-gradient(90deg,rgba(7,12,9,.76),rgba(7,12,9,.5)),var(--ph) 66% 50%/cover no-repeat,#0a100b!important}}
+.playing #view[data-t=trening] .trq.hb{--ph:url(img/tla/pas-trening.webp?v=2)!important}.playing #view[data-t=trening] .trq.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{inset:43px 0 0!important;background:var(--ph) 100% 50%/auto 100% no-repeat,linear-gradient(180deg,#0c110d,#0a100b)!important}
+@media(max-width:1100px){.playing #view[data-t=trening] .trq.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(90deg,rgba(7,12,9,.78),rgba(7,12,9,.55)),var(--ph) 46% 50%/cover no-repeat,#0a100b!important}}
+.playing #view[data-t=mecz] .trday.hb{--ph:url(img/tla/pas-sparing.webp)!important}.playing #view[data-t=mecz] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{inset:43px 0 0!important;background:var(--ph) 100% 50%/auto 100% no-repeat,linear-gradient(180deg,#0c110d,#0a100b)!important}
+@media(max-width:1100px){.playing #view[data-t=mecz] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(90deg,rgba(7,12,9,.76),rgba(7,12,9,.5)),var(--ph) 66% 50%/cover no-repeat,#0a100b!important}}
+.playing #view[data-t=miasto][data-s=sklep] .trday.hb{--ph:url(img/tla/pas-sklep.webp)!important}.playing #view[data-t=miasto][data-s=sklep] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{inset:43px 0 0!important;background:var(--ph) 100% 50%/auto 100% no-repeat,linear-gradient(180deg,#0c110d,#0a100b)!important}
+@media(max-width:1100px){.playing #view[data-t=miasto][data-s=sklep] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(90deg,rgba(7,12,9,.76),rgba(7,12,9,.5)),var(--ph) 78% 50%/cover no-repeat,#0a100b!important}}
+/* Sponsorzy: bez zdjęcia, tylko logo na przezroczystym oknie. Postać ma zdjęcia tylko w głównym widoku (.kpb) */
+.playing #view[data-t=statystyki] :is(.panel,.trday,.dcard,.sktile):not(.pfsz):not(.kpb *):not(.x):not(.y):not(.z)::before{opacity:1!important;filter:none!important;background:linear-gradient(180deg,var(--tla),var(--tlb))!important}
+.playing #view[data-t=miasto][data-s=sklep] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(rgba(7,12,9,.58),rgba(7,12,9,.5)),var(--ph) 100% 50%/auto 100% no-repeat,#0b100c!important}
+@media(max-width:1100px){.playing #view[data-t=miasto][data-s=sklep] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(rgba(7,12,9,.74),rgba(7,12,9,.7)),var(--ph) 78% 50%/cover no-repeat,#0a100b!important}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=619"></script>
+<script src="ui.js?v=620"></script>
 </body>
 </html>
