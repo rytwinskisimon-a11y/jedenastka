@@ -2901,10 +2901,16 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-t=miasto]:is([data-s=fabryka],[data-s=dom],[data-s=szpital]){--ph:url(img/tla/miasto-gora.webp);--pp:16% 50%}
 /* płaskie ikony na górnym pasku */
 @media(min-width:1501px){.playing.nav2 .head .stat>.stic{width:24px;height:24px}}@media(min-width:1025px) and (max-width:1500px){.playing.nav2 .head .stat>.stic{width:21px;height:21px}}@media(max-width:700px){.playing.nav2 .head .stat>.stic{width:18px;height:18px}}
+/* zdjęcia Klubu: motyw po prawej, lewa strona ciemna pod tekst */
+.playing #view[data-t=klub][data-t=klub]{--ph:url(img/tla/kl-klub.webp);--pp:100% 40%}.playing #view[data-t=klub][data-t=klub]:is([data-s=sk],[data-s=pr]){--ph:url(img/tla/kl-taktyka.webp);--pp:100% 45%}.playing #view[data-t=klub][data-t=klub][data-s=s]{--ph:url(img/tla/kl-stadion.webp);--pp:100% 60%}.playing #view[data-t=klub][data-t=klub]:is([data-s=bd],[data-s=mt]){--ph:url(img/tla/kl-budowa.webp);--pp:100% 45%}.playing #view[data-t=klub][data-t=klub][data-s=fi]{--ph:url(img/tla/kl-finanse.webp);--pp:100% 60%}.playing #view[data-t=klub][data-t=klub]:is([data-s=hi],[data-s=kk]){--ph:url(img/tla/kl-kibice.webp);--pp:100% 40%}
+.playing #view .clov.clov{--ph:url(img/tla/kl-klub.webp);--pp:100% 40%}.playing #view .clev.clev{--ph:url(img/tla/kl-kibice.webp);--pp:100% 40%}.playing #view .kpj.kpj{--ph:url(img/tla/kl-klub.webp);--pp:100% 38%}.playing #view .kpt.kpt{--ph:url(img/tla/kl-taktyka.webp);--pp:100% 40%}
+.playing #view[data-t=klub] :is(.panel:not(.pfsz),.trday,.dcard)::before{opacity:1;filter:none;background:linear-gradient(90deg,rgba(4,10,8,.72),rgba(4,10,8,.5) 55%,rgba(4,10,8,.34)),var(--ph) var(--pp)/cover no-repeat,#060b0a}
+.playing #view[data-t=klub] .clov.clov::before,.playing #view[data-t=klub][data-s=sk] :is(.panel:not(.pfsz),.trday)::before{background:linear-gradient(90deg,rgba(4,10,8,.86),rgba(4,10,8,.74)),var(--ph) var(--pp)/cover no-repeat,#060b0a}
+.playing #view[data-t=klub]{--muted:#bccab9}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=606"></script>
+<script src="ui.js?v=607"></script>
 </body>
 </html>
