@@ -1032,3 +1032,8 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 ## Okno „Co nowego w grze” (30.12.2026)
 - Pokazuje się raz na konto (`nwCheck`, `nwShow`, klucz `NW_K` w `player_seen` przez `seen_first`, SQL 123), kontom młodszym niż dzień wcale. Znika 8 stycznia (`NW_END`). Okno Discorda czeka, aż gracz zobaczy nowości.
 - Następne okno: nowy klucz `n` + miesiąc i dzień w `NW_K` i w `seen_first`, nowa lista `NW_L`, baner `img/nowosci/<klucz>.webp` (1120 × 520).
+
+## Układy ekranów (30.12)
+- Nowe klasy CSS zawsze najpierw sprawdzić, czy nazwa nie jest już zajęta (`grep`). 30.12 `.skz` ze Skinów rozjechało tabelę zawodników w Składzie; Skiny mają teraz `.skph` i `.sktx`.
+- Przegląd wszystkich zakładek naraz: test `uk_ui.py` (grupy a, t, z, l, k, i, m, n, dowolna szerokość).
+- Zasada: na szerokim ekranie krótkie bloki stoją obok siebie (`.tr3`, `.rznl`, `.eu2`), a wolne miejsce w siatce treningu wypełnia Obóz talentów (`.tcamp`).
