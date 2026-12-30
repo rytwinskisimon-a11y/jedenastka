@@ -2920,10 +2920,22 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-t=europa] .trhd .kst{background:rgba(var(--kv),.42)}.playing #view[data-t=europa] .trhd :is(b,span){text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .playing #view[data-t=europa] .rztb.rztb{--ph:url(img/tla/pu-mistrzow.webp);--pp:78% 50%}.playing #view[data-t=europa][data-s=le] .rztb.rztb{--ph:url(img/tla/pu-europejski.webp)}
 .playing #view[data-t=europa]{--muted:#c3cee2;--r0:rgba(3,8,24,.6)}.playing #view[data-t=europa][data-s=le]{--muted:#dccbbd;--r0:rgba(22,9,3,.6)}.playing #view[data-t=europa] :is(.panel,.trday,.dcard) :is(p,span,small,td){text-shadow:0 1px 2px rgba(0,0,0,.65)}
+/* Postać (statystyki) zostaje ze zdjęciami na kaflach: decyzja właściciela. ZASADA: jedno zdjęcie na zakładkę (.hb, zaznacza heroMark w ui.js), reszta okien lekko przezroczysta, widać przez nie stadion */
+.playing #view{--tla:rgba(5,14,10,.62);--tlb:rgba(4,10,7,.74);--hv:4,10,8;--muted:#bfccbc}.playing #view :is(.ntv,.ntp){--tla:rgba(44,9,20,.66);--tlb:rgba(28,6,13,.78);--hv:30,7,13}
+.playing #view[data-t=europa]{--tla:rgba(8,18,52,.62);--tlb:rgba(5,11,34,.76);--hv:4,10,30}.playing #view[data-t=europa][data-s=le]{--tla:rgba(50,22,7,.62);--tlb:rgba(30,12,4,.76);--hv:26,11,4}
+.playing #view:not([data-t=statystyki]) :is(.panel,.trday,.dcard,.fsb):not(.pfsz):not(.hb):not(.tcamp):not(.xmh):not(.xmb)::before{opacity:1!important;filter:none!important;background:linear-gradient(180deg,var(--tla),var(--tlb))!important}
+.playing #view .hb:not(.xmh):not(.xmb)::before{opacity:1!important;filter:none!important;background:linear-gradient(90deg,rgba(var(--hv),.78),rgba(var(--hv),.5) 50%,rgba(var(--hv),.16)),var(--ph) var(--pp)/cover no-repeat!important}
+@media(max-width:700px){.playing #view .hb:not(.xmh):not(.xmb)::before{background:linear-gradient(90deg,rgba(var(--hv),.74),rgba(var(--hv),.46)),var(--ph) var(--pp)/cover no-repeat!important}}
+.playing #view :is(.panel,.trday,.dcard,.fsb):not(.pfsz) :is(p,span,small,td,b){text-shadow:0 1px 2px rgba(0,0,0,.55)}.playing #view .chip,.playing #view .tag{text-shadow:none!important}
+.playing #view .hdup{display:none}.playing #view .hdup+p{font-size:20px;font-weight:700;color:#fff}
+.playing #view:not([data-t=statystyki]):not([data-t=trening]) .sktile:not(:has(img[src*="trening/um/"]))::before,.playing #view:not([data-t=statystyki]) .gwc.gwc::before{opacity:1!important;filter:none!important;background:linear-gradient(180deg,var(--tla),var(--tlb))!important}
+/* Umiejętności i okno z nazwiskiem: na profilu gracza i w Postaci ze zdjęciem */
+.playing #view .trday[aria-label="Umiejętności"]:not(.hb):not(.tcamp):not(.xmh):not(.xmb):not(.x):not(.y)::before,.playing #view .posv .pog .panel.jobm:not(.hb):not(.tcamp):not(.xmh):not(.xmb):not(.x):not(.y)::before{opacity:1!important;filter:none!important;background:linear-gradient(90deg,rgba(4,10,8,.8),rgba(4,10,8,.7) 55%,rgba(4,10,8,.56)),var(--ph) var(--pp)/cover no-repeat!important}
+.playing #view .trday[aria-label="Umiejętności"][aria-label]{--ph:url(img/tla/tr-dzis.webp);--pp:100% 45%}.playing #view .posv .pog .panel.jobm.jobm{--ph:url(img/tla/kl-klub.webp);--pp:100% 38%}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=610"></script>
+<script src="ui.js?v=611"></script>
 </body>
 </html>
