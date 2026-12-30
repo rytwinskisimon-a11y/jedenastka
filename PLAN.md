@@ -999,4 +999,5 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Pionier: dla każdego z sezonu 1, za trzy lekkie zadania do 9 stycznia (`PIO` w core.js: 10 treningów, 40 energii w pracy, 5 karnych). Postęp `S.pio`, zdobyte `S.skn`, założony `S.skin`. Po sezonie 1 nie da się go zdobyć.
 - Pięć postaci do wyboru (`S.fig` 0–4), w Szatni za darmo i przy zakładaniu konta. Grafiki: `img/postac/p1–p4.webp`, miniatury `t0–t4.webp`, postać 0 to `img/sprzet/manekin.webp`.
 - Każdy skin ma pięć plików: `img/skiny/<id>.webp` i `<id>-1..4.webp`, kadr 887 × 1774. Inni gracze widzą go dzięki polom `fg` i `sn` w wizytówce.
+- Profil gracza ma sekcję „Skiny”: obrazek, za co zdobyty (`z` w `SKINY`), data (`S.skA`, w wizytówce `ss`). Przy 3–4 skinach zamienić na osobną zakładkę.
 - Nowy skin: jedna grafika na postaci 0, resztę składa skrypt `ubierz.py` (strój z grafiki, ciało z innej postaci).

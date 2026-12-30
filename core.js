@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=105;
+const CORE_V=106;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1175,7 +1175,7 @@ function kdPlay(i){
 // Wizytówka gracza do rankingów. Trafia do osobnej kolumny w bazie i tylko ją widzą inni gracze.
 function pubCard(){
   const C=S.career||[],sum=k=>C.reduce((a,e)=>a+(+e[k]||0),0),sp=pspOn(),K=S.club&&S.club.budget!=null?S.club:null;
-  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,tt:S.tit&&S.tit.length?S.tit.slice(-6):null,sl:S.sr?srInfo().l:null,ts:tsOn()&&tsSum()?S.ts.slice(0,3):null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,fg:S.fig||0,sn:S.skin||null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
+  return {pos:S.pos,nat:S.nat,um:um(),ui:itemSum(),tc:S.tcOn&&tcN(S.tcOn)>0?S.tcOn:null,pot:potential(),tal:Math.round(S.pot),val:value(),dv:S.kdv?kdvIdx(kdvPts(S.kdv)):null,tt:S.tit&&S.tit.length?S.tit.slice(-6):null,sl:S.sr?srInfo().l:null,ts:tsOn()&&tsSum()?S.ts.slice(0,3):null,sb:S.srB&&S.srB.length?S.srB.slice(-6):null,fg:S.fig||0,sn:S.skin||null,ss:S.skn&&S.skn.length?S.skn.map(k=>[k,(S.skA||{})[k]||0]):null,g:sum('g'),m:sum('m'),a:sum('a'),iv:sum('iv'),sv:sum('sv'),hon:S.hon||null,club:S.club?S.club.name:null,cs:S.club&&S.lg?Math.round(strength()*10)/10:null,lg:S.lg?S.lg.level:null,sp:sp?sp.n:null,
     // finanse klubu do profilu, który widzą inni: kibice, dochód z ostatniego meczu i sponsor
     kf:K?Math.round(+K.fans||0):null,ki:K?Math.round(+K.lastInc||0):null,ks:K&&K.sponsor&&K.sponsor.n?String(K.sponsor.n).slice(0,40):null,
     // dane do meczów ligi: ustawienie, taktyka (nastawienie, pressing, tempo, kierunek, ofsajd), zgranie, forma z czasem pomiaru i tempem powrotu, ostatni odebrany wpis
@@ -1869,7 +1869,7 @@ const SR_DAY=SR_SRC.reduce((a,x)=>a+x[3],0);
 const SR_Q=[['log',10,'Zagraj w 10 różnych dniach'],['ful',7,'Zrób pełny trening w 7 dniach'],['lm',20,'Rozegraj 20 meczów ligowych'],['lw',8,'Wygraj 8 meczów ligowych'],['kdw',20,'Wygraj 20 pojedynków na karty'],['pvw',35,'Wygraj 35 pojedynków na triki'],['pen',30,'Strzel 30 goli z rzutów karnych'],['akg',10,'Strzel 10 goli w Rozegraj akcję'],['wk',2000,'Przepracuj 2000 energii'],['lab',8,'Wykonaj 8 planów w Laboratorium']];
 // Nagrody za poziomy, im wyżej, tym lepsze. en energia, e stawki w euro, t talent, n nici, c losowania kart, h i H podpowiedzi do triku, k pewna karta danej klasy
 const SR_RW=[['en',20],['e',40],['t',3],['n',20],['c',1],['en',30],['e',80],['t',6],['h',3],['k',1],['en',50],['e',120],['t',10],['n',40],['c',3],['en',70],['e',180],['t',15],['H',1],['k',2],['en',100],['e',250],['t',22],['n',80],['c',5],['en',140],['e',350],['t',35],['c',7],['k',3]];
-// Wygląd: S.fig to numer postaci (0–4), S.skin założony strój, S.skn zdobyte stroje. Zmienia tylko obrazek, na grę nie wpływa.
+// Wygląd: S.fig to numer postaci (0–4), S.skin założony strój, S.skn zdobyte stroje, S.skA kiedy zdobyte. Zmienia tylko obrazek, na grę nie wpływa.
 // Pionier jest dla każdego, kto gra w sezonie 1: trzy lekkie zadania, postęp w S.pio. Po końcu sezonu nie da się go już zdobyć.
 const FIG_N=5,PIO=[{n:'Zrób 10 treningów',t:10},{n:'Przepracuj 40 energii',t:40},{n:'Oddaj 5 strzałów z rzutu karnego',t:5}];
 function skHas(id){return typeof id==='string'&&Array.isArray(S.skn)&&S.skn.includes(id)}
@@ -1877,7 +1877,7 @@ function pioLive(){return cardSeason()<2&&!skHas('pionier')}
 function pioV(i){return Math.min(PIO[i].t,Math.max(0,Math.floor(+(S.pio||[])[i]||0)))}
 function pioAdd(i,n){
   if(!pioLive())return;if(!Array.isArray(S.pio))S.pio=[0,0,0];S.pio[i]=Math.min(PIO[i].t,pioV(i)+n);
-  if(PIO.every((x,k)=>pioV(k)>=x.t)){(S.skn=S.skn||[]).push('pionier');delete S.pio;OUT.gave.push('Masz skina Pionier. Załóż go w Szatni.')}
+  if(PIO.every((x,k)=>pioV(k)>=x.t)){(S.skn=S.skn||[]).push('pionier');(S.skA=S.skA||{}).pionier=now();delete S.pio;OUT.gave.push('Masz skina Pionier. Załóż go w Szatni.')}
 }
 function srDay(){const D=S.day,a=D.ak||{},n=x=>Math.max(0,+x||0);return {log:1,tr:n(D.done),ful:n(D.done)>=400?1:0,lm:n(D.lm),lw:n(D.lw),kd:n(D.kd),kdw:n(D.kdw),pvp:n(D.pvp),pvw:n(D.pvW),pen:n(D.penG),ak:n(a.n),akg:n(a.g),wk:n(D.wkE),lab:D.lab?1:0}}
 function srPart(m,x){return Math.min(x[3],Math.max(0,x[4](m)))}

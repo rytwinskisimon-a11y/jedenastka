@@ -1425,7 +1425,7 @@ function szScene(old){
 }
 // Skiny: cały strój postaci na jednej grafice (img/skiny, ten sam kadr co manekin). Zmieniają tylko wygląd, sprzęt dalej dodaje um.
 // Zdobyte są w S.skn, założony w S.skin, postać w S.fig (pilnuje serwer). Każdy strój ma osobną grafikę dla każdej z pięciu postaci
-const SKINY=[{id:'pionier',n:'Pionier',d:'Dla tych, którzy grają od sezonu 1. Później nie da się go zdobyć ani kupić.'}];
+const SKINY=[{id:'pionier',n:'Pionier',d:'Dla tych, którzy grają od sezonu 1. Później nie da się go zdobyć ani kupić.',z:'Za trzy zadania w sezonie 1. Później nie da się go zdobyć ani kupić.'}];
 const FIGS=['Szatyn','Blondyn','Krótkie czarne włosy','Kręcone włosy i broda','Proste czarne włosy'];
 const figSrc=f=>f>0&&f<FIG_N?'img/postac/p'+f+'.webp?v=2':SZ_MN,skSrc=(id,f)=>'img/skiny/'+id+(f>0&&f<FIG_N?'-'+f:'')+'.webp?v=3',figOk=f=>Number.isInteger(f)&&f>0&&f<FIG_N?f:0;
 const figPick=(on,act)=>`<div class="fgs" role="group" aria-label="Wygląd zawodnika">${FIGS.map((n,i)=>act?`<button type="button" data-act="${act}" data-id="${i}" aria-pressed="${on===i}" aria-label="${n}" title="${n}"><img src="img/postac/t${i}.webp?v=2" alt="" width="176" height="176"></button>`:`<label title="${n}"><input type="radio" name="fig" value="${i}" aria-label="${n}"${on===i?' checked':''}><img src="img/postac/t${i}.webp?v=2" alt="" width="176" height="176"></label>`).join('')}</div>`;
@@ -1435,10 +1435,16 @@ function skOn(){return skHas(S.skin)?S.skin:''}
 function pioN(){return PIO.filter((x,i)=>pioV(i)>=x.t).length}
 function pioEnd(){const n=cardSeasonNext(),d=new Date(Date.UTC(n.y,n.m-1,n.d-1));return d.toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})}
 function pioBar(){return pioLive()?`<section class="trday drb"><div class="tdcamp"><span><b>Skin Pionier za darmo</b> trzy zadania do ${pioEnd()}, masz ${pioN()} z 3</span><button class="tdb" type="button" data-act="pio">Zobacz</button></div></section>`:''}
+const skDay=t=>+t>0?new Date(+t).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Warsaw'}):'';
+// Skiny na profilu: co gracz ma, za co i od kiedy. Kto nie ma żadnego, nie ma tej sekcji
+function skProf(pr){
+  const f=figOk(pr.fg),L=(Array.isArray(pr.ss)?pr.ss:[]).map(e=>Array.isArray(e)?[SKINY.find(x=>x.id===e[0]),e[1]]:[]).filter(e=>e[0]);if(!L.length)return '';
+  return `<section class="trday" aria-label="Skiny"><div class="tdh"><b>Skiny</b><span>${pl(L.length,['zdobyty','zdobyte','zdobytych'])}</span></div><div class="skis">${L.map(([x,t])=>`<div class="ski1"><i aria-hidden="true"><img src="${skSrc(x.id,f)}" alt="" width="887" height="1774" loading="lazy"></i><div><b>${x.n}</b><p>${x.z}</p><p class="tdn">${[skDay(t)?'Zdobyty '+skDay(t):'',pr.sn===x.id?'teraz założony':''].filter(Boolean).join(' · ')}</p></div></div>`).join('')}</div></section>`;
+}
 function skView(){
   const on=skOn(),f=figOk(S.fig);
   const L=SKINY.filter(x=>skHas(x.id)||(x.id==='pionier'&&pioLive()));if(!L.length)return '';
-  return `<section class="trday" id="skiny" aria-label="Skiny"><div class="tdh"><b>Skiny</b><span>zmieniają tylko wygląd, um ze sprzętu zostaje</span></div><div class="skis">${L.map(x=>{const h=skHas(x.id);return `<div class="ski1${on===x.id?' on':''}"><i aria-hidden="true"><img src="${skSrc(x.id,f)}" alt="" width="887" height="1774" loading="lazy"></i><div><b>${x.n}</b><p>${x.d}</p>${h?`<button type="button" class="btn${on===x.id?' ghost':''}" data-act="skin" data-id="${on===x.id?'':x.id}">${on===x.id?'Zdejmij':'Załóż'}</button>`:`<ul class="pio">${PIO.map((q,i)=>{const v=pioV(i),ok=v>=q.t;return `<li class="${ok?'ok':''}"><span>${q.n}</span><b class="num">${v} z ${q.t}</b><i class="bar"><i style="width:${Math.round(v/q.t*100)}%"></i></i></li>`}).join('')}</ul><p class="tdn">Czas do ${pioEnd()}. Skin wpada sam po trzecim zadaniu.</p>`}</div></div>`}).join('')}</div></section>`;
+  return `<section class="trday" id="skiny" aria-label="Skiny"><div class="tdh"><b>Skiny</b><span>zmieniają tylko wygląd, um ze sprzętu zostaje</span></div><div class="skis">${L.map(x=>{const h=skHas(x.id);return `<div class="ski1${on===x.id?' on':''}"><i aria-hidden="true"><img src="${skSrc(x.id,f)}" alt="" width="887" height="1774" loading="lazy"></i><div><b>${x.n}</b><p>${x.d}</p>${h&&skDay((S.skA||{})[x.id])?`<p class="tdn">Zdobyty ${skDay(S.skA[x.id])}</p>`:''}${h?`<button type="button" class="btn${on===x.id?' ghost':''}" data-act="skin" data-id="${on===x.id?'':x.id}">${on===x.id?'Zdejmij':'Załóż'}</button>`:`<ul class="pio">${PIO.map((q,i)=>{const v=pioV(i),ok=v>=q.t;return `<li class="${ok?'ok':''}"><span>${q.n}</span><b class="num">${v} z ${q.t}</b><i class="bar"><i style="width:${Math.round(v/q.t*100)}%"></i></i></li>`}).join('')}</ul><p class="tdn">Czas do ${pioEnd()}. Skin wpada sam po trzecim zadaniu.</p>`}</div></div>`}).join('')}</div></section>`;
 }
 function mannequin(IT,lab,sk,fg){fg=figOk(IT?fg:fg==null?S.fig:fg);
   const g=s=>ITEM[(IT||S.items)[s]],ko=g('Koszulka'),f=v=>Math.round(v*1000)/1000;
@@ -3282,7 +3288,7 @@ function playerProfile(pr,rows){
       <div class="skm">${ks.map(k=>`<div class="${w[k]?'key':''}"><img src="img/trening/um/${k}.webp" alt="" width="44" height="44" loading="lazy"><p><b class="num">${sk&&sk[k]!=null?fmt(num(sk[k])):'…'}</b><span>${SK[k]}</span></p></div>`).join('')}<div><img src="img/trening/tal/talent.webp" alt="" width="44" height="44" loading="lazy"><p><b class="num">${fmt(num(pr.tal))}</b><span>Talent</span></p></div></div></section>
     ${pr.hs==null?'':`<section class="trday" aria-label="Majątek i wyzwania"><div class="prmj">${own('h',H,HOUSES[H].n,'Dom')}${own('c',C,C?CARS[C].n:'Bez pojazdu','Pojazd')}${own('p',L,L?PLANES[L].n:'Bez samolotu','Samolot')}</div>
       <div class="kst jobn dst">${st(num(pr.trn)+' z '+TRICKS.length,'Poznane triki')}${st(fmt(num(pr.dw)),'Wygrane pojedynki')}${st(num(pr.gw)+' z '+STARS_N,'Pokonane gwiazdy')}${st(fmt(num(pr.kg))+' z '+fmt(num(pr.kn)),'Trafione karne')}</div></section>`}</div>
-    <section class="lock-scene szm gvon" aria-label="Sprzęt: ${worn.length} z ${SLOT.length} założone">${lockerBg()}${mannequin(IT,'Piłkarz '+pr.n+' w założonym sprzęcie',typeof pr.sn==='string'?pr.sn:'',pr.fg)}<ul class="gvs">${SLOT.map(sl=>{const it=ITEM[IT[sl]],e=it||ITEMS.find(x=>x.slot===sl);return `<li${it?'':' class="nil"'}><i aria-hidden="true">${itemIcon(e,1)}</i><p><strong>${it&&it.x?esc(it.n):sl}</strong>${it?`<b class="num">${amt(it)}</b><span>${skOf(it)}</span>`:'<span>puste</span>'}</p></li>`}).join('')}</ul></section></div>`}
+    <section class="lock-scene szm gvon" aria-label="Sprzęt: ${worn.length} z ${SLOT.length} założone">${lockerBg()}${mannequin(IT,'Piłkarz '+pr.n+' w założonym sprzęcie',typeof pr.sn==='string'?pr.sn:'',pr.fg)}<ul class="gvs">${SLOT.map(sl=>{const it=ITEM[IT[sl]],e=it||ITEMS.find(x=>x.slot===sl);return `<li${it?'':' class="nil"'}><i aria-hidden="true">${itemIcon(e,1)}</i><p><strong>${it&&it.x?esc(it.n):sl}</strong>${it?`<b class="num">${amt(it)}</b><span>${skOf(it)}</span>`:'<span>puste</span>'}</p></li>`}).join('')}</ul></section></div>${(z=>z?'<div class="trmin">'+z+'</div>':'')(skProf(pr))}`}
   return `<div class="trv3 jobv posv">${tabs}${body}</div>`;
 }
 // Toplisty: trzy pierwsze miejsca jako kafle, niżej zwykła tabela. Awatary pierwszej trójki pobieramy tą samą drogą co na czacie.
@@ -4156,7 +4162,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.999';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.9991';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
