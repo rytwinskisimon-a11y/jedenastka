@@ -2936,10 +2936,13 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view .srh.hb.hb{--ph:url(img/tla/droga.webp);--pp:60% 50%}.playing #view .srh.hb:not(.xmh):not(.xmb):not(.x)::before{background:linear-gradient(90deg,rgba(4,9,6,.35),rgba(4,9,6,0) 45%,rgba(4,9,6,0) 76%,rgba(4,9,6,.5)),var(--ph) var(--pp)/cover no-repeat!important}
 @media(max-width:700px){.playing #view .srh.hb.hb{--ph:url(img/tla/droga-m.webp);--pp:50% 50%}.playing #view .srh.hb:not(.xmh):not(.xmb):not(.x)::before{background:linear-gradient(180deg,rgba(4,9,6,.45),rgba(4,9,6,.3)),var(--ph) var(--pp)/cover no-repeat!important}}
 @media(min-width:1025px){.playing #view .srh .srl{max-width:39vw}}@media(min-width:701px) and (max-width:1024px){.playing #view .srh .srl{max-width:46vw}}
+/* górne zdjęcie nie jest rozciągane: najwyżej 1000 px szerokości przy prawej krawędzi, w lewo przechodzi w ciemne tło */
+@media(min-width:1025px){.playing #view:not([data-t=europa]) .hb:not(.xmh):not(.xmb):not(.srh)::before{background:linear-gradient(90deg,rgb(var(--hv)) calc(100% - 1000px),rgba(var(--hv),.62) calc(100% - 620px),rgba(var(--hv),.14)),var(--ph) 100% var(--py3,45%)/1000px auto no-repeat,rgb(var(--hv))!important}}
+.playing #view .trq.hb{--py3:36%}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=615"></script>
+<script src="ui.js?v=616"></script>
 </body>
 </html>

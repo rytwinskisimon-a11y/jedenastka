@@ -1432,7 +1432,7 @@ const KFOTO=['mecz/tlo-gol.webp',...['um-atak','um-skutecznosc','um-strzaly','um
 // Toplisty, czat, karty i kafle Miasta nie mają takiego okna. Wysoka lista na górze też zostaje bez zdjęcia.
 function heroMark(){
   const v=$('#view');if(!v||tab==='statystyki'||tab==='toplisty'||tab==='czat'||(tab==='miasto'&&(!cityTab||cityTab==='karty')))return;
-  for(const e of v.querySelectorAll('.panel:not(.pfsz),.trday,.dcard')){if(e.matches('.dcard'))break;if(e.matches('.tcamp')||e.parentNode.closest('.panel,.trday,.fsb'))continue;const h=e.offsetHeight;if(h<84)continue;if(h<=(innerWidth<=700?680:460)&&!e.matches('.clov'))e.classList.add('hb');heroBar(e);break}
+  for(const e of v.querySelectorAll('.panel:not(.pfsz),.trday,.dcard')){if(e.matches('.dcard'))break;if(e.matches('.tcamp')||e.parentNode.closest('.panel,.trday,.fsb'))continue;const h=e.offsetHeight;if(h<84)continue;if(h<=(innerWidth<=700?680:460)&&!e.matches('.clov')&&tab!=='kariera'&&!(tab==='klub'&&clubTab==='hi'))e.classList.add('hb');heroBar(e);break}
 }
 // Pasek z nazwą dla pierwszego okna, które go nie ma (np. okno z herbem klubu). Taki sam tytuł w środku okna już się nie powtarza.
 function heroT(){
