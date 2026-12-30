@@ -2878,10 +2878,16 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view .chv2{display:block}.playing #view .chv2 .clrn{padding:14px 0 0}.playing #view .chv2 .chatmeta{padding:6px 0 9px}
 @media(hover:hover) and (min-width:701px){.cwo{position:relative}.cwo span{position:absolute;right:0;top:100%;margin-top:1px;padding-left:12px}}
 .playing #view #chatwait{display:none}
+/* zdjęcia umiejętności (własne kadry: motyw po prawej, tekst po lewej) */
+.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"])){--pp:100% 62%}
+.playing #view .sktile:has(img[src*="um/atak"]){--ph:url(img/tla/um-atak.webp)}.playing #view .sktile:has(img[src*="um/skutecznosc"]){--ph:url(img/tla/um-skutecznosc.webp)}.playing #view .sktile:has(img[src*="um/strzaly"]){--ph:url(img/tla/um-strzaly.webp)}.playing #view .sktile:has(img[src*="um/celnosc"]){--ph:url(img/tla/um-celnosc.webp)}.playing #view .sktile:has(img[src*="um/szybkosc"]){--ph:url(img/tla/um-szybkosc.webp)}.playing #view .sktile:has(img[src*="um/kondycja"]){--ph:url(img/tla/um-kondycja.webp)}
+.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"]))::before{inset:42px 0 0;filter:none;opacity:1;background:linear-gradient(90deg,rgba(6,11,10,.5),rgba(6,11,10,0) 66%),var(--ph) 100% 50%/auto 100% no-repeat,#060b0a}
+.playing #view .sktile:has(img[src*="img/trening/um/"])>*:not(b:first-child):not(i){text-shadow:0 1px 3px rgba(0,0,0,.85)}
+@media(max-width:480px){.playing #view .sktile:is(:has(img[src*="um/atak"]),:has(img[src*="um/skutecznosc"]),:has(img[src*="um/strzaly"]),:has(img[src*="um/celnosc"]),:has(img[src*="um/szybkosc"]),:has(img[src*="um/kondycja"]))::before{background:linear-gradient(90deg,rgba(6,11,10,.78) 40%,rgba(6,11,10,.46) 72%,rgba(6,11,10,0) 96%),var(--ph) 100% 50%/auto 100% no-repeat,#060b0a}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=599"></script>
+<script src="ui.js?v=600"></script>
 </body>
 </html>

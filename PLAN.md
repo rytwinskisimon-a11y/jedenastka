@@ -1070,3 +1070,5 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **Czat (30.12, ui 597):** pole do pisania u góry, najnowsze wiadomości na wierzchu, wiersze `.cwr` (twarz albo avatar, um i klub z `TOP`), bez zdjęcia w tle. Test `cw_ui.py`.
 
 - **Um razem ze sprzętem (30.12, ui 599):** profil gracza (łącznie i każda umiejętność, `gb` w `playerProfile` musi liczyć jak `bonus()` w rdzeniu; test `pu_ui.py`) i czat. Ranking UM zostaje bez sprzętu, kolumna „UM z treningu”.
+
+- **Zdjęcia kafli (30.12, ui 600):** sześć umiejętności ma własne kadry `img/tla/um-*.webp` (pocięte z arkusza 2×3, lewa strona przechodzi w przezroczystość, zdjęcie stoi pod paskiem nazwy). Czekają arkusze: reszta Treningu i 12 kafli Miasta.
