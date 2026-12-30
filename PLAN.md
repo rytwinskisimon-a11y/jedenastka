@@ -1007,8 +1007,9 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Nowy skin: jedna grafika na postaci 0, resztę składa skrypt `ubierz.py` (strój z grafiki, ciało z innej postaci).
 
 
-## Jedenastka Sezonu (decyzja właściciela 30.12.2026)
-- Wdrożone: SQL 121 (`xi_tick` co 5 minut, `xi_info`, tabele `xi_*`), zakładka Rozgrywki → Liga → Jedenastka (`vXi`), jedenastka dnia z nagrodą talent +15 i 1 losowanie od 30 grudnia.
+## Drużyna sezonu i Drużyna dnia (decyzja właściciela 30.12.2026)
+- Nazwa zmieniona z „Jedenastka sezonu”, bo myliła się z nazwą gry (właściciel, 30.12). Skin i tabliczka: „Drużyna sezonu”.
+- Wdrożone: SQL 121 (`xi_tick` co 5 minut, `xi_info`, tabele `xi_*`), zakładka Rozgrywki → Liga → Drużyna sezonu (`vXi`), Drużyna dnia z nagrodą talent +15 i 1 losowanie od 30 grudnia.
 - DO ZROBIENIA do 9 stycznia: zamknięcie sezonu (zapis jedenastki, nagroda ze skinem przez `inboxApply`, potrzebna zmiana core), grafiki skina `jedenastka`, znaczek XI przy nazwie, licznik jedenastek dnia na profilu, uroczyste odsłonięcie składu.
 - Rzadki skin dla dokładnie 11 graczy na sezon, ze wszystkich lig, 4-3-3. Bez zawodników komputera i bez konta administratora.
 - Punkty z meczów ligi: gol 4, asysta 3, odbiór obrońcy 1, obrona bramkarza 1, czyste konto bramkarza i obrońcy 4. Porównanie tylko w obrębie pozycji. Remis: mniej meczów, potem więcej wygranych.

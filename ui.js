@@ -2462,7 +2462,7 @@ function rzRow(x,C,t,withDay,extra){
   const h=C[x[3]],a=C[x[4]],inner=`<span class="tm h"><b>${esc(h.n)}</b>${crS(h)}</span>${mid}<span class="tm">${crS(a)}<b>${esc(a.n)}</b></span>`,cls=`rzm${me?' me':''}${extra?' xtra':''}${mHas(x)?' go':''}`;
   return mHas(x)?`<button type="button" class="${cls}" data-act="lgmatch" data-id="${x.length>=10?'c':'l'}|${x[0]}|${x[1]}" title="Zobacz przebieg meczu">${inner}</button>`:`<div class="${cls}">${inner}</div>`;
 }
-// ===== Jedenastka dnia i Jedenastka Sezonu: punkty graczy z meczów ligowych wszystkich krajów, liczy je baza (xi_info) =====
+// ===== Drużyna dnia i Drużyna sezonu: punkty graczy z meczów ligowych wszystkich krajów, liczy je baza (xi_info) =====
 let XJ=null,xjAt=0,xjTry=0,xjErr=false,xiV='s',xiP='';
 const XI_D=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'long'});
 const XI_N={BR:1,OBR:4,POM:3,NAP:3},XI_MN={BR:'Bramkarze',OBR:'Obrońcy',POM:'Pomocnicy',NAP:'Napastnicy'},XI_WS={BR:'bramkarzy',OBR:'obrońców',POM:'pomocników',NAP:'napastników'},XI_MIN=15;
@@ -2482,27 +2482,27 @@ function xiPitch(L){
 function xiMe(){
   const m=XJ.me,rows=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,left=30-(+XJ.rd||0),games=m?+m.games||0:0,act=+XJ.act||0,need=+XJ.need||10;
   let h='',s='';
-  if(!m){h=S.club||S.team?'Czekasz na pierwszy mecz':'Nie grasz jeszcze w lidze';s=S.club||S.team?'Punkty zobaczysz po pierwszym meczu ligowym w swoim klubie.':'Do jedenastki potrzebujesz klubu: własnego albo innego gracza.'}
+  if(!m){h=S.club||S.team?'Czekasz na pierwszy mecz':'Nie grasz jeszcze w lidze';s=S.club||S.team?'Punkty zobaczysz po pierwszym meczu ligowym w swoim klubie.':'Do drużyny sezonu potrzebujesz klubu: własnego albo innego gracza.'}
   else{const n=XI_N[m.pos]||3,ws=XI_WS[m.pos]||'';
-    if(!m.pl){h=+m.pts>0?'W tym sezonie już nie zdążysz':'Bez punktów';s=+m.pts>0?'Do końca zostało za mało kolejek albo dni, żeby spełnić warunki. Dalej możesz trafić do Jedenastki dnia.':'Pierwsze punkty dają '+({BR:'obrony i czyste konta',OBR:'odbiory i czyste konta',POM:'asysty i gole',NAP:'gole'})[m.pos]+'.'}
-    else if(+m.pl<=n){h='Jesteś w jedenastce';s=m.pl+'. miejsce wśród '+ws+'. Utrzymaj je do ostatniej kolejki.'}
-    else{const d=Math.max(0,(+m.cut||0)-(+m.pts||0));h=m.pl+'. miejsce wśród '+ws;s=d?'Do jedenastki brakuje Ci '+pl(d,['punktu','punktów','punktów'])+'.':'Masz tyle samo punktów co ostatni w jedenastce. Zdecydował remis.'}}
-  return `<section class="trday xime"><div class="tdh"><b>${h}</b></div><p class="tdn">${s}</p><dl>${m?rows('Punkty','<b class="num">'+fmt(+m.pts||0)+'</b>'):''}${rows('Mecze',games>=XI_MIN?games+', warunek spełniony':`${games} z ${XI_MIN}`)}${rows('Dni w grze',act>=need?act+', warunek spełniony':`${act} z ${need}`)}${rows('W Jedenastce dnia',pl(+XJ.dn||0,['raz','razy','razy']))}</dl>${!m&&!S.club&&!S.team&&um()>=CLUB_UM?'<div class="ptgo"><button class="tdb" type="button" data-act="lgtab" data-id="k">Wybierz klub</button></div>':''}</section>`}
+    if(!m.pl){h=+m.pts>0?'W tym sezonie już nie zdążysz':'Bez punktów';s=+m.pts>0?'Do końca zostało za mało kolejek albo dni, żeby spełnić warunki. Dalej możesz trafić do Drużyny dnia.':'Pierwsze punkty dają '+({BR:'obrony i czyste konta',OBR:'odbiory i czyste konta',POM:'asysty i gole',NAP:'gole'})[m.pos]+'.'}
+    else if(+m.pl<=n){h='Jesteś w Drużynie sezonu';s=m.pl+'. miejsce wśród '+ws+'. Utrzymaj je do ostatniej kolejki.'}
+    else{const d=Math.max(0,(+m.cut||0)-(+m.pts||0));h=m.pl+'. miejsce wśród '+ws;s=d?'Do Drużyny sezonu brakuje Ci '+pl(d,['punktu','punktów','punktów'])+'.':'Masz tyle samo punktów co ostatni w Drużynie sezonu. Zdecydował remis.'}}
+  return `<section class="trday xime"><div class="tdh"><b>${h}</b></div><p class="tdn">${s}</p><dl>${m?rows('Punkty','<b class="num">'+fmt(+m.pts||0)+'</b>'):''}${rows('Mecze',games>=XI_MIN?games+', warunek spełniony':`${games} z ${XI_MIN}`)}${rows('Dni w grze',act>=need?act+', warunek spełniony':`${act} z ${need}`)}${rows('W Drużynie dnia',pl(+XJ.dn||0,['raz','razy','razy']))}</dl>${!m&&!S.club&&!S.team&&um()>=CLUB_UM?'<div class="ptgo"><button class="tdb" type="button" data-act="lgtab" data-id="k">Wybierz klub</button></div>':''}</section>`}
 function vXi(){
   if(!XJ||Date.now()-xjAt>60000)xiFetch();
   if(!TOP&&typeof topFetch==='function')topFetch();
-  if(!XJ)return `<section class="trday"><p class="tdn">${xjErr?'Nie udało się wczytać jedenastki. Spróbuj za chwilę.':'Wczytuję jedenastkę.'}</p></section>`;
+  if(!XJ)return `<section class="trday"><p class="tdn">${xjErr?'Nie udało się wczytać składu. Spróbuj za chwilę.':'Wczytuję skład.'}</p></section>`;
   const day=xiV==='d',L=day?XJ.dl||[]:XJ.xi,P=XI_N[xiP]?xiP:XJ.me&&XI_N[XJ.me.pos]?XJ.me.pos:XI_N[S.pos]?S.pos:'NAP',R=(XJ.rk||{})[P]||[],dn=XJ.day?LGF.format(Date.parse(XJ.day+'T12:00:00Z')):'',left=30-(+XJ.rd||0),end=XJ.end?XI_D.format(Date.parse(XJ.end+'T12:00:00Z')):'';
   const row=(x,i,cut)=>`<li class="${x[10]?'me':''}${cut?' cut':''}"><i class="num">${x[1]}</i>${flag(x[3])}<span><button class="lnk" type="button" data-act="gracz" data-id="${esc(x[0])}">${esc(x[0])}</button><small>${esc(xiWhy(P,x[4],x[5],x[6],x[7],x[8]))}</small></span><b class="num">${fmt(+x[2]||0)}</b></li>`;
-  return `<div class="xig"><section class="panel xiw1"><div class="in"><div class="tdh"><b>${day?'Jedenastka dnia':'Jedenastka Sezonu '+(+XJ.s||1)}</b><span class="xisw" role="group" aria-label="Która jedenastka"><button type="button" data-act="xiv" data-id="s" aria-pressed="${!day}">Sezon</button><button type="button" data-act="xiv" data-id="d" aria-pressed="${day}">Dzień</button></span></div>
-    <p class="tdn">${day?(dn?`Najlepsi z meczów ligowych, ${dn}. ${XJ.day>='2026-12-30'?'Każdy z nich':'Od 30 grudnia każdy z nich'} dostaje talent +15 i losowanie karty.`:'Pierwsza jedenastka pojawi się po wieczornych meczach.'):left>0?`Tak wygląda po ${pl(+XJ.rd||0,['kolejce','kolejkach','kolejkach'])}. Zostało ich ${left}, skład zamknie się ${end}.`:'Sezon się skończył.'}</p>${xiPitch(L)}</div></section>
+  return `<div class="xig"><section class="panel xiw1"><div class="in"><div class="tdh"><b>${day?'Drużyna dnia':'Drużyna sezonu '+(+XJ.s||1)}</b><span class="xisw" role="group" aria-label="Która drużyna"><button type="button" data-act="xiv" data-id="s" aria-pressed="${!day}">Sezon</button><button type="button" data-act="xiv" data-id="d" aria-pressed="${day}">Dzień</button></span></div>
+    <p class="tdn">${day?(dn?`Jedenastu najlepszych graczy z meczów ligowych, ${dn}. ${XJ.day>='2026-12-30'?'Każdy z nich':'Od 30 grudnia każdy z nich'} dostaje talent +15 i losowanie karty.`:'Pierwszy skład pojawi się po wieczornych meczach.'):left>0?`Jedenastu najlepszych graczy ze wszystkich lig po ${pl(+XJ.rd||0,['kolejce','kolejkach','kolejkach'])}. Zostało ${left}, skład zamknie się ${end}.`:'Sezon się skończył.'}</p>${xiPitch(L)}</div></section>
   <div class="xir">${xiMe()}<section class="trday xirk"><div class="tdh"><b>Najlepsi w sezonie</b></div><div class="subtabs" role="group" aria-label="Pozycja">${Object.keys(XI_N).map(p=>`<button type="button" data-act="xip" data-id="${p}" aria-pressed="${p===P}">${XI_MN[p]}</button>`).join('')}</div>${R.length?`<ol>${R.map((x,i)=>row(x,i,+x[1]===XI_N[P]&&i<R.length-1)).join('')}</ol>`:'<p class="tdn">Nikt nie ma jeszcze punktów na tej pozycji.</p>'}</section></div>
-  <section class="trday xirl"><div class="tdh"><b>Jak trafić do Jedenastki Sezonu</b></div><div class="xiru"><div><h3>Punkty</h3><table><tbody>${[['Gol',4],['Asysta',3],['Czyste konto, bramkarz i obrońca',4],['Odbiór, obrońca',1],['Obrona, bramkarz',1]].map(x=>`<tr><td>${x[0]}</td><td class="num">${x[1]}</td></tr>`).join('')}</tbody></table></div>
+  <section class="trday xirl"><div class="tdh"><b>Jak trafić do Drużyny sezonu</b></div><div class="xiru"><div><h3>Punkty</h3><table><tbody>${[['Gol',4],['Asysta',3],['Czyste konto, bramkarz i obrońca',4],['Odbiór, obrońca',1],['Obrona, bramkarz',1]].map(x=>`<tr><td>${x[0]}</td><td class="num">${x[1]}</td></tr>`).join('')}</tbody></table></div>
     <div><h3>Warunki</h3><p>Liczą się mecze ligowe ze wszystkich krajów. Porównujemy tylko graczy z tej samej pozycji, komputer nie zajmuje miejsc.</p><p>Potrzebujesz ${XI_MIN} meczów w sezonie i ${+XJ.need||10} dni w grze${+XJ.s===1?', liczonych od 30 grudnia':''}. Przy równej liczbie punktów wyżej jest ten, kto zagrał mniej meczów.</p></div>
-    <div><h3>Nagroda</h3><p>Jedenastu graczy dostanie skina Jedenastka Sezonu, z sezonem i pozycją na tabliczce. Nie da się go kupić ani zdobyć inaczej.</p><p>Do tego znaczek XI przy nazwie przez cały następny sezon.</p></div></div></section></div>`}
+    <div><h3>Nagroda</h3><p>Jedenastu graczy dostanie skina Drużyna sezonu, z sezonem i pozycją na tabliczce. Nie da się go kupić ani zdobyć inaczej.</p><p>Do tego znaczek XI przy nazwie przez cały następny sezon.</p></div></div></section></div>`}
 function vLiga(){
   if(lgStale())lgFetch();else lgWarm();
-  const sub=`<nav class="subtabs" aria-label="Liga">${[['t','Tabela'],['s','Statystyki'],['n','Nagrody'],['k','Kluby'],['j','Jedenastka']].map(b=>`<button type="button" data-act="lgtab" data-id="${b[0]}" aria-pressed="${lgTab===b[0]||(b[0]==='t'&&lgTab==='m')}">${b[1]}</button>`).join('')}</nav>`;
+  const sub=`<nav class="subtabs" aria-label="Liga">${[['t','Tabela'],['s','Statystyki'],['n','Nagrody'],['k','Kluby'],['j','Drużyna sezonu']].map(b=>`<button type="button" data-act="lgtab" data-id="${b[0]}" aria-pressed="${lgTab===b[0]||(b[0]==='t'&&lgTab==='m')}">${b[1]}</button>`).join('')}</nav>`;
   if(lgTab==='j')return `<div class="trv3 rzv">${rzTabs('l',sub)}${vXi()}</div>`;
   if(!LG)return `<div class="trv3 rzv">${rzTabs('l',sub)}<section class="trday"><p class="tdn">Wczytuję tabelę i terminarz.</p></section></div>`;
   const t=now(),C={};LG.clubs.forEach(c=>C[c.id]=c);
@@ -4253,7 +4253,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.9996';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.9997';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
