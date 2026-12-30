@@ -2894,10 +2894,14 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-t=miasto][data-s=akcja][data-s=akcja]{--ph:url(img/tla/ms-akcja.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=lab][data-s=lab]{--ph:url(img/tla/ms-lab.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=praca][data-s=praca]{--ph:url(img/tla/ms-praca.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=karne][data-s=karne]{--ph:url(img/tla/ms-karne.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=pojedynek][data-s=pojedynek]{--ph:url(img/tla/ms-pojedynek.webp);--pp:100% 42%}
 .playing #view .tcamp .tdb.gh{background:rgba(6,14,10,.86)}
 @media(max-width:700px){.playing #view .trday:is(.tcamp,.trq):not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(6,11,10,.74),rgba(6,11,10,.5)),var(--ph) 100% 50%/cover no-repeat,#060b0a}}
+/* karty: jak topki i czat, przez okna widać stadion */
+.playing #view[data-t=miasto][data-s=karty] :is(.panel,.trday,.dcard)::before{opacity:1;filter:none;background:linear-gradient(180deg,rgba(5,14,10,.6),rgba(4,10,7,.72))}
+.playing #view:is([data-t=toplisty],[data-t=czat],[data-t=miasto][data-s=karty]){--muted:#c6d3c4;--dim:#b3c2b1}.playing #view[data-s=karty] :is(.trday,.panel,.dcard) :is(.tdb.gh,.subtabs button:not([aria-pressed="true"])){background:rgba(6,14,10,.66)}
+.playing #view[data-s=karty] :is(.trday,.panel,.dcard) :is(p,span,small){text-shadow:0 1px 2px rgba(0,0,0,.7)}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=603"></script>
+<script src="ui.js?v=604"></script>
 </body>
 </html>
