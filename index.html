@@ -2958,10 +2958,13 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-t=statystyki] :is(.panel,.trday,.dcard,.sktile):not(.pfsz):not(.kpb *):not(.x):not(.y):not(.z)::before{opacity:1!important;filter:none!important;background:linear-gradient(180deg,var(--tla),var(--tlb))!important}
 .playing #view[data-t=miasto][data-s=sklep] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(rgba(7,12,9,.58),rgba(7,12,9,.5)),var(--ph) 100% 50%/auto 100% no-repeat,#0b100c!important}
 @media(max-width:1100px){.playing #view[data-t=miasto][data-s=sklep] .trday.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(rgba(7,12,9,.74),rgba(7,12,9,.7)),var(--ph) 78% 50%/cover no-repeat,#0a100b!important}}
+/* górne okno z podpisanym sponsorem: zdjęcie zostaje (decyzja właściciela), kafelki pod nim bez zdjęć */
+.playing #view[data-t=statystyki] .trday:has(>.spk):not(.pfsz):not(.kpb *):not(.x):not(.y):not(.z):not(.w):not(.v)::before{background:linear-gradient(90deg,rgb(7,12,9) calc(100% - 1000px),rgba(7,12,9,.35) calc(100% - 560px),rgba(7,12,9,.5)),url(img/start/il-transfer.webp) 100% 64%/1000px auto no-repeat,rgb(7,12,9)!important}
+@media(max-width:1100px){.playing #view[data-t=statystyki] .trday:has(>.spk):not(.pfsz):not(.kpb *):not(.x):not(.y):not(.z):not(.w):not(.v)::before{background:linear-gradient(90deg,rgba(7,12,9,.78),rgba(7,12,9,.55)),url(img/start/il-transfer.webp) 50% 60%/cover no-repeat,rgb(7,12,9)!important}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=620"></script>
+<script src="ui.js?v=621"></script>
 </body>
 </html>
