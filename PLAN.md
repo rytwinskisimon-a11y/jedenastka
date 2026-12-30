@@ -1066,3 +1066,5 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Zrzuty z gry są tylko układem odniesienia, niczego nie kopiujemy z innych gier.
 
 - **Czcionka (30.12, ui 596):** Open Sans wszędzie (tekst i tytuły), pliki `fonts/open-sans*.woff2` robi skrypt `fnt/zrob.py`. Stare pliki Barlow i Big Shoulders zostają kilka dni dla osób z otwartą starą wersją, potem do usunięcia. Toplisty bez zdjęcia w tle.
+
+- **Czat (30.12, ui 597):** pole do pisania u góry, najnowsze wiadomości na wierzchu, wiersze `.cwr` (twarz albo avatar, um i klub z `TOP`), bez zdjęcia w tle. Test `cw_ui.py`.

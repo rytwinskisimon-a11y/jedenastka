@@ -2861,10 +2861,27 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-t=toplisty] :is(.panel,.trday)::before{opacity:1;filter:none;background:rgba(4,9,7,.6)}.playing #view[data-t=toplisty]{--r0:rgba(2,6,4,.36);--r1:rgba(225,240,230,.045)}.playing #view[data-t=toplisty] .tkn{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .playing .rwi,.onl span{white-space:nowrap}
 .playing #view[data-t=toplisty] :is(.panel,.trday)::before{background:rgba(4,9,7,.66)}
+/* czat: pole do pisania u góry, pod nim szerokie wiersze jak w topkach; przez wiersze widać stadion */
+.playing #view[data-t=czat] :is(.panel,.trday)::before{opacity:1;filter:none;background:rgba(4,9,7,.66)}.playing #view[data-t=czat]{--r0:rgba(2,6,4,.36);--r1:rgba(225,240,230,.045)}
+.playing #view .chv2{padding-bottom:0}.playing #view .chv2 .clrn{gap:10px;margin:0;padding:4px 0 0;background:none;border:0}.playing #view .chv2 .clrn::before,.playing #view .chv2 .clrn::after{display:none}
+.playing #view #chatform textarea{min-height:48px;padding:12px 14px;font-size:16px;line-height:1.4;background:rgba(0,0,0,.42);border-color:rgba(190,220,196,.34);border-radius:2px}.playing #view #chatform textarea:focus{border-color:#5fae57;outline:0}.playing #view #chatform .tdb{height:48px;min-width:112px;align-self:start;font-size:15px}
+.playing #view .chv2 .chatmeta{margin:0;padding:7px 0 11px;font-size:13px;color:#a9baa8}
+.playing #view .cwl{margin:0 calc(-1*var(--px));min-height:240px}.cwl>.tdn{padding:26px var(--px);text-align:center}
+.cwr{display:grid;grid-template-columns:44px minmax(150px,230px) minmax(0,1fr) auto;align-items:center;gap:4px 14px;min-height:66px;padding:10px var(--px);background:var(--r0)}.cwr:nth-child(even){background:var(--r1)}.cwr.me{box-shadow:inset 3px 0 0 #4d9a4f}
+.cwa{display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#0c1a12;box-shadow:0 0 0 2px rgba(170,214,184,.28)}
+.cww{min-width:0}.playing #view .cww .lnk{display:block;max-width:100%;margin:0;padding:0;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/1.3 var(--body);color:#a5dc93;text-align:left;text-decoration:none}.playing #view .cww .lnk:hover{color:#fff}
+.cww small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.25;color:#a9baa8}.cww small:empty{display:none}.cww small b{font-weight:700;color:#e6eee2}.cww small span::before{content:"";display:inline-block;width:3px;height:3px;margin:0 7px;border-radius:50%;background:#7d917d;vertical-align:middle}.cww small span:first-child::before{display:none}
+.cwt{margin:0;min-width:0;font-size:15.5px;line-height:1.45;color:#f1f5ee;overflow-wrap:anywhere}
+.cwo{display:grid;justify-items:end;gap:3px;min-width:104px;font-size:13px;color:#a9baa8;white-space:nowrap}.cwo span{display:flex;gap:10px}.cwo span:empty{display:none}.playing #view .cwo .lnk{margin:0;padding:0;min-height:0;font-size:12.5px;font-weight:500;color:#8fa38f;text-decoration:none}.playing #view .cwo .lnk:hover{color:#fff}
+@media(hover:hover) and (min-width:701px){.cwo span{opacity:0;transition:opacity .12s}.cwr:hover .cwo span,.cwo span:focus-within{opacity:1}}
+@media(max-width:700px){.cwr{grid-template-columns:38px minmax(0,1fr) auto;align-items:start;gap:5px 11px;padding:11px var(--px)}.cwa{width:38px;height:38px}.cwt{grid-column:2/-1;font-size:15px}.cwo{min-width:0;font-size:12.5px}.playing #view .cww .lnk{font-size:15px}.cwo{grid-column:3;grid-row:1}.playing #view #chatform .tdb{min-width:84px}}
+.playing #view .chv2{display:block}.playing #view .chv2 .clrn{padding:14px 0 0}.playing #view .chv2 .chatmeta{padding:6px 0 9px}
+@media(hover:hover) and (min-width:701px){.cwo{position:relative}.cwo span{position:absolute;right:0;top:100%;margin-top:1px;padding-left:12px}}
+.playing #view #chatwait{display:none}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=596"></script>
+<script src="ui.js?v=597"></script>
 </body>
 </html>
