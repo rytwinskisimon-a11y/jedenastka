@@ -2961,10 +2961,14 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 /* górne okno z podpisanym sponsorem: zdjęcie zostaje (decyzja właściciela), kafelki pod nim bez zdjęć */
 .playing #view[data-t=statystyki] .trday:has(>.spk):not(.pfsz):not(.kpb *):not(.x):not(.y):not(.z):not(.w):not(.v)::before{background:linear-gradient(90deg,rgb(7,12,9) calc(100% - 1000px),rgba(7,12,9,.35) calc(100% - 560px),rgba(7,12,9,.5)),url(img/start/il-transfer.webp) 100% 64%/1000px auto no-repeat,rgb(7,12,9)!important}
 @media(max-width:1100px){.playing #view[data-t=statystyki] .trday:has(>.spk):not(.pfsz):not(.kpb *):not(.x):not(.y):not(.z):not(.w):not(.v)::before{background:linear-gradient(90deg,rgba(7,12,9,.78),rgba(7,12,9,.55)),url(img/start/il-transfer.webp) 50% 60%/cover no-repeat,rgb(7,12,9)!important}}
+/* Typer: zdjęcie na całe okno, jak w pucharach; nazwa leży na zdjęciu */
+.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb.hb{--ph:url(img/tla/pas-typer-c.webp)!important}.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb.hb.hb::before{inset:0!important;background:linear-gradient(90deg,rgba(6,11,9,.62),rgba(6,11,9,.3) 50%,rgba(6,11,9,.22)),var(--ph) 100% 17%/cover no-repeat,#0a100b!important}
+.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb.hb.hb>.tdh.tytw{background:none!important;border-color:transparent!important;box-shadow:none!important}.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb.hb.hb .kst{background:rgba(6,11,9,.36)}.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb.hb.hb :is(b,span){text-shadow:0 1px 3px rgba(0,0,0,.85)}
+@media(max-width:1100px){.playing #view[data-t=typer] .hb.hb.hb.hb.hb.hb.hb.hb::before{background:linear-gradient(90deg,rgba(6,11,9,.66),rgba(6,11,9,.5)),var(--ph) 82% 40%/cover no-repeat,#0a100b!important}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=621"></script>
+<script src="ui.js?v=622"></script>
 </body>
 </html>
