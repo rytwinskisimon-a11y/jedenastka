@@ -506,7 +506,7 @@ function crest(nm,sm){
 }
 // Droga do legendy: poziomy sezonu z XP (zasady SR_* w core.js). Pasek pod górnymi liczbami jest na każdym ekranie i prowadzi do zakładki w Zadaniach.
 const SRI={log:['trening/tal/dzienny-cel','kalendarz'],tr:['trening/tal/zwykly','trening'],liga:['klub/tytuly','liga'],kd:['trening/tal/karty','miasto:karty'],pvp:['trening/tal/pojedynek','miasto:pojedynek'],pen:['trening/tal/karne','miasto:karne'],ak:['klub/atak','miasto:akcja'],wk:['praca/19','miasto:praca']},
-  SRP={en:'trening/um/kondycja',e:'klub/budzet',t:'trening/tal/talent',n:'nag/nici',c:'trening/tal/karty',h:'trening/tryb/triki',H:'trening/tryb/triki'};
+  SRP={en:'nag/p-en',e:'nag/p-eur',t:'nag/p-tal',n:'nag/p-nici',c:'nag/p-los',h:'nag/p-trik',H:'nag/p-trik'};
 let srX=-1,srLv=-1,srT=0;
 // Odznaka sezonu: grafika z wieńcem i liczbą w środku (poziom na Drodze, numer sezonu w profilu)
 function srBdg(n,c){return `<span class="srbd${c?' '+c:''}"><img src="img/sezon/odznaka.webp" alt=""><b class="num">${n}</b></span>`}
@@ -948,9 +948,9 @@ function pstWait(){
   const L=[],add=(im,b,s,act,lab,id)=>L.push(`<li><img src="img/${im}.webp" alt="" width="36" height="36"><p><b>${b}</b><span>${s}</span></p><button class="tdb" type="button" data-act="${act}"${id?` data-id="${id}"`:''}>${lab}</button></li>`);
   if(!S.inv.length&&um()<TIERS[1])add('trening/tal/osrodek','Strój na start za darmo','sześć przedmiotów, razem +60 um','kit0','Odbierz');
   const R=QUESTS.map(q=>({q,s:questState(q)})).filter(x=>x.s.ok);if(R.length)add('trening/tal/dzienny-cel',pl(R.length,['nagroda czeka','nagrody czekają','nagród czeka'])+' za zadania',R.slice(0,2).map(x=>qRew(x.q,x.s.l)).join(', ')+(R.length>2?' i więcej':''),'questall','Odbierz');
-  const d=S.draws||0;if(d)add('nag/los','Masz '+pl(d,LOS)+' kart','darmowe, wzmocnią talię i kolekcje','kaall','Losuj');
+  const d=S.draws||0;if(d)add('nag/p-los','Masz '+pl(d,LOS)+' kart','darmowe, wzmocnią talię i kolekcje','kaall','Losuj');
   if(xmDay()>=0){const X=xmState(),n=xmReady();add('swieta/gwiazda','Święta w Jedenastce',`dziś ${X.c.length} z 3 zadań, masz ${pl(X.st,XM_GW)}`,'xmgo',n?'Odbierz: '+n:'Zobacz')}
-  if(pspCan()){const o=PSP.filter(x=>um()>=x.req).sort((a,b)=>b.req-a.req)[0];add('nag/eur','Możesz podpisać sponsora',`${esc(o.n)}: ${fmt(pspVal(o.i))} € od razu`,'stattab','Wybierz','p')}
+  if(pspCan()){const o=PSP.filter(x=>um()>=x.req).sort((a,b)=>b.req-a.req)[0];add('nag/p-eur','Możesz podpisać sponsora',`${esc(o.n)}: ${fmt(pspVal(o.i))} € od razu`,'stattab','Wybierz','p')}
   if(pioLive())add('nowosci/pionier','Skin Pionier za darmo',`zadania do ${pioEnd()}, masz ${pioN()} z 3`,'pio','Zobacz');
   return `<section class="trday kpw"><div class="tdh"><b>Czeka na Ciebie</b><span>${L.length?pl(L.length,['rzecz','rzeczy','rzeczy']):''}</span></div>${L.length?`<ul class="kwl">${L.join('')}</ul>`:'<p class="tdn">Wszystko odebrane. Zrób trening albo sprawdź, kiedy grasz następny mecz.</p>'}</section>`;
 }
@@ -2561,7 +2561,7 @@ function xiSk(){
 // Co jest do wygrania: skin w gablocie i nagroda za Drużynę dnia
 function xiPrize(day){
   const cs=`<div class="skr tw"><img src="img/skiny/xi-g.webp?v=2" alt="Koszulka ze skina Drużyna sezonu w gablocie" width="780" height="991"><p><b>Drużyna sezonu</b><span>sezon ${+XJ.s||1}</span></p></div>`;
-  if(day)return `<section class="trday xipd"><div><h3>Nagroda za dzień</h3><div class="xipi"><span><img src="img/nag/pot.webp" alt="" width="52" height="52"><b>+15</b><i>talentu</i></span><span><img src="img/nag/los.webp" alt="" width="52" height="52"><b>1</b><i>losowanie karty</i></span></div><p>Każdy z jedenastu graczy dostaje ją od razu po ostatnim meczu dnia. Nic nie trzeba odbierać.</p></div><div class="xipn">${cs}<div><h3>Grasz też o skina</h3><p>Punkty z każdego dnia liczą się do Drużyny sezonu.</p><button type="button" class="btn ghost" data-act="lgtab" data-id="j">Zobacz skład</button></div></div></section>`;
+  if(day)return `<section class="trday xipd"><div><h3>Nagroda za dzień</h3><div class="xipi"><span><img src="img/nag/p-tal.webp" alt="" width="52" height="52"><b>+15</b><i>talentu</i></span><span><img src="img/nag/p-los.webp" alt="" width="52" height="52"><b>1</b><i>losowanie karty</i></span></div><p>Każdy z jedenastu graczy dostaje ją od razu po ostatnim meczu dnia. Nic nie trzeba odbierać.</p></div><div class="xipn">${cs}<div><h3>Grasz też o skina</h3><p>Punkty z każdego dnia liczą się do Drużyny sezonu.</p><button type="button" class="btn ghost" data-act="lgtab" data-id="j">Zobacz skład</button></div></div></section>`;
   const x=SKINY.find(s=>s.id==='xi'),end=XJ.end?XI_D.format(Date.parse(XJ.end+'T12:00:00Z')):'';
   return `<section class="trday xipz">${cs}
     <div><h3>Nagroda</h3><p>${end?end.charAt(0).toUpperCase()+end.slice(1)+' j':'J'}edenastu graczy dostanie skina Drużyna sezonu. Na tabliczce każdy będzie miał sezon i swoją pozycję. Nie da się go kupić ani zdobyć inaczej.</p><p>Do tego znaczek XI przy nazwie przez cały następny sezon.</p>
@@ -4136,7 +4136,7 @@ function ktCheck(){
 // Przy następnym oknie: zmienić NW_K i NW_L tutaj oraz dozwolony klucz w seen_first.
 const NW_K='n1230',NW_END=Date.UTC(2027,0,7,23),NW_L=[
   ['nowosci/xi','Drużyna sezonu','Za mecze ligowe zbierasz punkty. 9 stycznia jedenastu najlepszych graczy dostanie bordowego skina.',()=>LOCAL.xigo()],
-  ['nag/pot','Drużyna dnia','Codziennie po ostatnim meczu jedenastu graczy dostaje talent +15 i losowanie karty.',()=>{LOCAL.xigo();lgTab='jd'}],
+  ['nag/p-tal','Drużyna dnia','Codziennie po ostatnim meczu jedenastu graczy dostaje talent +15 i losowanie karty.',()=>{LOCAL.xigo();lgTab='jd'}],
   ['nowosci/pionier','Skin Pionier','Zrób trzy zadania do 9 stycznia. Później już go nie zdobędziesz.',()=>{goTab('statystyki');statTab='w'}],
   ['postac/t3','Wygląd zawodnika','Wybierz w Szatni jedną z pięciu postaci. Za darmo.',()=>goTab('szatnia')],
   ['puchary/swiata-m','Puchar Świata','Gramy od 25 do 28 stycznia. Swoją reprezentację zobaczysz w pozycji Kadra.',()=>goTab('reprezentacje')],
@@ -4895,7 +4895,7 @@ function rwMark(){
     while(w.nextNode()){const n=w.currentNode,v=n.nodeValue;if(v.length>4&&/\d|karta |triku/.test(v)&&/energii|talent|losowa|€|karta |formy|triku|nici| um|gwiazd/.test(v))L.push(n)}
     for(const n of L){const p=n.parentElement;if(!p||p.closest(RW_NO))continue;const b=p.closest(RW_IN)||(root.id==='toast'&&/agroda|ygran/.test(root.textContent))||/nagroda:|talentu? ·|talentu, |losowa.* ·/.test(n.nodeValue)?1:0,re=RW_RE[b],v=n.nodeValue;re.lastIndex=0;let m,at=0,box=null;
       while((m=re.exec(v))){const i=m.slice(1).findIndex(x=>x!=null);let k=RW_KS[b][i][0];if(k==='k')k='k'+Math.max(0,RAR_N.findIndex(r=>m[0].endsWith(r)));if(!box){box=document.createElement('span');box.className='rwx'}
-        if(m.index>at)box.append(v.slice(at,m.index));const e=document.createElement('span'),im=document.createElement('img');e.className='rwi';im.src='img/nag/p-'+(k==='pot'?'tal':k)+'.svg';im.alt='';im.width=im.height=20;e.append(im,m[0]);box.append(e);at=m.index+m[0].length}
+        if(m.index>at)box.append(v.slice(at,m.index));const e=document.createElement('span'),im=document.createElement('img');e.className='rwi';im.src='img/nag/p-'+(k==='pot'?'tal':k)+'.webp';im.alt='';im.width=im.height=20;e.append(im,m[0]);box.append(e);at=m.index+m[0].length}
       if(box){if(at<v.length)box.append(v.slice(at));n.replaceWith(box)}}}}
 try{new MutationObserver(()=>{try{rwMark()}catch(e){}}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 let admT=0;
