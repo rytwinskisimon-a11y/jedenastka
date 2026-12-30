@@ -2847,10 +2847,12 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(min-width:1025px){.playing{--rama:rgba(5,13,9,.84)}.playing.nav2 .head::before,.playing.nav2 .head::after{background:linear-gradient(180deg,rgba(24,36,29,.84),var(--rama))}.playing.nav2 .body::before,.playing .foot::before{background:var(--rama)}
 .playing.nav2 #nav a{min-height:clamp(36px,calc((100vh - var(--hh,56px) - 36px)/12),58px)}}
 @media(min-width:1025px) and (max-height:720px){.playing.nav2 #nav a{gap:2px;padding:2px 4px!important}}
+/* stopka jest jedną nieprzezroczystą warstwą (tło razem z odcieniem), a menu zachodzi pod nią, więc na samym dole strony nie prześwituje jasna kreska */
+@media(min-width:1025px){.playing .foot::before{display:none}.playing .foot>.hbg i{background:linear-gradient(var(--rama),var(--rama)),var(--bg) url(img/stadion-zima.webp) center/cover no-repeat}.playing.nav2 .body::before{bottom:-6px}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=593"></script>
+<script src="ui.js?v=594"></script>
 </body>
 </html>
