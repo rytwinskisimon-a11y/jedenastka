@@ -1037,3 +1037,8 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Nowe klasy CSS zawsze najpierw sprawdzić, czy nazwa nie jest już zajęta (`grep`). 30.12 `.skz` ze Skinów rozjechało tabelę zawodników w Składzie; Skiny mają teraz `.skph` i `.sktx`.
 - Przegląd wszystkich zakładek naraz: test `uk_ui.py` (grupy a, t, z, l, k, i, m, n, dowolna szerokość).
 - Zasada: na szerokim ekranie krótkie bloki stoją obok siebie (`.tr3`, `.rznl`, `.eu2`), a wolne miejsce w siatce treningu wypełnia Obóz talentów (`.tcamp`).
+
+## Strona główna: nowy układ (30.12, zastępuje układ z 24 i 26 grudnia)
+- Jeden rytm: każda sekcja to `.hps` (tytuł na środku, ta sama szerokość co wejście, dwa tła na zmianę `.hpa` i `.hpb`). Kolejność: wejście, wąski pasek Świąt, Zobacz grę (8 ekranów, `SHOW`), Co robisz w grze (6 równych kafli i 4 powody), Teraz w grze (ranking i wyniki ligi obok siebie, `#pub-live`), Aktualności, Zagraj dziś, odnośniki.
+- Zielony przycisk zakładania konta jest w trzech miejscach strony: na wejściu, po kaflach i na końcu, a do 6 stycznia także w pasku Świąt. Nie dokładać go do każdej sekcji.
+- Test: `lp_ui.py` (sześć szerokości) i `pub_ui.py` (O grze, Poradnik, Aktualności, Ranking, okno konta).
