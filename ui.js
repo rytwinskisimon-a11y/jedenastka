@@ -4895,7 +4895,7 @@ function rwMark(){
     while(w.nextNode()){const n=w.currentNode,v=n.nodeValue;if(v.length>4&&/\d|karta |triku/.test(v)&&/energii|talent|losowa|€|karta |formy|triku|nici| um|gwiazd/.test(v))L.push(n)}
     for(const n of L){const p=n.parentElement;if(!p||p.closest(RW_NO))continue;const b=p.closest(RW_IN)||(root.id==='toast'&&/agroda|ygran/.test(root.textContent))||/nagroda:|talentu? ·|talentu, |losowa.* ·/.test(n.nodeValue)?1:0,re=RW_RE[b],v=n.nodeValue;re.lastIndex=0;let m,at=0,box=null;
       while((m=re.exec(v))){const i=m.slice(1).findIndex(x=>x!=null);let k=RW_KS[b][i][0];if(k==='k')k='k'+Math.max(0,RAR_N.findIndex(r=>m[0].endsWith(r)));if(!box){box=document.createElement('span');box.className='rwx'}
-        if(m.index>at)box.append(v.slice(at,m.index));const e=document.createElement('span'),im=document.createElement('img');e.className='rwi';im.src='img/nag/'+k+'.webp';im.alt='';im.width=im.height=20;e.append(im,m[0]);box.append(e);at=m.index+m[0].length}
+        if(m.index>at)box.append(v.slice(at,m.index));const e=document.createElement('span'),im=document.createElement('img');e.className='rwi';im.src='img/nag/p-'+(k==='pot'?'tal':k)+'.svg';im.alt='';im.width=im.height=20;e.append(im,m[0]);box.append(e);at=m.index+m[0].length}
       if(box){if(at<v.length)box.append(v.slice(at));n.replaceWith(box)}}}}
 try{new MutationObserver(()=>{try{rwMark()}catch(e){}}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 let admT=0;
