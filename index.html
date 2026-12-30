@@ -2932,10 +2932,14 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 /* Umiejętności: na profilu gracza i w Postaci ze zdjęciem. Okno z nazwiskiem na profilu zostaje przezroczyste (decyzja właściciela) */
 .playing #view .trday[aria-label="Umiejętności"]:not(.hb):not(.tcamp):not(.xmh):not(.xmb):not(.x):not(.y)::before{opacity:1!important;filter:none!important;background:linear-gradient(90deg,rgba(4,10,8,.7),rgba(4,10,8,.7)),var(--ph) var(--pp)/cover no-repeat!important}
 .playing #view .trday[aria-label="Umiejętności"][aria-label]{--ph:url(img/start/il-trening.webp);--pp:50% 62%}
+/* Droga do legendy: złota droga na stadion */
+.playing #view .srh.hb.hb{--ph:url(img/tla/droga.webp);--pp:60% 50%}.playing #view .srh.hb:not(.xmh):not(.xmb):not(.x)::before{background:linear-gradient(90deg,rgba(4,9,6,.35),rgba(4,9,6,0) 45%,rgba(4,9,6,0) 76%,rgba(4,9,6,.5)),var(--ph) var(--pp)/cover no-repeat!important}
+@media(max-width:700px){.playing #view .srh.hb.hb{--ph:url(img/tla/droga-m.webp);--pp:50% 50%}.playing #view .srh.hb:not(.xmh):not(.xmb):not(.x)::before{background:linear-gradient(180deg,rgba(4,9,6,.45),rgba(4,9,6,.3)),var(--ph) var(--pp)/cover no-repeat!important}}
+@media(min-width:1025px){.playing #view .srh .srl{max-width:39vw}}@media(min-width:701px) and (max-width:1024px){.playing #view .srh .srl{max-width:46vw}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=614"></script>
+<script src="ui.js?v=615"></script>
 </body>
 </html>
