@@ -3107,7 +3107,7 @@ const RULES=['Szanuj innych graczy. Bez obrażania, gróźb, nękania i mowy nie
 // Regulamin i polityka prywatności. Ta sama treść jest na stronie głównej (przed logowaniem) i w grze
 // Wersja regulaminu i polityki prywatności. Zapisuje się przy koncie w chwili rejestracji, więc po KAŻDEJ zmianie treści któregoś z tych dokumentów
 // trzeba ją podbić (data zmiany i kolejny numer). Treść każdej wersji jest w historii repozytorium.
-const PRIV_VT='29.12.2026, wydanie 8',REG_V='2026-12-26-v7',REG_VT=(m=>m?m[3]+'.'+m[2]+'.'+m[1]+(m[4]?', wydanie '+m[4]:''):REG_V)(REG_V.match(/^(\d{4})-(\d\d)-(\d\d)(?:-v(\d+))?$/));
+const PRIV_VT='30.12.2026, wydanie 9',REG_V='2026-12-26-v7',REG_VT=(m=>m?m[3]+'.'+m[2]+'.'+m[1]+(m[4]?', wydanie '+m[4]:''):REG_V)(REG_V.match(/^(\d{4})-(\d\d)-(\d\d)(?:-v(\d+))?$/));
 function adminLine(){return (ADMIN_NAME?esc(ADMIN_NAME):'właściciel gry Jedenastka')+(ADMIN_MAIL?', kontakt: <a class="lnk" href="mailto:'+esc(ADMIN_MAIL)+'">'+esc(ADMIN_MAIL)+'</a>':'')}
 function regHtml(){
   const sec=(t,a)=>`<h3 class="sec">${t}</h3><ol class="reg">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
@@ -4303,8 +4303,8 @@ const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
 // CAP_KEY to klucz publiczny widżetu. Na komputerze programisty (localhost) weryfikacja jest wyłączona.
 const CAP_KEY=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'0x4AAAAAAG7Be2u461oY66O0';let capTok='',capId=null,capLoad=0;
-// Logowanie przez Google. GOOGLE_LIVE włącza przycisk dla wszystkich i zapis w polityce prywatności; do tego czasu widać go tylko pod adresem z ?google=1
-const GOOGLE_LIVE=false,G_ON=GOOGLE_LIVE||/[?&]google=1\b/.test(location.search);
+// Logowanie przez Google. GOOGLE_LIVE włącza przycisk dla wszystkich i zapis w polityce prywatności; po wyłączeniu widać go tylko pod adresem z ?google=1
+const GOOGLE_LIVE=true,G_ON=GOOGLE_LIVE||/[?&]google=1\b/.test(location.search);
 const gBtn=()=>G_ON?'<button class="gbtn" type="button" data-auth="google"><img src="img/google-g.svg" alt="" width="20" height="20">Kontynuuj przez Google</button><p class="lor"><span>lub</span></p>':'';
 async function googleGo(){
   if(authBusy||!sb)return;authBusy=true;const b=$('.gbtn');if(b)b.classList.add('wait');try{sessionStorage.setItem('jd-g','1')}catch(e){}
