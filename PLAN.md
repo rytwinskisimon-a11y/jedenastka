@@ -1086,3 +1086,7 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **Typer (ui 622):** zdjęcie na całe okno razem z nazwą, jak w pucharach.
 - **Górne okna na całą szerokość (ui 623, decyzja właściciela):** Typer, Trening, Sparing, Sklep, Zadania, Talent: zdjęcie `pas-*-c.webp` na całej powierzchni, nazwa na zdjęciu, bez osobnego paska.
 - **Puchar Świata i Puchar kraju (ui 624):** `pu-swiata.webp?v=2` (bez flag, usuwa je `kaf/ps_bez_flag.py`), `pu-kraj.webp`; Puchar kraju czarno-złoty, ma baner z rundą i losem mojego klubu.
+
+### 31.12 (ui 626)
+- Puchar Świata: nowe tło bez flag. Strona główna, galeria i podstrony: wszystkie zrzuty zrobione od nowa w nowym wyglądzie, na letnim stadionie (bez śniegu), z twarzą postaci.
+- Trwający mecz (sparing, liga) zostaje na nocnym stadionie, bez zdjęcia z zakładki. Przy „Odbierz” w górnym pasku widać poziom i pasek XP.
