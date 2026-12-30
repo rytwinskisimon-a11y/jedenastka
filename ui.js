@@ -4075,11 +4075,34 @@ function ktFlag(set){try{if(!set)return !!localStorage.getItem('jd-kt');localSto
 function ktCheck(){
   if(!S||um()<KT_UM||ktBusy||ktFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||(cityTab&&cityTab!=='karty')||typing()||!sb||!sb.rpc||navigator.webdriver)return;
   ktBusy=true;sb.rpc('seen_first',{p_k:'kd'}).then(r=>{ktBusy=false;const v=r&&!r.error?r.data:null;if(v===1){ktFlag(1);if(!$('#pollw'))ktShow()}else if(v===0)ktFlag(1);else{ktBusy=true;setTimeout(()=>{ktBusy=false},600000)}},()=>{ktBusy=true;setTimeout(()=>{ktBusy=false},600000)})}
+// Jednorazowe okno „Co nowego w grze”: raz na konto (pamięta to baza, seen_first, klucz NW_K). Nowe konta go nie widzą.
+// Przy następnym oknie: zmienić NW_K i NW_L tutaj oraz dozwolony klucz w seen_first.
+const NW_K='n1230',NW_END=Date.UTC(2027,0,7,23),NW_L=[
+  ['nowosci/xi','Drużyna sezonu','Za mecze ligowe zbierasz punkty. 9 stycznia jedenastu najlepszych graczy dostanie bordowego skina.',()=>{LOCAL.xigo();xiV='s'}],
+  ['nag/pot','Drużyna dnia','Codziennie po ostatnim meczu jedenastu graczy dostaje talent +15 i losowanie karty.',()=>{LOCAL.xigo();xiV='d'}],
+  ['nowosci/pionier','Skin Pionier','Zrób trzy zadania do 9 stycznia. Później już go nie zdobędziesz.',()=>{goTab('statystyki');statTab='w'}],
+  ['postac/t3','Wygląd zawodnika','Wybierz w Szatni jedną z pięciu postaci. Za darmo.',()=>goTab('szatnia')],
+  ['puchary/swiata-m','Puchar Świata','Gramy od 25 do 28 stycznia. Swoją reprezentację zobaczysz w pozycji Kadra.',()=>goTab('reprezentacje')],
+  ['klub/ustawienie','Nowe sparingi','Trzech rywali dziennie i lepsze nagrody. Sparing nie zabiera już formy.',()=>goTab('mecz')],
+  ['klub/zgranie','Zaproś znajomych','Wyślij swój link. Nagrody dostajesz Ty i znajomy.',()=>goTab('zapros')]];
+let nwBusy=false;
+function nwFlag(set){try{if(!set)return localStorage.getItem('jd-nw')===NW_K;localStorage.setItem('jd-nw',NW_K)}catch(e){}return false}
+const nwDue=()=>!!S&&now()<NW_END&&!nwFlag();
+function nwCheck(){
+  if(!nwDue()||nwBusy||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||!sb||!sb.rpc||navigator.webdriver)return;
+  nwBusy=true;const wait=()=>{nwBusy=true;setTimeout(()=>{nwBusy=false},600000)};
+  sb.rpc('seen_first',{p_k:NW_K}).then(r=>{nwBusy=false;const v=r&&!r.error?r.data:null;if(v===1){nwFlag(1);if(!$('#pollw'))nwShow()}else if(v===0)nwFlag(1);else wait()},wait)}
+function nwShow(){
+  if($('#pollw')||!S)return;const w=document.createElement('div');w.id='pollw';w.className='pollw';
+  w.innerHTML=`<div class="pollb nwb" role="dialog" aria-modal="true" aria-labelledby="nw-h"><img class="nwi" src="img/nowosci/${NW_K}.webp?v=1" alt="Koszulki ze skinów Pionier i Drużyna sezonu w gablotach" width="1120" height="520"><div class="nwc"><h2 id="nw-h">Co nowego w grze</h2><p class="pollq">To dodaliśmy od wczoraj. Kliknij, żeby zobaczyć.</p><ul class="jtl nwl">${NW_L.map((x,i)=>`<li><button type="button" data-nw="${i}"><img src="img/${x[0]}.webp" alt="" width="52" height="52"><span><b>${x[1]}</b><small>${x[2]}</small></span></button></li>`).join('')}</ul><p class="nwx">W trakcie meczu zmienisz teraz też ustawienie, a wszystkie nagrody za zadania odbierzesz jednym przyciskiem.</p></div><div class="nwf"><button class="btn" type="button" data-nw="x">Gram dalej</button><button class="lnk" type="button" data-nw="a">Wszystkie aktualności</button></div></div>`;
+  const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-nw]');if(e.target===w)return close();if(!b)return;const k=b.dataset.nw;close();if(k==='a')window.open('/aktualnosci/','_blank','noopener');else if(NW_L[+k]){NW_L[+k][3]();render();scrollTo(0,0)}});
+  document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}}
 // Jednorazowa informacja o Discordzie: każdy gracz od 100 um widzi ją raz (pamięta to baza, seen_first, klucz dc)
 let dcBusy=false;
 function dcFlag(set){try{if(!set)return !!localStorage.getItem('jd-dc');localStorage.setItem('jd-dc','1')}catch(e){}return false}
 function dcCheck(){
-  if(!S||um()<100||dcBusy||dcFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||!sb||!sb.rpc||navigator.webdriver)return;
+  if(!S||um()<100||nwDue()||dcBusy||dcFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||!sb||!sb.rpc||navigator.webdriver)return;
   dcBusy=true;const wait=()=>{dcBusy=true;setTimeout(()=>{dcBusy=false},600000)};
   sb.rpc('seen_first',{p_k:'dc'}).then(r=>{dcBusy=false;const v=r&&!r.error?r.data:null;if(v===1){dcFlag(1);if(!$('#pollw'))dcShow()}else if(v===0)dcFlag(1);else wait()},wait)}
 function dcShow(){
@@ -4723,7 +4746,7 @@ async function start(){
   });
   nav2Place();try{NAV2_MQ.addEventListener('change',()=>{nav2Place();if(S)render()})}catch(e){}
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(plCheck,9000);setInterval(jtCheck,7000);setInterval(dcCheck,8000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);setInterval(ntPop,2500);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(plCheck,9000);setInterval(jtCheck,7000);setInterval(dcCheck,8000);setInterval(nwCheck,5000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);setInterval(ntPop,2500);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}

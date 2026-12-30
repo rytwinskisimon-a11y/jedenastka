@@ -1028,3 +1028,7 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 ## Puchar Świata: wygląd (30.12.2026, decyzja właściciela)
 - Płaska grafika jak z drukowanych materiałów: bordo, papier, jeden żółty. Bez złotych gradientów, połysku, ozdobnych kresek i trapezów. Znak turnieju: szaliki kadr rysowane w SVG (`NTSC`, `ntSc` w ui.js).
 - Złoty puchar i medale zostają tylko w Nagrodach (i w gablocie), bo mają się tam wyróżniać.
+
+## Okno „Co nowego w grze” (30.12.2026)
+- Pokazuje się raz na konto (`nwCheck`, `nwShow`, klucz `NW_K` w `player_seen` przez `seen_first`, SQL 123), kontom młodszym niż dzień wcale. Znika 8 stycznia (`NW_END`). Okno Discorda czeka, aż gracz zobaczy nowości.
+- Następne okno: nowy klucz `n` + miesiąc i dzień w `NW_K` i w `seen_first`, nowa lista `NW_L`, baner `img/nowosci/<klucz>.webp` (1120 × 520).
