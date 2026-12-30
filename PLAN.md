@@ -1043,3 +1043,6 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Jeden rytm: każda sekcja to `.hps` (tytuł na środku, ta sama szerokość co wejście, dwa tła na zmianę `.hpa` i `.hpb`). Kolejność: wejście, wąski pasek Świąt, Zobacz grę (8 ekranów, `SHOW`), Co robisz w grze (6 równych kafli i 4 powody), Teraz w grze (ranking i wyniki ligi obok siebie, `#pub-live`), Aktualności, Zagraj dziś, odnośniki.
 - Zielony przycisk zakładania konta jest w trzech miejscach strony: na wejściu, po kaflach i na końcu, a do 6 stycznia także w pasku Świąt. Nie dokładać go do każdej sekcji.
 - Test: `lp_ui.py` (sześć szerokości) i `pub_ui.py` (O grze, Poradnik, Aktualności, Ranking, okno konta).
+
+## Strona główna: tła sekcji (30.12)
+Sąsiednie sekcje nigdy nie mają tego samego tła: „Zobacz grę” wzór `img/tla/ciemne.webp` (smugi i cienkie ukośne kreski po bokach), „Co robisz w grze” gładka jaśniejsza zieleń, „Teraz w grze” przyciemnione `img/mecz/tlo-stadion.webp`, „Aktualności” ten sam wzór w lustrze, „Zagraj dziś” stadion strony. Bez linii boiska w tle.
