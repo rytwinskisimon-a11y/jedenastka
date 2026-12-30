@@ -1006,6 +1006,18 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Dodatkowe pliki skina: `<id>-g.webp` (gablota z koszulką, 780 × 991) i `<id>-d1..3.webp` (detale, 504 × 680). `gablota.webp` to pusta gablota. Składanie: `plaska.py`, potem `gablota2.py`.
 - Nowy skin: jedna grafika na postaci 0, resztę składa skrypt `ubierz.py` (strój z grafiki, ciało z innej postaci).
 
+
+## Jedenastka Sezonu (decyzja właściciela 30.12.2026)
+- Wdrożone: SQL 121 (`xi_tick` co 5 minut, `xi_info`, tabele `xi_*`), zakładka Rozgrywki → Liga → Jedenastka (`vXi`), jedenastka dnia z nagrodą talent +15 i 1 losowanie od 30 grudnia.
+- DO ZROBIENIA do 9 stycznia: zamknięcie sezonu (zapis jedenastki, nagroda ze skinem przez `inboxApply`, potrzebna zmiana core), grafiki skina `jedenastka`, znaczek XI przy nazwie, licznik jedenastek dnia na profilu, uroczyste odsłonięcie składu.
+- Rzadki skin dla dokładnie 11 graczy na sezon, ze wszystkich lig, 4-3-3. Bez zawodników komputera i bez konta administratora.
+- Punkty z meczów ligi: gol 4, asysta 3, odbiór obrońcy 1, obrona bramkarza 1, czyste konto bramkarza i obrońcy 4. Porównanie tylko w obrębie pozycji. Remis: mniej meczów, potem więcej wygranych.
+- Warunki: 15 z 30 kolejek na swojej pozycji i 10 z 15 dni z grą (w sezonie 1 licząc od ogłoszenia 6 dni), bo mecze liczą się też nieobecnym.
+- Próba na 8 kolejkach sezonu 1 (90 graczy): sama liczba czystych kont zależała od siły klubu, z obronami bramkarz z 8% wygranych jest drugi. Jedenastka dnia objęła 28 osób w 4 dni, 17 z nich poza jedenastką sezonu.
+- Jedenastka dnia po meczach o 21:30: mała nagroda i licznik na profilu. Znaczek XI przy nazwie przez następny sezon. Ogłoszenie po ostatniej kolejce, od bramkarza do napastników.
+- Strój: bordo, jedenaście złotych pasków, sznurowany kołnierz, haft XI. Kolejny tytuł to gwiazdka, nie nowy skin.
+- Uwaga: `league_stats` zwraca tylko 15 pierwszych w klasyfikacji razem z komputerem, więc do jedenastki potrzebna osobna funkcja.
+
 ## Zakładki i spóźnione grafiki (30.12.2026)
 - Po wyjściu z zakładki jej podzakładka wraca do głównego widoku (`SUBR`, `subGo` w ui.js). Nowa podzakładka = nowy wpis w `SUBR`. Czat celowo pamięta pokój.
 - Obrazki pobierane z wyprzedzeniem: `img/lista.json`. Po każdej zmianie numeru wersji obrazka (`?v=`) trzeba ją zbudować od nowa (`build/imgs_ui.py`), inaczej gra pobiera stare adresy.
