@@ -1051,4 +1051,6 @@ Sąsiednie sekcje nigdy nie mają tego samego tła: „Zobacz grę” wzór `img
 Herb, tytuł, pola, jeden przycisk. Bez zakładek i bez napisu o stanie serwera (pojawia się tylko przy awarii). Cloudflare Turnstile w trybie `interaction-only`: widać go wyłącznie wtedy, gdy trzeba coś kliknąć, a `authSubmit` czeka na wynik do 15 sekund. Test: `au_ui.py`, `au2_ui.py`.
 
 ## Logowanie przez Google (30.12, włączone)
+
+Przycisk Google jest ukryty w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok; `G_APP` w ui.js), bo Google odrzuca tam logowanie. Test: `ga_ui.py`.
 `GOOGLE_LIVE` w `ui.js` włącza przycisk i zapisy w polityce prywatności (wydanie 9). Nowe konto z Google dostaje ekran „Prawie gotowe” ze zgodami (`needOk`), a zapis idzie do danych konta tak jak przy zwykłej rejestracji, razem z kodem zaproszenia. Konta na ten sam adres e-mail Supabase łączy samo. Do zrobienia: nazwa gry zamiast technicznego adresu w oknie Google (weryfikacja marki). Test: `gg_ui.py`.
