@@ -1077,3 +1077,5 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **Karty (ui 604):** wszystkie zakładki kart bez zdjęcia i bez czerni, przez okna widać stadion (jak toplisty i czat).
 - **Ikony (ui 606):** górny pasek i małe ikony przy nagrodach są płaskie (`img/nag/p-*.svg`), bo błyszczące wyglądały sztucznie. Duże ikony (umiejętności, Miasto, Droga do legendy) zostały, czekają na decyzję.
 - **Klub (ui 607):** zdjęcia `kl-*` (klub, taktyka, stadion, budowa, finanse, kibice). Od ui 608 ikony paska i nagród to zestaw wektorowy z ChatGPT (`img/nag/p-*.webp`, wycina `kaf/ikony.py`).
+- **Kolory pucharów (ui 609):** Mistrzów granat ze srebrem, Europejski miedź, Świata bordo. `#view[data-t=europa][data-s=lm|le]`.
+- Duże ikony w sześciokątach zostają (decyzja właściciela 30.12).
