@@ -1026,7 +1026,7 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Testy: `prz_ui.py` (spóźnione obrazki i nachodzący tekst), `lat_ui.py` i `zim_ui.py` (tekst spóźniony albo skaczący), `sub_ui.py` (powrót do zakładki).
 
 ## Puchar Świata: wygląd (30.12.2026, decyzja właściciela)
-- Płaska grafika jak z drukowanych materiałów: bordo, papier, jeden żółty. Bez złotych gradientów, połysku, ozdobnych kresek i trapezów. Znak turnieju: szaliki kadr rysowane w SVG (`NTSC`, `ntSc` w ui.js).
+- Płaska grafika jak z drukowanych materiałów: bordo, papier, jeden żółty. Bez złotych gradientów, połysku, ozdobnych kresek i trapezów. W nagłówku tablica grup: 4 kolumny, flaga i pełna nazwa kraju (szaliki usunięte, wyglądały dziwnie). Znaki na flagach (szachownica Chorwacji, gwiazda Senegalu itd.) są w `FLX` w ui.js.
 - Złoty puchar i medale zostają tylko w Nagrodach (i w gablocie), bo mają się tam wyróżniać.
 
 ## Okno „Co nowego w grze” (30.12.2026)
