@@ -1007,3 +1007,7 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Po wyjściu z zakładki jej podzakładka wraca do głównego widoku (`SUBR`, `subGo` w ui.js). Nowa podzakładka = nowy wpis w `SUBR`. Czat celowo pamięta pokój.
 - Obrazki pobierane z wyprzedzeniem: `img/lista.json`. Po każdej zmianie numeru wersji obrazka (`?v=`) trzeba ją zbudować od nowa (`build/imgs_ui.py`), inaczej gra pobiera stare adresy.
 - Testy: `prz_ui.py` (spóźnione obrazki i nachodzący tekst), `lat_ui.py` i `zim_ui.py` (tekst spóźniony albo skaczący), `sub_ui.py` (powrót do zakładki).
+
+## Puchar Świata: wygląd (30.12.2026, decyzja właściciela)
+- Płaska grafika jak z drukowanych materiałów: bordo, papier, jeden żółty. Bez złotych gradientów, połysku, ozdobnych kresek i trapezów. Znak turnieju: szaliki kadr rysowane w SVG (`NTSC`, `ntSc` w ui.js).
+- Złoty puchar i medale zostają tylko w Nagrodach (i w gablocie), bo mają się tam wyróżniać.
