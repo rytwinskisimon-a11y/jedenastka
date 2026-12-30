@@ -1010,13 +1010,14 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 ## Drużyna sezonu i Drużyna dnia (decyzja właściciela 30.12.2026)
 - Nazwa zmieniona z „Jedenastka sezonu”, bo myliła się z nazwą gry (właściciel, 30.12). Skin i tabliczka: „Drużyna sezonu”.
 - Wdrożone: SQL 121 (`xi_tick` co 5 minut, `xi_info`, tabele `xi_*`), zakładka Rozgrywki → Liga → Drużyna sezonu (`vXi`), Drużyna dnia z nagrodą talent +15 i 1 losowanie od 30 grudnia.
-- DO ZROBIENIA do 9 stycznia: zamknięcie sezonu (zapis jedenastki, nagroda ze skinem przez `inboxApply`, potrzebna zmiana core), grafiki skina `jedenastka`, znaczek XI przy nazwie, licznik jedenastek dnia na profilu, uroczyste odsłonięcie składu.
+- DO ZROBIENIA do 9 stycznia: zamknięcie sezonu (zapis jedenastki, nagroda ze skinem przez `inboxApply`, potrzebna zmiana core), znaczek XI przy nazwie, licznik jedenastek dnia na profilu, uroczyste odsłonięcie składu.
 - Rzadki skin dla dokładnie 11 graczy na sezon, ze wszystkich lig, 4-3-3. Bez zawodników komputera i bez konta administratora.
 - Punkty z meczów ligi: gol 4, asysta 3, odbiór obrońcy 1, obrona bramkarza 1, czyste konto bramkarza i obrońcy 4. Porównanie tylko w obrębie pozycji. Remis: mniej meczów, potem więcej wygranych.
 - Warunki: 15 z 30 kolejek na swojej pozycji i 10 z 15 dni z grą (w sezonie 1 licząc od ogłoszenia 6 dni), bo mecze liczą się też nieobecnym.
 - Próba na 8 kolejkach sezonu 1 (90 graczy): sama liczba czystych kont zależała od siły klubu, z obronami bramkarz z 8% wygranych jest drugi. Jedenastka dnia objęła 28 osób w 4 dni, 17 z nich poza jedenastką sezonu.
 - Jedenastka dnia po meczach o 21:30: mała nagroda i licznik na profilu. Znaczek XI przy nazwie przez następny sezon. Ogłoszenie po ostatniej kolejce, od bramkarza do napastników.
-- Strój: bordo, jedenaście złotych pasków, sznurowany kołnierz, haft XI. Kolejny tytuł to gwiazdka, nie nowy skin.
+- Skin `xi` (grafiki gotowe 30.12): bordo, jedenaście złotych pasków, kołnierzyk z dwoma guzikami, haft XI z laurem, koniakowe korki. Zamknięta gablota z przymiarką (`skTry`, tylko w przeglądarce) jest w zakładce Skiny u każdego. Kolejny tytuł to gwiazdka, nie nowy skin.
+- Skrypty grafiki: `xi_herb.py`, `wytnij_xi.py`, `ubierz_xi.py`, `plaska_xi.py`, `gablota2.py`. Każdą grafikę oglądać w dużym powiększeniu na ciemnym i jaskrawym tle, zanim trafi do gry.
 - Uwaga: `league_stats` zwraca tylko 15 pierwszych w klasyfikacji razem z komputerem, więc do jedenastki potrzebna osobna funkcja.
 
 ## Zakładki i spóźnione grafiki (30.12.2026)
