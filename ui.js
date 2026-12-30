@@ -4092,11 +4092,20 @@ function nwCheck(){
   if(!nwDue()||nwBusy||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||!sb||!sb.rpc||navigator.webdriver)return;
   nwBusy=true;const wait=()=>{nwBusy=true;setTimeout(()=>{nwBusy=false},600000)};
   sb.rpc('seen_first',{p_k:NW_K}).then(r=>{nwBusy=false;const v=r&&!r.error?r.data:null;if(v===1){nwFlag(1);if(!$('#pollw'))nwShow()}else if(v===0)nwFlag(1);else wait()},wait)}
+// Po kliknięciu w nowość gracz ląduje w grze, a pasek na dole pozwala wrócić do reszty listy. Obejrzane pozycje pamięta karta przeglądarki.
+let nwSeen=null;
+function nwGet(){if(nwSeen)return nwSeen;try{const v=JSON.parse(sessionStorage.getItem('jd-nwl')||'null');nwSeen=Array.isArray(v)?v.filter(Number.isInteger):[]}catch(e){nwSeen=[]}return nwSeen}
+function nwPut(a){nwSeen=a;try{a.length?sessionStorage.setItem('jd-nwl',JSON.stringify(a)):sessionStorage.removeItem('jd-nwl')}catch(e){}}
+function nwBar(){
+  const o=$('#nwbar'),V=nwGet(),n=NW_L.length-V.length;if(!S||!V.length||n<1||$('#pollw')){if(o)o.remove();return}
+  if(o){o.querySelector('b').textContent=n;return}
+  const w=document.createElement('div');w.id='nwbar';w.innerHTML=`<button type="button" data-nwb="1">Wróć do nowości, zostało <b class="num">${n}</b></button><button type="button" data-nwb="x" aria-label="Zamknij">×</button>`;
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-nwb]');if(!b)return;if(b.dataset.nwb==='x')nwPut([]);w.remove();if(b.dataset.nwb==='1')nwShow()});document.body.appendChild(w)}
 function nwShow(){
-  if($('#pollw')||!S)return;const w=document.createElement('div');w.id='pollw';w.className='pollw';
-  w.innerHTML=`<div class="pollb nwb" role="dialog" aria-modal="true" aria-labelledby="nw-h"><img class="nwi" src="img/nowosci/${NW_K}.webp?v=1" alt="Koszulki ze skinów Pionier i Drużyna sezonu w gablotach" width="1120" height="520"><div class="nwc"><h2 id="nw-h">Co nowego w grze</h2><p class="pollq">To dodaliśmy od wczoraj. Kliknij, żeby zobaczyć.</p><ul class="jtl nwl">${NW_L.map((x,i)=>`<li><button type="button" data-nw="${i}"><img src="img/${x[0]}.webp" alt="" width="52" height="52"><span><b>${x[1]}</b><small>${x[2]}</small></span></button></li>`).join('')}</ul><p class="nwx">W trakcie meczu zmienisz teraz też ustawienie, a wszystkie nagrody za zadania odbierzesz jednym przyciskiem.</p></div><div class="nwf"><button class="btn" type="button" data-nw="x">Gram dalej</button><button class="lnk" type="button" data-nw="a">Wszystkie aktualności</button></div></div>`;
-  const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};
-  w.addEventListener('click',e=>{const b=e.target.closest('[data-nw]');if(e.target===w)return close();if(!b)return;const k=b.dataset.nw;close();if(k==='a')window.open('/aktualnosci/','_blank','noopener');else if(NW_L[+k]){NW_L[+k][3]();render();scrollTo(0,0)}});
+  if($('#pollw')||!S)return;const V=nwGet();{const o=$('#nwbar');if(o)o.remove()}const w=document.createElement('div');w.id='pollw';w.className='pollw';
+  w.innerHTML=`<div class="pollb nwb" role="dialog" aria-modal="true" aria-labelledby="nw-h"><img class="nwi" src="img/nowosci/${NW_K}.webp?v=1" alt="Koszulki ze skinów Pionier i Drużyna sezonu w gablotach" width="1120" height="520"><div class="nwc"><h2 id="nw-h">Co nowego w grze</h2><p class="pollq">Dodaliśmy to od wczoraj. Kliknij i zobacz, potem wrócisz do listy.</p><ul class="jtl nwl">${NW_L.map((x,i)=>`<li${V.includes(i)?' class="ok"':''}><button type="button" data-nw="${i}"><img src="img/${x[0]}.webp" alt="" width="52" height="52"><span><b>${x[1]}</b><small>${x[2]}</small></span></button></li>`).join('')}</ul><p class="nwx">W trakcie meczu zmienisz teraz też ustawienie, a wszystkie nagrody za zadania odbierzesz jednym przyciskiem.</p></div><div class="nwf"><button class="btn" type="button" data-nw="x">Gram dalej</button><button class="lnk" type="button" data-nw="a">Wszystkie aktualności</button></div></div>`;
+  const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape'){close();nwPut([])}};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-nw]');if(e.target===w){close();return nwPut([])}if(!b)return;const k=b.dataset.nw;if(k==='a'){window.open('/aktualnosci/','_blank','noopener');return}close();if(NW_L[+k]){nwPut([...new Set([...nwGet(),+k])]);NW_L[+k][3]();render();scrollTo(0,0);nwBar()}else nwPut([])});
   document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}}
 // Jednorazowa informacja o Discordzie: każdy gracz od 100 um widzi ją raz (pamięta to baza, seen_first, klucz dc)
 let dcBusy=false;
@@ -4746,7 +4755,7 @@ async function start(){
   });
   nav2Place();try{NAV2_MQ.addEventListener('change',()=>{nav2Place();if(S)render()})}catch(e){}
   addEventListener('pagehide',snapSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snapSave()});
-  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(plCheck,9000);setInterval(jtCheck,7000);setInterval(dcCheck,8000);setInterval(nwCheck,5000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);setInterval(ntPop,2500);
+  setInterval(tick,1000);setInterval(onlTick,10000);setTimeout(onlTick,2500);setInterval(ktCheck,6000);setInterval(plCheck,9000);setInterval(jtCheck,7000);setInterval(dcCheck,8000);setInterval(nwCheck,5000);setTimeout(nwBar,3000);{const e=$('#srb');if(e)e.addEventListener('click',()=>{if(!S)return;achTab='s';if(tab==='osiagniecia')render();else goTab('osiagniecia');scrollTo(0,0)})}setInterval(ftCheck,4000);setInterval(cpkCheck,5000);setInterval(xmPop,3000);setInterval(ntPop,2500);
   let lastMin=-1;setInterval(()=>{if(!S||tab!=='mecz'||!S.match||S.match.done)return;const m=matchMin();if(m===lastMin||m>90)return;lastMin=m;matchTick()},200);
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
