@@ -2673,13 +2673,13 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(max-width:960px){.hps{padding:46px 24px;gap:26px}.hph{font-size:34px}.hpe .hph{font-size:42px}.hpg{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}.hpw{grid-template-columns:repeat(2,minmax(0,1fr))}.hpb .lnews{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.hpb .ncard b{font-size:18px}.hpe .lst3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.hps{padding:40px 16px;gap:22px}.hph{font-size:31px}.hpe .hph{font-size:38px}.hps>.btn{width:100%}.hpsh .subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}.hpsh .subtabs button{min-width:0;min-height:40px;padding:6px 2px;font-size:14px;justify-content:center}.lscr{padding:0}.lcap{min-height:98px}.lph{right:auto}.hpc h3{margin:12px 0 4px;font-size:19px}.hpc p{font-size:14px;line-height:1.45}.hpg{gap:24px 14px}.hpw{gap:20px 14px;padding-top:26px;font-size:14px}.hpw b{font-size:17px}.hplv li{height:52px;padding:0 10px!important}.hplv .lres li{grid-template-columns:22px minmax(0,1fr) 40px minmax(0,1fr);gap:7px;font-size:13.5px}.hplv .btn{width:100%}.hpb .lnews{grid-template-columns:minmax(0,1fr);gap:14px}.hpb .ncard{grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 14px;align-content:center}.hpb .ncard>:first-child{grid-row:1/3}.hpb .ncard time{align-self:end}.hpb .ncard b{align-self:start}.hpe .lst3{grid-template-columns:minmax(0,1fr);gap:20px}.hpe .note{margin:-8px 0 0}.lxm{padding:28px 16px 184px}.lxm p{max-width:none}}
 @media(max-width:360px){.hpg{grid-template-columns:minmax(0,1fr)}}
-/* Strona główna: tła sekcji na zmianę (wzór, gładka zieleń, zdjęcie, wzór), żeby sąsiednie nigdy nie były takie same */
-.hps{position:relative;isolation:isolate}.hpa::before,.hpb::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}.hpsh::before,#pub-live~.hpb::before{background:url(img/tla/ciemne.webp?v=1) center/cover no-repeat}#pub-live~.hpb::before{transform:scaleX(-1)}
-.hpb::before{background:linear-gradient(#153c25,#113220)}#pub-live .hpa::before{background:linear-gradient(rgba(4,14,9,.46),rgba(4,14,9,.7)),url(img/mecz/tlo-stadion.webp) center 30%/cover no-repeat}#pub-live .hplv li{background:rgba(7,20,13,.78)!important}
-@media(max-width:700px){.hpsh::before,#pub-live~.hpb::before{background-position:36% 50%}#pub-live .hpa::before{background-image:linear-gradient(rgba(4,14,9,.5),rgba(4,14,9,.78)),url(img/mecz/tlo-stadion-tel.webp)}}
+/* Strona główna: tła sekcji na zmianę (ciemny wzór, zieleń z kreskami, zdjęcie, ciemny wzór), żeby sąsiednie nigdy nie były takie same */
+.hps{position:relative;isolation:isolate}.hpa::before,.hpb::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}.hpsh::before,#pub-live~.hpb::before{background:url(img/tla/ciemne.webp?v=2) center/cover no-repeat}#pub-live~.hpb::before{transform:scaleX(-1)}
+.hpb::before{background:#113a22 url(img/tla/kreski.webp?v=1) center/cover no-repeat}#pub-live .hpa::before{background:linear-gradient(rgba(4,14,9,.46),rgba(4,14,9,.7)),url(img/mecz/tlo-stadion.webp) center 30%/cover no-repeat}#pub-live .hplv li{background:rgba(7,20,13,.78)!important}
+@media(max-width:700px){.hpb::before,.hpsh::before,#pub-live~.hpb::before{background-position:36% 50%}#pub-live .hpa::before{background-image:linear-gradient(rgba(4,14,9,.5),rgba(4,14,9,.78)),url(img/mecz/tlo-stadion-tel.webp)}}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=583"></script>
+<script src="ui.js?v=584"></script>
 </body>
 </html>

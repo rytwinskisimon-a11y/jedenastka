@@ -1045,4 +1045,4 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Test: `lp_ui.py` (sześć szerokości) i `pub_ui.py` (O grze, Poradnik, Aktualności, Ranking, okno konta).
 
 ## Strona główna: tła sekcji (30.12)
-Sąsiednie sekcje nigdy nie mają tego samego tła: „Zobacz grę” wzór `img/tla/ciemne.webp` (smugi i cienkie ukośne kreski po bokach), „Co robisz w grze” gładka jaśniejsza zieleń, „Teraz w grze” przyciemnione `img/mecz/tlo-stadion.webp`, „Aktualności” ten sam wzór w lustrze, „Zagraj dziś” stadion strony. Bez linii boiska w tle.
+Sąsiednie sekcje nigdy nie mają tego samego tła: „Zobacz grę” wzór `img/tla/ciemne.webp` (smugi i cienkie ukośne kreski po bokach), „Co robisz w grze” jaśniejsza zieleń z grupami ukośnych kresek `img/tla/kreski.webp`, „Teraz w grze” przyciemnione `img/mecz/tlo-stadion.webp`, „Aktualności” ten sam wzór w lustrze, „Zagraj dziś” stadion strony. Bez linii boiska w tle.
