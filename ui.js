@@ -4306,7 +4306,7 @@ const CAP_KEY=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'0x4AAAAAA
 function capBox(){return CAP_KEY?'<div class="capbox" id="capbox"></div>':''}
 function capMount(){
   const el=$('#capbox');if(!CAP_KEY||!el)return;capTok='';capId=null;
-  const go=()=>{const e=$('#capbox');if(!e||!self.turnstile||e.dataset.on)return;e.dataset.on='1';try{capId=self.turnstile.render(e,{sitekey:CAP_KEY,theme:'dark',language:'pl',size:e.clientWidth>=300?'flexible':'compact',appearance:'interaction-only',callback:t=>{capTok=t},'expired-callback':()=>{capTok=''},'error-callback':()=>{capTok=''}})}catch(x){}};
+  const go=()=>{const e=$('#capbox');if(!e||!self.turnstile||e.dataset.on)return;e.dataset.on='1';try{capId=self.turnstile.render(e,{sitekey:CAP_KEY,theme:'dark',language:'pl',size:($('#authform')||e).clientWidth>=300?'flexible':'compact',appearance:'interaction-only',callback:t=>{capTok=t},'expired-callback':()=>{capTok=''},'error-callback':()=>{capTok=''}})}catch(x){}};
   if(self.turnstile)return go();
   if(!capLoad){capLoad=1;const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=go;sc.onerror=()=>{capLoad=0};document.head.appendChild(sc)}else setTimeout(go,600);
 }
