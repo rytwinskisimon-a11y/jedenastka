@@ -2974,10 +2974,29 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 /* nagroda za poziom czeka: poziom i pasek XP zostają widoczne, „Odbierz” stoi obok */
 @media(min-width:1025px){.playing.nav2 .head .srb.rdy .srn,.playing.nav2 .head .srb.rdy .srl{display:block}.playing.nav2 .head .srb.rdy .srw{grid-area:1/3;padding:4px 9px;font-size:12px}}
 @media(max-width:1024px){.playing.nav2 .srb.rdy .srn{margin-right:5px}.playing.nav2 .srb.rdy .srw{padding:4px 7px}}
+/* wybór ligi: kafelek na kraj, nazwa na pasku, flaga i numer ligi na tle kibiców w barwach kraju */
+.playing #view .rzfl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;justify-self:stretch;width:100%;max-width:none;box-sizing:border-box;padding:0;background:none}
+.playing #view .rzfl button{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;color:#fff;border-radius:2px;background:linear-gradient(90deg,rgba(4,10,7,.86),rgba(4,10,7,.7) 45%,rgba(4,10,7,.28)),var(--lf) 50% 100%/100% auto no-repeat,#0a1510;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.playing #view .rzfl .lPL{--lf:url(img/tla/lg-PL.webp)}.playing #view .rzfl .lEN{--lf:url(img/tla/lg-EN.webp)}.playing #view .rzfl .lES{--lf:url(img/tla/lg-ES.webp)}.playing #view .rzfl .lIT{--lf:url(img/tla/lg-IT.webp)}.playing #view .rzfl .lDE{--lf:url(img/tla/lg-DE.webp)}.playing #view .rzfl .lFR{--lf:url(img/tla/lg-FR.webp)}
+.playing #view .rzfl b{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;box-sizing:border-box;padding:5px 12px;font:700 13.5px/1.2 var(--body);text-transform:uppercase;letter-spacing:.01em;background:linear-gradient(112deg,transparent 64%,rgba(255,255,255,.05) 64.1%,rgba(255,255,255,.01)),linear-gradient(180deg,rgba(30,44,36,.97),rgba(12,22,16,.97))}
+.playing #view .rzfl b i{font:600 11px/1 var(--body);text-transform:none;letter-spacing:0;color:#f2c230}
+.playing #view .rzfl button>span{display:flex;align-items:center;gap:12px;min-height:66px;box-sizing:border-box;padding:10px 12px}
+.playing #view .rzfl .flag{flex:none;width:57px;height:38px;opacity:1}
+.playing #view .rzfl em{display:grid;justify-items:center;gap:3px;margin-left:6px;font:800 27px/1 var(--body);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}.playing #view .rzfl em small{font:600 12px/1 var(--body);color:#c6d2c5}
+.playing #view .rzfl button:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.playing #view .rzfl button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #45a24d}.playing #view .rzfl button[aria-pressed="true"] b{background:linear-gradient(112deg,transparent 64%,rgba(255,255,255,.07) 64.1%,rgba(255,255,255,.02)),linear-gradient(180deg,#2f8b3a,#236b2d)}
+@media(max-width:1250px){.playing #view .rzfl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.playing #view .rzfl{gap:6px}.playing #view .rzfl b{min-height:28px;padding:4px 8px;font-size:12px}.playing #view .rzfl b i{font-size:10.5px}.playing #view .rzfl button>span{gap:8px;min-height:52px;padding:7px 8px}.playing #view .rzfl .flag{width:33px;height:22px}.playing #view .rzfl em{margin-left:4px;font-size:21px}.playing #view .rzfl em small{font-size:11px}}
+@media(max-width:700px){.playing #view .rzfl button{background-size:auto,cover}}
+.playing #view[data-t=rozgrywki] .rzfl em{display:none}
+/* puchar krajowy: baner z kibicami danego kraju */
+.playing #view[data-t=rozgrywki] .trhd.hb.pPL{--ph:url(img/tla/pk-PL.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pEN{--ph:url(img/tla/pk-EN.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pES{--ph:url(img/tla/pk-ES.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pIT{--ph:url(img/tla/pk-IT.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pDE{--ph:url(img/tla/pk-DE.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pFR{--ph:url(img/tla/pk-FR.webp)}
+.playing #view[data-t=rozgrywki] .trhd.hb.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(8,7,5,.84),rgba(8,7,5,.62) 50%,rgba(8,7,5,.42)),var(--ph) 100% 20%/cover no-repeat,#0b0a06!important}
+.playing #view[data-t=rozgrywki] .rzfl button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #b98a24}.playing #view[data-t=rozgrywki] .rzfl button[aria-pressed="true"] b{background:linear-gradient(112deg,transparent 64%,rgba(255,255,255,.07) 64.1%,rgba(255,255,255,.02)),linear-gradient(180deg,#a67a1e,#7d5a12)}.playing #view[data-t=rozgrywki] .rzfl button[aria-pressed="true"] b i{color:#fff}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=626"></script>
+<script src="ui.js?v=627"></script>
 </body>
 </html>
