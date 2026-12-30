@@ -1085,4 +1085,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **Banery `pas-*` (ui 620):** typer, zadania, talent, trening, sparing, sklep. Zdjęcie stoi pod paskiem nazwy na wysokość okna przy prawej krawędzi. Sponsorzy: zdjęcie tylko w górnym oknie z podpisanym sponsorem, kafelki bez zdjęć (ui 621). Czekają: gablota na trofea, ligi, puchar kraju, bramkarz.
 - **Typer (ui 622):** zdjęcie na całe okno razem z nazwą, jak w pucharach.
 - **Górne okna na całą szerokość (ui 623, decyzja właściciela):** Typer, Trening, Sparing, Sklep, Zadania, Talent: zdjęcie `pas-*-c.webp` na całej powierzchni, nazwa na zdjęciu, bez osobnego paska.
-- **Puchar Świata i Puchar kraju (ui 624):** `pu-swiata.webp` (flagi przemalowane na uczestników, `kaf/flagi_ps.py`), `pu-kraj.webp`; Puchar kraju czarno-złoty, ma baner z rundą i losem mojego klubu.
+- **Puchar Świata i Puchar kraju (ui 624):** `pu-swiata.webp?v=2` (bez flag, usuwa je `kaf/ps_bez_flag.py`), `pu-kraj.webp`; Puchar kraju czarno-złoty, ma baner z rundą i losem mojego klubu.
