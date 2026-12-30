@@ -2780,8 +2780,7 @@ function vNT(){
   // „Kadra” w menu otwiera od razu profil własnej reprezentacji
   const sel=tab==='kadra'?me:ntSel;if(sel&&SQ[sel])return ntProfile(sel,{T,SQ,CO,me,nm,who,row,days});
   return wrap(`${NT.pre?'<section class="trday"><p class="tdn"><b>Podgląd tylko dla Ciebie.</b> Gracze tego nie widzą. Kadry są przykładowe, z obecnych graczy, a losować możesz ile razy chcesz.</p></section>':''}
-  <section class="trday nthr"><div class="nthh"><h2>Puchar <span>Świata</span></h2><p><b>25–28 stycznia${NAT[NT.host]?`, <button class="lnk" type="button" data-act="ntc" data-id="${NT.host}" title="Gospodarz turnieju">${nm(NT.host)}</button>`:''}</b>${T.length} reprezentacji i ${pl((NT.s||[]).length,['gracz','graczy','graczy'])} w kadrach. ${dl>0?'Pierwszy mecz za '+pl(dl,['dzień','dni','dni'])+'.':'Turniej trwa.'}</p></div>
-    <div class="ntrl">${GR.map(g=>`<div><h3>Grupa ${g}</h3>${T.filter(t=>t[1]===g).map(t=>`<button type="button" class="${t[0]===me?'me':''}" data-act="ntc" data-id="${t[0]}"${t[0]===me?' title="Twoja kadra"':''}>${flag(t[0])}<span>${nm(t[0])}</span></button>`).join('')}</div>`).join('')}</div></section>
+  <section class="trday trhd nthd2">${trI('swiata')}<div class="tdh"><b>Puchar Świata</b></div><div class="kst jobn dst">${clSt('25–28 stycznia','Termin')}${NAT[NT.host]?clSt(nm(NT.host),'Gospodarz'):''}${clSt((NT.s||[]).length,'Gracze w kadrach')}${dl>0?clSt(pl(dl,['dzień','dni','dni']),'Do pierwszego meczu'):clSt('trwa','Turniej')}</div></section>
   ${pick}
   <div class="ktabs"><nav class="toptabs ntt" aria-label="Puchar Świata">${[['g','Grupy'],['t','Terminarz'],['s','Statystyki'],['p','Nagrody']].map(x=>`<button type="button" data-act="ntg" data-id="${x[0]}" aria-pressed="${ntTab===x[0]}">${x[1]}</button>`).join('')}</nav></div>
   <div class="trmin">${ntTab==='t'?fix():ntTab==='s'?ntStats(T,SQ,who,nm):ntTab==='p'?ntPrizes():groups()}</div>
