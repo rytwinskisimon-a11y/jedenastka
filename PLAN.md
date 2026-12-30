@@ -1002,3 +1002,8 @@ Ustalenia właściciela: nazwa „Puchar Świata” (bez oficjalnych nazw, logo 
 - Każdy skin ma pięć plików: `img/skiny/<id>.webp` i `<id>-1..4.webp`, kadr 887 × 1774. Inni gracze widzą go dzięki polom `fg` i `sn` w wizytówce.
 - Profil gracza ma sekcję „Skiny”: obrazek, za co zdobyty (`z` w `SKINY`), data (`S.skA`, w wizytówce `ss`). Przy 3–4 skinach zamienić na osobną zakładkę.
 - Nowy skin: jedna grafika na postaci 0, resztę składa skrypt `ubierz.py` (strój z grafiki, ciało z innej postaci).
+
+## Zakładki i spóźnione grafiki (30.12.2026)
+- Po wyjściu z zakładki jej podzakładka wraca do głównego widoku (`SUBR`, `subGo` w ui.js). Nowa podzakładka = nowy wpis w `SUBR`. Czat celowo pamięta pokój.
+- Obrazki pobierane z wyprzedzeniem: `img/lista.json`. Po każdej zmianie numeru wersji obrazka (`?v=`) trzeba ją zbudować od nowa (`build/imgs_ui.py`), inaczej gra pobiera stare adresy.
+- Testy: `prz_ui.py` (spóźnione obrazki i nachodzący tekst), `lat_ui.py` i `zim_ui.py` (tekst spóźniony albo skaczący), `sub_ui.py` (powrót do zakładki).

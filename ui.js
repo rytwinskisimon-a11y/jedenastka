@@ -1397,7 +1397,7 @@ function imGet(u){if(IMG[u])return IMG[u];const i=new Image(),e=IMG[u]={i,ok:fal
 function imWait(){
   const v=$('#view');if(!v)return;const M=new Map(),add=(el,q)=>{const k=el.closest('.kc')||el,a=M.get(k);if(a)a.push(q);else M.set(k,[q])};
   for(const i of v.querySelectorAll('img')){if(i.complete||i.closest('.lock-scene,#chatlist'))continue;add(i,new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))}
-  for(const e of v.querySelectorAll('[style*="url(img/"]')){const m=e.getAttribute('style').match(/url\((img\/[^)]+)\)/),g=m&&imGet(m[1]);if(g&&!g.ok)add(e,g.p)}
+  for(const e of v.querySelectorAll('[style*="url(img/"]')){if(!e.closest('.kc')&&e.textContent.trim())continue;/* napis na grafice nie czeka na tło */const m=e.getAttribute('style').match(/url\((img\/[^)]+)\)/),g=m&&imGet(m[1]);if(g&&!g.ok)add(e,g.p)}
   if(!M.size)return;const t=Date.now();if(t>imEnd+600)imEnd=t+1500;if(t>=imEnd)return;
   const vis=[],H=innerHeight;
   for(const [k,a] of M){const r=k.getBoundingClientRect();if(r.width&&r.top<H&&r.bottom>0){vis.push([k,a]);k.classList.add('iw')}else if(k.classList.contains('kc')){k.classList.add('iw');Promise.all(a).then(()=>k.classList.remove('iw'))}}
@@ -4023,10 +4023,31 @@ function ktShow(){
     draw();try{w.querySelector(k==='b'||k==='n'?'[data-kt=n]':'.ktc[data-kt="'+k+'"]').focus({preventScroll:true})}catch(e){}});
   draw();document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('[data-kt=n]').focus({preventScroll:true})}catch(e){}}
 function fsGo(){const i=fsCur();if(i<0)return;const id=FS[i].id;if(id==='karne'){if(tab==='miasto'){cityTab='karne';render()}else{cityNext='karne';goTab('miasto')}}else if(id==='klub')cpkShow();else if(id==='sponsor'){clubTab='fi';tab==='klub'?render():goTab('klub')}else if(id==='kadra'){clubTab='rz';tab==='klub'?render():goTab('klub')}else goTab('trening')}
+// Podzakładki: po wyjściu z zakładki wraca ona do głównego widoku, więc następne wejście (z menu albo z przycisku) nie zostaje na poprzedniej podzakładce.
+// Zerujemy zawsze zakładkę, z której gracz wychodzi, dlatego skróty prosto do podzakładki (ustawione przed goTab) działają dalej.
+// Wstecz w przeglądarce przywraca to, co było otwarte: SUBM pamięta ostatni stan, a brak kliknięcia tuż przed zmianą znaczy, że to Wstecz.
+const SUBR={statystyki:[()=>[statTab],v=>{[statTab]=v},['s']],szatnia:[()=>[szTab,szFilter],v=>{[szTab,szFilter]=v},['s','']],trening:[()=>[trainTab],v=>{[trainTab]=v},['z']],
+  osiagniecia:[()=>[achTab,achCat],v=>{[achTab,achCat]=v},['s','']],kalendarz:[()=>[calTab,calOff,calSel],v=>{[calTab,calOff,calSel]=v},['m',0,null]],toplisty:[()=>[topTab,topSel,topPg,topPos,prTab],v=>{[topTab,topSel,topPg,topPos,prTab]=v},['um','',0,'','i']],
+  klub:[()=>[clubTab,clubSel,profSel,nkTab],v=>{[clubTab,clubSel,profSel,nkTab]=v},['g',0,null,'z']],liga:[()=>[lgTab,lgClubSel,cpTab,lgDay,lgMine,ntTab,ntSel,ntPt],v=>{[lgTab,lgClubSel,cpTab,lgDay,lgMine,ntTab,ntSel,ntPt]=v},['t',0,'i',-1,false,'g','','i']],
+  typer:[()=>[tpDay],v=>{[tpDay]=v},['d']],mecz:[()=>[sparT],v=>{[sparT]=v},['r']],poczta:[()=>[mailBox],v=>{[mailBox]=v},['in']],'miasto/karty':[()=>[karTab,kkTab,kdTab],v=>{[karTab,kkTab,kdTab]=v},['m','n','g']],'miasto/fabryka':[()=>[fabTab],v=>{[fabTab]=v},['a']],
+  'miasto/rynek':[()=>[mkTab],v=>{[mkTab]=v},['l']],'miasto/praca':[()=>[workTab],v=>{[workTab]=v},['p']],'miasto/dom':[()=>[propTab],v=>{[propTab]=v},['m']],'miasto/pojedynek':[()=>[pvpTab],v=>{[pvpTab]=v},['g']],'miasto/gwiazdy':[()=>[starTab],v=>{[starTab]=v},['d']]},SUBM={};
+let subK='',subClk=0,subSig='';
+const subKey=(t,c)=>t==='kariera'?'statystyki':t==='swieta'?'kalendarz':['rozgrywki','europa','reprezentacje','nazywo'].includes(t)?'liga':t==='miasto'?'miasto/'+(c||''):t;
+function subRst(k){const q=SUBR[k];if(!q||(k==='poczta'&&mailBox==='new'))return;q[1](q[2].slice())}
+function subGo(){
+  const k=subKey(tab,cityTab);if(k===subK)return;const o=subK;subK=k;if(!o)return;
+  if(SUBR[o]){SUBM[o]=SUBR[o][0]();subRst(o)}
+  if(Date.now()-subClk>700&&SUBM[k]&&SUBR[k])SUBR[k][1](SUBM[k])}
+addEventListener('click',()=>{subClk=Date.now()},true);
+addEventListener('keydown',()=>{subClk=Date.now()},true);
+// Dane, na które czekałby cały ekran, pobieramy już przy najechaniu albo dotknięciu odnośnika
+for(const ev of ['pointerover','pointerdown'])addEventListener(ev,e=>{const a=S&&e.target&&e.target.closest?e.target.closest('a[href="#toplisty"],a[href="#zapros"]'):null;if(!a)return;if(a.hash==='#toplisty'){if(!TOP||Date.now()-topAt>60000)topFetch()}else if((!IV||Date.now()-ivAt>60000)&&Date.now()-ivTry>15000){ivTry=Date.now();srv('api','inv',{})}},{passive:true});
 function render(){
   if(S){const o=document.getElementById('onl');if(o&&o.hidden)onlShow()}
-  if(S&&subBack)subKeep();
   if(!S)return;
+  subGo();if(subBack)subKeep();
+  // Nowy ekran albo podzakładka: obrazki znowu czekają na siebie, także przy szybkim przeklikiwaniu
+  {const q=SUBR[subK],g=tab+subK+(q?JSON.stringify(q[0]()):'');if(g!==subSig){subSig=g;imEnd=0}}
   document.body.classList.add('playing');$('#status').hidden=false;$('#side').hidden=false;{const fg=$('#foot-game'),fc=$('#fclock');if(fg)fg.hidden=false;if(fc&&fc.hidden){fc.hidden=false;clockTick()}}
   sideInfo();
   $('#p-flag').innerHTML=flag(S.nat);$('#p-name').textContent=S.name;$('#p-meta').textContent=POS[S.pos].n+' · '+S.age+' lat'+(S.club?' · '+S.club.name:'');
@@ -4036,7 +4057,7 @@ function render(){
   const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);imWait();imWarm();if(tab==='szatnia')itWarm(1);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();
 }
 let rlKey='';let subBack=false;function subKeep(){try{sessionStorage.setItem('jd-sub',JSON.stringify({t:tab,c:cityTab,k:clubTab}))}catch(e){}}
-function goTab(t){if(tab===t)return;tab=t;try{location.hash=t}catch(e){}}
+function goTab(t){if(tab===t)return;subClk=Date.now();tab=t;try{location.hash=t}catch(e){}}
 // Numer przejścia między zakładkami. Odpowiedź serwera, która miała coś otworzyć, robi to tylko wtedy, gdy gracz nie poszedł już gdzie indziej.
 let navN=0,srvN0=null;
 function route(){navN++;clubGo=false;accAsk=false;if(!S){if(pubOn&&!recovering){const o=pubTab;pubFromHash(true);if(pubTab!==o){renderAuth();scrollTo(0,0)}}return}askLeave=askReset=false;cityTab=cityNext;cityNext=null;casRes=null;penRes=null;lastDraw=[];fGive=fWant='';const h=location.hash.slice(1);if(h==='swieta')calTab='s';else if(h==='kalendarz'&&calTab==='s')calTab='m';if(h==='kadra')ntPt='i';ntEd=null;if(h==='ranking'){topTab='klub';topSel=''}tab=VIEWS[h]?h:ALIAS[h]||'statystyki';if(!subBack){subBack=true;try{const o=JSON.parse(sessionStorage.getItem('jd-sub')||'null');if(o&&o.t===tab){if(tab==='miasto'&&typeof o.c==='string'&&CITY.some(c=>c[0]===o.c&&!c[2])&&o.c!=='skaut')cityTab=o.c;if(tab==='klub'&&typeof o.k==='string'&&/^[a-z]{1,3}$/.test(o.k))clubTab=o.k}}catch(e){}}sparShow=false;try{window.scrollTo(0,0)}catch(e){}if(tab==='liga'&&!viaClub)lgOld=false;viaClub=false;if(tab==='mecz'&&S&&S.match&&!S.match.done)forceSync=true;render()}
@@ -4164,7 +4185,7 @@ function showAuth(msg){snapDrop();setTimeout(onlShow,0);{const n0=$('#nextm');if
 try{if(self!==top){document.documentElement.style.display='none';top.location.href=location.href}}catch(e){document.documentElement.style.display='none'}
 let pubTab='home',PUB=null,NEWS=null,srvOk=null,galI=-1,pubLoaded=0,pubOn=false;
 // Liczby i ranking na stronę główną: jeden wiersz z tabeli, którą baza odświeża co 2 minuty. Nie zużywa puli wywołań funkcji serwera
-const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.9991';
+const PUB_URL=SB_URL+'/rest/v1/public_stats_cache?select=body&id=eq.1',PUB_MIN=20,VER='0.9992';
 // Dane administratora do regulaminu i polityki prywatności. Gdy ADMIN_NAME jest puste, strona pokazuje „właściciel gry Jedenastka”
 const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
@@ -4488,9 +4509,16 @@ function snapSave(){
     const o={u:snapUid,v:CORE_V,at:snapAt,cf:clockFix,S,LG:lg,lgAt:lg?(lg===LG?lgAt:(LGMEM[lg.lg]||{}).at||0):0,CRK,crkAt,CX:cx,MK,mkDay:MK&&MK.day};
     let t=JSON.stringify(o);if(t.length>1500000){o.LG=null;t=JSON.stringify(o)}localStorage.setItem(SNAP_KEY,t)}
   catch(e){try{localStorage.removeItem(SNAP_KEY)}catch(_){}}
+  // Toplisty, zaproszenia, Puchar Świata i Typer: po powrocie do gry widać od razu ostatni stan, a świeży dochodzi po chwili. Bez avatarów, bo dużo ważą
+  try{const T=TOP&&Array.isArray(TOP.rows)?{...TOP,rows:TOP.rows.filter(x=>!x.x).map(({av,avl,...x})=>x)}:null;localStorage.setItem(SNAP_KEY+'2',JSON.stringify({u:snapUid,at:snapAt,T,topAt,IV,ivAt,NT,ntAt,TP,tpAt}))}
+  catch(e){try{localStorage.removeItem(SNAP_KEY+'2')}catch(_){}}
 }
 function snapSoon(){if(!snapT)snapT=setTimeout(snapSave,Date.now()-snapAt>20000?1500:20000)}
-function snapDrop(){snapUid='';if(snapT){clearTimeout(snapT);snapT=null}try{localStorage.removeItem(SNAP_KEY)}catch(e){}}
+function snapDrop(){snapUid='';if(snapT){clearTimeout(snapT);snapT=null}try{localStorage.removeItem(SNAP_KEY);localStorage.removeItem(SNAP_KEY+'2')}catch(e){}}
+function snapLoad2(uid){
+  try{const o=JSON.parse(localStorage.getItem(SNAP_KEY+'2')||'null');if(!o||o.u!==uid||Date.now()-o.at>6*36e5)return;const ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
+    if(!TOP&&ob(o.T)&&Array.isArray(o.T.rows)){TOP=o.T;topAt=0}if(!IV&&ob(o.IV)&&o.IV.c){IV=o.IV;ivAt=0}if(!NT&&ob(o.NT)){NT=o.NT;ntAt=0}if(!TP&&ob(o.TP)&&o.TP.d===today()){TP=o.TP;tpAt=0}}
+  catch(e){try{localStorage.removeItem(SNAP_KEY+'2')}catch(_){}}}
 function snapLoad(uid){
   try{const o=JSON.parse(localStorage.getItem(SNAP_KEY)||'null');
     if(!o||o.u!==uid||o.v!==CORE_V||!o.S||typeof o.S!=='object'||!o.S.name||Date.now()-o.at>6*36e5)return false;
@@ -4499,7 +4527,7 @@ function snapLoad(uid){
     if(Array.isArray(o.CRK)){CRK=o.CRK;crkAt=+o.crkAt||0}
     if(o.MK&&typeof o.MK==='object'&&Array.isArray(o.MK.list)){MK=o.MK;mkAt=0}
     if(o.CX&&o.CX.id)CLUBX[o.CX.id]=o.CX;
-    ensureTrain();ensureClub();route();return !!S}
+    ensureTrain();ensureClub();snapLoad2(uid);route();return !!S}
   catch(e){S=null;LG=null;MYN=null;CRK=null;lgAt=0;try{localStorage.removeItem(SNAP_KEY)}catch(_){}return false}
 }
 // Po zalogowaniu z formularza gra zawsze otwiera się na zakładce Postać. Samo odświeżenie strony zostawia gracza tam, gdzie był.
@@ -4623,11 +4651,14 @@ async function start(){
   if(session)enter();else showAuth();
 }
 start();
+// Wszystkie kroje pisma od razu po wczytaniu strony: nagłówki nie zmieniają szerokości, gdy pierwszy raz się pojawią
+addEventListener('load',()=>setTimeout(()=>{try{document.fonts.forEach(f=>{f.load().catch(()=>{})})}catch(e){}},300));
 // Menu po lewej zawsze prowadzi na główny ekran sekcji. Kliknięcie „Klub” z dowolnej podstrony klubu wraca do Przeglądu,
 // także wtedy, gdy adres strony się nie zmienia.
 document.addEventListener('click',e=>{
   const a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a||!S||a.closest('#view'))return;
   const h=a.getAttribute('href').slice(1);if(!VIEWS[h])return;
+  subRst(subKey(h,null));if(h==='swieta')calTab='s';
   if(h==='klub')clubTab='g';else if(h==='poczta'){mailBox='in';mailTo=''}else if(h==='liga'){lgTab='t';lgOld=false}else if(h==='rozgrywki')cupTab='k';else if(h==='europa')cupTab='lm';else if(h==='toplisty'){topSel='';topTab='um'}else if(h==='typer')tpDay='d';else if(h==='miasto')cityTab=null;else if(h==='mecz'){sparShow=false;spView=false}else if(h==='nazywo'){lvSel=null;LVM=null}
   if(location.hash.slice(1)===h){e.preventDefault();render();window.scrollTo(0,0)}
 });
