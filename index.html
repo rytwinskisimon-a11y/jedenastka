@@ -2963,10 +2963,18 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-t=miasto][data-s=sklep] .hb.hb.hb.hb.hb.hb.hb{--ph:url(img/tla/pas-sklep-c.webp)!important}.playing #view[data-t=miasto][data-s=sklep] .hb.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{inset:0!important;background:linear-gradient(90deg,rgba(6,11,9,.72),rgba(6,11,9,.7) 50%,rgba(6,11,9,.66)),var(--ph) 100% 92%/cover no-repeat,#0a100b!important}
 .playing #view[data-t=miasto][data-s=sklep] .hb.hb.hb.hb.hb.hb.hb>.tdh:first-child{background:none!important;border-color:transparent!important;box-shadow:none!important}.playing #view[data-t=miasto][data-s=sklep] .hb.hb.hb.hb.hb.hb.hb .kst{background:rgba(6,11,9,.34)}.playing #view[data-t=miasto][data-s=sklep] .hb.hb.hb.hb.hb.hb.hb :is(b,span,p,small){text-shadow:0 1px 3px rgba(0,0,0,.85)}
 @media(max-width:1100px){.playing #view[data-t=miasto][data-s=sklep] .hb.hb.hb.hb.hb.hb.hb:not(.tcamp)::before{background:linear-gradient(90deg,rgba(6,11,9,.7),rgba(6,11,9,.54)),var(--ph) 78% 90%/cover no-repeat,#0a100b!important}}
+/* Puchar Świata i Puchar kraju: własne banery; Puchar kraju czarno-złoty */
+.playing #view .ntv .trhd.hb{--ph:url(img/tla/pu-swiata.webp)}.playing #view[data-t=rozgrywki] .trhd.hb{--ph:url(img/tla/pu-kraj.webp)}
+.playing #view .ntv .trhd.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(30,7,13,.6),rgba(30,7,13,.2) 48%,rgba(30,7,13,.12)),var(--ph) 100% 82%/cover no-repeat,#1c060c!important}
+.playing #view[data-t=rozgrywki] .trhd.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(10,9,5,.5),rgba(10,9,5,.12) 48%,rgba(10,9,5,.06)),var(--ph) 100% 52%/cover no-repeat,#0b0a06!important}
+.playing #view :is(.ntv,[data-t=rozgrywki]) .trhd :is(b,span){text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.playing #view[data-t=rozgrywki]{--kl:rgba(236,206,130,.2);--kh1:rgba(74,58,20,.94);--kh2:rgba(28,22,9,.97);--kg:240,206,120;--tla:rgba(20,17,8,.64);--tlb:rgba(11,9,4,.78);--hv:10,9,5;--r0:rgba(8,7,3,.5);--r1:rgba(246,230,190,.06);--rme:linear-gradient(90deg,rgba(214,164,52,.42),rgba(214,164,52,.14));--accent:#f0c868;--muted:#cfc6ad}
+.playing #view[data-t=rozgrywki] :is(.toptabs button,.rog>button,.rom button,.subtabs button)[aria-pressed="true"]{color:#fff;background:linear-gradient(180deg,#a87d22,#74540f)}
+@media(max-width:700px){.playing #view .ntv .trhd.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(30,7,13,.66),rgba(30,7,13,.5)),var(--ph) 76% 50%/cover no-repeat,#1c060c!important}.playing #view[data-t=rozgrywki] .trhd.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(10,9,5,.6),rgba(10,9,5,.4)),var(--ph) 82% 50%/cover no-repeat,#0b0a06!important}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=623"></script>
+<script src="ui.js?v=624"></script>
 </body>
 </html>
