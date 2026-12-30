@@ -1064,3 +1064,5 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Zdjęcia kafelków (`KFOTO`) pobierają się po wejściu do gry; `kfw` trzyma kafelki ciemne, aż zdjęcie jest gotowe.
 - Przy zmianie sezonu na letni trzeba zmienić też tło w `.hbg i`.
 - Zrzuty z gry są tylko układem odniesienia, niczego nie kopiujemy z innych gier.
+
+- **Czcionka (30.12, ui 596):** Open Sans wszędzie (tekst i tytuły), pliki `fonts/open-sans*.woff2` robi skrypt `fnt/zrob.py`. Stare pliki Barlow i Big Shoulders zostają kilka dni dla osób z otwartą starą wersją, potem do usunięcia. Toplisty bez zdjęcia w tle.
