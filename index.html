@@ -2888,7 +2888,7 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view .tcamp{--ph:url(img/tla/tr-oboz.webp)}.playing #view .trq{--ph:url(img/tla/tr-dzis.webp)}.playing #view .trday:is(.tcamp,.trq):not(.x):not(.y)::before{filter:none;opacity:1;background:linear-gradient(90deg,rgba(6,11,10,.4),rgba(6,11,10,.12)),var(--ph) 100% var(--py2,46%)/min(100%,620px) auto no-repeat,#060b0a}
 .playing #view .tcamp{--py2:52%}.playing #view :is(.tcamp,.trq) :is(p,span,b){text-shadow:0 1px 3px rgba(0,0,0,.85)}
 /* kafle Miasta: jedno wspólne tło, miasto po lewej przechodzi w gładką zieleń */
-.playing #view .city .tile[data-id]{--tp:url(img/tla/miasto-kafel.webp)}
+.playing #view .city .tile[data-id]{--tp:url(img/tla/miasto-kafel.webp?v=2)}
 .playing #view .city .tile[data-id]::before{inset:36px 0 0;filter:none;opacity:1;background:linear-gradient(180deg,rgba(3,12,8,.1),rgba(3,12,8,.42)),var(--tp) 0 50%/auto 100% no-repeat,linear-gradient(100deg,#0b2217 20%,#17492f 72%,#0f3020)}
 .playing #view .city .tile :is(small,span){text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .playing #view[data-t=miasto][data-s=akcja][data-s=akcja]{--ph:url(img/tla/ms-akcja.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=lab][data-s=lab]{--ph:url(img/tla/ms-lab.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=praca][data-s=praca]{--ph:url(img/tla/ms-praca.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=karne][data-s=karne]{--ph:url(img/tla/ms-karne.webp);--pp:100% 42%}.playing #view[data-t=miasto][data-s=pojedynek][data-s=pojedynek]{--ph:url(img/tla/ms-pojedynek.webp);--pp:100% 42%}
@@ -2898,10 +2898,11 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-t=miasto][data-s=karty] :is(.panel,.trday,.dcard)::before{opacity:1;filter:none;background:linear-gradient(180deg,rgba(5,14,10,.6),rgba(4,10,7,.72))}
 .playing #view:is([data-t=toplisty],[data-t=czat],[data-t=miasto][data-s=karty]){--muted:#c6d3c4;--dim:#b3c2b1}.playing #view[data-s=karty] :is(.trday,.panel,.dcard) :is(.tdb.gh,.subtabs button:not([aria-pressed="true"])){background:rgba(6,14,10,.66)}
 .playing #view[data-s=karty] :is(.trday,.panel,.dcard) :is(p,span,small){text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.playing #view[data-t=miasto]:is([data-s=fabryka],[data-s=dom],[data-s=szpital]){--ph:url(img/tla/miasto-gora.webp);--pp:16% 50%}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=604"></script>
+<script src="ui.js?v=605"></script>
 </body>
 </html>

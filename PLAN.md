@@ -1073,5 +1073,5 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 
 - **Zdjęcia kafli (30.12, ui 600):** sześć umiejętności ma własne kadry `img/tla/um-*.webp` (pocięte z arkusza 2×3, lewa strona przechodzi w przezroczystość, zdjęcie stoi pod paskiem nazwy). Czekają arkusze: reszta Treningu i 12 kafli Miasta.
 - **Zdjęcia, ciąg dalszy (ui 601):** `um-obrona/podania/dosrodkowania`, `tr-oboz`, `tr-dzis`, `ms-akcja/lab/karty/praca/karne/pojedynek`. Brakuje: bronienie (bramkarz był odwrócony), gwiazdy, sklep, fabryka, dom, bank, rynek.
-- **Miasto (ui 602):** decyzja właściciela: wszystkie kafle mają jedno wspólne tło `miasto-kafel.webp` (miasto po lewej, w prawo gładka zieleń). Zdjęcia `ms-*` są tłem wewnątrz zakładek. Do podmiany: widok miasta z lotu ptaka z ChatGPT i bramkarz do Bronienia.
+- **Miasto (ui 602):** decyzja właściciela: wszystkie kafle mają jedno wspólne tło `miasto-kafel.webp` (miasto po lewej, w prawo gładka zieleń). Zdjęcia `ms-*` są tłem wewnątrz zakładek. Od ui 605 widok z góry (`miasto-kafel.webp?v=2`, wnętrze zakładek `miasto-gora.webp`). Brakuje: bramkarz do Bronienia, arkusz Klub, arkusz Postać i rozgrywki.
 - **Karty (ui 604):** wszystkie zakładki kart bez zdjęcia i bez czerni, przez okna widać stadion (jak toplisty i czat).
