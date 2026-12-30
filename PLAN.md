@@ -1052,5 +1052,5 @@ Herb, tytuł, pola, jeden przycisk. Bez zakładek i bez napisu o stanie serwera 
 
 ## Logowanie przez Google (30.12, włączone)
 
-Przycisk Google jest ukryty w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok; `G_APP` w ui.js), bo Google odrzuca tam logowanie. Test: `ga_ui.py`.
+Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok; `G_APP` w ui.js). Na Androidzie przycisk otwiera wtedy Chrome (`googleOut`, adres `?wejdz=google`, z kodem zaproszenia) i od razu wybór konta Google; gdy się nie uda, jest podpowiedź. Na iPhonie przycisku nie ma. Test: `ga_ui.py`.
 `GOOGLE_LIVE` w `ui.js` włącza przycisk i zapisy w polityce prywatności (wydanie 9). Nowe konto z Google dostaje ekran „Prawie gotowe” ze zgodami (`needOk`), a zapis idzie do danych konta tak jak przy zwykłej rejestracji, razem z kodem zaproszenia. Konta na ten sam adres e-mail Supabase łączy samo. Do zrobienia: nazwa gry zamiast technicznego adresu w oknie Google (weryfikacja marki). Test: `gg_ui.py`.

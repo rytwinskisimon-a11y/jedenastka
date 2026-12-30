@@ -4304,10 +4304,19 @@ const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // CAP_KEY to klucz publiczny widżetu. Na komputerze programisty (localhost) weryfikacja jest wyłączona.
 const CAP_KEY=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'0x4AAAAAAG7Be2u461oY66O0';let capTok='',capId=null,capLoad=0;
 // Logowanie przez Google. GOOGLE_LIVE włącza przycisk dla wszystkich i zapis w polityce prywatności; po wyłączeniu widać go tylko pod adresem z ?google=1
-// Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok), więc tam przycisku nie pokazujemy.
-const GOOGLE_LIVE=true,G_APP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|musical_ly|BytedanceWebview|TikTok|Snapchat|Pinterest\/|LinkedInApp|; wv\)/i.test(navigator.userAgent),G_ON=!G_APP&&(GOOGLE_LIVE||/[?&]google=1\b/.test(location.search));
-const gBtn=()=>G_ON?'<button class="gbtn" type="button" data-auth="google"><img src="img/google-g.svg" alt="" width="20" height="20">Kontynuuj przez Google</button><p class="lor"><span>lub</span></p>':'';
+// Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok), więc na Androidzie
+// przycisk otwiera grę w Chrome (adres z ?wejdz=google), a na iPhonie, gdzie tak się nie da, przycisku nie ma.
+const GOOGLE_LIVE=true,G_APP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|musical_ly|BytedanceWebview|TikTok|Snapchat|Pinterest\/|LinkedInApp|; wv\)/i.test(navigator.userAgent),G_ON=!G_APP&&(GOOGLE_LIVE||/[?&]google=1\b/.test(location.search)),G_OUT=G_APP&&GOOGLE_LIVE&&/Android/i.test(navigator.userAgent);
+const gBtn=()=>G_ON||G_OUT?'<button class="gbtn" type="button" data-auth="google"><img src="img/google-g.svg" alt="" width="20" height="20">Kontynuuj przez Google</button>'+(G_OUT?'<p class="lgo">Otworzy się przeglądarka Chrome.</p>':'')+'<p class="lor"><span>lub</span></p>':'';
+const G_HINT='Nie udało się otworzyć przeglądarki. Dotknij trzech kropek u góry ekranu, wybierz „Otwórz w przeglądarce” i tam kliknij „Kontynuuj przez Google”. Możesz też założyć konto na e-mail i hasło.';
+let goUrl=u=>{location.href=u};
+function googleOut(){
+  const q='?wejdz=google'+(INV&&INV.c?'&z='+INV.c:''),b=$('.gbtn');if(b)b.classList.add('wait');
+  goUrl('intent://'+location.host+location.pathname+q+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+q)+';end');
+  setTimeout(()=>{const b=$('.gbtn');if(b)b.classList.remove('wait');if(document.visibilityState==='visible'&&document.hasFocus()&&!S&&authOpen){const m=$('#f-mail');if(m)authMail=m.value.trim();authMsg=G_HINT;renderAuth()}},3500);
+}
 async function googleGo(){
+  if(G_OUT)return googleOut();
   if(authBusy||!sb)return;authBusy=true;const b=$('.gbtn');if(b)b.classList.add('wait');try{sessionStorage.setItem('jd-g','1')}catch(e){}
   let bad=null;try{bad=(await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HOME,queryParams:{prompt:'select_account'}}})).error}catch(e){bad=e}
   authBusy=false;setTimeout(()=>{const b=$('.gbtn');if(b)b.classList.remove('wait')},4000);
@@ -4493,7 +4502,7 @@ function authPanel(){
   else if(t==='reset')body=`<p class="lsub">Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.</p>${msg}<form class="form" id="authform">${mail}${capBox()}<button class="btn big" type="submit">Wyślij link</button></form>${back}`;
   else if(t==='again')body=`<p class="lsub">Podaj adres użyty przy rejestracji, a wyślemy link jeszcze raz. Najpierw zajrzyj do folderu Spam, a w Gmailu także do zakładki Oferty.</p>${msg}<form class="form" id="authform">${mail}${capBox()}<button class="btn big" type="submit">Wyślij ponownie</button></form>${back}`;
   else if(t==='up')body=`<p class="lsub">Gra jest darmowa i bez mikropłatności.</p>${invBar()}${msg}${gBtn()}<form class="form" id="authform">${mail}${pass('Hasło','new-password')}${meter}${zg}${capBox()}<button class="btn big" type="submit">Rozpocznij karierę</button></form>${srv}<p class="lalt">Masz już konto? <button class="lnk" type="button" data-auth="in">Zaloguj się</button></p>`;
-  else body=`${msg}${gBtn()}<form class="form" id="authform">${mail}<div class="lpw">${pass('Hasło','current-password')}<button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button></div>${capBox()}<button class="btn big" type="submit">Zaloguj się</button></form>${srv}<p class="lalt">Nie masz jeszcze konta? <button class="lnk" type="button" data-auth="up">Załóż za darmo</button></p><p class="lalt sm"><button class="lnk" type="button" data-auth="again">Nie dostałem wiadomości z potwierdzeniem</button></p>${G_APP&&GOOGLE_LIVE?'<p class="lalt sm">Masz konto przez Google? Otwórz mojajedenastka.pl w Chrome albo Safari.</p>':''}`;
+  else body=`${msg}${gBtn()}<form class="form" id="authform">${mail}<div class="lpw">${pass('Hasło','current-password')}<button class="lnk" type="button" data-auth="reset">Nie pamiętam hasła</button></div>${capBox()}<button class="btn big" type="submit">Zaloguj się</button></form>${srv}<p class="lalt">Nie masz jeszcze konta? <button class="lnk" type="button" data-auth="up">Załóż za darmo</button></p><p class="lalt sm"><button class="lnk" type="button" data-auth="again">Nie dostałem wiadomości z potwierdzeniem</button></p>${G_APP&&GOOGLE_LIVE&&!G_OUT?'<p class="lalt sm">Masz konto przez Google? Otwórz mojajedenastka.pl w Chrome albo Safari.</p>':''}`;
   return `<section class="auth lau"><img src="img/logo.webp?v=3" alt="" width="52" height="60"><h2>${t==='newpass'?'Nowe hasło':t==='again'?'Link potwierdzający':t==='reset'?'Odzyskaj hasło':t==='up'?'Załóż konto':t==='zgoda'?'Prawie gotowe':'Zaloguj się'}</h2>${body}</section>`;
 }
 function renderAuth(){
@@ -4550,7 +4559,7 @@ function renderAuth(){
     <ul class="hpw"><li><b>Przewagi nie da się kupić</b>Bez mikropłatności, płatnych przyspieszeń i reklam.</li><li><b>Każdy zaczyna od zera</b>Taki sam piłkarz i ta sama szansa na klub.</li><li><b>Gra toczy się bez Ciebie</b>Wchodzisz, kiedy masz czas.</li><li><b>Grasz z ludźmi</b>W tych samych ligach i na żywo.</li></ul></section>
     <div id="pub-live"></div>
     <section class="hps hpb"><h2 class="hph">Aktualności</h2><div class="lnews" id="pub-news"></div><button class="btn ghost" type="button" data-pub="news">Wszystkie aktualności</button></section>
-    <section class="hps hpe"><h2 class="hph">Zagraj dziś</h2><ol class="lst3"><li><b>Załóż konto</b>${G_ON?'Przez Google albo mailem.':'Wystarczy e-mail i hasło.'}</li><li><b>Stwórz piłkarza</b>Nazwa i pozycja.</li><li><b>Zrób pierwszy trening</b>Od 100 um przejmiesz klub.</li></ol>${cta0('Załóż darmowe konto')}<p class="note">Działa w przeglądarce na komputerze, tablecie i telefonie. Niczego nie instalujesz.</p></section>
+    <section class="hps hpe"><h2 class="hph">Zagraj dziś</h2><ol class="lst3"><li><b>Załóż konto</b>${G_ON||G_OUT?'Przez Google albo mailem.':'Wystarczy e-mail i hasło.'}</li><li><b>Stwórz piłkarza</b>Nazwa i pozycja.</li><li><b>Zrób pierwszy trening</b>Od 100 um przejmiesz klub.</li></ol>${cta0('Załóż darmowe konto')}<p class="note">Działa w przeglądarce na komputerze, tablecie i telefonie. Niczego nie instalujesz.</p></section>
     <section class="hps hpm"><nav aria-label="Dowiedz się więcej">${[['/o-grze/','O grze'],['/poradnik/','Poradnik'],['/menedzer-pilkarski-online/','Menedżer piłkarski online'],['/gra-o-karierze-pilkarza/','Gra o karierze piłkarza'],['/gra-pilkarska-przegladarkowa/','Piłka nożna online'],['/poradnik/pozycje-na-boisku/','Pozycje na boisku'],['/aktualnosci/','Historia zmian']].map(x=>`<a href="${x[0]}">${x[1]}</a>`).join('')}</nav><p>Gra stale się rozwija, więc zasady i ceny mogą się zmieniać. O każdej zmianie piszemy w aktualnościach. Gdyby postęp miał kiedyś zostać wyzerowany, uprzedzimy o tym wcześniej.</p></section></div>`;
   }
   $('#view').innerHTML=html;capMount();fillPublic(true);loadPublic();
@@ -4770,6 +4779,8 @@ async function start(){
   let gg=false;try{gg=!!sessionStorage.getItem('jd-g');sessionStorage.removeItem('jd-g')}catch(e){}if(gg)loginFresh=true;
   if(gg&&/[#?&]error(_code)?=/.test(h+location.search)){authTab='in';authMsg='Logowanie przez Google nie doszło do skutku. Spróbuj ponownie albo użyj adresu e-mail.';loginFresh=false;try{history.replaceState(null,'',HOME)}catch(e){}}
   else if(/error_code=|error=/.test(h)){authMsg=/otp_expired|access_denied/.test(h)?'Link z wiadomości wygasł albo został już użyty. Zaloguj się albo poproś o nowy.':'Nie udało się potwierdzić linku z wiadomości.';try{history.replaceState(null,'',HOME)}catch(e){}}
+  // wejście z aplikacji Facebook lub podobnej: w Chrome od razu wybór konta Google, a gdy strona wróciła do aplikacji, podpowiedź
+  let gw=false;try{const q=new URLSearchParams(location.search);if(q.get('wejdz')==='google'){gw=true;q.delete('wejdz');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
   sb=self.supabase.createClient(SB_URL,SB_KEY);
   sb.auth.onAuthStateChange(ev=>{
     if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{authTab='newpass';showAuth('Ustaw nowe hasło do swojego konta.')},0)}
@@ -4782,7 +4793,9 @@ async function start(){
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
   if(recovering)return;
-  if(session)enter();else showAuth();
+  if(session)return enter();
+  if(gw){authTab='up';authOpen=true;if(G_APP)authMsg=G_HINT}
+  showAuth();if(gw&&G_ON)googleGo();
 }
 start();
 // Wszystkie kroje pisma od razu po wczytaniu strony: nagłówki nie zmieniają szerokości, gdy pierwszy raz się pojawią
