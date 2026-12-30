@@ -518,7 +518,7 @@ function srBar(){
   const full=I.l>=SR_LV,up=srX>=0&&I.x>srX?I.x-srX:0,p=Math.min(100,100*I.in/SR_XP);
   if(!e.firstChild||e.hidden){e.innerHTML='<img src="img/sezon/xp.webp" alt="" width="20" height="18"><span class="srn"></span><span class="srl"><i></i></span><span class="sre"></span><span class="srw"></span>';e.hidden=false}
   const q=s=>e.querySelector(s),put=(s,t)=>{const x=q(s);if(x.textContent!==t)x.textContent=t};
-  put('.srn','Poziom '+I.l);{const m=document.querySelector('#hme small'),x='Poziom '+I.l;if(m&&m.textContent!==x)m.textContent=x}q('.srl i').style.width=p+'%';const lab=full?'komplet':I.in+' / '+SR_XP+' XP';if(!e.classList.contains('up'))put('.sre',lab);
+  put('.srn','Poziom '+I.l);q('.srl i').style.width=p+'%';const lab=full?'komplet':I.in+' / '+SR_XP+' XP';if(!e.classList.contains('up'))put('.sre',lab);
   put('.srw',I.rdy.length?'Odbierz'+(I.rdy.length>1?' '+I.rdy.length:''):'Nagrody');e.classList.toggle('rdy',!!I.rdy.length);
   e.setAttribute('aria-label',`Droga do legendy, poziom ${I.l}, ${full?'wszystkie poziomy zdobyte':I.in+' z '+SR_XP+' XP'}${I.rdy.length?', nagrody do odebrania: '+I.rdy.length:''}`);
   if(up){put('.sre',srLv>=0&&I.l>srLv?'Nowy poziom!':'+'+up+' XP');e.classList.add('up');clearTimeout(srT);srT=setTimeout(()=>{e.classList.remove('up');srBar()},2600)}
@@ -2467,17 +2467,20 @@ function headCut(){
   const h=document.querySelector('.head'),st=$('#status');if(!h||!st||!document.body.classList.contains('playing'))return;
   if(!NAV2_MQ.matches){h.classList.toggle('hfull',scrollY>6);h.style.setProperty('--h1',Math.round(st.getBoundingClientRect().height)+'px');return}
   const w=h.getBoundingClientRect(),L=[...h.querySelectorAll('.who,#hico,#srb')].reduce((a,e)=>{const r=e.getBoundingClientRect();return r.width?Math.max(a,r.right):a},0),f=st.querySelector('.stat');if(!f||!L)return;
-  const l=L-w.left+36,r=w.right-f.getBoundingClientRect().left+36;
-  h.classList.toggle('hfull',scrollY>6||l+r>w.width-24);h.style.setProperty('--hl',Math.round(l)+'px');h.style.setProperty('--hr',Math.round(r)+'px');
+  const l=L-w.left+34,r=w.right-f.getBoundingClientRect().left+34;
+  h.classList.toggle('hfull',scrollY>6||l+r>w.width+8);h.style.setProperty('--hl',Math.round(l)+'px');h.style.setProperty('--hr',Math.round(r)+'px');
 }
 addEventListener('scroll',headCut,{passive:true});
+// Telefon: w górnym pasku są naraz trzy liczby, następne trzy po przesunięciu palcem albo strzałką
+function stPage(){const st=$('#status'),b=$('#stnx');if(!st||!b)return;const w=st.clientWidth,p=w&&st.scrollLeft>w/2?1:0;b.classList.toggle('back',!!p);st.dataset.p=p}
+{const st=$('#status'),b=$('#stnx');if(st&&b){st.addEventListener('scroll',stPage,{passive:true});b.addEventListener('click',()=>st.scrollTo({left:st.dataset.p==='1'?0:st.scrollWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))}}
 function nav2Place(){
   if(!NAV2)return;const head=document.querySelector('.head'),st=$('#status'),side=$('#side'),nav=$('#nav'),who=document.querySelector('.who');if(!head||!st||!side||!nav||!who)return;
   document.body.classList.add('nav2');document.documentElement.classList.add('nav2h');
   // wysokość górnego paska: boczne menu zaczyna się tuż pod nim, a przewijanie do elementu nie chowa go pod paskiem
   if(!head._ro&&self.ResizeObserver){head._ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',head.getBoundingClientRect().height.toFixed(2)+'px')});head._ro.observe(head)}
   let ico=$('#hico');if(!ico){ico=document.createElement('nav');ico.id='hico';ico.setAttribute('aria-label','Skróty')}
-  {const z=nav.querySelector('a[href="#osiagniecia"] span');if(z){if(!z.dataset.full)z.dataset.full=z.textContent;z.textContent=NAV2_MQ.matches?'Zadania':z.dataset.full}}
+  {const z=nav.querySelector('a[href="#osiagniecia"] span');if(z)z.textContent='Zadania'}
   if(self.ResizeObserver&&!head._rc){head._rc=new ResizeObserver(headCut);for(const e of [head,who,$('#srb'),...st.children])if(e)head._rc.observe(e)}
   if(NAV2_MQ.matches){
     if(who.parentNode!==head)head.insertBefore(who,st);if(ico.parentNode!==head)head.insertBefore(ico,st);
@@ -2485,7 +2488,7 @@ function nav2Place(){
     // ustawienia konta i wylogowanie to na komputerze dwie ikony obok skrótów, na telefonie zwykłe odnośniki w menu
     for(const id of ['#acc-go','#logout']){const a=$(id);if(a)ico.appendChild(a)}
   }else{
-    {const bx=who.querySelector('div>div');if(bx)for(const id of ['#acc-go','#logout']){const a=$(id);if(a&&a.parentNode!==bx)bx.appendChild(a)}}
+    for(const id of ['#acc-go','#logout']){const a=$(id);if(a&&a.parentNode!==nav)nav.appendChild(a)}
     if(who.parentNode!==side)side.insertBefore(who,side.firstChild);
     for(const a of [...ico.querySelectorAll('a')]){if(a._ph){a._ph.replaceWith(a);a._ph=null;a.removeAttribute('title')}}
     if(ico.parentNode)ico.remove();
@@ -3933,7 +3936,7 @@ function sideInfo(){
   const b=$('#p-ini');if(!b)return;const ini=S.name.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase(),ok=typeof S.avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S.avatar);
   b.textContent='';if(document.createElement){const im=document.createElement('img');im.src=ok?S.avatar:AV0;im.alt='';b.appendChild(im)}else b.textContent=ini;
   // telefon: avatar, nazwa i poziom w drugim rzędzie górnego paska
-  {const h=$('#hme');if(h){const src=ok?S.avatar:AV0,im=h.querySelector('img'),n=h.querySelector('b');h.hidden=false;if(im.getAttribute('src')!==src)im.src=src;if(n.textContent!==S.name)n.textContent=S.name}}
+  {const h=$('#hme');if(h){const src=ok?S.avatar:AV0,im=h.querySelector('img'),n=h.querySelector('b'),x=$('#stnx');h.hidden=false;if(x)x.hidden=false;if(im.getAttribute('src')!==src)im.src=src;if(n.textContent!==S.name)n.textContent=S.name}}
   const s=$('#av-set'),d=$('#av-del');if(s)s.textContent=ok?'Zmień avatar':'Dodaj avatar';if(d)d.hidden=!ok;
   if(S&&(!MAIL||Date.now()-mailAt>300000))mailFetch();const mb=$('#mailb');if(mb){const u=(tab==='poczta'?0:mailUnread())+(tab==='poczta'&&mailBox==='in'?0:PM?+PM.unread||0:0);mb.hidden=!u;mb.textContent=u;if(mb.parentNode&&mb.parentNode.classList)mb.parentNode.classList.toggle('hasn',!!u)}
   nextPaint();
@@ -4206,7 +4209,7 @@ function render(){
   document.body.classList.add('playing');$('#status').hidden=false;$('#side').hidden=false;{const fg=$('#foot-game'),fc=$('#fclock');if(fg)fg.hidden=false;if(fc&&fc.hidden){fc.hidden=false;clockTick()}}
   sideInfo();
   $('#p-flag').innerHTML=flag(S.nat);$('#p-name').textContent=S.name;$('#p-meta').textContent=POS[S.pos].n+' · '+S.age+' lat'+(S.club?' · '+S.club.name:'');
-  {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||tab==='reprezentacje'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),mo=$('#navmore'),nd=$('#navdot');if(tb){tb.hidden=false;if(mo)mo.classList.toggle('cur',!tb.querySelector('a[aria-current]'));if(nd)nd.hidden=![...document.querySelectorAll('#nav a em,#nav a .mb')].some(e=>!e.hidden&&!tb.querySelector('a[href="'+e.parentNode.getAttribute('href')+'"]'))}}
+  {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||tab==='reprezentacje'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),hb=document.querySelector('.hbd');if(tb){tb.hidden=false;if(hb)hb.hidden=![...document.querySelectorAll('#nav a em,#nav a .mb')].some(e=>!e.hidden&&!tb.querySelector('a[href="'+e.parentNode.getAttribute('href')+'"]'))}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
   const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];if(tab!=='czat'||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(tab==='czat')chPut(1)}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);imWait();imWarm();if(tab==='szatnia')itWarm(1);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();{const V=$('#view'),s=tab==='miasto'?cityTab:tab==='klub'?clubTab:tab==='kalendarz'?calTab:'';if(V.dataset.t!==tab)V.dataset.t=tab;if((V.dataset.s||'')!==(s||''))V.dataset.s=s||''}
@@ -4220,8 +4223,10 @@ function route(){navN++;clubGo=false;accAsk=false;if(!S){if(pubOn&&!recovering){
 // Adres projektu i klucz publiczny. Ten klucz jest przeznaczony do przeglądarki: sam nie daje dostępu do niczyich danych
 const SB_URL='https://cigvdsnchpjxofxmbxim.supabase.co',SB_KEY='sb_publishable_8Eqv3hAAV1NBo_TkF_xFOQ_QUhcVe90',FN_URL=SB_URL+'/functions/v1/game?forceFunctionRegion=eu-west-2',HOME=location.origin+location.pathname;
 let sb=null,busy=false,pending=[],syncAt=0,syncWait=2500,forceSync=false,authTab=(()=>{try{return localStorage.getItem('jd-was')?'in':'up'}catch(e){return 'in'}})(),authMsg='',authMail='',authBusy=false,userMail='',recovering=false;
-function navClose(){document.body.classList.remove('navopen');const m=$('#navmore');if(m)m.setAttribute('aria-expanded','false')}
-function shell(on){if(on){if(INV){INV=null;try{localStorage.removeItem('jd-inv')}catch(e){}}const c=$('#ck');if(c)c.remove()}document.body.classList.toggle('playing',on);if(on)authOpen=false;if(!on){navClose();tutHide();tutChk=false;const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;if(!on&&$('#srb')){$('#srb').hidden=true;srX=srLv=-1}$('#side').hidden=!on;if(!on&&$('#hme'))$('#hme').hidden=true;pubOn=false;const n=$('#pubnav'),f=$('#foot-links'),fg=$('#foot-game'),fc=$('#fclock');if(n)n.hidden=true;if(f)f.hidden=true;if(fg)fg.hidden=!on;if(fc){fc.hidden=!on;if(on)clockTick()}}
+// Menu na telefonie: ten sam boczny pasek co na komputerze, wysuwany z lewej przyciskiem u góry
+function navSet(on){document.body.classList.toggle('railopen',on);{const m=$('#navbtn');if(m){m.setAttribute('aria-expanded',on);m.setAttribute('aria-label',on?'Zamknij menu':'Menu gry')}}if(on){const s=$('#side');if(s)s.scrollTop=0}}
+function navClose(){navSet(false)}
+function shell(on){if(on){if(INV){INV=null;try{localStorage.removeItem('jd-inv')}catch(e){}}const c=$('#ck');if(c)c.remove()}document.body.classList.toggle('playing',on);if(on)authOpen=false;if(!on){navClose();tutHide();tutChk=false;const tb=$('#tabbar');if(tb)tb.hidden=true}$('#status').hidden=!on;if(!on&&$('#srb')){$('#srb').hidden=true;srX=srLv=-1}$('#side').hidden=!on;if(!on)for(const q of ['#hme','#hum'])if($(q))$(q).hidden=true;if($('#stnx'))$('#stnx').hidden=!on;pubOn=false;const n=$('#pubnav'),f=$('#foot-links'),fg=$('#foot-game'),fc=$('#fclock');if(n)n.hidden=true;if(f)f.hidden=true;if(fg)fg.hidden=!on;if(fc){fc.hidden=!on;if(on)clockTick()}}
 function box(title,inner){return `<section class="panel auth"><h2>${title}</h2><div class="in">${inner}</div></section>`}
 // Jedno żądanie do serwera gry. Wysyła nazwę akcji i jej dane, dostaje nowy stan gry
 async function api(act,args){
@@ -4314,7 +4319,7 @@ function tick(){
   if(ql&&S.q.length){const left=Math.max(0,S.qAt+tMs()-now());ql.textContent='zostało '+Math.ceil(left/1000)+' s';const qb=$('#q-bar');if(qb)qb.style.width=Math.min(100,(1-left/tMs())*100)+'%'}
   // Górny pasek: krótkie podpisy, szczegóły w dymku po najechaniu; na wąskim ekranie miliony w skrócie
   const nar=innerWidth<=700,big=n=>n>=(nar?1e6:innerWidth<1280?1e7:1e10)?eurK(n).replace(' €',''):fmt(n),tip=(id,t)=>{const x=$(id);if(x&&x.parentNode.title!==t)x.parentNode.title=t},ib=itemSum(),fo=form(),full=e>=mx,wait=Math.max(1,Math.ceil((EN_MS-(now()-S.enAt))/1000));
-  $('#s-um').textContent=big(um()+ib);$('#s-umn').textContent='UM';tip('#s-um','Suma umiejętności'+(ib?', w tym ze sprzętu '+fmt(ib):''));
+  $('#s-um').textContent=big(um()+ib);$('#s-umn').textContent='UM';{const h=$('#hum');if(h){const x=h.firstElementChild,v=$('#s-um').textContent;h.hidden=false;if(x.textContent!==v)x.textContent=v}}tip('#s-um','Suma umiejętności'+(ib?', w tym ze sprzętu '+fmt(ib):''));
   $('#s-pot').textContent=big(potential());$('#s-mult').textContent='Potencjał';tip('#s-pot','Siła w meczu. Idealny rozwój: '+Math.round(devPct()*100)+'%');
   $('#s-en').textContent=nar?String(e):e+' / '+mx;$('#s-enbar').style.width=Math.min(100,e/mx*100)+'%';$('#s-next').innerHTML='Energia'+(full?'':'<i> · '+wait+' s</i>');tip('#s-en',full?'Energia jest pełna':'Energia '+e+' z '+mx+', kolejna co '+Math.round(EN_MS/1000)+' s');
   $('#s-form').textContent=fo+'%';$('#s-formbar').style.width=fo+'%';$('#s-formn').textContent='Forma';tip('#s-form',fo>=100?'Forma jest pełna':'Forma rośnie o 1% co '+Math.round(formMs()/60000)+' min');
@@ -4814,7 +4819,7 @@ addEventListener('hashchange',route);addEventListener('hashchange',navClose);
 {let tq=0;const mark=()=>{tq=0;document.querySelectorAll('#view .tbl').forEach(t=>t.classList.toggle('ovf',t.scrollWidth>t.clientWidth+4));
   // paski przewijane w bok (zakładki na telefonie, liczby u góry): wybrana pozycja ma być widoczna, a prawa krawędź gaśnie, gdy dalej coś jest
   document.querySelectorAll('#view .vmenu,#status').forEach(n=>{if(!n._hs){n._hs=1;n.addEventListener('scroll',ask,{passive:true});const c=n.querySelector('[aria-pressed=true]');if(c&&n.scrollWidth>n.clientWidth+4){const l=c.offsetLeft-n.offsetLeft;if(l<n.scrollLeft||l+c.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=Math.max(0,l-24)}}n.classList.toggle('hmore',n.scrollWidth-n.clientWidth-n.scrollLeft>6)})},ask=()=>{if(!tq)tq=requestAnimationFrame(mark)};addEventListener('DOMContentLoaded',()=>{const v=$('#view');if(v&&self.MutationObserver)new MutationObserver(ask).observe(v,{childList:true,subtree:true})});addEventListener('resize',ask)}
-document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#navmore');if(m){const on=document.body.classList.toggle('navopen');m.setAttribute('aria-expanded',on);if(on){const s=$('#side');if(s)s.scrollTop=0}return}if(document.body.classList.contains('navopen')&&(e.target.id==='side'||e.target.closest&&e.target.closest('#side a,#tabbar a,#side button')))navClose()},true);addEventListener('keydown',e=>{if(e.key==='Escape')navClose()});
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q),op=document.body.classList.contains('railopen');if(c('#navbtn')){navSet(!op);return}if(op){const inS=c('#side');if(!inS||c('#side a,#side button'))navClose();if(!inS&&!c('#tabbar,.head')){e.preventDefault();e.stopPropagation()}}},true);addEventListener('keydown',e=>{if(e.key==='Escape')navClose()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)forceSync=true;if(!document.hidden)onlTick()});
 async function start(){
   if(!self.supabase||!self.supabase.createClient){$('#view').innerHTML=box('Jedenastka','<p class="amsg" role="status">Nie udało się wczytać gry. Odśwież stronę.</p>');return}
