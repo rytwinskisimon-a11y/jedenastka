@@ -1136,3 +1136,5 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Sprawdzone: 24 przeliczenia z tym samym ziarnem dały identyczny wynik przed zmianą i po niej.
 - Skład przed meczem działa tak samo (SQL 131, ui 643): każdy zawodnik z pola może stanąć w obronie, pomocy albo ataku, także dwóch z boiska może się zamienić liniami. W bramce tylko bramkarz.
 - Świadomy wybór innej linii zapisany jest w numerze w `pub.lx`: zawodnik komputera 999999000 + linia*100 + numer, gracz 900000000 + linia*10000000 + pid (linia 1 obrona, 2 pomoc, 3 atak). Zwykły numer oznacza grę na swojej pozycji. Czyta to `club_team_try`, pisze `xiCode` w ui.js. Test: `sk2_ui.py`. Składy i siły wszystkich 97 klubów przed zmianą i po niej były identyczne.
+- Kara za grę nie na swojej pozycji: **65% siły** (decyzja właściciela 31.12, SQL 132, ui 644). Jedna wartość na serwerze: `public.off_pos()`, na ekranie `OFFP` w ui.js; przy zmianie poprawić obie oraz teksty.
+- Kolor karty zawsze pokazuje prawdziwą pozycję zawodnika, także gdy gra w innej linii (skład i profil klubu, `natOf`).

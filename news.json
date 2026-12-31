@@ -1,5 +1,11 @@
 [
  {
+  "d": "31.12.2026",
+  "t": "Zawodnik na każdej pozycji",
+  "x": "W składzie i w trakcie meczu możesz teraz wystawić każdego zawodnika z pola w obronie, pomocy albo ataku, także zawodnika komputera. Dwóch zawodników z boiska możesz zamienić miejscami przed meczem, nawet gdy grają w różnych liniach. Kto gra nie na swojej pozycji, ma 65% siły, a jego plakietka jest pomarańczowa. Kolor karty zawsze pokazuje prawdziwą pozycję zawodnika. W bramce może stać tylko bramkarz.",
+  "img": "wspolny-klub"
+ },
+ {
   "d": "30.12.2026",
   "t": "Nowy wygląd gry",
   "x": "Cała gra dostała jeden, wspólny wygląd. Każdy kafelek ma pasek z tytułem i zdjęcie w tle, a zakładki z podstronami, na przykład Klub, Drużyna i Liga, rozwijają się w listę. Na Postaci widzisz teraz w jednym miejscu, co czeka na Ciebie, dzisiejszy trening i najbliższy mecz. Na telefonie u góry są energia, euro i forma, a resztę liczb zobaczysz po przesunięciu palcem. Niżej stoi Twój profil z sumą um, a przycisk z trzema kreskami wysuwa z boku całe menu. Zasady gry, nagrody i Twoje postępy się nie zmieniły.",
@@ -26,7 +32,7 @@
  {
   "d": "29.12.2026",
   "t": "Zmiana ustawienia w trakcie meczu",
-  "x": "Właściciel klubu i asystent mogą teraz w czasie meczu zmienić nie tylko taktykę, ale też ustawienie, na przykład 4-4-2 na 4-3-3. Wybierasz je w panelu Zmiany i taktyka, klikasz Zastosuj taktykę i po około trzech minutach meczu drużyna gra po nowemu. Zawodnicy przechodzą na najbliższe pozycje, a kto zagra nie na swojej, traci jedną czwartą siły. Zmiana liczy się do trzech zmian taktyki i dotyczy tylko tego meczu.",
+  "x": "Właściciel klubu i asystent mogą teraz w czasie meczu zmienić nie tylko taktykę, ale też ustawienie, na przykład 4-4-2 na 4-3-3. Wybierasz je w panelu Zmiany i taktyka, klikasz Zastosuj taktykę i po około trzech minutach meczu drużyna gra po nowemu. Zawodnicy przechodzą na najbliższe pozycje, a kto zagra nie na swojej, gra słabiej. Zmiana liczy się do trzech zmian taktyki i dotyczy tylko tego meczu.",
   "img": "ogolny"
  },
  {
