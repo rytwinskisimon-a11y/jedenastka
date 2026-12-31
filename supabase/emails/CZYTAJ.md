@@ -11,3 +11,5 @@ Szablony do wklejenia w Supabase: Authentication, Emails, Templates. Edycja szab
 
 Nadawca (Authentication, Emails, SMTP Settings): nazwa `Jedenastka`, adres `konto@mojajedenastka.pl`.
 Bez własnego serwera SMTP Supabase wysyła wiadomości tylko na adresy członków zespołu projektu i tylko w domyślnym, angielskim szablonie.
+
+Obrazki maili leżą w `img/mail` i są pobierane ze strony gry (31.12.2026: nowy wygląd z banerem, bez długiego adresu w treści). Po zmianie szablonu trzeba wkleić plik w Supabase, inaczej gracze dostają starą wersję.
