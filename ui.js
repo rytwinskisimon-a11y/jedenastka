@@ -3720,39 +3720,48 @@ function aiId(p,slot){return p.q==null?slot:(p.q>=30&&p.q<=40?p.q-30:p.q)}
 // Atak, obrona i pomoc z pierwszej jedenastki: ten sam wzór co na serwerze, żeby po zamianie od razu było widać nową siłę
 function teamLines(xi,cn,zg){let gk=0,df=0,md=0,fw=0;xi.forEach((p,i)=>{const r=+(p&&p.r)||0,L=lineOf(cn,i);if(L==='BR')gk+=r;else if(L==='OBR')df+=r;else if(L==='POM')md+=r;else fw+=r});
   const all=(gk+df+md+fw)/11,zk=(.8+.002*(+zg||0))/2,r1=v=>Math.round(v*10)/10;return {A:r1(((fw+.25*md)/3.75+all)*zk),D:r1(((df+.25*md+1.2*gk)/5.95+all)*zk),M:r1(((md+.2*(df+fw))/4.4+all)*zk)}}
-// Zamiana w składzie: dwa kliknięcia, zawodnik z jedenastki i rezerwowy z tej samej pozycji. Lista 11 numerów idzie na serwer, zawodnik AI ma numer 999999000 + własny
+// Zamiana w składzie: dwa kliknięcia, zawodnik z boiska i rezerwowy albo dwóch z boiska. Nie na swojej pozycji zawodnik gra z 75% siły, bramkarza zastępuje tylko bramkarz.
+// Na serwer idzie 11 numerów: gracz ma swój, zawodnik komputera 999999000 + własny. Wystawiony na inną linię (1 obrona, 2 pomoc, 3 atak) dostaje ją w numerze: tak samo czyta to club_team_try
+const XLN=['BR','OBR','POM','NAP'];
+function natOf(p,L){return p&&p.p||L}
+function xiFull(p){return p.x?Math.round((+p.r||0)/.75):+p.r||0}
+function xiCode(p,i,cn){p=p||{};const L=lineOf(cn,i),r=natOf(p,L)===L?0:XLN.indexOf(L);return p.n?+p.i+(r?9e8+r*1e7:0):AIC+r*100+aiId(p,i)}
+function xiPut(p,from,to,cn){const nat=natOf(p,from==null?null:lineOf(cn,from)),full=xiFull(p),q={...p,p:nat};delete q.x;if(!p.n){const id=aiId(p,from==null?0:from);if(id===to)delete q.q;else q.q=id<=10?30+id:id}
+  q.r=full;if(to!=null&&nat!==lineOf(cn,to)){q.x=1;q.r=Math.round(full*.75)}return q}
+// czy zawodnik o swojej pozycji nat może stanąć w linii L: w bramce tylko bramkarz, bramkarz tylko w bramce
+function xiMay(nat,L){return (nat==='BR')===(L==='BR')}
 function sqSwap(id){
   const c=xiClub(),T=c&&c.tm;if(!T||!Array.isArray(T.xi))return;
   if(!sqSel){sqSel=id;return}
   if(sqSel===id){sqSel=null;return}
-  const a=sqSel.split(':'),b=id.split(':');
-  // dwóch zawodników z tej samej linii na boisku: zamieniają się miejscami, siła drużyny zostaje ta sama
-  if(a[0]==='x'&&b[0]==='x'&&lineOf(T.c||[4,4,2],+a[1])===lineOf(T.c||[4,4,2],+b[1])){
-    const i=+a[1],j=+b[1],mv=(p,from,to)=>{p={...(p||{})};if(p.n)return p;const q=aiId(p,from);if(q===to)delete p.q;else p.q=q<=10?30+q:q;return p},P=mv(T.xi[i],i,j),Q=mv(T.xi[j],j,i);
-    T.xi[j]=P;T.xi[i]=Q;T.man=true;sqSel=null;xiPick=null;lgAt=Date.now()-278000;srv('lineup',T.xi.map((p,k)=>p&&p.n?+p.i:AIC+aiId(p||{},k)));return}
-  if(a[0]===b[0]){sqSel=id;return}
-  const slot=+(a[0]==='x'?a[1]:b[1]),bi=+(a[0]==='b'?a[1]:b[1]),cn=T.c||[4,4,2],out=T.xi[slot],inp=(T.bench||[])[bi],L=lineOf(cn,slot);
-  if(!out||!inp){sqSel=null;return}
-  if(inp.p!==L){showToast('Na tym miejscu gra '+POS[L].n.toLowerCase()+'. Wybierz rezerwowego z tej samej pozycji.');return}
-  const codes=T.xi.map((p,i)=>i===slot?(inp.n?+inp.i:AIC+aiId(inp,0)):(p&&p.n?+p.i:AIC+aiId(p||{},i)));
-  const o2=out.n?{...out}:{b:1,q:(q=>q<=10?30+q:q)(aiId(out,slot)),p:L,r:out.r,k:out.k};delete o2.x;if(!o2.p)o2.p=L;
-  T.xi[slot]=inp.n?{...inp}:{b:1,q:inp.q,r:inp.r,k:inp.k};T.bench[bi]=o2;T.man=true;Object.assign(T,teamLines(T.xi,cn,T.zg));c.s=Math.round((T.A+T.D+T.M)/3*10)/10;
+  const a=sqSel.split(':'),b=id.split(':'),cn=T.c||[4,4,2];if(a[0]==='b'&&b[0]==='b'){sqSel=id;return}
+  const two=a[0]===b[0],i=+(a[0]==='x'?a[1]:b[1]),k=+(two?b[1]:a[0]==='b'?a[1]:b[1]),P=T.xi[i],Q=two?T.xi[k]:(T.bench||[])[k];
+  if(!P||!Q){sqSel=null;return}
+  const L=lineOf(cn,i),L2=two?lineOf(cn,k):null;
+  if(!xiMay(natOf(Q,L2),L)||two&&!xiMay(natOf(P,L),L2)){showToast('W bramce może stać tylko bramkarz, a bramkarz nie gra w polu.');return}
+  T.xi[i]=xiPut(Q,two?k:null,i,cn);if(two)T.xi[k]=xiPut(P,i,k,cn);else{const o=xiPut(P,i,null,cn);if(!o.n)o.b=1;T.bench[k]=o}
+  T.man=true;Object.assign(T,teamLines(T.xi,cn,T.zg));c.s=Math.round((T.A+T.D+T.M)/3*10)/10;
   if(MYN){MYN.s=c.s;MYN.adm=[T.A,T.M,T.D]}
-  sqSel=null;xiPick=null;lgAt=Date.now()-278000;srv('lineup',codes);
+  sqSel=null;xiPick=null;lgAt=Date.now()-278000;srv('lineup',T.xi.map((p,n)=>xiCode(p,n,cn)));
 }
+// Zaznaczenie w składzie: kogo można teraz kliknąć (may), kto po zamianie zagra na swojej pozycji (ok) i jaką będzie miał siłę (r)
+function xiHint(T,cn,id){
+  if(!sqSel||sqSel===id)return null;const s=sqSel.split(':'),q=id.split(':'),get=z=>z[0]==='x'?T.xi[+z[1]]||{}:(T.bench||[])[+z[1]]||{},lin=z=>z[0]==='x'?lineOf(cn,+z[1]):null,A=get(s),B=get(q),la=lin(s),lb=lin(q),na=natOf(A,la),nb=natOf(B,lb);
+  if(s[0]==='b'&&q[0]==='b')return {may:0,ok:0,r:null};
+  const may=(!la||xiMay(nb,la))&&(!lb||xiMay(na,lb)),okA=!lb||na===lb,okB=!la||nb===la;return {may:may?1:0,ok:may&&(okA&&okB||la===lb)?1:0,r:may&&la&&!okB?Math.round(xiFull(B)*.75):null}}
 function xiReal(T){return T.xi.map((p,i)=>p&&p.n?{...p,slot:i,inXi:1}:null).filter(Boolean).concat((T.bench||[]).filter(p=>p&&p.n).map(p=>({...p,inXi:0})))}
 function xiPanel(){
   if(!LG||Date.now()-lgAt>300000)lgFetch();
   const c=xiClub(),T=c&&c.tm;
   if(T)xiTry=0;else if((!LG||(LG.mine&&LG.mine.r==='o'))&&xiTry<6&&!xiWait){xiTry++;xiWait=setTimeout(()=>{xiWait=null;if(tab==='klub'&&clubTab==='sk'){lgTry=0;lgFetch()}},3500)}
   if(!T)return `<section class="trday span"><p class="tdn">${!LG||LGX||(LG.mine&&(LG.lg!==LG.mine.lg||LG.mine.r==='o'))?'Wczytuję skład z serwera.':'Skład pojawi się, gdy Twój klub będzie w lidze.'}</p></section>`;
-  const cn=T.c||[4,4,2],posOf=i=>POS[lineOf(cn,i)].n.toLowerCase(),sel=sqSel?sqSel.split(':'):null,selPos=sel?(sel[0]==='x'?lineOf(cn,+sel[1]):(T.bench[+sel[1]]||{}).p):null;
-  const rowOf=(p,inXi,idx)=>{p=p||{};const re=!!p.n,id=(inXi?'x:':'b:')+idx,me=sqSel===id,pos=inXi?lineOf(cn,idx):p.p,can=sel&&!me&&(sel[0]==='x'||!!inXi)&&selPos===pos,P={n:p.n,bot:!re,pot:p.r,pos,k:p.k},pn=re&&POS[p.p]?POS[p.p].n+(inXi&&p.x?', gra jako '+posOf(idx):''):POS[pos]?POS[pos].n:'';
-    return `<tr class="${me||re&&!sel?'me':''}${inXi?'':' bn'}"><td><button class="skx${can?' can':''}" type="button" data-act="sqsel" data-id="${id}" aria-pressed="${me}">${me?'wybrany':can?(inXi?(sel[0]==='x'?'zamień':'zdejmij'):'wstaw'):inXi?'gra':'ławka'}</button></td><td><span class="bfn">${re?plFace(p.n):bFc(LG.lg,c,p,idx)}<span class="skn2"><b>${re?esc(p.n):aiLink(c,p.q!=null?p.q:idx,bNm(LG.lg,c,p,idx))}</b><small>${pn}${p.sg?' · '+(MKC[p.cl]||'transfer'):''}</small></span></span></td>${upCells(c,P).replace('<td class="num">','<td class="num kdt">')}<td class="num">${p.f!=null?p.f+'%':'–'}</td>${skAll?kCells(c,P):''}</tr>`};
+  const cn=T.c||[4,4,2],posOf=i=>POS[lineOf(cn,i)].n.toLowerCase(),sel=sqSel?sqSel.split(':'):null;
+  const rowOf=(p,inXi,idx)=>{p=p||{};const re=!!p.n,id=(inXi?'x:':'b:')+idx,me=sqSel===id,pos=inXi?lineOf(cn,idx):p.p,H=xiHint(T,cn,id),can=!!(H&&H.may),P={n:p.n,bot:!re,pot:p.r,pos,k:p.k},pn=POS[p.p]?POS[p.p].n+(inXi&&p.x?', gra jako '+posOf(idx):''):POS[pos]?POS[pos].n:'';
+    return `<tr class="${me||re&&!sel?'me':''}${inXi?'':' bn'}"><td><button class="skx${can?H.ok?' can':' can np':''}" type="button" data-act="sqsel" data-id="${id}" aria-pressed="${me}">${me?'wybrany':can?(inXi?(sel[0]==='x'?'zamień':'zdejmij'):'wstaw'):inXi?'gra':'ławka'}</button></td><td><span class="bfn">${re?plFace(p.n):bFc(LG.lg,c,p,idx)}<span class="skn2"><b>${re?esc(p.n):aiLink(c,p.q!=null?p.q:idx,bNm(LG.lg,c,p,idx))}</b><small>${pn}${p.sg?' · '+(MKC[p.cl]||'transfer'):''}</small></span></span></td>${upCells(c,P).replace('<td class="num">','<td class="num kdt">')}<td class="num">${p.f!=null?p.f+'%':'–'}</td>${skAll?kCells(c,P):''}</tr>`};
   const nc=skAll?14:5,grp=t=>`<tr class="skg2"><th colspan="${nc}">${t}</th></tr>`;
   return `<section class="trday span"><div class="tdh"><b>Zawodnicy</b><button class="lnk" type="button" data-act="skall">${skAll?'Ukryj umiejętności':'Pokaż umiejętności'}</button></div>
   <div class="tbl"><table class="drk skz${skAll?' all':''}"><thead><tr><th></th><th>Zawodnik</th><th class="kdt">UM</th><th>Potencjał</th><th>Forma</th>${skAll?kHead():''}</tr></thead><tbody>${grp('Jedenastka')}${T.xi.map((p,i)=>rowOf(p,1,i)).join('')}${grp('Ławka')}${(T.bench||[]).map((p,i)=>rowOf(p,0,i)).join('')}</tbody></table></div></section>
-  <div class="span trmin">${clHow('Jak działa skład',`<p class="note">Skład automatyczny wystawia najmocniejszych na każdej pozycji po uwzględnieniu formy. Po Twojej zamianie grają ci, których wybrałeś, dopóki nie wrócisz do składu automatycznego. Zamieniać można zawodników z tej samej pozycji. Na boisku możesz też przestawiać ich w linii, na przykład z boku na środek. To tylko ustawienie, siły drużyny nie zmienia.</p><p class="note">Siła drużyny liczy się z pierwszej jedenastki. Kadra ma zawsze 18 zawodników, a zawodnicy komputera mają ${S.club?Math.round(aiShare()*100)+'% Twojego potencjału':'część potencjału właściciela'}. Wchodzą z ławki sami około 58., 67. i 76. minuty.</p><p class="note">Twoja forma spada o 8% po każdym meczu i wraca z czasem. Forma zawodników komputera zmienia się dwa razy na dobę, około 4:00 i 16:00.</p>${skAll?`<p class="note">${KNOTE}</p>`:''}`)}</div>`;
+  <div class="span trmin">${clHow('Jak działa skład',`<p class="note">Skład automatyczny wystawia najmocniejszych na każdej pozycji po uwzględnieniu formy. Po Twojej zamianie grają ci, których wybrałeś, dopóki nie wrócisz do składu automatycznego. Każdego zawodnika z pola możesz wystawić w obronie, pomocy albo ataku, ale nie na swojej pozycji gra z 75% siły. W bramce stoi tylko bramkarz. Przestawienie w tej samej linii, na przykład z boku na środek, siły nie zmienia.</p><p class="note">Siła drużyny liczy się z pierwszej jedenastki. Kadra ma zawsze 18 zawodników, a zawodnicy komputera mają ${S.club?Math.round(aiShare()*100)+'% Twojego potencjału':'część potencjału właściciela'}. Wchodzą z ławki sami około 58., 67. i 76. minuty.</p><p class="note">Twoja forma spada o 8% po każdym meczu i wraca z czasem. Forma zawodników komputera zmienia się dwa razy na dobę, około 4:00 i 16:00.</p>${skAll?`<p class="note">${KNOTE}</p>`:''}`)}</div>`;
 }
 let skAll=innerWidth>=1240; // na szerokim ekranie jest miejsce, więc umiejętności widać od razu
 // Kadra klubu z serwera: jedenastka na boisku i ławka. To ten sam skład, który wyjdzie na mecz ligi, pucharu i sparing
@@ -3764,15 +3773,15 @@ function squadBoard(){
   const c=xiClub(),T=c&&c.tm;if(!T||!Array.isArray(T.xi))return '';
   const cn=T.c||[4,4,2],PN=XPN,sn=n=>esc(String(n).split(' ').slice(-1)[0]),lines=[[0],[],[],[]];
   for(let i=1;i<11;i++)lines[i<=cn[0]?1:i<=cn[0]+cn[1]?2:3].push(i);
-  const sel=sqSel?sqSel.split(':'):null,selPos=sel?(sel[0]==='x'?lineOf(cn,+sel[1]):((T.bench||[])[+sel[1]]||{}).p):null,potOf=p=>{const q=p.n&&plOf(c,p.n);return q&&q.pot!=null?+q.pot:+p.r||0};
+  const sel=sqSel?sqSel.split(':'):null,selPos=sel?(sel[0]==='x'?natOf(T.xi[+sel[1]],lineOf(cn,+sel[1])):((T.bench||[])[+sel[1]]||{}).p):null,potOf=p=>{const q=p.n&&plOf(c,p.n);return q&&q.pot!=null?+q.pot:xiFull(p)};
   // Zawodnik w tarczy: ta sama grafika co w profilu klubu, z zaznaczaniem do zamiany
-  const ball=(p,pos,nm,st,id)=>{const inXi=id[0]==='x',k=+id.slice(2),me=sqSel===id,can=sel&&!me&&(sel[0]==='x'||inXi)&&selPos===pos,f=p.f!=null?Math.max(0,Math.min(100,Math.round(+p.f))):null;return `<button type="button" class="xit${p.n?(p.n===S.name?' me':' real'):''}${can?' ok':''}${sel&&!can&&!me?' dim':''}" data-act="sqsel" data-id="${id}" aria-pressed="${me}" style="${st}--pc:${PCOL[pos]}" title="${esc(nm)}, ${PN[pos]}, potencjał ${fmt(potOf(p))}${(p.n?', gracz':', zawodnik komputera')+(f!=null?', forma '+f+'%':'')}${p.x?', gra poza swoją pozycją':''}"><span class="xif"><i class="xia"></i><i class="xib">${p.n?plFace(p.n):bFc(LG.lg,c,p,k,1)}</i><em class="num">${inXi?k+1:12+k}</em></span><strong class="num">${plN(potOf(p))}</strong>${f!=null?`<i class="xiw${f<80?' lo':''}"><i style="width:${f}%"></i></i>`:''}<b>${sn(nm)}</b></button>`};
+  const ball=(p,pos,nm,st,id)=>{const inXi=id[0]==='x',k=+id.slice(2),me=sqSel===id,H=xiHint(T,cn,id),can=H&&H.may,low=can&&sel[0]==='x'?H.r!=null:inXi&&!!p.x,pv=low?Math.round(potOf(p)*.75):potOf(p),f=p.f!=null?Math.max(0,Math.min(100,Math.round(+p.f))):null;return `<button type="button" class="xit${p.n?(p.n===S.name?' me':' real'):''}${can&&H.ok?' ok':''}${low?' np':''}${sel&&!can&&!me?' dim':''}" data-act="sqsel" data-id="${id}" aria-pressed="${me}" style="${st}--pc:${PCOL[pos]}" title="${esc(nm)}, ${PN[pos]}, potencjał ${fmt(potOf(p))}${(p.n?', gracz':', zawodnik komputera')+(f!=null?', forma '+f+'%':'')}${p.x&&inXi?', to '+PN[p.p]+', więc gra słabiej':''}"><span class="xif"><i class="xia"></i><i class="xib">${p.n?plFace(p.n):bFc(LG.lg,c,p,k,1)}</i><em class="num">${inXi?k+1:12+k}</em></span><strong class="num">${plN(pv)}</strong>${f!=null?`<i class="xiw${f<80?' lo':''}"><i style="width:${f}%"></i></i>`:''}<b>${sn(nm)}</b></button>`};
   let balls='';lines.forEach((ix,li)=>ix.forEach((i,j)=>{const p=T.xi[i]||{},pos=['BR','OBR','POM','NAP'][li];balls+=ball(p,pos,p.n||bNm(LG.lg,c,p,i),`left:${XPX[li]}%;top:${Math.round(1000*(ix.length>3?.03+.94*(j+.5)/ix.length:(j+1)/(ix.length+1)))/10}%;`,'x:'+i)}));
   const B=T.bench||[],bots=T.xi.map((p,i)=>[p||{},i]),fresh=T.man?B.filter(b=>b&&T.xi.some((p,i)=>p&&!p.x&&lineOf(cn,i)===b.p&&(+p.r||0)<(+b.r||0))).length:0;
   let tk=0;bots.forEach(([p,i])=>{if(((p.k||{}).d||0)>(((T.xi[tk]||{}).k||{}).d||0))tk=i});const fk=T.xi[tk]||{};
   return `<section class="panel jobm skb"><div class="in"><div class="tdh"><b>Wyjściowa jedenastka</b><span class="xil">${Object.keys(XPN).map(k=>`<i style="--pc:${PCOL[k]}">${XPN[k]}</i>`).join('')}</span></div><div class="board xitb${Math.max(...cn)<5?' x4':''}">${pitchLn()}${balls}</div></div></section>
   <section class="panel jobx"><h2>Ławka rezerwowych</h2><div class="in"><div class="xitn">${B.length?B.map((p,bi)=>ball(p,p.p,p.n||bNm(LG.lg,c,p,p.q),'','b:'+bi)).join(''):'<p class="tdn">Ławka jest pusta.</p>'}</div>
-    <p class="tdn">${sqSel?'<b>Wybrany: '+(POS[selPos]?POS[selPos].n.toLowerCase():'')+'.</b> Kliknij teraz '+(sel[0]==='x'?'rezerwowego albo kolegę z tej samej linii':'zawodnika na boisku')+' z podświetloną tarczą.':'<b>Zamiana:</b> kliknij zawodnika na boisku, a potem rezerwowego z tej samej pozycji albo kolegę z tej samej linii, żeby zamienili się miejscami.'}</p>${xiOut()?'<p class="tdn xiout"><b>Nie ma Cię w jedenastce.</b> Siedzisz na ławce, bo skład jest ustawiony ręcznie. Zamień się z kimś na swojej pozycji albo ustaw skład automatycznie.</p>':''}${fresh?`<p class="tdn"><b>Na ławce ${fresh===1?'siedzi ktoś mocniejszy':'siedzą mocniejsi'} od kogoś z jedenastki.</b></p>`:''}${banNote(T).replace('class="note"','class="tdn"')}
+    <p class="tdn">${sqSel?'<b>Wybrany: '+(POS[selPos]?POS[selPos].n.toLowerCase():'')+'.</b> Kliknij teraz '+(sel[0]==='x'?'rezerwowego albo kogoś z boiska':'zawodnika na boisku')+'. Podświetleni zostają na swoich pozycjach, w pozostałych zamianach ktoś zagra słabiej.':'<b>Zamiana:</b> kliknij zawodnika na boisku, a potem rezerwowego albo kogoś innego z boiska. Kto gra nie na swojej pozycji, ma pomarańczową plakietkę i 75% siły.'}</p>${xiOut()?'<p class="tdn xiout"><b>Nie ma Cię w jedenastce.</b> Siedzisz na ławce, bo skład jest ustawiony ręcznie. Zamień się z kimś miejscem albo ustaw skład automatycznie.</p>':''}${fresh?`<p class="tdn"><b>Na ławce ${fresh===1?'siedzi ktoś mocniejszy':'siedzą mocniejsi'} od kogoś z jedenastki.</b></p>`:''}${banNote(T).replace('class="note"','class="tdn"')}
     <p class="tdn">Stałe fragmenty: ${esc(fk.n||bNm(LG.lg,c,fk,tk))}.</p><div>${T.man?'<button class="tdb gh" type="button" data-act="xiauto">Ustaw skład automatycznie</button>':'<span class="dok">Skład ustawia się sam</span>'}</div></div></section>`;
 }
 // Skład i taktyka: dwa widoki w jednej zakładce. Skład = kto gra, Taktyka = jak gramy z najbliższym rywalem.

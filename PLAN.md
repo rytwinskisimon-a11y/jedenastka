@@ -1134,3 +1134,5 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Zmiana ustawienia po takiej zmianie liczy pozycję tego, kto teraz gra: obrońca wpuszczony za napastnika przejdzie w 5-3-2 do obrony i odzyska pełną siłę (`match_resim`).
 - Ekran: podświetleni rezerwowi są na swojej pozycji, pomarańczowa plakietka to siła już po stracie. Test: `np_ui.py`.
 - Sprawdzone: 24 przeliczenia z tym samym ziarnem dały identyczny wynik przed zmianą i po niej.
+- Skład przed meczem działa tak samo (SQL 131, ui 643): każdy zawodnik z pola może stanąć w obronie, pomocy albo ataku, także dwóch z boiska może się zamienić liniami. W bramce tylko bramkarz.
+- Świadomy wybór innej linii zapisany jest w numerze w `pub.lx`: zawodnik komputera 999999000 + linia*100 + numer, gracz 900000000 + linia*10000000 + pid (linia 1 obrona, 2 pomoc, 3 atak). Zwykły numer oznacza grę na swojej pozycji. Czyta to `club_team_try`, pisze `xiCode` w ui.js. Test: `sk2_ui.py`. Składy i siły wszystkich 97 klubów przed zmianą i po niej były identyczne.
