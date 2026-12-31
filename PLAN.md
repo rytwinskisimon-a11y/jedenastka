@@ -1100,4 +1100,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - 39% meczów to ponad sześciokrotna różnica sił, dlatego rośnie liczba goli (3,2 → 3,7). Odpowiedzią są dwie ligi w kraju od sezonu 2.
 - Gracze: następnego dnia wraca ok. 36–40%. Kluby, które wygrały co najmniej połowę meczów w pierwsze 2 dni, mają 55% aktywnych właścicieli, pozostałe 22–27%.
 - (ui 631, zasady 107) Pierwsze kroki wydłużone z 8 do 13, do 1000 um: pełna kolejka (+50 energii), 500 um (+50), ustaw skład (+50), wróć jutro (3 losowania), 1000 um (5 losowań). Powód: spośród kont z 25–29.12 poniżej 1000 um odeszło 73 z 81, powyżej 2 z 29. Kto skończył starą listę i ma 1000 um, ma ją zakończoną. Sprawdzić powroty nowych ok. 5 stycznia.
-- (ui 632) Dymek z liczbą graczy w prawym dolnym rogu, tylko dla administratora: kliknięcie odświeża, „–” zwija, sam sprawdza co 30 s. Funkcja `players_count` każdemu innemu zwraca null.
+- (ui 633) Dymek z liczbą graczy w prawym dolnym rogu, tylko dla administratora: odświeża się tylko po kliknięciu (decyzja właściciela), „–” zwija. Funkcja `players_count` każdemu innemu zwraca null.
