@@ -4899,6 +4899,20 @@ function socHtml(lab){return SOCIAL.filter(x=>/^https:\/\//.test(x[2])).map(x=>`
 function socMount(){const el=$('#soc');if(!el)return;const h=socHtml(false);el.innerHTML=h?'<span class="soc-l">Społeczność</span>'+h:'';el.hidden=!h}
 try{socMount()}catch(e){}
 // Nick administratora gry jest czerwony wszędzie, gdzie stoi sam: ranking, czat, profil, tabele, kulka na boisku.
+// Licznik graczy tylko dla administratora: liczbę podaje baza i nikomu innemu jej nie zwraca. Kliknięcie odświeża, „–” zwija do małej zakładki
+let pcN=null,pcAdd=0,pcBusy=false;
+const pcMin=v=>{try{if(v!=null)localStorage.setItem('jd-pc',v?'1':'');return localStorage.getItem('jd-pc')==='1'}catch(e){return false}};
+function pcDraw(){
+  let e=$('#pcnt');if(!S||S.name!=='ADMIN'||pcN==null){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.id='pcnt';e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;if(b.dataset.k==='m'){pcMin(!pcMin());pcAdd=0;pcDraw()}else{pcAdd=0;pcGet(1)}});document.body.appendChild(e)}
+  const m=pcMin();e.className=(m?'min':'')+(pcAdd?' new':'');
+  e.innerHTML=m?'<button type="button" data-k="m" aria-label="Pokaż liczbę graczy" title="Pokaż liczbę graczy">‹</button>':`<button type="button" data-k="r" class="num" aria-label="Graczy: ${pcN}. Odśwież" title="Zarejestrowani gracze. Kliknij, żeby odświeżyć">${fmt(pcN)}${pcAdd?`<i>+${pcAdd}</i>`:''}</button><button type="button" data-k="m" aria-label="Zwiń" title="Zwiń">–</button>`;
+}
+function pcGet(man){
+  if(!S||S.name!=='ADMIN'||!sb||!sb.rpc||pcBusy||(!man&&document.hidden))return pcDraw();pcBusy=true;const e=$('#pcnt');if(e&&man)e.classList.add('load');
+  sb.rpc('players_count').then(r=>{pcBusy=false;const n=r&&!r.error?r.data:null;if(Number.isInteger(n)){if(pcN!=null&&n>pcN)pcAdd+=n-pcN;pcN=n}pcDraw()},()=>{pcBusy=false;pcDraw()});
+}
+setInterval(()=>pcGet(),30000);setTimeout(()=>pcGet(),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pcGet()});
 // Nazwa ADMIN (i podobne) jest zastrzeżona na serwerze, więc żaden inny gracz jej nie dostanie.
 function admMark(){
   document.querySelectorAll('.admn').forEach(e=>{if(e.textContent.trim()!=='ADMIN')e.classList.remove('admn')});

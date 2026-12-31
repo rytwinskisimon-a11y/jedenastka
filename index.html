@@ -3014,10 +3014,16 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 @media(max-width:400px){.playing #view .clhB :is(th,td){padding-left:4px;padding-right:4px}.playing #view .clhB th{font-size:9.6px;letter-spacing:0}.playing #view .clhB td{font-size:12.5px}
 .playing #view .sktile .skp{font-size:11.5px;letter-spacing:-.01em}.playing #view .sktile .skc{gap:6px}.playing #view .sktile .skbt{padding-left:9px;padding-right:9px}.playing #view .sktile .skp .rwi img{display:none}}
 @media(max-width:400px){.playing #view .qstc button{padding-left:4px;padding-right:4px;font-size:11.5px;letter-spacing:-.01em}.playing #view .qstc button small{padding-left:4px;padding-right:4px}}
+/* licznik graczy, widzi go tylko administrator */
+#pcnt{position:fixed;right:14px;bottom:52px;z-index:40;display:flex;align-items:stretch;overflow:hidden;border-radius:3px;background:linear-gradient(180deg,rgba(30,44,36,.97),rgba(8,16,12,.97));box-shadow:0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.45)}
+#pcnt button{min-height:36px;padding:0 9px;color:#aebdac;background:none;border:0;font:700 15px/1 var(--body);cursor:pointer}#pcnt button:hover{color:#fff;background:rgba(255,255,255,.07)}
+#pcnt .num{padding:0 6px 0 14px;font-size:19px;color:#fff}#pcnt .num i{margin-left:7px;font:700 13px/1 var(--body);color:#93d97d}#pcnt.load .num{opacity:.5}#pcnt.new{box-shadow:0 0 0 1px #93d97d,0 4px 14px rgba(0,0,0,.45)}
+#pcnt.min{right:0;border-radius:3px 0 0 3px}#pcnt.min button{min-width:22px;padding:0 6px;font-size:17px}#pcnt.min.new button{color:#93d97d}
+@media(max-width:1024px){#pcnt{right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}#pcnt button{min-height:40px;min-width:36px}#pcnt.min button{min-width:28px}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=117"></script>
-<script src="ui.js?v=631"></script>
+<script src="ui.js?v=632"></script>
 </body>
 </html>
