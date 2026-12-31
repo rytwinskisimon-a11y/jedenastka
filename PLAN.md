@@ -1111,10 +1111,19 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - (31.12 13:15) Reklama „Szatnia, stwórz piłkarza” opublikowana na polecenie właściciela: osobny zestaw „Polska 18-40, stwórz piłkarza” w tej samej kampanii, 60 zł dziennie do 4 stycznia 19:34, trzy teksty, dwa nagłówki, przycisk „Zarejestruj się”, pole o AI zaznaczone (tło z czata). Ocena najwcześniej 2 stycznia; do tego czasu bez zmian. Koszt konta liczyć z bazy, bo reklama nie mierzy rejestracji.
 - (ui 640, 31.12) Laboratorium formy w stylu kafli z Treningu: belka z nazwą, sześciokąt, duża liczba punktów, wybrane ćwiczenia z zieloną belką i numerem, pusty krok ze złotą ramką; na telefonie ćwiczenia po dwa w rzędzie. Klasy `.lcd` (ćwiczenia) i `.lsl` (plan) zastąpiły `.lbc` i `.labs`. Test: `lab_ui.py`, `lab3_ui.py`.
 
-## 2026-12-31 Druga liga w sezonie 2: pełna propozycja (czeka na „robimy”)
+## 2026-12-31 Druga liga w sezonie 2: pierwsza wersja (zastąpiona analizą niżej)
 - Stan po 11 z 30 kolejek: miejsca 9–16 to 46 klubów graczy na 48, miejsca 1–8 to 24 kluby graczy i 24 komputera. Różnica 8.–9. miejsce to 0–2 pkt. Kluby graczy wygrywają średnio 36% meczów, 10 z 70 mniej niż 15%, 5 bez wygranej. Wolne kluby: 2, do przejęcia po nieobecnych: 8, 18 właścicieli nie było ponad 3 dni.
 - Liga 1: miejsca 1–8 i 8 klubów komputera; Liga 2: miejsca 9–16 i 8 nowych klubów komputera o podobnej sile. Nowi gracze zaczynają w Lidze 2.
 - Przedsezon 3–9 stycznia: nowe kluby Ligi 2 do przejęcia wcześniej, z treningiem, składem, stadionem i sparingami, bez ligi do 10 stycznia.
 - Od końca sezonu 2: miejsca 1–2 Ligi 2 w górę, 3–6 baraże o trzecie miejsce (25–28 stycznia, w przerwie na Puchar Świata), trzy kluby spadają. Komputer nie blokuje awansu.
 - Nagrody: mistrz Ligi 2 mniej więcej jak 5.–6. miejsce w Lidze 1; do policzenia w symulacji ekonomii. Puchar kraju dla 32 klubów. Puchary międzynarodowe tylko z Ligi 1.
 - Nieobecny właściciel sam w klubie: po 2 dniach prowadzi asystent (skład, zmęczenie), od 4 dni klub do przejęcia (jak dziś) i siła w meczach dociąga do środka ligi, po 7 dniach albo na koniec sezonu klub bierze komputer. Dorobek zapisany, właściciel nie dostaje nagród za mecze asystenta. Do sprawdzenia w kodzie: co dziś robi skład nieobecnego.
+
+## 2026-12-31 wieczór: pełna analiza lig (tylko odczyt, symulacja `build/liga2/sym*.py`)
+- Siły klubów graczy: od 167 do 22 199. Dziewięć ma ponad 9000, około 45 poniżej 1000. Mecze sezonu 1 (528): przy przewadze ponad 3 razy faworyt wygrywa 99%, 2–3 razy 95%, do 1,2 razy 53%. 282 z 528 meczów miało przewagę ponad 3 razy.
+- Główna przyczyna to komputer, który goni lidera (mnożnik od 1,05), a nie sama liczba lig. Szacunek na dzisiejszych siłach: teraz 17 z 70 klubów graczy wygrywa mniej niż 15% meczów; dwie ligi z tabeli i komputer jak w planie z 28 grudnia: 13 z 70; jedna liga i komputer o sile zbliżonej do graczy: 3 z 70; dwie ligi (6 najlepszych klubów graczy z kraju w Lidze 1) i taki komputer: 2 z 94, wyrównanych meczów 63% zamiast 29%.
+- Przy podziale „miejsca 1–8” w Lidze 1 byłoby po czterech graczy na kraj. Rekomendacja: sześć najlepszych klubów graczy z tabeli kraju w Lidze 1, reszta i nowi w Lidze 2.
+- Runda rewanżowa zaczyna się od 16. kolejki (2 stycznia o 18:00): uczciwy moment na zmianę siły komputera, bo każdy gra z każdym drugi raz.
+- Nieobecny właściciel: skład układa się sam i forma wraca, ale poziom klubu (`cs`) stoi. Asystent po 2 dniach niepotrzebny; potrzebny rozwój poziomu w `club_team_try` i `league_strength`.
+- Serwer: liga jest parametrem (`lg`), 38 funkcji jej używa, trzy mają wpisane kraje (`market_api`, `league_info`, `club_pick_in`). `league_tick` najdłużej 2,1 s. Puchar 32 klubów wymaga piątego terminu. `club_pick_in` pokazuje tylko kluby z najbliższym meczem, więc przedsezon wymaga zmiany.
+- Nagrody Ligi 2, propozycja (stawki): 400 / 300 / 180 (3–6) / 90 (7–12) / 40. Do przeliczenia: słabszy komputer oznacza więcej wygranych i nagród dla graczy.
