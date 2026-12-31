@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=107;
+const CORE_V=108;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -376,7 +376,7 @@ function zgTrain(){
 }
 function donate(x){
   ensureClub();x=Math.floor(x);if(!(x>0))return toast('Podaj kwotę wpłaty.');if(x>S.eur)return toast('Nie masz tyle euro.');
-  S.eur-=x;S.club.budget+=x;clubLog('info',S.name+' wpłacił do budżetu '+fmt(x)+' €.');toast('Wpłacono do budżetu '+fmt(x)+' €');
+  S.eur-=x;S.club.budget+=x;S.donT=donSum()+x;clubLog('info',S.name+' wpłacił do budżetu '+fmt(x)+' €.');toast('Wpłacono do budżetu '+fmt(x)+' €');
 }
 // Nazwisko nie powtarza się w jednej drużynie (pierwszy skład i ławka), żeby zawodników dało się odróżnić
 function genName(r,used){let n,sn,g=0;do{sn=LN[Math.floor(r()*LN.length)];n=FN[Math.floor(r()*FN.length)]+' '+sn}while((used.has(n)||(used.has('~'+sn)&&g<80))&&++g<500);used.add(n);used.add('~'+sn);return n}
@@ -773,6 +773,7 @@ const QUESTS=[
   {id:'puchar',g:'mecz',n:'Zdobywca pucharów',d:t=>t===1?'Zdobądź Puchar Krajowy':'Zdobądź Puchar Krajowy '+t+' razy',v:()=>S.trophies||0,t:[1,3,10],r:['pot',[50,150,400]]},
   {id:'wierny',g:'mecz',n:'Wierny klubowi',d:t=>'Zakończ '+QN(t,'sezon','sezony','sezonów')+' w jednym klubie',v:()=>Math.max(0,...(S.career||[]).map(e=>e.seasons.filter(x=>x.place!==null).length)),t:[1,3,5],r:['pot',[15,40,100]]},
   {id:'kibice',g:'mecz',n:'Ulubieniec trybun',d:t=>'Zbierz '+fmt(t)+' kibiców swojego klubu',v:()=>S.club?S.club.fans||0:0,t:[1000,10000,40000],r:['pot',[20,80,250]]},
+  {id:'don',g:'mecz',n:'Mecenas klubu',d:t=>'Wpłać łącznie '+fmt(t)+' € do budżetu klubu',v:()=>donSum(),t:[10000,100000,500000,2500000,10000000,50000000],r:['pot',[15,40,100,200,400,700]]},
   {id:'val',g:'maj',n:'Hit transferowy',d:t=>'Osiągnij wartość '+fmt(t)+' €',v:()=>value(),t:[100000,1000000,10000000,50000000,150000000],r:['eur',[5000,40000,300000,1200000,3000000]]},
   {id:'prod',g:'maj',n:'Pracuś',d:t=>'Rozwiń Produkcję do '+fmt(t),v:()=>S.sk.produkcja,t:[500,5000,20000,50000,100000],r:['w',[50,100,200,400,800]]},
   {id:'dom',g:'maj',n:'Na swoim',d:t=>'Zamieszkaj w domu poziomu '+t+' lub wyższego',v:()=>S.house||0,t:[1,3,5,7,9],r:['eur',[1000,10000,100000,2000000,45000000]]},
@@ -1330,6 +1331,12 @@ function asstAct(d){
   if(L&&L.m===t&&now()-L.t<18e5)L.t=now();else clubLog('info',t);
   return {as:asstView()};
 }
+// Suma wszystkich wpłat gracza do klubów (zadanie „Mecenas klubu”). Zanim powstał licznik, właścicielowi zaliczamy wpłaty, które widać jeszcze w wydarzeniach klubu.
+function donSum(){
+  if(S.donT!=null)return S.donT;let s=0;const L=S.club&&S.club.log||[],p=S.name+' wpłacił do budżetu ';
+  for(const e of L)if(e&&!e.dn&&typeof e.m==='string'&&e.m.startsWith(p))s+=+e.m.slice(p.length).replace(/[^0-9]/g,'')||0;
+  return s;
+}
 // Wpłata gracza do klubu, w którym gra, ale którego nie prowadzi. Dwa kroki: donOut pobiera euro graczowi, donIn dodaje je do budżetu w stanie właściciela.
 // Serwer zapisuje oba stany naraz (club_give w bazie). Limit dzienny i kilka dni w klubie są po to, żeby drugie konto nie karmiło klubu.
 const DON_DAYS=2,DON_MIN=500;
@@ -1341,7 +1348,7 @@ function donOut(d){
   if(!(d.at>0)||now()-d.at<DON_DAYS*864e5)return 'Do budżetu wpłacisz, gdy będziesz w klubie co najmniej '+DON_DAYS+' dni.';
   const left=donLeft();if(x>left)return left<DON_MIN?'Dzisiejszy limit wpłat jest wykorzystany. Wróć jutro.':'Dziś możesz wpłacić jeszcze '+fmt(left)+' €.';
   if(x>S.eur)return 'Nie masz tyle euro.';
-  S.eur-=x;S.day.don=(S.day.don||0)+x;toast('Wpłacono do budżetu klubu '+fmt(x)+' €');return {};
+  S.eur-=x;S.day.don=(S.day.don||0)+x;S.donT=donSum()+x;toast('Wpłacono do budżetu klubu '+fmt(x)+' €');return {};
 }
 function donIn(d){
   const x=d&&d.x;if(!S.club||!Number.isSafeInteger(x)||x<DON_MIN)return 'Nie udało się wpłacić. Spróbuj ponownie.';
@@ -1883,7 +1890,7 @@ function pioLive(){return cardSeason()<2&&!skHas('pionier')}
 function pioV(i){return Math.min(PIO[i].t,Math.max(0,Math.floor(+(S.pio||[])[i]||0)))}
 function pioAdd(i,n){
   if(!pioLive())return;if(!Array.isArray(S.pio))S.pio=[0,0,0];S.pio[i]=Math.min(PIO[i].t,pioV(i)+n);
-  if(PIO.every((x,k)=>pioV(k)>=x.t)){(S.skn=S.skn||[]).push('pionier');(S.skA=S.skA||{}).pionier=now();delete S.pio;OUT.gave.push('Masz skina Pionier. Załóż go w Szatni.')}
+  if(PIO.every((x,k)=>pioV(k)>=x.t)){(S.skn=S.skn||[]).push('pionier');(S.skA=S.skA||{}).pionier=now();delete S.pio;OUT.gave.push('Masz skina Pionier. Założysz go w Postaci, w zakładce Skiny.')}
 }
 function srDay(){const D=S.day,a=D.ak||{},n=x=>Math.max(0,+x||0);return {log:1,tr:n(D.done),ful:n(D.done)>=400?1:0,lm:n(D.lm),lw:n(D.lw),kd:n(D.kd),kdw:n(D.kdw),pvp:n(D.pvp),pvw:n(D.pvW),pen:n(D.penG),ak:n(a.n),akg:n(a.g),wk:n(D.wkE),lab:D.lab?1:0}}
 function srPart(m,x){return Math.min(x[3],Math.max(0,x[4](m)))}
@@ -1936,6 +1943,7 @@ function sane(){
   for(const k in SK)if(!pos(S.sk[k]))return false;
   for(const k in S.sk)if(!own(SK,k))return false;
   if(S.draws!=null&&!pos(S.draws))return false;
+  if(S.donT!=null&&!pos(S.donT))return false;
   if(S.bank&&!pos(S.bank.amt))return false;
   if(S.club){const K=S.club;if(!ok(K.q)||(K.budget!=null&&(!pos(K.budget)||!pos(K.fans)||!ok(K.zg)))||(K.kd!=null&&!pos(K.kd))||(K.kp!=null&&!pos(K.kp))||(K.mats&&Object.keys(MATS).some(t=>K.mats[t]!=null&&!pos(K.mats[t]))))return false}
   return true;

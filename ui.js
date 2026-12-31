@@ -538,7 +538,7 @@ function srView(){
 let achTab='s';
 let achCat='';
 // Ikona zadania: umiejętności mają swoją, pozostałe biorą najbliższą tematem z gotowych grafik gry
-const QICO={spar:'klub/zgranie',um:'trening/tal/zwykly',potn:'praca/19',talent:'trening/tal/talent',dev:'trening/tal/dzienny-cel',mecz:'praca/08',wygr:'praca/23',gole:'trening/um/skutecznosc',asy:'trening/um/podania',odb:'trening/um/obrona',obr:'trening/um/bronienie',awans:'praca/19',tyt:'puchary/liga-m',puchar:'puchary/kraj-m',wierny:'trening/um/kondycja',kibice:'praca/03',val:'praca/18',prod:'trening/um/produkcja',dom:'praca/12',fab:'fabryka/fabryka',spons:'praca/07',sprzet:'praca/13',latki:'fabryka/nici',karty:'trening/tal/karty',legk:'trening/tal/karty',kawans:'trening/tal/karty',sety:'trening/tal/karty',leg:'trening/tal/legenda',trik:'trening/tryb/triki',duel:'trening/tal/pojedynek',pvpw:'trening/tal/pojedynek',gw:'trening/tal/gwiazdy',kdw:'klub/tytuly',pen:'trening/tal/karne',akg:'klub/atak',lab:'klub/forma',kolek:'trening/tal/dzienny-cel'};
+const QICO={don:'klub/budzet',spar:'klub/zgranie',um:'trening/tal/zwykly',potn:'praca/19',talent:'trening/tal/talent',dev:'trening/tal/dzienny-cel',mecz:'praca/08',wygr:'praca/23',gole:'trening/um/skutecznosc',asy:'trening/um/podania',odb:'trening/um/obrona',obr:'trening/um/bronienie',awans:'praca/19',tyt:'puchary/liga-m',puchar:'puchary/kraj-m',wierny:'trening/um/kondycja',kibice:'praca/03',val:'praca/18',prod:'trening/um/produkcja',dom:'praca/12',fab:'fabryka/fabryka',spons:'praca/07',sprzet:'praca/13',latki:'fabryka/nici',karty:'trening/tal/karty',legk:'trening/tal/karty',kawans:'trening/tal/karty',sety:'trening/tal/karty',leg:'trening/tal/legenda',trik:'trening/tryb/triki',duel:'trening/tal/pojedynek',pvpw:'trening/tal/pojedynek',gw:'trening/tal/gwiazdy',kdw:'klub/tytuly',pen:'trening/tal/karne',akg:'klub/atak',lab:'klub/forma',kolek:'trening/tal/dzienny-cel'};
 function qImg(q){return 'img/'+(q.id==='top'?'trening/um/'+topKey():q.id.startsWith('m_')?'trening/um/'+q.id.slice(2):QICO[q.id]||'trening/tal/dzienny-cel')+'.webp'}
 function questCard(q){
   const {l,v,ok}=questState(q),t=q.t[l],p=Math.min(100,v/t*100);
@@ -550,6 +550,7 @@ const QPOS={odb:p=>p==='OBR',obr:p=>p==='BR',gole:p=>p!=='BR',asy:p=>p!=='BR'};
 function qFit(q,s){
   // mistrzostwo umiejętności, która na tej pozycji nie liczy się w meczu: pokazujemy dopiero, gdy gracz ma już połowę, żeby nie zachęcać do trenowania na darmo
   if(q.g==='sk'&&q.id!=='m_kondycja'&&!POS[S.pos].w[q.id.slice(2)])return s.l>0||s.v>=q.t[0]/2;
+  if(q.id==='don'&&!S.club&&!S.team)return s.l>0||s.v>0;
   return !QPOS[q.id]||QPOS[q.id](S.pos)||s.l>0||s.v>0}
 // Gotowe nagrody za zadania: pasek z jednym przyciskiem na Postaci i w Treningu, bo zakładka Zadania na telefonie jest w Menu
 function qsBar(){
