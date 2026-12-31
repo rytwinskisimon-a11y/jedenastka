@@ -4035,18 +4035,20 @@ document.addEventListener('keydown',e=>{if(tutI>=0&&e.key==='Escape')tutEnd()});
 // Pierwsze kroki: pasek nad każdą zakładką, dopóki nowy gracz nie przejdzie listy. Pokazuje jeden cel, postęp i jeden przycisk, który prowadzi dalej.
 let fsKey='';
 function fsBar(){
-  const i=fsCur();if(i<0||tab==='konto'||tab==='regulamin')return '';const F=FS[i],v=Math.min(F.t,F.v()),ok=fsDone(),um1=F.t>1&&F.id!=='karne',noEn=um1&&!ok&&!S.q.length&&energy()<T_EN;let act,sub=F.d;
+  const i=fsCur();if(i<0||tab==='konto'||tab==='regulamin')return '';const F=FS[i],v=Math.min(F.t,F.v()),ok=fsDone(),um1=F.id==='t1'||F.id[0]==='u',noEn=(um1||F.id==='kol')&&!ok&&!S.q.length&&energy()<T_EN;let act,sub=F.d;
   if(ok)act='<button type="button" class="tdb" data-act="fsClaim">Odbierz '+fsText(F.r)+'</button>';
   else if(noEn){const m=Math.max(1,Math.ceil((T_EN-energy())*1.5)),full=Math.round((enMax()-energy())*90);sub='Energia się skończyła, ale wraca sama: 1 punkt co 90 sekund. Następny trening za '+m+' min, a pełny zapas o '+LGT.format(now()+full*1000)+'.';act=loginState().last===today()?'':'<button type="button" class="tdb gh" data-act="gotab" data-id="kalendarz">Odbierz nagrodę dnia</button>'}
   else if(F.id==='karne'){const on=tab==='miasto'&&cityTab==='karne';act=on?'<span class="fsw">wybierz miejsce w bramce</span>':'<button type="button" class="tdb" data-act="fsgo">Strzelaj</button>'+(S.q.length<Q_MAX&&energy()>=T_EN?`<button type="button" class="tdb gh" data-act="${fillPlan().L.length>1?'trfill':'train'}" data-id="${bestKey()}">Trenuj dalej</button>`:'')}
   else if(F.id==='klub')act='<button type="button" class="tdb" data-act="fsgo">Wybierz klub</button>';
   else if(F.id==='sponsor')act='<button type="button" class="tdb" data-act="fsgo">Wybierz sponsora</button>';
   else if(F.id==='kadra')act='<button type="button" class="tdb" data-act="fsgo">Trenuj kadrę</button>';
+  else if(F.id==='sklad')act=tab==='klub'&&clubTab==='sk'?'<span class="fsw">zmień ustawienie, taktykę albo zawodnika</span>':'<button type="button" class="tdb" data-act="fsgo">Ustaw skład</button>';
+  else if(F.id==='jutro')act=S.q.length<Q_MAX&&fillPlan().L.length>1?'<button type="button" class="tdb gh" data-act="trfill">Zapełnij kolejkę treningu</button>':'<span class="fsw">do jutra</span>';
   else if(S.q.length>=Q_MAX)act='<span class="fsw">kolejka jest pełna</span>';
   else if(F.id!=='t1'&&fillPlan().L.length>1)act='<button type="button" class="tdb" data-act="trfill">Zapełnij kolejkę treningu</button>';
   else act='<button type="button" class="tdb" data-act="train" data-id="'+bestKey()+'">Trenuj: '+SK[bestKey()]+'</button>';
   if(um1&&!ok&&S.q.length)sub='W kolejce: '+S.q.length+' z '+Q_MAX+'. '+(S.q.length<Q_MAX&&energy()>=T_EN?'Dodaj kolejny trening, wykonają się po kolei.':'Treningi wykonują się same, także gdy zamkniesz grę.');
-  return `<section class="fsb${ok?' ok':''}" id="fs" aria-label="Pierwsze kroki"><div class="fst"><small>Pierwsze kroki, ${i+1} z ${FS.length}</small><b>${ok?'Gotowe: '+F.n.toLowerCase():F.n}</b><span>${ok?'Odbierz nagrodę i zobacz następny cel.':sub}</span></div><div class="fsp"><i role="img" aria-label="Postęp: ${fmt(v)} z ${fmt(F.t)}"><u style="width:${Math.round(v/F.t*100)}%"></u></i>${um1?`<b class="num">${fmt(v)} / ${fmt(F.t)} um</b>`:F.id==='karne'?`<b class="num">${v} / ${F.t}</b>`:''}</div><div class="fsa">${act}${ok?'':`<span class="fsr">nagroda: ${fsText(F.r)}</span>`}</div></section>`;
+  return `<section class="fsb${ok?' ok':''}" id="fs" aria-label="Pierwsze kroki"><div class="fst"><small>Pierwsze kroki, ${i+1} z ${FS.length}</small><b>${ok?'Gotowe: '+F.n.toLowerCase():F.n}</b><span>${ok?'Odbierz nagrodę i zobacz następny cel.':sub}</span></div><div class="fsp">${F.t===1?'':`<i role="img" aria-label="Postęp: ${fmt(v)} z ${fmt(F.t)}"><u style="width:${Math.round(v/F.t*100)}%"></u></i>`}${um1?`<b class="num">${fmt(v)} / ${fmt(F.t)} um</b>`:F.id==='karne'||F.id==='kol'?`<b class="num">${v} / ${F.t}</b>`:''}</div><div class="fsa">${act}${ok?'':`<span class="fsr">nagroda: ${fsText(F.r)}</span>`}</div></section>`;
 }
 // Okno wyboru klubu dla gracza od 100 um bez klubu: trzy wolne kluby z godziną najbliższego meczu, dołączenie do klubu gracza i pełna lista.
 // Samo pokazuje się po dojściu do 100 um; „Później” chowa je na sześć godzin. Dane: club_pick w bazie
@@ -4079,7 +4081,7 @@ function cpkShow(auto){
 // Czy to konto z ostatniej doby i czy okna jeszcze nie było, pamięta baza (seen_first, klucz jutro)
 let jtBusy=false;
 function jtFlag(set){try{if(!set)return !!localStorage.getItem('jd-jt');localStorage.setItem('jd-jt','1')}catch(e){}return false}
-function jtDue(){return !!S&&Number.isInteger(S.fs)&&(S.fs>=FS.length||(S.fs>=3&&energy()<T_EN))}
+function jtDue(){return !!S&&Number.isInteger(S.fs)&&(S.fs>=FS_OLD||(S.fs>=3&&energy()<T_EN))}
 function jtCheck(){
   if(!jtDue()||jtBusy||jtFlag()||$('#pollw')||$('#xmw')||document.hidden||tutI>=0||tab==='nazywo'||tab==='mecz'||osrSel||cityTab||typing()||cpkCan()||!sb||!sb.rpc||navigator.webdriver)return;
   jtBusy=true;const wait=()=>{jtBusy=true;setTimeout(()=>{jtBusy=false},600000)};
@@ -4210,7 +4212,7 @@ function ktShow(){
     if(k==='x')return close();if(k==='b')n--;else if(k==='n'){if(n===P.length-1){close();LOCAL.kdgo();if(none&&!S.kd)karTab='l';return render()}n++}else pk=+k;
     draw();try{w.querySelector(k==='b'||k==='n'?'[data-kt=n]':'.ktc[data-kt="'+k+'"]').focus({preventScroll:true})}catch(e){}});
   draw();document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('[data-kt=n]').focus({preventScroll:true})}catch(e){}}
-function fsGo(){const i=fsCur();if(i<0)return;const id=FS[i].id;if(id==='karne'){if(tab==='miasto'){cityTab='karne';render()}else{cityNext='karne';goTab('miasto')}}else if(id==='klub')cpkShow();else if(id==='sponsor'){clubTab='fi';tab==='klub'?render():goTab('klub')}else if(id==='kadra'){clubTab='rz';tab==='klub'?render():goTab('klub')}else goTab('trening')}
+function fsGo(){const i=fsCur();if(i<0)return;const id=FS[i].id;if(id==='karne'){if(tab==='miasto'){cityTab='karne';render()}else{cityNext='karne';goTab('miasto')}}else if(id==='klub')cpkShow();else if(id==='sponsor'){clubTab='fi';tab==='klub'?render():goTab('klub')}else if(id==='kadra'||id==='sklad'){clubTab=id==='kadra'?'rz':'sk';tab==='klub'?render():goTab('klub')}else goTab('trening')}
 // Podzakładki: po wyjściu z zakładki wraca ona do głównego widoku, więc następne wejście (z menu albo z przycisku) nie zostaje na poprzedniej podzakładce.
 // Zerujemy zawsze zakładkę, z której gracz wychodzi, dlatego skróty prosto do podzakładki (ustawione przed goTab) działają dalej.
 // Wstecz w przeglądarce przywraca to, co było otwarte: SUBM pamięta ostatni stan, a brak kliknięcia tuż przed zmianą znaczy, że to Wstecz.

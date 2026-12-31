@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=106;
+const CORE_V=107;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -233,7 +233,7 @@ function formK(){return .5+.5*form()/100}
 function tire(x){form();S.form=Math.max(0,Math.min(100,S.form-x))}
 // Nici zapisują się od razu, razem z resztą stanu. Wcześniej powstawały dopiero przy pierwszym użyciu, więc samo zaglądanie do fabryki
 // pokazywało zawsze 30. Konta sprzed poprawki (mają fabrykę, a nie mają nici) dostają pełny magazyn, czyli tyle, ile fabryka zdążyła uprząść.
-function ensureTrain(){if(!S.quests)S.quests={};if(S.fs==null){S.fs=um()>=300?FS.length:0;S.fsv=2}if(!S.fsv){if(S.fs>=1)S.fs++;S.fsv=1}if(S.fsv<2){if(S.fs>=5)S.fs++;S.fsv=2}fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
+function ensureTrain(){if(!S.quests)S.quests={};if(S.fs==null){S.fs=um()>=300?FS_OLD:0;S.fsv=2}if(!S.fsv){if(S.fs>=1)S.fs++;S.fsv=1}if(S.fsv<2){if(S.fs>=5)S.fs++;S.fsv=2}if(S.fsv<3){if(S.fs>=FS_OLD)S.fs=um()>=1000?FS.length:FS_OLD;S.fsv=3}if(!S.fsD)S.fsD=today();fixJob();ensureKit();if(!S.cards)S.cards={};const fab0=!!S.fab;if(!S.fab)S.fab={lv:1,at:now()};if(S.nici==null){S.nici=fab0?niciCap():30;S.niciAt=now()}if(!S.bank)S.bank={amt:0,at:now()};if(!S.q){S.q=[];S.qAt=0}if(!S.tr)S.tr={lv:{},cur:null};if(!S.day||S.day.d!==today())S.day={d:today(),used:0,done:0,bonus:null}}
 function bestKey(){const w=POS[S.pos].w;return Object.keys(w).sort((a,b)=>w[b]/S.sk[b]-w[a]/S.sk[a])[0]}
 function weakest(){return Object.keys(POS[S.pos].w).sort((a,b)=>S.sk[a]-S.sk[b])[0]}
 function rewEur(){return Math.round(80*wage()/100)*100}
@@ -408,9 +408,10 @@ function leave(){
 const CL_KEEP=['q','kc','kd','kp','kx','st','stF','fm','to','tp','tt','tw','tac','xp','zg','zgb','bld','build','hue','sqt','sqtAt','fans','mats','matF','matAt','stage','budget','sponsor','lastInc'];
 function clubLost(){if(!S.club)return 'Ten gracz nie ma klubu.';const K=S.club,O={};for(const k of CL_KEEP)if(K[k]!==undefined)O[k]=K[k];leave();return {club:O}}
 // Pierwsze kroki: krótka lista celów dla nowego gracza, po kolei. Każdy daje nagrodę, głównie energię, żeby pierwsza wizyta nie skończyła się po kilku minutach.
-// S.fs to numer bieżącego kroku. S.fsv: które wstawione kroki numer już uwzględnia (1: karne na drugim miejscu, 2: także sponsor po klubie); starsze konta są przesuwane.
+// S.fs to numer bieżącego kroku. S.fsv: które wstawione kroki numer już uwzględnia (1: karne na drugim miejscu, 2: także sponsor po klubie, 3: kroki od 250 do 1000 um); starsze konta są przesuwane.
+// S.fsD: dzień, w którym zaczął się bieżący krok („Wróć jutro”). S.fsL: gracz zmienił już skład albo taktykę. FS_OLD: tyle kroków miała lista przed wydłużeniem do 1000 um.
 // Konta, które miały już co najmniej 300 um przed wprowadzeniem listy, mają ją od razu zakończoną.
-const FS=[
+const FS_OLD=8,FS=[
   {id:'t1',n:'Zrób pierwszy trening',d:'Każdy trening dodaje um, czyli punkty umiejętności.',v:()=>um(),t:20,r:['en',20]},
   {id:'karne',n:'Wykonaj pięć rzutów karnych',d:'Czekają w Mieście, nie kosztują energii, a za każdego gola dostajesz euro.',v:()=>(S.pen&&S.pen.n)||0,t:5,r:['en',30],s:50},
   {id:'u50',n:'Dojdź do 50 um',d:'Do 100 um trenujesz cztery razy szybciej. Jednym przyciskiem ustawisz w kolejce nawet dziesięć treningów.',v:()=>um(),t:50,r:['en',30]},
@@ -418,17 +419,22 @@ const FS=[
   {id:'klub',n:'Weź klub',d:'Przejmij wolny klub albo dołącz do klubu innego gracza. Mecze ligi gra się codziennie.',v:()=>S.club||S.team?1:0,t:1,r:['bud',400]},
   {id:'sponsor',n:'Podpisz sponsora',d:'Płaci klubowi po każdym meczu i daje codzienne zadania. Umowa nic nie kosztuje.',v:()=>S.club?(S.club.sponsor?1:0):S.team?1:0,t:1,r:['en',30]},
   {id:'kadra',n:'Wytrenuj kadrę',d:'Trening kadry wzmacnia wszystkich zawodników w Twoim klubie.',v:()=>S.club?Math.min(1,sqt()):S.team?1:0,t:1,r:['en',40]},
-  {id:'u250',n:'Dojdź do 250 um',d:'Im mocniejszy jesteś, tym mocniejsza cała drużyna.',v:()=>um(),t:250,r:['los',3]}];
+  {id:'u250',n:'Dojdź do 250 um',d:'Im mocniejszy jesteś, tym mocniejsza cała drużyna.',v:()=>um(),t:250,r:['los',3]},
+  {id:'kol',n:'Zostaw pełną kolejkę treningów',d:'Treningi wykonują się same, także gdy zamkniesz grę. Zapełnij kolejkę przed każdym wyjściem.',v:()=>S.q.length&&!fillPlan().L.length?Q_MAX:S.q.length,t:Q_MAX,r:['en',50]},
+  {id:'u500',n:'Dojdź do 500 um',d:'Silniejszy piłkarz to lepsza praca, lepszy sprzęt i mocniejsza drużyna.',v:()=>um(),t:500,r:['en',50]},
+  {id:'sklad',n:'Ustaw skład przed meczem',d:'Zmień ustawienie, taktykę albo zawodnika. Dobry plan potrafi zatrzymać mocniejszego rywala.',v:()=>S.club?(S.fsL||S.club.lx?1:0):S.team?1:0,t:1,r:['en',50],s:1000},
+  {id:'jutro',n:'Wróć jutro po nagrodę',d:'Nagroda czeka od północy. Do tego czasu wróci Ci energia, a klub rozegra kolejne mecze.',v:()=>S.fsD&&S.fsD!==today()?1:0,t:1,r:['los',3]},
+  {id:'u1000',n:'Dojdź do 1000 um',d:'To pierwszy duży próg. Potem cele znajdziesz w Zadaniach i na Drodze do legendy.',v:()=>um(),t:1000,r:['los',5]}];
 // Zawodnik w cudzym klubie nie ma budżetu klubu, więc dostaje czwartą część kwoty na własne konto
 function fsAmt(r){return r[0]==='bud'?Math.round(r[1]*(S.team&&!S.club?.25:1)*wage()/100)*100:r[1]}
 function fsText(r){return r[0]==='en'?'+'+r[1]+' energii':r[0]==='los'?pl(r[1],LOS)+' kart':'+'+fmt(fsAmt(r))+' €'+(S.team&&!S.club?'':' do budżetu klubu')}
 function fsCur(){return Number.isInteger(S.fs)&&S.fs>=0&&S.fs<FS.length?S.fs:-1}
 // Krok z polem s nie zatrzymuje listy: od tylu um przechodzi dalej bez nagrody (gracze, którzy pomijali karne, nie dostawali kolejnych nagród ani wskazówek)
-function fsSkip(){const F=FS[fsCur()];if(F&&F.s&&F.v()<F.t&&um()>=F.s)S.fs++}
+function fsSkip(){const F=FS[fsCur()];if(F&&F.s&&F.v()<F.t&&um()>=F.s){S.fs++;S.fsD=today()}}
 function fsDone(){const i=fsCur();return i>=0&&FS[i].v()>=FS[i].t}
 function fsClaim(){
   ensureTrain();if(!fsDone())return toast(fsCur()<0?'Pierwsze kroki są już za Tobą.':'Ten krok nie jest jeszcze gotowy.');const got=[];let en=0;
-  while(fsDone()){const r=FS[S.fs].r,a=fsAmt(r);if(r[0]==='en')en+=a;else got.push(fsText(r));if(r[0]==='en'){energy();S.en+=a}else if(r[0]==='los')addDraw(a);else if(S.club){ensureClub();S.club.budget+=a}else S.eur+=a;S.fs++}
+  while(fsDone()){const r=FS[S.fs].r,a=fsAmt(r);if(r[0]==='en')en+=a;else got.push(fsText(r));if(r[0]==='en'){energy();S.en+=a}else if(r[0]==='los')addDraw(a);else if(S.club){ensureClub();S.club.budget+=a}else S.eur+=a;S.fs++;S.fsD=today()}
   if(en)got.unshift('+'+en+' energii');toast('Pierwsze kroki: '+got.join(', ')+'.'+(S.fs>=FS.length?' To koniec pierwszych kroków, dalej prowadzą Cię Zadania.':''));
 }
 function newPlayer(name,pos,nat){
@@ -917,7 +923,7 @@ function benchOn(M){const on=new Set(Object.values(S.club.xi||{}));if(M)for(cons
 function matchTeam(M){const T=myTeam().slice(),B=bench(),put=(si,bi,m)=>{const a=T[si],b=B[bi];if(a&&!a.me&&b&&b.pos===a.pos)T[si]=m?{...b,in:m}:{...b}};for(const si in S.club.xi||{})put(+si,S.club.xi[si]);if(M)for(const s of M.subs||[])put(s.si,s.bi,s.m);return T}
 function setXi(si,bi){
   const K=S.club,M=S.match;if(M&&!M.done)return toast('Skład ustawiasz przed meczem. W trakcie meczu rób zmiany.');K.xi=K.xi||{};if(!(bi>=0)){delete K.xi[si];return}
-  const T=myTeam(),B=bench();if(!T[si]||T[si].me||!B[bi]||B[bi].pos!==T[si].pos)return toast('Zamiana jest możliwa tylko na tej samej pozycji.');for(const k in K.xi)if(K.xi[k]===bi)delete K.xi[k];K.xi[si]=bi;toast(B[bi].n+' wychodzi w pierwszym składzie');
+  const T=myTeam(),B=bench();if(!T[si]||T[si].me||!B[bi]||B[bi].pos!==T[si].pos)return toast('Zamiana jest możliwa tylko na tej samej pozycji.');for(const k in K.xi)if(K.xi[k]===bi)delete K.xi[k];K.xi[si]=bi;S.fsL=1;toast(B[bi].n+' wychodzi w pierwszym składzie');
 }
 function subIn(si,bi){
   const M=S.match;if(!M||M.done)return;if(M.type==='cup'||M.type==='eu')return toast('W pucharze zmiany nie są jeszcze dostępne.');M.subs=M.subs||[];if(M.subs.length>=3)return toast('Wykorzystałeś już 3 zmiany zawodników.');
@@ -1820,7 +1826,7 @@ const ACT={
   mskip:{c:1,f:()=>toast('Mecz trwa 15 minut. Wynik będzie po ostatnim gwizdku.')},
   spar:{c:1,f:()=>toast('Sparing liczy teraz serwer, tym samym silnikiem co ligę. Odśwież stronę.')},
   stars:{c:1,f:()=>toast('Mecze z drużyną gwiazd są wyłączone. Losowanie karty klubowej wpada za każdą wygraną w lidze i pucharze.')},
-  tx:{c:1,v:a=>isStr(a[0],12)&&/^[fptwo]:[\w-]{1,6}$|^a:[a-z]$/.test(a[0])&&(a[0][0]!=='a'||own(TAC,a[0].slice(2))),f:a=>setTx(a[0])},
+  tx:{c:1,v:a=>isStr(a[0],12)&&/^[fptwo]:[\w-]{1,6}$|^a:[a-z]$/.test(a[0])&&(a[0][0]!=='a'||own(TAC,a[0].slice(2))),f:a=>{S.fsL=1;setTx(a[0])}},
   xi:{c:1,v:a=>isInt(a[0],0,10)&&isInt(a[1],-1,6),f:a=>setXi(a[0],a[1])},
   sub:{c:1,v:a=>isInt(a[0],0,10)&&isInt(a[1],0,6),f:a=>subIn(a[0],a[1])},
   signSp:{c:1,v:a=>isInt(a[0],0,2),f:a=>signSponsor(a[0])},
@@ -1828,7 +1834,7 @@ const ACT={
   zgTrain:{c:1,f:()=>toast('Zgranie rośnie tylko przez granie meczów.')},
   squad:{c:1,f:()=>toast('Kadry nie da się już wzmocnić za pieniądze.')},
   donate:{c:1,v:a=>isNum(a[0]),f:a=>donate(a[0])},
-  lineup:{c:1,v:a=>a[0]===null||(Array.isArray(a[0])&&a[0].length>=1&&a[0].length<=11&&a[0].every(x=>isInt(x,1,1e9))&&new Set(a[0]).size===a[0].length),f:a=>{ensureClub();S.club.lx=a[0]?a[0].slice():null;toast(a[0]?'Skład zapisany. W jedenastce wybranych graczy: '+a[0].length+'.':'Skład ustawia się teraz sam, według siły i formy.')}},
+  lineup:{c:1,v:a=>a[0]===null||(Array.isArray(a[0])&&a[0].length>=1&&a[0].length<=11&&a[0].every(x=>isInt(x,1,1e9))&&new Set(a[0]).size===a[0].length),f:a=>{ensureClub();S.fsL=1;S.club.lx=a[0]?a[0].slice():null;toast(a[0]?'Skład zapisany. W jedenastce wybranych graczy: '+a[0].length+'.':'Skład ustawia się teraz sam, według siły i formy.')}},
   matBuy:{c:1,v:a=>typeof a[0]==='string'&&Object.prototype.hasOwnProperty.call(MATS,a[0])&&isInt(a[1],1,1000),f:a=>matBuy(a[0],a[1])},
   kdraw:{c:1,v:a=>isInt(a[0],1,1000),f:a=>kcDraw(a[0])},
   kbuy:{c:1,v:a=>isInt(a[0],1,KBUY_MAX),f:a=>kcBuy(a[0])},
