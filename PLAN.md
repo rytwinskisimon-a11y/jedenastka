@@ -1106,3 +1106,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 
 - (31.12) Nowe szablony czterech maili w `supabase/emails`: baner ze stadionem, herbem i piłkarzami, duży przycisk, trzy kroki ze zdjęciami, bez wypisanego długiego adresu. Obrazki w `img/mail`. Wklejone w Supabase 31.12 o 10:52 (wszystkie cztery).
 - Supabase zapowiada prace techniczne 6 stycznia 14:00–16:00 (możliwe krótkie przerwy); w tym czasie trwają mecze popołudniowe. Sprawdzić przed i po.
+- (ui 637, 31.12) Numer w stopce: 1.0 (decyzja właściciela). Regulamin i polityka nadal mówią o wersji beta do 9 stycznia; zmiana czeka na zgodę i zapowiedź najpóźniej 2 stycznia.
