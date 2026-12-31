@@ -1093,3 +1093,9 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - (ui 627) Wybór ligi: sześć kafelków z flagą, „Liga 1” i kibicami w barwach kraju (`img/tla/lg-*.webp`); bez lidera (decyzja właściciela). Gdy dojdą drugie ligi, obok „1” dochodzi „2”. Puchar kraju: te same kafelki bez numeru, a baner u góry z kibicami danego kraju (`img/tla/pk-*.webp`). Osobnego banera ligi nie robimy.
 - (ui 628) Kolory kraju w Lidze (tabela, statystyki, nagrody, kluby) i Pucharze kraju: PL czerwony, EN stalowobiały, ES złotopomarańczowy, IT zielony, DE czarno-złoty, FR niebieski (`#view[data-k]`, zmienne w game.css). Drużyna dnia/sezonu, profil klubu i mecz zostają zielone.
 - (ui 629) Gwiazdki klasy klubu jaśniejsze, bez cienia tekstu. Koszulka w barwach klubu zamiast okrągłego avatara w górnym pasku: czekamy na grafikę (6 wzorów biało-niebieskich, przebarwianych kodem pod klub), herb na piersi, bez klubu zielona; własne zdjęcia zostają w profilu i na czacie.
+
+### 31.12 rano (ui 630): przegląd po zmianie wyglądu
+- 65 ekranów na 1920, 1366, 1024, 820, 844×390, 390 i 360 px: nic nie wystaje, żaden obrazek nie brakuje. Poprawione: śnieg w tle przygaszony (czytelność okien), zakładki kart 3×2 na telefonie, tabela Historii klubu i ceny treningu na wąskich telefonach.
+- Silnik meczowy: czyta potencjał, siłę klubu i umiejętności, nie kolumnę „um ze sprzętem” z toplist. Potencjał u wszystkich graczy mieści się we wzorze (sprzęt liczony raz). Przy równych siłach faworyt 48%, remis 23%, niespodzianka 29%; od 2,5× przewagi wygrywa 99%.
+- 39% meczów to ponad sześciokrotna różnica sił, dlatego rośnie liczba goli (3,2 → 3,7). Odpowiedzią są dwie ligi w kraju od sezonu 2.
+- Gracze: następnego dnia wraca ok. 36–40%. Kluby, które wygrały co najmniej połowę meczów w pierwsze 2 dni, mają 55% aktywnych właścicieli, pozostałe 22–27%.

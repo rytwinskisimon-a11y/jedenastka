@@ -3006,10 +3006,18 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing #view[data-k]:is([data-t=liga],[data-t=rozgrywki]) tr.me :is(td,.lnk){color:#fff}
 /* gwiazdki klasy klubu: czyste złoto; cień tekstu kładł się na gwiazdki i je przyciemniał */
 .playing .strs.strs.strs.strs{text-shadow:none!important;background:linear-gradient(90deg,#ffc928 var(--p),rgba(233,239,228,.4) var(--p));-webkit-background-clip:text;background-clip:text}
+/* zimowy stadion: śnieg na murawie przygaszony, żeby okna nad nim były ciemne i czytelne */
+body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%,rgba(5,14,11,.56) 74%,rgba(5,14,11,.62)),url(img/stadion-zima.webp)}
+@media(max-width:900px){body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%,rgba(5,14,11,.56) 74%,rgba(5,14,11,.62)),url(img/stadion-zima-1280.webp)}}
+/* telefon: sześć zakładek kart w dwóch równych rzędach, tabela historii klubu i ceny treningu mieszczą się na wąskich ekranach */
+@media(max-width:700px){.playing #view .toptabs.ptt6.ptt6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:400px){.playing #view .clhB :is(th,td){padding-left:4px;padding-right:4px}.playing #view .clhB th{font-size:9.6px;letter-spacing:0}.playing #view .clhB td{font-size:12.5px}
+.playing #view .sktile .skp{font-size:11.5px;letter-spacing:-.01em}.playing #view .sktile .skc{gap:6px}.playing #view .sktile .skbt{padding-left:9px;padding-right:9px}.playing #view .sktile .skp .rwi img{display:none}}
+@media(max-width:400px){.playing #view .qstc button{padding-left:4px;padding-right:4px;font-size:11.5px;letter-spacing:-.01em}.playing #view .qstc button small{padding-left:4px;padding-right:4px}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=116"></script>
-<script src="ui.js?v=629"></script>
+<script src="ui.js?v=630"></script>
 </body>
 </html>
