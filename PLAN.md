@@ -1127,3 +1127,10 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Nieobecny właściciel: skład układa się sam i forma wraca, ale poziom klubu (`cs`) stoi. Asystent po 2 dniach niepotrzebny; potrzebny rozwój poziomu w `club_team_try` i `league_strength`.
 - Serwer: liga jest parametrem (`lg`), 38 funkcji jej używa, trzy mają wpisane kraje (`market_api`, `league_info`, `club_pick_in`). `league_tick` najdłużej 2,1 s. Puchar 32 klubów wymaga piątego terminu. `club_pick_in` pokazuje tylko kluby z najbliższym meczem, więc przedsezon wymaga zmiany.
 - Nagrody Ligi 2, propozycja (stawki): 400 / 300 / 180 (3–6) / 90 (7–12) / 40. Do przeliczenia: słabszy komputer oznacza więcej wygranych i nagród dla graczy.
+
+## Zmiana zawodnika na inną pozycję w trakcie meczu (31.12.2026, SQL 130, ui 642, decyzja właściciela)
+- Zawodnik komputera z ławki może wejść za każdego z pola, tak samo jak gracz. Nie na swojej pozycji gra z 75% siły (`bench_in`) i z umiejętnościami pozycji, na której stoi. Bramkarz nie schodzi i nie wchodzi w pole.
+- Ta sama strata dotyczy teraz zmiany po kontuzji, gdy na ławce nie ma nikogo z tej pozycji.
+- Zmiana ustawienia po takiej zmianie liczy pozycję tego, kto teraz gra: obrońca wpuszczony za napastnika przejdzie w 5-3-2 do obrony i odzyska pełną siłę (`match_resim`).
+- Ekran: podświetleni rezerwowi są na swojej pozycji, pomarańczowa plakietka to siła już po stracie. Test: `np_ui.py`.
+- Sprawdzone: 24 przeliczenia z tym samym ziarnem dały identyczny wynik przed zmianą i po niej.
