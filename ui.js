@@ -4387,7 +4387,8 @@ const CAP_KEY=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'0x4AAAAAA
 // Anonimowy licznik kroków rejestracji (okno, Google, wysłany formularz, weryfikacja): baza dostaje tylko rodzaj przeglądarki i nazwę kroku, raz na otwarcie strony
 const SU_SRC=(()=>{const u=navigator.userAgent,i=/iPhone|iPad|iPod/i.test(u),a=/Android/i.test(u);return i||a?(/Instagram/i.test(u)?'ig-':/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(u)?'fb-':'tel-')+(i?'i':'a'):'pc'})(),SU_ON={};
 function suStep(k){if(SU_ON[k]||navigator.webdriver||!sb||!sb.rpc)return;SU_ON[k]=1;try{sb.rpc('su_step',{p_src:SU_SRC,p_step:k}).then(()=>{},()=>{})}catch(e){}}
-let capAsk=false,capNeed=false;
+// capNeed: pole weryfikacji stoi w formularzu od razu, tak jak od 21 grudnia (decyzja właściciela: ma być zawsze widoczne)
+let capAsk=false,capNeed=!!CAP_KEY;
 // Logowanie przez Google. GOOGLE_LIVE włącza przycisk dla wszystkich i zapis w polityce prywatności; po wyłączeniu widać go tylko pod adresem z ?google=1
 // Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok), więc na Androidzie
 // przycisk otwiera grę w Chrome (adres z ?wejdz=google), a na iPhonie, gdzie tak się nie da, przycisku nie ma.
@@ -4413,7 +4414,7 @@ const needOk=u=>!!(u&&u.app_metadata&&u.app_metadata.provider==='google'&&!(u.us
 function capBox(){return CAP_KEY?'<div class="capbox" id="capbox"></div>':''}
 function capMount(){
   const el=$('#capbox');if(!CAP_KEY||!el||!capNeed)return;capTok='';capId=null;capAsk=false;
-  const go=()=>{const e=$('#capbox');if(!e||!self.turnstile||e.dataset.on)return;e.dataset.on='1';try{capId=self.turnstile.render(e,{sitekey:CAP_KEY,theme:'dark',language:'pl',size:($('#authform')||e).clientWidth>=300?'flexible':'compact',appearance:'interaction-only',callback:t=>{capTok=t;capAsk=false;capCue(0)},'before-interactive-callback':()=>{capAsk=true;if(authTab==='up')suStep('cf-pole')},'expired-callback':()=>{capTok=''},'error-callback':()=>{capTok='';if(authTab==='up')suStep('cf-blad')}})}catch(x){}};
+  const go=()=>{const e=$('#capbox');if(!e||!self.turnstile||e.dataset.on)return;e.dataset.on='1';try{capId=self.turnstile.render(e,{sitekey:CAP_KEY,theme:'dark',language:'pl',size:($('#authform')||e).clientWidth>=300?'flexible':'compact',callback:t=>{capTok=t;capAsk=false;capCue(0)},'before-interactive-callback':()=>{capAsk=true;if(authTab==='up')suStep('cf-pole')},'expired-callback':()=>{capTok=''},'error-callback':()=>{capTok='';if(authTab==='up')suStep('cf-blad')}})}catch(x){}};
   if(self.turnstile)return go();
   if(!capLoad){capLoad=1;const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=go;sc.onerror=()=>{capLoad=0};document.head.appendChild(sc)}else setTimeout(go,600);
 }
@@ -4668,7 +4669,7 @@ async function authSubmit(){
   try{
     // zgody i literówka w adresie przed weryfikacją, żeby gracz nie czekał na nią na próżno
     if(authTab==='up'){suStep('wyslij');const okb=$('#f-ok'),agb=$('#f-age');if((okb&&!okb.checked)||(agb&&!agb.checked)){authMsg='Zaznacz obie zgody pod hasłem, żeby założyć konto.';return renderAuth()}{const fix=mailTypo(mail);if(fix){authMsg='Sprawdź adres e-mail: wygląda na literówkę. Czy chodziło o '+fix+'? Na błędny adres wiadomość z potwierdzeniem nie dojdzie.';return renderAuth()}}}
-    // Weryfikacja Cloudflare pojawia się dopiero wtedy, gdy serwer o nią poprosi (włącza się ją w Supabase). Bez niej okno jest takie jak dawniej
+    // Weryfikacja Cloudflare: czekamy na wynik, a gdy trzeba coś zaznaczyć, podświetlamy pole. Gdy serwer odrzuci zapytanie bez niej, pytamy jeszcze raz
     const capWait=async()=>{
       capNeed=true;if(!$('#capbox > *'))capMount();
       for(let i=0,c=0;!capTok&&(capAsk?i<480:i<60);i++){if(capAsk&&!c){c=1;capCue(1)}await new Promise(r=>setTimeout(r,250))}
