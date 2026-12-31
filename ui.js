@@ -4915,17 +4915,17 @@ function socMount(){const el=$('#soc');if(!el)return;const h=socHtml(false);el.i
 try{socMount()}catch(e){}
 // Nick administratora gry jest czerwony wszędzie, gdzie stoi sam: ranking, czat, profil, tabele, kulka na boisku.
 // Licznik graczy tylko dla administratora: liczbę podaje baza i nikomu innemu jej nie zwraca. Odświeża się tylko po kliknięciu, „–” zwija do małej zakładki
-let pcN=null,pcAdd=0,pcBusy=false;
+let pcN=null,pcBusy=false;
 const pcMin=v=>{try{if(v!=null)localStorage.setItem('jd-pc',v?'1':'');return localStorage.getItem('jd-pc')==='1'}catch(e){return false}};
 function pcDraw(){
   let e=$('#pcnt');if(!S||S.name!=='ADMIN'||pcN==null){if(e)e.remove();return}
-  if(!e){e=document.createElement('div');e.id='pcnt';e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;if(b.dataset.k==='m'){pcMin(!pcMin());pcAdd=0;pcDraw()}else{pcAdd=0;pcGet(1)}});document.body.appendChild(e)}
-  const m=pcMin();e.className=(m?'min':'')+(pcAdd?' new':'');
-  e.innerHTML=m?'<button type="button" data-k="m" aria-label="Pokaż liczbę graczy" title="Pokaż liczbę graczy">‹</button>':`<button type="button" data-k="r" class="num" aria-label="Graczy: ${pcN}. Odśwież" title="Zarejestrowani gracze. Kliknij, żeby odświeżyć">${fmt(pcN)}${pcAdd?`<i>+${pcAdd}</i>`:''}</button><button type="button" data-k="m" aria-label="Zwiń" title="Zwiń">–</button>`;
+  if(!e){e=document.createElement('div');e.id='pcnt';e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;if(b.dataset.k==='m'){pcMin(!pcMin());pcDraw()}else pcGet(1)});document.body.appendChild(e)}
+  const m=pcMin();e.className=m?'min':'';
+  e.innerHTML=m?'<button type="button" data-k="m" aria-label="Pokaż liczbę graczy" title="Pokaż liczbę graczy">‹</button>':`<button type="button" data-k="r" class="num" aria-label="Graczy: ${pcN}. Odśwież" title="Zarejestrowani gracze. Kliknij, żeby odświeżyć">${fmt(pcN)}</button><button type="button" data-k="m" aria-label="Zwiń" title="Zwiń">–</button>`;
 }
 function pcGet(man){
   if(!S||S.name!=='ADMIN'||!sb||!sb.rpc||pcBusy||(!man&&document.hidden))return pcDraw();pcBusy=true;const e=$('#pcnt');if(e&&man)e.classList.add('load');
-  sb.rpc('players_count').then(r=>{pcBusy=false;const n=r&&!r.error?r.data:null;if(Number.isInteger(n)){if(pcN!=null&&n>pcN)pcAdd+=n-pcN;pcN=n}pcDraw()},()=>{pcBusy=false;pcDraw()});
+  sb.rpc('players_count').then(r=>{pcBusy=false;const n=r&&!r.error?r.data:null;if(Number.isInteger(n))pcN=n;pcDraw()},()=>{pcBusy=false;pcDraw()});
 }
 // liczba wczytuje się raz, przy wejściu do gry; potem zmienia się tylko po kliknięciu
 setInterval(()=>{if(pcN==null)pcGet();else if(!S)pcDraw()},4000);
