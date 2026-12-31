@@ -4384,6 +4384,10 @@ const ADMIN_NAME='',ADMIN_MAIL='kontakt@mojajedenastka.pl';
 // Weryfikacja „nie jestem botem” przy logowaniu, rejestracji i przypominaniu hasła (Cloudflare Turnstile).
 // CAP_KEY to klucz publiczny widżetu. Na komputerze programisty (localhost) weryfikacja jest wyłączona.
 const CAP_KEY=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'0x4AAAAAAG7Be2u461oY66O0';let capTok='',capId=null,capLoad=0;
+// Anonimowy licznik kroków rejestracji (okno, Google, wysłany formularz, weryfikacja): baza dostaje tylko rodzaj przeglądarki i nazwę kroku, raz na otwarcie strony
+const SU_SRC=(()=>{const u=navigator.userAgent,i=/iPhone|iPad|iPod/i.test(u),a=/Android/i.test(u);return i||a?(/Instagram/i.test(u)?'ig-':/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(u)?'fb-':'tel-')+(i?'i':'a'):'pc'})(),SU_ON={};
+function suStep(k){if(SU_ON[k]||navigator.webdriver||!sb||!sb.rpc)return;SU_ON[k]=1;try{sb.rpc('su_step',{p_src:SU_SRC,p_step:k}).then(()=>{},()=>{})}catch(e){}}
+let capAsk=false,capNeed=false;
 // Logowanie przez Google. GOOGLE_LIVE włącza przycisk dla wszystkich i zapis w polityce prywatności; po wyłączeniu widać go tylko pod adresem z ?google=1
 // Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, Instagram, Messenger, TikTok), więc na Androidzie
 // przycisk otwiera grę w Chrome (adres z ?wejdz=google), a na iPhonie, gdzie tak się nie da, przycisku nie ma.
@@ -4394,24 +4398,27 @@ let goUrl=u=>{location.href=u};
 function googleOut(){
   const q='?wejdz=google'+(INV&&INV.c?'&z='+INV.c:''),b=$('.gbtn');if(b)b.classList.add('wait');
   goUrl('intent://'+location.host+location.pathname+q+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+q)+';end');
-  setTimeout(()=>{const b=$('.gbtn');if(b)b.classList.remove('wait');if(document.visibilityState==='visible'&&document.hasFocus()&&!S&&authOpen){const m=$('#f-mail');if(m)authMail=m.value.trim();authMsg=G_HINT;renderAuth()}},3500);
+  setTimeout(()=>{const b=$('.gbtn');if(b)b.classList.remove('wait');if(document.visibilityState==='visible'&&document.hasFocus()&&!S&&authOpen){const m=$('#f-mail');if(m)authMail=m.value.trim();authMsg=G_HINT;suStep('google-nie');renderAuth()}},3500);
 }
 async function googleGo(){
+  suStep('google');
   if(G_OUT)return googleOut();
   if(authBusy||!sb)return;authBusy=true;const b=$('.gbtn');if(b)b.classList.add('wait');try{sessionStorage.setItem('jd-g','1')}catch(e){}
   let bad=null;try{bad=(await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HOME,queryParams:{prompt:'select_account'}}})).error}catch(e){bad=e}
   authBusy=false;setTimeout(()=>{const b=$('.gbtn');if(b)b.classList.remove('wait')},4000);
-  if(bad){try{sessionStorage.removeItem('jd-g')}catch(e){}authMsg='Nie udało się połączyć z Google. Spróbuj ponownie albo użyj adresu e-mail.';renderAuth()}
+  if(bad){suStep('google-nie');try{sessionStorage.removeItem('jd-g')}catch(e){}authMsg='Nie udało się połączyć z Google. Spróbuj ponownie albo użyj adresu e-mail.';renderAuth()}
 }
 // Konto założone przez Google nie przeszło przez formularz rejestracji, więc zgody zbieramy przy pierwszym wejściu
 const needOk=u=>!!(u&&u.app_metadata&&u.app_metadata.provider==='google'&&!(u.user_metadata&&u.user_metadata.reg_v));
 function capBox(){return CAP_KEY?'<div class="capbox" id="capbox"></div>':''}
 function capMount(){
-  const el=$('#capbox');if(!CAP_KEY||!el)return;capTok='';capId=null;
-  const go=()=>{const e=$('#capbox');if(!e||!self.turnstile||e.dataset.on)return;e.dataset.on='1';try{capId=self.turnstile.render(e,{sitekey:CAP_KEY,theme:'dark',language:'pl',size:($('#authform')||e).clientWidth>=300?'flexible':'compact',appearance:'interaction-only',callback:t=>{capTok=t},'expired-callback':()=>{capTok=''},'error-callback':()=>{capTok=''}})}catch(x){}};
+  const el=$('#capbox');if(!CAP_KEY||!el||!capNeed)return;capTok='';capId=null;capAsk=false;
+  const go=()=>{const e=$('#capbox');if(!e||!self.turnstile||e.dataset.on)return;e.dataset.on='1';try{capId=self.turnstile.render(e,{sitekey:CAP_KEY,theme:'dark',language:'pl',size:($('#authform')||e).clientWidth>=300?'flexible':'compact',appearance:'interaction-only',callback:t=>{capTok=t;capAsk=false;capCue(0)},'before-interactive-callback':()=>{capAsk=true;if(authTab==='up')suStep('cf-pole')},'expired-callback':()=>{capTok=''},'error-callback':()=>{capTok='';if(authTab==='up')suStep('cf-blad')}})}catch(x){}};
   if(self.turnstile)return go();
   if(!capLoad){capLoad=1;const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=go;sc.onerror=()=>{capLoad=0};document.head.appendChild(sc)}else setTimeout(go,600);
 }
+// Gdy Cloudflare każe zaznaczyć pole, a gracz już kliknął przycisk: podświetlamy pole i mówimy, co zrobić. Po zaznaczeniu formularz idzie dalej sam
+function capCue(on){const e=$('#capbox'),b=$('#authform button[type=submit]');if(e){e.classList.toggle('cue',!!on);if(on)try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}if(b&&b.classList.contains('loading'))b.textContent=on?'Zaznacz pole powyżej':authTab==='up'?'Zakładam konto…':authTab==='in'?'Loguję…':'Chwileczkę…'}
 function capReset(){capTok='';try{if(self.turnstile&&capId!=null)self.turnstile.reset(capId)}catch(x){}}
 const GAL=[['mecz','Mecz na żywo'],['droga','Droga do legendy'],['pojedynek','Pojedynek na karty'],['akcja','Rozegraj akcję'],['karne','Rzuty karne'],['lab','Laboratorium formy'],['trening','Trening'],['statystyki','Twój zawodnik'],['liga','Tabela ligowa'],['miasto','Miasto'],['szatnia','Szatnia i sprzęt'],['triki','Triki'],['klub','Twój klub'],['makieta','Miasto wokół stadionu'],['majatek','Dom, pojazd i samolot'],['rozwoj','Rozwój drużyny'],['karty','Karty legend'],['gwiazdy','Pojedynki z gwiazdami'],['rynek','Rynek transferowy']];
 // Pokaz gry na stronie głównej: ten sam ekran na komputerze i na telefonie, z krótkim opisem
@@ -4656,23 +4663,29 @@ function mailTypo(mail){
   return hit?m[1]+'@'+hit:'';
 }
 async function authSubmit(){
-  if(authBusy||!sb)return;const m=$('#f-mail'),p=$('#f-pass'),mail=m?m.value.trim():authMail,pw=p?p.value:'';authMail=mail;authBusy=true;const sb0=$('#authform button[type=submit]');if(sb0){sb0.disabled=true;sb0.classList.add('loading');sb0.dataset.t=sb0.textContent;sb0.textContent=authTab==='in'?'Loguję…':authTab==='up'?'Zakładam konto…':'Chwileczkę…'}
-  const fail=e=>{authMsg=authErr(e);renderAuth()},cap={};
+  if(authBusy||!sb)return;const m=$('#f-mail'),p=$('#f-pass'),mail=m?m.value.trim():authMail,pw=p?p.value:'';authMail=mail;authBusy=true;const tab0=authTab,on0={'#f-ok':!!($('#f-ok')||{}).checked,'#f-age':!!($('#f-age')||{}).checked};const sb0=$('#authform button[type=submit]');if(sb0){sb0.disabled=true;sb0.classList.add('loading');sb0.dataset.t=sb0.textContent;sb0.textContent=authTab==='in'?'Loguję…':authTab==='up'?'Zakładam konto…':'Chwileczkę…'}
+  const fail=e=>{authMsg=e&&e.message==='cf'?'Nie udało się potwierdzić, że nie jesteś botem. Odśwież stronę i spróbuj ponownie'+(G_ON||G_OUT?' albo wejdź przez Google.':'.'):authErr(e);renderAuth()},cap={};
   try{
-    if(CAP_KEY&&authTab!=='newpass'&&authTab!=='zgoda'){
-      // weryfikacja idzie w tle; gdy jeszcze trwa, przycisk po prostu na nią czeka
-      for(let i=0;i<60&&!capTok;i++)await new Promise(r=>setTimeout(r,250));
-      if(!capTok){authMsg='Nie udało się potwierdzić, że nie jesteś botem. Odśwież stronę i spróbuj ponownie.';return renderAuth()}
-      cap.captchaToken=capTok}
-    if(authTab==='in'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pw,options:cap});if(error)return fail(error);authMsg='';loginFresh=true;await enter()}
-    else if(authTab==='up'){const okb=$('#f-ok'),agb=$('#f-age');if((okb&&!okb.checked)||(agb&&!agb.checked)){authMsg='Zaznacz obie zgody pod hasłem, żeby założyć konto.';return renderAuth()}{const fix=mailTypo(mail);if(fix){authMsg='Sprawdź adres e-mail: wygląda na literówkę. Czy chodziło o '+fix+'? Na błędny adres wiadomość z potwierdzeniem nie dojdzie.';return renderAuth()}}const {data,error}=await sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME,data:{reg_v:REG_V,reg_at:new Date().toISOString(),age_ok:true,...(INV?{inv:INV.c}:{})},...cap}});if(error)return fail(error);
+    // zgody i literówka w adresie przed weryfikacją, żeby gracz nie czekał na nią na próżno
+    if(authTab==='up'){suStep('wyslij');const okb=$('#f-ok'),agb=$('#f-age');if((okb&&!okb.checked)||(agb&&!agb.checked)){authMsg='Zaznacz obie zgody pod hasłem, żeby założyć konto.';return renderAuth()}{const fix=mailTypo(mail);if(fix){authMsg='Sprawdź adres e-mail: wygląda na literówkę. Czy chodziło o '+fix+'? Na błędny adres wiadomość z potwierdzeniem nie dojdzie.';return renderAuth()}}}
+    // Weryfikacja Cloudflare pojawia się dopiero wtedy, gdy serwer o nią poprosi (włącza się ją w Supabase). Bez niej okno jest takie jak dawniej
+    const capWait=async()=>{
+      capNeed=true;if(!$('#capbox > *'))capMount();
+      for(let i=0,c=0;!capTok&&(capAsk?i<480:i<60);i++){if(capAsk&&!c){c=1;capCue(1)}await new Promise(r=>setTimeout(r,250))}
+      capCue(0);if(capTok){cap.captchaToken=capTok;return true}if(authTab==='up')suStep('cf-brak');return false},
+      CF={message:'cf'},ask=async f=>{if(capNeed&&!await capWait())return {error:CF};let r=await f();if(r&&r.error&&CAP_KEY&&!cap.captchaToken&&(r.error.code==='captcha_failed'||/captcha/i.test(r.error.message||''))){if(!await capWait())return {error:CF};r=await f()}return r};
+    if(authTab==='in'){const {error}=await ask(()=>sb.auth.signInWithPassword({email:mail,password:pw,options:cap}));if(error)return fail(error);authMsg='';loginFresh=true;await enter()}
+    else if(authTab==='up'){const {data,error}=await ask(()=>sb.auth.signUp({email:mail,password:pw,options:{emailRedirectTo:HOME,data:{reg_v:REG_V,reg_at:new Date().toISOString(),age_ok:true,...(INV?{inv:INV.c}:{})},...cap}}));if(error){suStep('blad');return fail(error)}suStep('mail-ok');
       if(data&&data.session){authMsg='';loginFresh=true;await enter()}else{authTab='in';authMsg='Wysłaliśmy wiadomość na adres '+mail+'. Kliknij w niej link, żeby potwierdzić konto, a potem zaloguj się tutaj. Nie widzisz jej po minucie? Zajrzyj do folderu Spam, a w Gmailu także do zakładki Oferty.';renderAuth()}}
-    else if(authTab==='reset'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME,...cap});if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
-    else if(authTab==='again'){const {error}=await sb.auth.resend({type:'signup',email:mail,options:{emailRedirectTo:HOME,...cap}});if(error)return fail(error);authTab='in';authMsg='Jeśli to konto czeka na potwierdzenie, wysłaliśmy link jeszcze raz na adres '+mail+'. Zajrzyj też do folderu Spam i do zakładki Oferty w Gmailu.';renderAuth()}
+    else if(authTab==='reset'){const {error}=await ask(()=>sb.auth.resetPasswordForEmail(mail,{redirectTo:HOME,...cap}));if(error)return fail(error);authTab='in';authMsg='Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.';renderAuth()}
+    else if(authTab==='again'){const {error}=await ask(()=>sb.auth.resend({type:'signup',email:mail,options:{emailRedirectTo:HOME,...cap}}));if(error)return fail(error);authTab='in';authMsg='Jeśli to konto czeka na potwierdzenie, wysłaliśmy link jeszcze raz na adres '+mail+'. Zajrzyj też do folderu Spam i do zakładki Oferty w Gmailu.';renderAuth()}
     else if(authTab==='zgoda'){if(!$('#f-ok').checked||!$('#f-age').checked){authMsg='Zaznacz obie zgody, żeby zacząć grę.';return renderAuth()}
       const {error}=await sb.auth.updateUser({data:{reg_v:REG_V,reg_at:new Date().toISOString(),age_ok:true,...(INV?{inv:INV.c}:{})}});if(error)return fail(error);authTab='in';authMsg='';loginFresh=true;await enter()}
     else{const {error}=await sb.auth.updateUser({password:pw});if(error)return fail(error);recovering=false;authTab='in';authMsg='';loginFresh=true;await enter();showToast('Hasło zmienione')}
-  }catch(e){fail(e)}finally{authBusy=false;capReset();const b1=$('#authform button[type=submit]');if(b1&&b1.classList.contains('loading')){b1.disabled=false;b1.classList.remove('loading');b1.textContent=b1.dataset.t||b1.textContent}}
+  }catch(e){fail(e)}finally{authBusy=false;capReset();
+    // po błędzie hasło i zgody zostają w formularzu
+    if(tab0===authTab&&!S){const p1=$('#f-pass');if(p1&&!p1.value&&pw){p1.value=pw;pwMeter()}for(const k of ['#f-ok','#f-age']){const c=$(k);if(c&&on0[k])c.checked=true}}
+    const b1=$('#authform button[type=submit]');if(b1&&b1.classList.contains('loading')){b1.disabled=false;b1.classList.remove('loading');b1.textContent=b1.dataset.t||b1.textContent}}
 }
 // Okienko konta na stronie głównej. Formularz jest zawsze w dokumencie, okienko tylko go pokazuje albo chowa.
 let authOpen=false;
@@ -4682,7 +4695,7 @@ function authClick(k){
   if(k==='retry')return enter();
   if(k==='logout')return logout();
   if(k==='google')return googleGo();
-  if(k==='in'||k==='up'||k==='reset'||k==='again'){const m=$('#f-mail');if(m)authMail=m.value.trim();authTab=k;authMsg='';pubTab='home';authOpen=true;renderAuth()}
+  if(k==='in'||k==='up'||k==='reset'||k==='again'){const m=$('#f-mail');if(m)authMail=m.value.trim();authTab=k;authMsg='';pubTab='home';authOpen=true;if(k==='up')suStep('okno');renderAuth()}
 }
 async function logout(){pending=[];S=null;try{await sb.auth.signOut()}catch(e){}authTab='in';showAuth('Wylogowano.')}
 // Ekran tworzenia piłkarza: formularz po lewej, po prawej podgląd zawodnika, boisko z jego strefą i umiejętności, które liczą się na wybranej pozycji

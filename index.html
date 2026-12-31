@@ -3020,10 +3020,13 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 #pcnt .num{padding:0 6px 0 14px;font-size:19px;color:#fff}#pcnt .num i{margin-left:7px;font:700 13px/1 var(--body);color:#93d97d}#pcnt.load .num{opacity:.5}#pcnt.new{box-shadow:0 0 0 1px #93d97d,0 4px 14px rgba(0,0,0,.45)}
 #pcnt.min{right:0;border-radius:3px 0 0 3px}#pcnt.min button{min-width:22px;padding:0 6px;font-size:17px}#pcnt.min.new button{color:#93d97d}
 @media(max-width:1024px){#pcnt{right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}#pcnt button{min-height:40px;min-width:36px}#pcnt.min button{min-width:28px}}
+/* weryfikacja Cloudflare czeka na zaznaczenie pola */
+.capbox.cue{position:relative;margin-top:22px;border-radius:3px;box-shadow:0 0 0 3px #f2c230}.capbox.cue::before{content:"Zaznacz to pole, żeby iść dalej";position:absolute;left:0;bottom:calc(100% + 6px);font:600 13px/1.2 var(--body);color:#f2c230}
+.capbox:empty{display:none}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=118"></script>
-<script src="ui.js?v=634"></script>
+<script src="ui.js?v=635"></script>
 </body>
 </html>
