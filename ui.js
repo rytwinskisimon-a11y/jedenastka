@@ -518,8 +518,8 @@ function srBar(){
   const full=I.l>=SR_LV,up=srX>=0&&I.x>srX?I.x-srX:0,p=Math.min(100,100*I.in/SR_XP);
   if(!e.firstChild||e.hidden){e.innerHTML='<img src="img/sezon/xp.webp" alt="" width="20" height="18"><span class="srn"></span><span class="srl"><i></i></span><span class="sre"></span><span class="srw"></span>';e.hidden=false}
   const q=s=>e.querySelector(s),put=(s,t)=>{const x=q(s);if(x.textContent!==t)x.textContent=t};
-  put('.srn','Poziom '+I.l);q('.srl i').style.width=p+'%';const lab=full?'komplet':I.in+' / '+SR_XP+' XP';if(!e.classList.contains('up'))put('.sre',lab);
-  put('.srw',I.rdy.length?'Odbierz'+(I.rdy.length>1?' '+I.rdy.length:''):'Nagrody');e.classList.toggle('rdy',!!I.rdy.length);
+  put('.srn','Poziom '+I.l);q('.srn').dataset.k='Poz. '+I.l;q('.srl i').style.width=p+'%';const lab=full?'komplet':I.in+' / '+SR_XP+' XP';if(!e.classList.contains('up'))put('.sre',lab);
+  {const w=I.rdy.length?'Odbierz'+(I.rdy.length>1?`<i> ${I.rdy.length}</i>`:''):'Nagrody';if(e.dataset.w!==w||!q('.srw').firstChild){e.dataset.w=w;q('.srw').innerHTML=w}}e.classList.toggle('rdy',!!I.rdy.length);
   e.setAttribute('aria-label',`Droga do legendy, poziom ${I.l}, ${full?'wszystkie poziomy zdobyte':I.in+' z '+SR_XP+' XP'}${I.rdy.length?', nagrody do odebrania: '+I.rdy.length:''}`);
   if(up){put('.sre',srLv>=0&&I.l>srLv?'Nowy poziom!':'+'+up+' XP');e.classList.add('up');clearTimeout(srT);srT=setTimeout(()=>{e.classList.remove('up');srBar()},2600)}
   srX=I.x;srLv=I.l}

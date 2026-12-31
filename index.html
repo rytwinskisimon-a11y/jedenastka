@@ -3022,10 +3022,14 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 @media(max-width:1024px){#pcnt{right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}#pcnt button{min-height:40px;min-width:36px}#pcnt.min button{min-width:28px}}
 /* weryfikacja Cloudflare czeka na zaznaczenie pola */
 .capbox.cue{position:relative;margin-top:22px;border-radius:3px;box-shadow:0 0 0 3px #f2c230}.capbox.cue::before{content:"Zaznacz to pole, żeby iść dalej";position:absolute;left:0;bottom:calc(100% + 6px);font:600 13px/1.2 var(--body);color:#f2c230}
+
+.srw i{font-style:normal}
+@media(max-width:430px){.playing.nav2 .head .srb.rdy .srw i{display:none}}
+@media(max-width:411px){.playing.nav2 .head .srb.rdy .srn{font-size:0}.playing.nav2 .head .srb.rdy .srn::after{content:attr(data-k);font-size:12px}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=118"></script>
-<script src="ui.js?v=638"></script>
+<script src="ui.js?v=639"></script>
 </body>
 </html>
