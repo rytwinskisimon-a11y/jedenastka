@@ -1181,3 +1181,7 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 ## 2027-01-01: reprezentacja dla każdego od 100 um (SQL 137, ui 661, decyzja właściciela)
 - `nt_tick` co minutę daje kraj każdemu od 100 um, bez warunku drugiego dnia i aktywności. Nikt nie wypada za nieobecność, `nt_kick` wyłączony. Jednorazowo rozdzielono 74 graczy po pozycjach i sile, dotychczasowi zostali w swoich krajach.
 - Kadra kraju bez limitu. DO ZROBIENIA przed 25 stycznia (zanim któraś kadra przekroczy 18): selekcjoner wybiera osiemnastkę (11 + 7 rezerwowych) i może podmienić kogoś na lepszego spoza niej; automatyczny skład powinien pomijać tych, którzy nie grają od 3 dni.
+
+## 2027-01-01: selekcjoner wybiera kadrę (SQL 138, ui 662, decyzja właściciela)
+- `nt_squad.poza`: gracz poza kadrą, zostaje w kraju. W kadrze najwyżej 18 (`NT_MAX`). Zakładka Kadra u selekcjonera: „Zwolnij” i „Powołaj” (akcja `ntkick`, `in:1` powołuje). Selekcjoner nie zwolni siebie, zamknięcie 24.01 o 22:00, powiadomienie najwyżej raz na 6 h. Nowy gracz wchodzi do kadry, dopóki jest mniej niż 18 osób, potem czeka poza nią. Test: `nk18_ui.py`.
+- Silnik turnieju ma brać tylko `not poza`; nagrody dla tych, którzy są w kadrze. Otwarte: automatyczny skład powinien pomijać tych, którzy nie grają od 3 dni.
