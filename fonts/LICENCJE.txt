@@ -1,4 +1,2 @@
 Kroje pisma w tym katalogu są udostępnione na licencji SIL Open Font License 1.1 (https://openfontlicense.org).
-Big Shoulders Display: Copyright The Big Shoulders Project Authors.
-Barlow: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow).
 Open Sans: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans). Wersja w grze jest okrojona i przeskalowana.

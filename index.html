@@ -2859,7 +2859,7 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing .rwi,.onl span{white-space:nowrap}
 .playing #view[data-t=toplisty] :is(.panel,.trday)::before{background:rgba(4,9,7,.66)}
 /* czat: pole do pisania u góry, pod nim szerokie wiersze jak w topkach; przez wiersze widać stadion */
-.playing #view[data-t=czat] :is(.panel,.trday)::before{opacity:1;filter:none;background:rgba(4,9,7,.66)}.playing #view[data-t=czat]{--r0:rgba(2,6,4,.36);--r1:rgba(225,240,230,.045)}
+.playing #view:is([data-t=czat],[data-t=klub][data-s=cz]) :is(.panel,.trday)::before{opacity:1;filter:none;background:rgba(4,9,7,.66)}.playing #view:is([data-t=czat],[data-t=klub][data-s=cz]){--r0:rgba(2,6,4,.36);--r1:rgba(225,240,230,.045)}
 .playing #view .chv2{padding-bottom:0}.playing #view .chv2 .clrn{gap:10px;margin:0;padding:4px 0 0;background:none;border:0}.playing #view .chv2 .clrn::before,.playing #view .chv2 .clrn::after{display:none}
 .playing #view #chatform textarea{min-height:48px;padding:12px 14px;font-size:16px;line-height:1.4;background:rgba(0,0,0,.42);border-color:rgba(190,220,196,.34);border-radius:2px}.playing #view #chatform textarea:focus{border-color:#5fae57;outline:0}.playing #view #chatform .tdb{height:48px;min-width:112px;align-self:start;font-size:15px}
 .playing #view .chv2 .chatmeta{margin:0;padding:7px 0 11px;font-size:13px;color:#a9baa8}
@@ -2893,7 +2893,7 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(max-width:700px){.playing #view .trday:is(.tcamp,.trq):not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(6,11,10,.74),rgba(6,11,10,.5)),var(--ph) 100% 50%/cover no-repeat,#060b0a}}
 /* karty: jak topki i czat, przez okna widać stadion */
 .playing #view[data-t=miasto][data-s=karty] :is(.panel,.trday,.dcard)::before{opacity:1;filter:none;background:linear-gradient(180deg,rgba(5,14,10,.6),rgba(4,10,7,.72))}
-.playing #view:is([data-t=toplisty],[data-t=czat],[data-t=miasto][data-s=karty]){--muted:#c6d3c4;--dim:#b3c2b1}.playing #view[data-s=karty] :is(.trday,.panel,.dcard) :is(.tdb.gh,.subtabs button:not([aria-pressed="true"])){background:rgba(6,14,10,.66)}
+.playing #view:is([data-t=toplisty],[data-t=czat],[data-t=klub][data-s=cz],[data-t=miasto][data-s=karty]){--muted:#c6d3c4;--dim:#b3c2b1}.playing #view[data-s=karty] :is(.trday,.panel,.dcard) :is(.tdb.gh,.subtabs button:not([aria-pressed="true"])){background:rgba(6,14,10,.66)}
 .playing #view[data-s=karty] :is(.trday,.panel,.dcard) :is(p,span,small){text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .playing #view[data-t=miasto]:is([data-s=fabryka],[data-s=dom],[data-s=szpital]){--ph:url(img/tla/miasto-gora.webp);--pp:16% 50%}
 /* ikony na górnym pasku */
@@ -3050,10 +3050,14 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 .mlbn .ball.np i{opacity:.6}.mlbn .ball.np .plt{color:#ffb45e;border-color:currentColor}.mlbn .ball.np[aria-pressed="true"] i{opacity:1}
 /* Skład przed meczem: zawodnik nie na swojej pozycji ma pomarańczową plakietkę z siłą po stracie */
 .xit.np strong,.xit.np strong.num{color:#ffb45e!important;border-color:#ffb45e!important}.skx.can.np{color:#ffb45e;border-color:#ffb45e}
+/* Czat: zakładka klubu, pięć zakładek w Czacie i dwie w klubie, w którym się tylko gra */
+#view .toptabs.ptt5p{grid-template-columns:repeat(5,minmax(0,1fr))}#view .toptabs.ptt2p{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){#view .toptabs.ptt5p{grid-template-columns:1.25fr 1.15fr 1fr .9fr .95fr}#view .toptabs.ptt5p button{padding:5px 1px;font-size:11.5px;letter-spacing:-.01em}}
+.playing #view[data-t=klub][data-s=cz] .chv2{grid-column:1/-1}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=118"></script>
-<script src="ui.js?v=644"></script>
+<script src="ui.js?v=645"></script>
 </body>
 </html>
