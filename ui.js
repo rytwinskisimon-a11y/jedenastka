@@ -80,7 +80,7 @@ function pvpView(back){
 function rkBil(r){const l=r.f-r.w;return r.f?`${r.w} ${r.w===1?'wygrana':r.w%10>1&&r.w%10<5&&(r.w%100<10||r.w%100>20)?'wygrane':'wygranych'} z ${r.f}, ${Math.round(100*r.w/r.f)}%`:'tylko obrona'}
 function rkBoard(P,o){
   const id=P.me&&P.me.id,L=P.rank.map(r=>({...r,pid:r.id,me:r.id===id?1:0})),M=P.me,up=M&&M.r>1&&L[M.r-2],mx=Math.max(1,L[0]?L[0].pts:1),bd=r=>o.bd?o.bd(r):'';topAvLoad(L.slice(0,20));
-  const pod=i=>{const r=L[i];return `<div class="rkp p${i+1}${r&&r.me?' me':''}${r?'':' free'}"><i class="rkm" role="img" aria-label="${i+1}. miejsce"><img src="img/medale/l${i+1}.webp" alt=""><b class="num">${i+1}</b></i>${r?`<span class="rkav">${topAv(r)}</span><h3>${topWho(r)}</h3><strong class="num">${fmt(r.pts)}<small> pkt</small></strong><span class="rkb">${bd(r)}${rkBil(r)}</span>`:`<h3>Miejsce czeka</h3><span class="rkb">zagraj i je zajmij</span>`}${o.pz?`<em>${o.pz(i)}</em>`:''}</div>`};
+  const pod=i=>{const r=L[i];return `<div class="rkp p${i+1}${r&&r.me?' me':''}${r?'':' free'}"><i class="rkm" role="img" aria-label="${i+1}. miejsce"><img src="img/medale/l${i+1}.webp?v=3" alt=""><b class="num">${i+1}</b></i>${r?`<span class="rkav">${topAv(r)}</span><h3>${topWho(r)}</h3><strong class="num">${fmt(r.pts)}<small> pkt</small></strong><span class="rkb">${bd(r)}${rkBil(r)}</span>`:`<h3>Miejsce czeka</h3><span class="rkb">zagraj i je zajmij</span>`}${o.pz?`<em>${o.pz(i)}</em>`:''}</div>`};
   const row=r=>`<li class="${r.me?'me':''}"><b class="num">${r.r}</b><span class="rkav">${topAv(r)}</span><div><span class="rkn">${bd(r)}${topWho(r)}</span><small>${rkBil(r)}</small></div><i class="rkl" aria-hidden="true"><u style="width:${Math.max(2,Math.round(100*r.pts/mx))}%"></u></i><strong class="num">${fmt(r.pts)}<small> pkt</small></strong></li>`;
   return `<div class="kst jobn dst rkst">${clSt(M?M.r+'.':'–','Twoje miejsce')}${clSt(M?fmt(M.pts):0,'Twoje punkty')}${clSt(up?up.pts-M.pts+1:'–',up?'Punkty do '+up.r+'. miejsca':M&&M.r===1?'Prowadzisz':'Zagraj, żeby wejść')}${clSt(o.end<1?'dziś':o.end,o.end<1?'Koniec o północy':o.end===1?'Dzień do końca':'Dni do końca')}</div>
   ${o.wait?'<p class="tdn">Wczytuję ranking…</p>':`<div class="rkpd">${pod(0)}${pod(1)}${pod(2)}</div>${L.length>3?`<ol class="rkls">${L.slice(3).map(row).join('')}</ol>`:''}${M&&!L.some(r=>r.me)?`<ol class="rkls">${row({...M,n:S.name,pid:M.id,me:1})}</ol>`:''}`}`}
@@ -946,12 +946,12 @@ function sponsorView(){
 // Trofea (grafiki od właściciela, img/puchary): duże w gablocie i nagłówkach, małe (-m) przy wpisach
 const TROF=[['liga','Mistrzostwo ligi'],['kraj','Puchar kraju'],['mistrzow','Puchar Mistrzów'],['europejski','Puchar Europejski']];
 // cc: kraj ligi. Puchar i mistrzostwo mają wtedy tarczę z flagą, a medal wstążkę w barwach kraju (build/flagi.py z grafik właściciela)
-const HCC=['PL','EN','ES','IT','DE','FR'],trI=(k,m,cc)=>`<img class="trf-i" src="img/puchary/${k}${HCC.includes(cc)&&(k==='liga'||k==='kraj')?'-'+cc:''}${m?'-m':''}.webp?v=4" alt="" loading="lazy" decoding="sync">`;
+const HCC=['PL','EN','ES','IT','DE','FR'],trI=(k,m,cc)=>`<img class="trf-i" src="img/puchary/${k}${HCC.includes(cc)&&(k==='liga'||k==='kraj')?'-'+cc:''}${m?'-m':''}.webp?v=5" alt="" loading="lazy" decoding="sync">`;
 const trKey=t=>/Mistrzów/.test(t)?'mistrzow':/Europejsk/.test(t)?'europejski':/puchar/i.test(t)?'kraj':'liga';
 const MEDN=[['l1','Złoto w lidze'],['l2','Srebro w lidze'],['l3','Brąz w lidze'],['k1','Złoto w pucharze kraju'],['k2','Srebro w pucharze kraju'],['m1','Złoto Pucharu Mistrzów'],['m2','Srebro Pucharu Mistrzów'],['e1','Złoto Pucharu Europejskiego'],['e2','Srebro Pucharu Europejskiego']],
   // nagrody indywidualne ligi: litera, klucz w league_stats, nazwa, pozycja, która w niej startuje, pełna nazwa klasyfikacji
   INDK=[['g','g','Gole','NAP','Gole napastników'],['a','a','Asysty','POM','Asysty pomocników'],['i','iv','Odbiory','OBR','Odbiory obrońców'],['c','cs','Czyste konta','BR','Czyste konta bramkarzy']],INDN=[1,2,3].flatMap(p=>INDK.map(k=>[k[0]+p,k[2]+', '+p+'. miejsce']));
-const mdI=(k,cc)=>`<img class="md-i" src="img/medale/${k}${HCC.includes(cc)&&'lkgaic'.includes(k[0])?'-'+cc:''}.webp?v=5" alt="" loading="lazy" decoding="sync">`;
+const mdI=(k,cc)=>`<img class="md-i" src="img/medale/${k}${HCC.includes(cc)&&'lkgaic'.includes(k[0])?'-'+cc:''}.webp?v=6" alt="" loading="lazy" decoding="sync">`;
 // Gablota z danych gracza albo z serwera: przepuszczamy tylko znane klucze i liczby. Wynik: suma i podział na kraje.
 function honRead(h,part){const o={};const x=h&&typeof h==='object'&&h[part]&&typeof h[part]==='object'?h[part]:{};
   for(const k in x){const m=(part==='t'?/^([lkme])([A-Z]{2})?$/:/^([lkmegaic][123])([A-Z]{2})?$/).exec(k),n=Math.min(999,Math.floor(+x[k]||0));if(!m||n<1)continue;const e=o[m[1]]=o[m[1]]||{n:0,c:[]};e.n+=n;if(m[2]&&NAT[m[2]])e.c.push([m[2],n])}return o}
@@ -1243,7 +1243,7 @@ async function pkOpen(n){
 function pfKl(c,sp){return (c?`<span>Klub: <button class="lnk" type="button" data-act="clubname" data-id="${esc(c)}">${esc(c)}</button></span>`:'<span>Bez klubu</span>')+(sp?`<span>Sponsor: <b>${esc(sp)}</b></span>`:'')}
 // Tabela ligi: miejsce mistrza, miejsca dające puchary europejskie i mały puchar przy numerze
 const lgZn=i=>i<1?'q0':i<4?'q1':i<8?'q3':'';
-function lgCup(i){const k=i<1?['liga-'+LG.lg,'Mistrzostwo kraju']:i<4?['mistrzow','Puchar Mistrzów']:i<8?['europejski','Puchar Europejski']:0;return `<i class="lgc">${k?`<img src="img/puchary/${k[0]}-m.webp?v=4" alt="${k[1]}" title="${k[1]}">`:''}</i>`}
+function lgCup(i){const k=i<1?['liga-'+LG.lg,'Mistrzostwo kraju']:i<4?['mistrzow','Puchar Mistrzów']:i<8?['europejski','Puchar Europejski']:0;return `<i class="lgc">${k?`<img src="img/puchary/${k[0]}-m.webp?v=5" alt="${k[1]}" title="${k[1]}">`:''}</i>`}
 // Paczka z energią: to samo okno co przy kartach, tylko ze środka wychodzi piorun z liczbą. Ile energii jest w środku, losuje serwer
 const epN=()=>S&&S.ep?+S.ep.n||0:0;
 async function enOpen(){
@@ -4479,7 +4479,7 @@ function newsList(){
 }
 // Ranking dla niezalogowanych: zawodnicy, strzelcy ligi i czołówka tabel (PUB.lig liczy baza)
 let rkTab='z',pubKey='';
-const podium=(L)=>`<ol class="pod">${L.slice(0,3).map((x,i)=>`<li class="p${i+1}"><img src="img/medale/l${i+1}.webp?v=2" alt="${i+1}. miejsce" width="164" height="200"><b>${esc(x[0])}</b><span>${x[1]}</span><strong class="num">${x[2]}</strong></li>`).join('')}</ol>`,
+const podium=(L)=>`<ol class="pod">${L.slice(0,3).map((x,i)=>`<li class="p${i+1}"><img src="img/medale/l${i+1}.webp?v=3" alt="${i+1}. miejsce" width="164" height="200"><b>${esc(x[0])}</b><span>${x[1]}</span><strong class="num">${x[2]}</strong></li>`).join('')}</ol>`,
   rkRows=(L,h)=>L.length>3?`<table class="drk ptop"><thead><tr><th></th><th>Zawodnik</th><th class="kdt">Klub</th><th>${h}</th></tr></thead><tbody>${L.slice(3).map((x,i)=>`<tr><td class="num">${i+4}</td><td><b>${esc(x[0])}</b></td><td class="kdt">${x[1]}</td><td class="num"><b>${x[2]}</b></td></tr>`).join('')}</tbody></table>`:'';
 function lastRes(n){const L=PUB&&PUB.lig&&Array.isArray(PUB.lig.last)?PUB.lig.last.slice(0,n):[];return L.length?`<ul class="lres">${L.map(x=>`<li>${flag(x[0])}<span class="${x[3]>x[4]?'w':''}">${esc(x[1])}</span><b class="num">${+x[3]}:${+x[4]}</b><span class="${x[4]>x[3]?'w':''}">${esc(x[2])}</span></li>`).join('')}</ul>`:''}
 function rankPub(){
@@ -4532,7 +4532,7 @@ function renderAuth(){
   else if(pubTab==='priv')html=`<div class="pubpage">${privHtml()}${cta}</div>`;
   else if(pubTab==='o'){
     // kafel: obrazek, dwa zdania i rozwinięcie ze szczegółami
-    const c=(im,h,p,m)=>`<article class="ogc"><div class="ogi">${im}</div><div class="ogt"><h3>${h}</h3><p>${p}</p>${m?`<details class="hint"><summary>Czytaj więcej</summary><p>${m}</p></details>`:''}</div></article>`,im=(f,k)=>`<img${k?` class="${k}"`:''} src="img/${f}.webp?v=2" alt="" loading="lazy" decoding="sync">`,md=['g','a','i','c'].map((k,i)=>`<img src="img/medale/${k}1-${['PL','EN','ES','IT'][i]}.webp?v=2" alt="" loading="lazy">`).join('');
+    const c=(im,h,p,m)=>`<article class="ogc"><div class="ogi">${im}</div><div class="ogt"><h3>${h}</h3><p>${p}</p>${m?`<details class="hint"><summary>Czytaj więcej</summary><p>${m}</p></details>`:''}</div></article>`,im=(f,k)=>`<img${k?` class="${k}"`:''} src="img/${f}.webp?v=2" alt="" loading="lazy" decoding="sync">`,md=['g','a','i','c'].map((k,i)=>`<img src="img/medale/${k}1-${['PL','EN','ES','IT'][i]}.webp?v=3" alt="" loading="lazy">`).join('');
     html=`<div class="pubpage wide"><section class="ogh"><p class="hk">O grze</p><h2>Jeden piłkarz. Twoja kariera.</h2><p>Jedenastka to przeglądarkowa gra o karierze piłkarza. Tworzysz jednego zawodnika i prowadzisz go od podwórka do światowej czołówki, razem z innymi graczami.</p>
     <ul class="ogf"><li><b class="num">0 €</b><span>bez mikropłatności i reklam</span></li><li><b class="num">6</b><span>lig po 16 klubów</span></li><li><b class="num">2</b><span>mecze ligowe dziennie</span></li><li><b class="num">15 min</b><span>trwa mecz na żywo</span></li></ul></section>
     <div class="ogg">

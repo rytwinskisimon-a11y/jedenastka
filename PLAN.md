@@ -1218,3 +1218,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Tabela ligi: 1. złoto i puchar mistrza, 2–4 niebieski i Puchar Mistrzów, 5–8 pomarańczowy i Puchar Europejski (lgZn, lgCup). Kolory jak w zakładkach pucharów.
 - Ui 688: Puchar kraju, Puchar Mistrzów i Puchar Europejski mają podzakładkę Nagrody w układzie Pucharu Świata (`cpPt`, `CPSUB`, `cupPrize`, styl `.cpz`).
 - Ui 689: nagrody pucharu kraju w układzie nagród ligi (`cupPrizeK`), decyzja właściciela.
+- Ui 690: nowy puchar mistrza ligi (złoty, flaga na tarczy) i medale ligi z tym pucharem, skrypt build/puchary/liga.py (zastępuje flagi.py dla l1–l3 i pucharu ligi).
