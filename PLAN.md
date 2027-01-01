@@ -1204,3 +1204,8 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - `dayLim()` w core.js: sobota i niedziela 500 energii, reszta 400. Nagroda za pełny trening i prezenty zostają przy 150/300/400 (`DAY_CAP`). Znacznik „Weekend: limit 500” (`weLim`). Test: `build/wkl.mjs`, ekran: `build/wkl_ui.py`.
 - **ui 673:** Klub ma zakładkę „Zadania” (`clubTab za`, `klqView`, `KLQ`): zadania dnia od sponsora (`SPT`) i zadania klubowe z głównej listy, ten sam postęp i te same akcje (`spt`, `quest`). Widzi ją właściciel, asystent i zawodnik klubu. Test: `build/klq_ui.py`.
 - **ui 674:** zakładka „Zadania” w Klubie wyłączona na prośbę właściciela (`KLQ_ON=false`, kod zostaje). Wspólne zadania tygodnia, zadania dzienne i Zawodnik tygodnia: omówione, czekają na decyzję. Przy włączaniu na telefonie trzeba wrócić do pięciu kolumn w `.rol.clkt`.
+
+## Zamiana miejsc w trakcie meczu (1.01.2027, SQL 139, ui 675, prośba gracza)
+- `mlive` {t:swap,a,b}: numery z protokołu, dwóch zawodników z pola. `match_swp` przestawia ich w jedenastce, `match_resim(..., p_sw)` przelicza resztę meczu. Zapis: zdarzenie `fm` z tym samym ustawieniem i siódmym polem [a,b]. Limit 3 na mecz, liczony ze zdarzeń, osobno od taktyki i zmian.
+- Ta sama linia: bez wpływu na siłę. Inna linia: kto nie na swojej pozycji, ma 65% (`off_pos`), po powrocie odzyskuje pełną.
+- Ekran: `mlBoard`, `mlswap`. Test: `build/swp_ui.py`; baza: 80 przeliczeń na prawdziwych meczach bez błędu.
