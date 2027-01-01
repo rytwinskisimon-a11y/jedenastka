@@ -3026,7 +3026,7 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 .kci{position:absolute;inset:0;width:100%;height:100%;display:block}
 .kcn{position:absolute;left:calc(91.5*var(--u,1.3px));top:calc(18*var(--u,1.3px));transform:translate(-50%,-50%);font:800 calc(18.5*var(--u,1.3px))/1 "Saira Karta",Arial,sans-serif;font-style:normal;letter-spacing:-.01em;text-shadow:0 calc(.5*var(--u,1.3px)) calc(.9*var(--u,1.3px)) rgba(0,0,0,.95),0 0 calc(.6*var(--u,1.3px)) rgba(0,0,0,.9)}
 .kcp{position:absolute;left:calc(1.5*var(--u,1.3px));top:calc(112.3*var(--u,1.3px));width:calc(109*var(--u,1.3px));height:calc(19.4*var(--u,1.3px));display:grid;align-items:center;padding:0 17.5%;text-align:center}
-.kcp>svg{position:absolute;left:8.9%;top:50%;transform:translate(-50%,-50%);width:calc(8.8*var(--u,1.3px))!important;height:auto!important;margin:0!important;border-radius:calc(.5*var(--u,1.3px));box-shadow:0 0 0 calc(.35*var(--u,1.3px)) rgba(255,255,255,.85),0 calc(.8*var(--u,1.3px)) calc(1.4*var(--u,1.3px)) #000}
+.kcp>.flag{outline:0;position:absolute;left:8.9%;top:50%;transform:translate(-50%,-50%);width:calc(8.8*var(--u,1.3px))!important;height:auto!important;margin:0!important;border-radius:calc(.5*var(--u,1.3px));box-shadow:0 0 0 calc(.35*var(--u,1.3px)) rgba(255,255,255,.85),0 calc(.8*var(--u,1.3px)) calc(1.4*var(--u,1.3px)) #000}
 .kc.big .kcp span{transform:translateY(calc(.9*var(--u,1.3px)))}.kcp span{display:block;min-width:0;line-height:1;text-transform:uppercase;white-space:nowrap}
 .kcp small{display:block;font:600 calc(4.5*var(--u,1.3px))/1 "Saira Karta",Arial,sans-serif;letter-spacing:.14em;text-shadow:0 calc(.3*var(--u,1.3px)) calc(.6*var(--u,1.3px)) #000}
 .kcp b{display:block;margin:-.14em 0 -.16em;padding:.14em 0 .12em;font-weight:800;font-size:calc(var(--kn,10)*var(--u,1.3px));line-height:1;letter-spacing:.012em;color:#fff;text-shadow:0 calc(.6*var(--u,1.3px)) calc(.9*var(--u,1.3px)) rgba(0,0,0,.9)!important}
@@ -3088,10 +3088,12 @@ html.pkon{overflow:hidden}
 /* Puchar kraju: falująca flaga, na telefonie osobny wyższy obraz */
 .playing #view[data-t=rozgrywki] .trhd .tdh>span{color:#fff!important;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.7)!important}
 @media(max-width:700px){.playing #view[data-t=rozgrywki] .trhd.hb.hb.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(8,7,5,.62),rgba(8,7,5,.4)),var(--phm,var(--ph)) 50% 50%/cover no-repeat,#0b0a06!important}}
+/* flagi to obrazki o dokładnym wzorze; cienki obrys zamiast dawnej jasnej ramki */
+img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=118"></script>
-<script src="ui.js?v=663"></script>
+<script src="ui.js?v=664"></script>
 </body>
 </html>

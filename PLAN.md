@@ -1189,3 +1189,6 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 ## 2027-01-01: flagi w pucharach krajowych (ui 663, decyzja właściciela)
 - Baner Pucharu kraju ma falującą flagę zamiast kibiców (małe twarze z generatora były zniekształcone): `img/tla/pk-XX.webp` (2400 x 264) i `-m` na telefon (960 x 640), robi je `build/pkraj/baner.py OUT`. Stare zdjęcia w `build/odlozone`.
 - Materiał w pełnej ostrości `build/flagi/sukno.png`. Sposób na pełną jakość z Canvy bez pobierania: otwarta edycja projektu, tymczasowe strony z powiększonymi fragmentami obrazu, podglądy po 600 px, na końcu `cancel`. Flagi reprezentacji przeliczone z niego (`flagi/flagi.py sukno.png OUT`, `?v=2`).
+
+## 2027-01-01: prawdziwe flagi w całej grze (ui 664)
+- `flag(kod)` zwraca obrazek `img/flagi/m/XX.webp` (300 x 200, 48 krajów) zamiast uproszczonego rysunku. Wzory: svg-country-flags (domena publiczna), USA z flag-icons (MIT). Robi je `build/flagi/male.py`, nowy kraj w `NAT` wymaga pliku.
