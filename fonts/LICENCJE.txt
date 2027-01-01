@@ -1,2 +1,3 @@
 Kroje pisma w tym katalogu są udostępnione na licencji SIL Open Font License 1.1 (https://openfontlicense.org).
 Open Sans: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans). Wersja w grze jest okrojona i przeskalowana.
+Saira Condensed: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". Pliki bez zmian, napisy na kartach legend.

@@ -1,6 +1,12 @@
 [
  {
   "d": "1.01.2027",
+  "t": "Nowe karty legend",
+  "x": "Wszystkie 50 kart legend ma nowy wygląd. Każdy zawodnik dostał własne zdjęcie i pozę, a numer karty stoi na diamencie w kolorze klasy. Najwyższa liczba na karcie jest podświetlona, a karty legendarne mają złotą folię, która łapie światło. W Mieście, w zakładce Karty, najedź na dużą kartę myszką albo przesuń po niej palcem. Zmienił się tylko wygląd. Twoje karty, ich poziomy, liczby i nagrody zostają bez zmian.",
+  "img": "ogolny"
+ },
+ {
+  "d": "1.01.2027",
   "t": "Zadanie za wpłaty do klubu",
   "x": "Za euro wpłacone do budżetu klubu dostajesz talent. Zadanie „Mecenas klubu” ma sześć poziomów, od 10.000 € do 50.000.000 € łącznie, i liczy wpłaty do własnego klubu oraz do klubu, w którym grasz. Postęp widzisz teraz przy polu wpłaty: właściciel w Finansach klubu, zawodnik w zakładce Klub. Nagrodę odbierzesz w Zadaniach, w kategorii „Mecze i liga”.",
   "img": "wspolny-klub"
