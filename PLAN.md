@@ -1163,3 +1163,8 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Karty bez `container-type` (ui 653): sto kontenerów blokowało Kolekcje na 2 s. Szerokość mierzy `kcU` raz na rodzica (`--u` w px), sekcje Kolekcji mają `content-visibility:auto`. Pomiar: `perf_ui.py` (procesor 4x wolniejszy).
 - Zrzuty na stronie głównej robi `build/gal10.py` (wersja obrazków `v=14`), obrazki kart `build/karty-nowe/v3/start.py` (`il-karty-legend`, `il-pojedynek`, `v=2`).
 - Paczki kart (ui 656): `pkOpen(n)` w ui.js, okno `#pko`, style `.pk*` na końcu game.css. Paczki zużywają zwykłe losowania (1, 3, 5, najwyżej `PK_MAX` 50 naraz), serwer i szanse bez zmian. Obrazki `img/paczki`, tył `img/karty/tyl.webp` robi `build/paczki/paczki.py`; herb zawsze z `ikona-512.png`, a nie ze starego `logo-znak.png`. Testy `pk_ui.py` (płynność), `pk2_ui.py` (klatki), `pk3_ui.py` (serwer).
+
+## 2027-01-01 po południu: Moje paczki (ui 657)
+- Karty → zakładka „Moje paczki": karty z nagród i kupione (S.draws) same układają się w paczki po 5, 3 i 1; niżej „Kup paczkę" (trójka = trzy zakupy po jednej, `pkBuy3`). Odliczanie do rzadkiej karty usunięte z ekranu (decyzja właściciela), sama gwarancja co 10. karty działa i jest w opisie „Skąd brać paczki".
+- W grze nie piszemy „losuj/losowanie" o kartach, tylko „karta w paczce". Serwer jeszcze wysyła „losowania", tekst podmienia `loTx` w ui.js. Przy następnej zmianie core.js poprawić u źródła.
+- Gdy przybywa paczek, komunikat ma przycisk „Moje paczki". Ikona nagrody: `img/nag/p-los.webp` (`build/paczki/ikona.py`).

@@ -3056,9 +3056,12 @@ button.kc:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:
 .kst2{grid-template-columns:minmax(0,1fr)}.kst2>section{content-visibility:auto;contain-intrinsic-block-size:auto 900px}
 /* Paczki kart: zakładka Losuj i okno otwierania. Ruszają się tylko transform i opacity, żeby nie obciążać telefonu */
 .pkp{grid-column:1/-1!important}.pkg{display:grid;grid-template-columns:repeat(3,minmax(0,210px));justify-content:center;gap:10px 34px;margin:16px 0 20px}.pk{display:grid;gap:8px;justify-items:center;align-content:start;text-align:center}.pk .tdb{width:100%;max-width:170px;justify-content:center;margin:0}.pkn{min-height:36px;display:grid;place-items:center;font-size:14px;color:var(--muted)}
-.pkb{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s ease}.pkb img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}.pkb:focus-visible{outline:3px solid #fff;outline-offset:3px}.pk.off .pkb{cursor:default;opacity:.5}@media(hover:hover){.pk:not(.off) .pkb:hover{transform:translateY(-6px) rotate(-1.5deg)}}
-.pkl{margin:2px 0 0}.pkl .lnk{margin-left:6px;padding:0;font-size:inherit}.pko4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-@media(max-width:600px){.pkg{gap:8px 10px}.pk .tdb{padding-left:4px!important;padding-right:4px!important;font-size:13px}.pkn{font-size:12.5px;line-height:1.25}.pko4{gap:8px 4px!important}}
+.pkb{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s ease}.pkb img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}.pkb:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(hover:hover){.pk:not(.off) .pkb:hover{transform:translateY(-6px) rotate(-1.5deg)}}
+.pkg.pkmy{display:flex;flex-wrap:wrap;justify-content:center}.pkmy .pk{width:min(170px,30%)}@media(min-width:701px){#toast{bottom:44px}}.pkbuy{grid-template-columns:repeat(3,minmax(0,130px))}.pkb{position:relative}span.pkb{cursor:default}.pk:not(.off) span.pkb:hover{transform:none}.pkq{position:absolute;right:2%;top:13%;min-width:38px;padding:5px 8px;background:var(--gold);color:#171204;font:800 20px/1 var(--display);font-style:normal;text-align:center;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.5)}.pkal{display:flex;justify-content:center;margin:-4px 0 8px}
+.pk0{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin:14px 0 6px}.pk0 p{flex:1 1 200px;margin:0;line-height:1.4}.pk0 b{display:block;font-size:17px;color:#fff}.pk0 span{font-size:14px;color:var(--muted)}.pkbr img{flex:none}
+#toast.pkt1{display:flex;align-items:center;gap:14px}#toast.pkt1.show{pointer-events:auto}#toast .tdb{flex:none;margin:0}
+.pkz2{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;text-align:center}.pkz2 b{font-weight:700}
+@media(max-width:600px){.pkg{gap:8px 10px}.pk .tdb{padding-left:4px!important;padding-right:4px!important;font-size:13px}.pkn{font-size:12.5px;line-height:1.25}}
 html.pkon{overflow:hidden}
 #pko{position:fixed;inset:0;z-index:400;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));background:radial-gradient(70% 60% at 50% 44%,#12351f,#06120b 62%,#030906);color:#fff;animation:pkin .2s ease-out;outline:0;transition:opacity .2s}#pko.out{opacity:0;pointer-events:none}@keyframes pkin{from{opacity:0}}
 .pks{position:relative;min-height:0;display:grid;place-items:center}.pks>*{grid-area:1/1}
@@ -3081,6 +3084,6 @@ html.pkon{overflow:hidden}
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=118"></script>
-<script src="ui.js?v=656"></script>
+<script src="ui.js?v=657"></script>
 </body>
 </html>
