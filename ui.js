@@ -1241,6 +1241,9 @@ async function pkOpen(n){
 }
 // Wiersz pod nazwiskiem: klub i sponsor, każdy ze swoim opisem. Gdy brakuje miejsca, sponsor schodzi w całości do nowej linii
 function pfKl(c,sp){return (c?`<span>Klub: <button class="lnk" type="button" data-act="clubname" data-id="${esc(c)}">${esc(c)}</button></span>`:'<span>Bez klubu</span>')+(sp?`<span>Sponsor: <b>${esc(sp)}</b></span>`:'')}
+// Tabela ligi: miejsce mistrza, miejsca dające puchary europejskie i mały puchar przy numerze
+const lgZn=i=>i<1?'q0':i<4?'q1':i<8?'q3':'';
+function lgCup(i){const k=i<1?['liga-'+LG.lg,'Mistrzostwo kraju']:i<4?['mistrzow','Puchar Mistrzów']:i<8?['europejski','Puchar Europejski']:0;return `<i class="lgc">${k?`<img src="img/puchary/${k[0]}-m.webp" alt="${k[1]}" title="${k[1]}">`:''}</i>`}
 // Paczka z energią: to samo okno co przy kartach, tylko ze środka wychodzi piorun z liczbą. Ile energii jest w środku, losuje serwer
 const epN=()=>S&&S.ep?+S.ep.n||0:0;
 async function enOpen(){
@@ -2249,7 +2252,7 @@ function myTable5(n){
   for(const x of D.m||[]){if(x[5]==null)continue;const h=T[x[3]],a=T[x[4]];if(!h||!a)continue;h.m++;a.m++;h.gf+=x[5];h.ga+=x[6];a.gf+=x[6];a.ga+=x[5];if(x[5]>x[6])h.p+=3;else if(x[5]<x[6])a.p+=3;else{h.p++;a.p++}}
   const rows=Object.values(T).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.c.n.localeCompare(b.c.n,'pl')),i=rows.findIndex(r=>r.c.id===my.id);if(i<0)return '';
   n=Math.min(n||5,rows.length);const a=Math.max(0,Math.min(rows.length-n,i-(n>>1)));
-  return `<section class="panel jobx kmt"><h2>Tabela</h2><div class="in"><div class="mt5">${rows.slice(a,a+n).map((r,k)=>`<div class="${r.c.id===my.id?'me':''}"><span class="num">${a+k+1}.</span>${clubCrest(r.c)}<b>${lgLink(r.c)}</b><span class="num">${r.m} m.</span><b class="num">${r.p} pkt</b></div>`).join('')}</div><button class="lnk" type="button" data-act="ctab" data-id="l">Cała tabela</button></div></section>`;
+  return `<section class="panel jobx kmt"><h2>Tabela</h2><div class="in"><div class="mt5">${rows.slice(a,a+n).map((r,k)=>`<div class="${lgZn(a+k)}${r.c.id===my.id?' me':''}"><span class="num">${a+k+1}.</span>${clubCrest(r.c)}<b>${lgLink(r.c)}</b><span class="num">${r.m} m.</span><b class="num">${r.p} pkt</b></div>`).join('')}</div><button class="lnk" type="button" data-act="ctab" data-id="l">Cała tabela</button></div></section>`;
 }
 function lgTable(){
   const T={};for(const c of LG.clubs)T[c.id]={c,m:0,w:0,d:0,l:0,gf:0,ga:0,p:0};
@@ -2525,8 +2528,8 @@ function vLiga(){
   }else{
     const T=lgTable(),FM={};for(const x of M){if(x[5]==null)continue;(FM[x[3]]=FM[x[3]]||[]).push(x[5]>x[6]?'w':x[5]<x[6]?'l':'d');(FM[x[4]]=FM[x[4]]||[]).push(x[6]>x[5]?'w':x[6]<x[5]?'l':'d')}
     body=`${noClub}${term}<section class="panel rztb"><div class="in"><div class="tdh"><b>${LN}</b><span>${before?'start '+LGD.format(first)+', '+LGT.format(first):'sezon '+LG.season+', kolejka '+Math.min(30,nextR)+' z 30'}</span></div>
-    <table class="drk"><thead><tr><th></th><th>Klub</th><th>M</th><th class="kdt">W</th><th class="kdt">R</th><th class="kdt">P</th><th>Bramki</th><th class="kdt fmc">Forma</th><th>Pkt</th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${i<4?'q1':i<8?'q3':''}${my&&r.c.id===my.id?' me':''}"><td class="num">${i+1}</td><td>${crS(r.c)}${lgLink(r.c)}${clStar(r.c.n)}${r.c.o&&!(my&&r.c.id===my.id)?` <small>${esc(r.c.o)}</small>`:''}</td><td class="num">${r.m}</td><td class="num kdt">${r.w}</td><td class="num kdt">${r.d}</td><td class="num kdt">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="kdt fmc"><span class="fm" title="Ostatnie mecze, od najstarszego">${(FM[r.c.id]||[]).slice(-5).map(v=>`<i class="${v}"></i>`).join('')||'–'}</span></td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table>
-    <p class="tdn rzleg"><span><i class="q1"></i>Puchar Mistrzów</span><span><i class="q3"></i>Puchar Europejski</span></p></div></section>
+    <table class="drk"><thead><tr><th></th><th>Klub</th><th>M</th><th class="kdt">W</th><th class="kdt">R</th><th class="kdt">P</th><th>Bramki</th><th class="kdt fmc">Forma</th><th>Pkt</th></tr></thead><tbody>${T.map((r,i)=>`<tr class="${lgZn(i)}${my&&r.c.id===my.id?' me':''}"><td class="num"><span class="lgp">${i+1}${lgCup(i)}</span></td><td>${crS(r.c)}${lgLink(r.c)}${clStar(r.c.n)}${r.c.o&&!(my&&r.c.id===my.id)?` <small>${esc(r.c.o)}</small>`:''}</td><td class="num">${r.m}</td><td class="num kdt">${r.w}</td><td class="num kdt">${r.d}</td><td class="num kdt">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="kdt fmc"><span class="fm" title="Ostatnie mecze, od najstarszego">${(FM[r.c.id]||[]).slice(-5).map(v=>`<i class="${v}"></i>`).join('')||'–'}</span></td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</tbody></table>
+    <p class="tdn rzleg"><span><i class="q0"></i>Mistrz kraju i Puchar Mistrzów</span><span><i class="q1"></i>Puchar Mistrzów</span><span><i class="q3"></i>Puchar Europejski</span></p></div></section>
     <div class="span trmin">${clHow('Zasady ligi i historia mistrzów',`<p class="note">Każdy klub gra z każdym dwa razy, sezon trwa 15 dni, a po nim od razu zaczyna się następny. Przy nazwie klubu widać właściciela, kluby bez podpisu prowadzi AI. O awansie do pucharów decyduje tylko miejsce w tabeli na koniec sezonu: pierwsza czwórka gra w następnym sezonie w Pucharze Mistrzów, miejsca od piątego do ósmego w Pucharze Europejskim.</p>${honTable('L',['Mistrz','Wicemistrz','Trzecie miejsce'],'sezon trwa, mistrza poznamy po ostatniej kolejce')}`)}</div>`;
   }
   return `<div class="trv3 rzv">${rzTabs('l')}${lgPick()}<div class="cols rz2${lgTab==='t'?' tt2':''}">${body}</div></div>`;

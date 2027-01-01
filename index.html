@@ -3117,10 +3117,21 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 .pra{display:flex;gap:8px;flex:none;margin-left:auto;align-self:flex-start}.tdb.gh.zg{font-weight:500;color:#b4c3b8}.tdb.gh.zg:hover{color:#fff}
 @media(max-width:700px){.jobh:has(>.pra){flex-wrap:wrap}.jobh:has(>.pra)>div{flex:1 1 calc(100% - 130px)}.pra{width:100%;margin:0}.pra .tdb{flex:1 1 0;justify-content:center;min-height:40px}}
 #view .jobh:has(>.pra) .nttag{position:static;right:auto;top:auto;transform:none;margin-top:12px}
+/* Tabela ligi: mistrz na złoto, Puchar Mistrzów na niebiesko, Puchar Europejski na pomarańczowo, jak w ich zakładkach */
+.rztb tr.q0{--z:226,178,58}.rztb tr.q1{--z:58,104,208}.rztb tr.q3{--z:208,106,36}
+.playing #view .rztb .drk tr:is(.q0,.q1,.q3){background:rgba(var(--z),.3)}.playing #view .rztb .drk tr.q0{background:linear-gradient(90deg,rgba(var(--z),.62),rgba(var(--z),.34))}.playing #view .rztb .drk tr:is(.q1,.q3):nth-child(even){background:rgba(var(--z),.22)}
+.rztb .drk :is(.q0,.q1,.q3) td:first-child{color:#fff}.rztb .drk tr:is(.q0,.q1,.q3) td:first-child::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:0;background:rgb(var(--z))}.rztb .drk tr.q0 :is(td,.lnk){color:#fff}.rztb .drk tr.q0 .lnk{font-weight:700}
+.playing #view .rztb .drk tr.me td{background:rgba(147,217,125,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.55)}
+.lgp{display:flex;align-items:center;gap:7px}.lgp{justify-content:space-between;min-width:44px;text-align:left}.lgc{flex:none;display:grid;place-items:center;width:22px;height:24px}.lgc img{max-width:22px;max-height:24px;width:auto;height:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.rzleg i.q0,.rzleg i.q1,.rzleg i.q3{width:12px;height:12px;border-radius:2px;background:rgb(226,178,58)}.rzleg i.q1{background:rgb(58,104,208)}.rzleg i.q3{background:rgb(208,106,36)}
+@media(max-width:700px){.lgp{gap:4px;min-width:37px}.lgc{width:18px;height:20px}.lgc img{max-width:18px;max-height:20px}}
+.rztb .drk:has(.lgp) tbody td:nth-child(2){position:relative;padding-left:38px}.rztb .drk:has(.lgp) tbody td:nth-child(2)>.crs{position:absolute;left:6px;top:50%;margin:0;transform:translateY(-50%)}.rztb .drk:has(.lgp) th:nth-child(2){padding-left:38px}
+@media(max-width:380px){.rztb .drk:has(.lgp) tbody td:first-child{padding-left:9px}.rztb .drk:has(.lgp) :is(td,th){padding-left:3px;padding-right:3px}.rztb .drk:has(.lgp) tbody td:nth-child(2){padding-left:30px}.rztb .drk:has(.lgp) tbody td:nth-child(2)>.crs{left:3px}}
+.mt5 .q0{--z:226,178,58}.mt5 .q1{--z:58,104,208}.mt5 .q3{--z:208,106,36}.playing #view .mt5>div:is(.q0,.q1,.q3){background:rgba(var(--z),.24);box-shadow:inset 3px 0 0 rgb(var(--z))}.playing #view .mt5>div.q0{background:rgba(var(--z),.4)}.playing #view .mt5>div.me:is(.q0,.q1,.q3){box-shadow:inset 3px 0 0 rgb(var(--z)),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.5)}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=120"></script>
-<script src="ui.js?v=681"></script>
+<script src="ui.js?v=682"></script>
 </body>
 </html>
