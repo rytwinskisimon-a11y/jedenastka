@@ -1146,7 +1146,7 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 ## Czat klubu i przegląd kodu (1.01.2027, SQL 134–135, ui 645)
 - Pokój `c` w tabeli `chat` z numerem klubu (`chat.club`). Czyta go tylko właściciel i zawodnicy, wpisy od dnia dołączenia: reguła `chat_read` i funkcja `chat_club()`. Zapis w `player_api_chat`, przerwa 5 s (inne pokoje 15 s), te same filtry.
 - Zgłoszony wpis klubowy: administrator dostaje jego treść w powiadomieniach, bo samej rozmowy nie widzi. Zgłoszenie znika po 30 dniach (`rewards.d.rk = 'cz'`).
-- Ekran: „Mój klub” w Czacie i Klub → Czat (`clubTab 'cz'`), wspólny `chBox`. Każdy pokój ma osobny niedokończony tekst (`CHDR`), a wpis idzie do pokoju, w którym kliknięto „Wyślij”. Test: `cz_ui.py`.
+- Ekran: „Czat klubowy” w Czacie (na telefonie „Klubowy”) i Klub → Czat (`clubTab 'cz'`), wspólny `chBox`. Każdy pokój ma osobny niedokończony tekst (`CHDR`), a wpis idzie do pokoju, w którym kliknięto „Wyślij”. Test: `cz_ui.py`.
 - Przegląd: 38 prób odczytu i zmiany danych jako gracz i niezalogowany odrzuconych, 26 tys. zepsutych akcji bez szkody, wstrzykiwanie kodu bez skutku. Usunięte nieużywane funkcje z ui.js (`build/clean.cjs`), stare czcionki, stary sparing w bazie. W core.js zostało ok. 15 nieużywanych funkcji: usunąć przy następnej zmianie zasad.
 - Błąd Nowego Roku: `today()` pisze datę bez zer (2027-1-1), baza z zerami (2027-01-01). W ui.js daty z bazy porównujemy tylko z `todayS()`. Dotyczyło Typera i Drużyny dnia, nagrody nie ucierpiały.
 - Czat w klubie to osobna, czwarta zakładka obok Klub, Drużyna, Stadion (ui 646, decyzja właściciela), bez rozwijanego menu, z kropką przy nowych wpisach. Tak samo u asystenta; zawodnik ma Przegląd i Czat.

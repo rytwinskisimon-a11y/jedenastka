@@ -2929,7 +2929,7 @@ function vPoczta(){
 let CHAT=null,chatAt=0,chatSent=0;
 // Zakładki czatu: każda pokazuje tylko swoje wpisy.
 // Liczba przy zakładce i przy ikonie czatu to nowe wpisy innych graczy od ostatniej wizyty (numer ostatniego wpisu trzyma przeglądarka).
-const CHROOM=[['o','Pogaduchy','Ogólny','Napisz do wszystkich','Pogaduchy','Rozmowy o wszystkim.'],['c','Mój klub','Mój klub','Napisz do swojego klubu','Czat klubu','Widzi go tylko Twój klub.'],['k','Szukam klubu','Szukam','Szukasz klubu, graczy albo sparingu? Napisz','Szukam klubu','Szukasz klubu, graczy do drużyny albo rywala na sparing? Napisz tutaj.'],['p','Pomoc','Pomoc','Zadaj pytanie o grę','Pomoc','Pytania o grę i zgłaszanie błędów.'],['z','Zasady','Zasady','','Zasady czatu','']],CHIDS=['o','c','k','p'];
+const CHROOM=[['o','Pogaduchy','Ogólny','Napisz do wszystkich','Pogaduchy','Rozmowy o wszystkim.'],['c','Czat klubowy','Klubowy','Napisz do swojego klubu','Czat klubowy','Widzi go tylko Twój klub.'],['k','Szukam klubu','Szukam','Szukasz klubu, graczy albo sparingu? Napisz','Szukam klubu','Szukasz klubu, graczy do drużyny albo rywala na sparing? Napisz tutaj.'],['p','Pomoc','Pomoc','Zadaj pytanie o grę','Pomoc','Pytania o grę i zgłaszanie błędów.'],['z','Zasady','Zasady','','Zasady czatu','']],CHIDS=['o','c','k','p'];
 let chRoom='o',CHTOP=[],chTopAt=0,chSeen=null;
 try{const x=localStorage.getItem('jd-chr');if(CHROOM.some(c=>c[0]===x&&x!=='z'))chRoom=x;chSeen=JSON.parse(localStorage.getItem('jd-chs')||'null')}catch(e){}
 function chMax(L,all){const v={...(chSeen||{})};for(const m of L)if(m.room&&(all||m.room===chRoom)&&!(v[m.room]>=+m.id))v[m.room]=+m.id;const t=JSON.stringify(v);if(chSeen&&t===JSON.stringify(chSeen))return;chSeen=v;try{localStorage.setItem('jd-chs',t)}catch(e){}}
@@ -3066,7 +3066,7 @@ function chBox(){
   <form class="clrn" id="chatform"><textarea id="f-chat" rows="1" maxlength="${CHAT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="${R[3]}" aria-label="${chRoom==='c'?'Wiadomość do klubu':'Wiadomość na czat'}" aria-describedby="chatwarn" class="${chatBad(chatDraft)?'bad':''}">${esc(chatDraft)}</textarea><button class="tdb" type="submit" id="chatsend" ${chatWait()||chatBad(chatDraft)?'disabled':''}>${chatWait()?'Za '+chatWait()+' s':'Wyślij'}</button></form>
   <div class="chatmeta"><span id="chatwait">${chatWait()?'Następną wiadomość wyślesz za '+chatWait()+' s.':''}</span><span class="chatwarn" id="chatwarn" role="alert" ${chatBad(chatDraft)?'':'hidden'}>Wiadomość zawiera wulgarne albo zakazane słowo. Popraw ją, żeby wysłać.</span><span class="num" id="chatlen">${chatDraft.length} / ${CHAT_MAX}</span></div><div class="cwl" id="chatlist"></div></section>`;
 }
-// Zakładka Czat w klubie: ta sama rozmowa co „Mój klub” w Czacie. Po wyjściu Czat wraca do pokoju, w którym był
+// Zakładka Czat w klubie: ta sama rozmowa co „Czat klubowy” w Czacie. Po wyjściu Czat wraca do pokoju, w którym był
 function chClub(){chSync();return chBox()}
 function vCzat(){
   const has=chSync(),RL=CHROOM.filter(c=>c[0]!=='c'||has),tabs=`<div class="toptabs ptt${RL.length}p chrm" role="group" aria-label="Zakładki czatu">${RL.map(c=>{const n=c[0]==='z'?0:chNew(c[0]);return `<button type="button" data-act="chroom" data-id="${c[0]}" aria-pressed="${chRoom===c[0]}"><span class="lbf">${c[1]}</span><span class="lbs">${c[2]}</span>${c[0]==='z'?'':`<i class="chn num" aria-label="nowe wiadomości" ${n?'':'hidden'}>${n>9?'9+':n}</i>`}</button>`}).join('')}</div>`,adm=fbPanel()+susPanel();
