@@ -946,7 +946,7 @@ function sponsorView(){
 // Trofea (grafiki od właściciela, img/puchary): duże w gablocie i nagłówkach, małe (-m) przy wpisach
 const TROF=[['liga','Mistrzostwo ligi'],['kraj','Puchar kraju'],['mistrzow','Puchar Mistrzów'],['europejski','Puchar Europejski']];
 // cc: kraj ligi. Puchar i mistrzostwo mają wtedy tarczę z flagą, a medal wstążkę w barwach kraju (build/flagi.py z grafik właściciela)
-const HCC=['PL','EN','ES','IT','DE','FR'],trI=(k,m,cc)=>`<img class="trf-i" src="img/puchary/${k}${HCC.includes(cc)&&(k==='liga'||k==='kraj')?'-'+cc:''}${m?'-m':''}.webp?v=3" alt="" loading="lazy" decoding="sync">`;
+const HCC=['PL','EN','ES','IT','DE','FR'],trI=(k,m,cc)=>`<img class="trf-i" src="img/puchary/${k}${HCC.includes(cc)&&(k==='liga'||k==='kraj')?'-'+cc:''}${m?'-m':''}.webp?v=4" alt="" loading="lazy" decoding="sync">`;
 const trKey=t=>/Mistrzów/.test(t)?'mistrzow':/Europejsk/.test(t)?'europejski':/puchar/i.test(t)?'kraj':'liga';
 const MEDN=[['l1','Złoto w lidze'],['l2','Srebro w lidze'],['l3','Brąz w lidze'],['k1','Złoto w pucharze kraju'],['k2','Srebro w pucharze kraju'],['m1','Złoto Pucharu Mistrzów'],['m2','Srebro Pucharu Mistrzów'],['e1','Złoto Pucharu Europejskiego'],['e2','Srebro Pucharu Europejskiego']],
   // nagrody indywidualne ligi: litera, klucz w league_stats, nazwa, pozycja, która w niej startuje, pełna nazwa klasyfikacji
@@ -1243,7 +1243,7 @@ async function pkOpen(n){
 function pfKl(c,sp){return (c?`<span>Klub: <button class="lnk" type="button" data-act="clubname" data-id="${esc(c)}">${esc(c)}</button></span>`:'<span>Bez klubu</span>')+(sp?`<span>Sponsor: <b>${esc(sp)}</b></span>`:'')}
 // Tabela ligi: miejsce mistrza, miejsca dające puchary europejskie i mały puchar przy numerze
 const lgZn=i=>i<1?'q0':i<4?'q1':i<8?'q3':'';
-function lgCup(i){const k=i<1?['liga-'+LG.lg,'Mistrzostwo kraju']:i<4?['mistrzow','Puchar Mistrzów']:i<8?['europejski','Puchar Europejski']:0;return `<i class="lgc">${k?`<img src="img/puchary/${k[0]}-m.webp?v=3" alt="${k[1]}" title="${k[1]}">`:''}</i>`}
+function lgCup(i){const k=i<1?['liga-'+LG.lg,'Mistrzostwo kraju']:i<4?['mistrzow','Puchar Mistrzów']:i<8?['europejski','Puchar Europejski']:0;return `<i class="lgc">${k?`<img src="img/puchary/${k[0]}-m.webp?v=4" alt="${k[1]}" title="${k[1]}">`:''}</i>`}
 // Paczka z energią: to samo okno co przy kartach, tylko ze środka wychodzi piorun z liczbą. Ile energii jest w środku, losuje serwer
 const epN=()=>S&&S.ep?+S.ep.n||0:0;
 async function enOpen(){
