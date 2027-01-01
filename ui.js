@@ -3324,9 +3324,9 @@ function vKlub(){
     if(!LG||Date.now()-lgAt>300000)lgFetch();const m=LG&&LG.mine;if(!ME&&Date.now()-mailAt>60000)mailFetch();
     const n=MYN&&MYN.next,lv=ME&&ME.leave?new Date(ME.leave):null,as=isAsst();if(as)asLoad();
     // te same trzy grupy co u właściciela, bez zakładek, do których asystent nie ma dostępu
-    chHas();const chN=clubTab==='cz'?0:chNew('c'),AG=[['Klub','Klub',[['g','Przegląd','Przegląd'],['cz','Czat','Czat'],['pr','Prośby','Prośby']]],['Drużyna','Drużyna',[['sk','Skład i taktyka','Skład'],['rz','Rozwój drużyny','Rozwój']]],['Rozbudowa','Rozbudowa',[['s','Stadion','Stadion'],['bd','Budynki','Budynki'],['mt','Materiały','Materiały']]]],
+    chHas();const chN=clubTab==='cz'?0:chNew('c'),AG=[['Klub','Klub',[['g','Przegląd','Przegląd'],['pr','Prośby','Prośby']]],['Drużyna','Drużyna',[['sk','Skład i taktyka','Skład'],['rz','Rozwój drużyny','Rozwój']]],['Rozbudowa','Rozbudowa',[['s','Stadion','Stadion'],['bd','Budynki','Budynki'],['mt','Materiały','Materiały']]],['Czat','Czat',[['cz','Czat','Czat']]]],
       at=AG.some(g=>g[2].some(t=>t[0]===clubTab))?clubTab:'g',ag=AG.findIndex(g=>g[2].some(t=>t[0]===at));
-    const nav=as?rolTabs('Klub',AG.map((g,x)=>({a:'ctab',id:g[2][0][0],n:g[0],s:g[1],on:x===ag,dot:!x&&chN,sub:g[2].map(t=>({id:t[0],n:t[1],on:t[0]===at,b:t[0]==='cz'&&chN?(chN>9?'9+':chN):0}))})),'clkt'):`<div class="toptabs ptt2p chrm" role="group" aria-label="Klub">${[['g','Przegląd'],['cz','Czat']].map(t=>`<button type="button" data-act="ctab" data-id="${t[0]}" aria-pressed="${(clubTab==='cz')===(t[0]==='cz')}"><span>${t[1]}</span>${t[0]==='cz'?`<i class="chn num" aria-label="nowe wiadomości" ${chN?'':'hidden'}>${chN>9?'9+':chN}</i>`:''}</button>`).join('')}</div>`;
+    const nav=as?rolTabs('Klub',AG.map((g,x)=>({a:'ctab',id:g[2][0][0],n:g[0],s:g[1],on:x===ag,dot:g[2][0][0]==='cz'&&chN,sub:g[2].length<2?null:g[2].map(t=>({id:t[0],n:t[1],on:t[0]===at}))})),'clkt'):`<div class="toptabs ptt2p chrm" role="group" aria-label="Klub">${[['g','Przegląd'],['cz','Czat']].map(t=>`<button type="button" data-act="ctab" data-id="${t[0]}" aria-pressed="${(clubTab==='cz')===(t[0]==='cz')}"><span>${t[1]}</span>${t[0]==='cz'?`<i class="chn num" aria-label="nowe wiadomości" ${chN?'':'hidden'}>${chN>9?'9+':chN}</i>`:''}</button>`).join('')}</div>`;
     if(clubTab==='cz')return `<div class="trv3 jobv">${nav}${chClub()}</div>`;
     if(as&&AS_V[at])return `<div class="trv3 jobv">${nav}<div class="cols">${AS&&AS.k?asBoss(AS_V[at]):'<section class="trday span"><p class="tdn">Wczytuję dane klubu…</p></section>'}</div></div>`;
     if(as&&clubTab==='sk')return `<div class="trv3 jobv">${nav}<div class="cols">${skSwitch()+(skTab==='t'?(xiClub()&&xiClub().tm?tacLive()+squadBoard():'<section class="trday span"><p class="tdn">Wczytuję skład…</p></section>'):squadBoard()+xiPanel())}</div></div>`;
@@ -3371,9 +3371,9 @@ function vKlub(){
   // menu klubu w jednym panelu, podzielone na cztery krótkie grupy zamiast jednej długiej listy
   const NAVL={l:'Tabela ligi',t:'Terminarz',r:'Puchar kraju',eu:'Puchary europejskie',rk:'Ranking klubów'};for(const t of CLUBNAV.klub.t)NAVL[t[0]]=t[1];
   // Menu klubu: trzy grupy jako zakładki u góry, pod nimi krótki rząd podzakładek wybranej grupy. Treść ma całą szerokość.
-  const apN=tab==='klub'&&clApps()?clApps().ap.length:0,chN=tab==='klub'&&chHas()&&clubTab!=='cz'?chNew('c'):0,grp=[['Klub','Klub',['g','cz','hi','pm','pr','kk']],['Drużyna','Drużyna',['sk','rz','rt']],['Stadion i finanse','Stadion',['s','bd','mt','fi']]];
+  const apN=tab==='klub'&&clApps()?clApps().ap.length:0,chN=tab==='klub'&&chHas()&&clubTab!=='cz'?chNew('c'):0,grp=[['Klub','Klub',['g','hi','pm','pr','kk']],['Drużyna','Drużyna',['sk','rz','rt']],['Stadion i finanse','Stadion',['s','bd','mt','fi']],['Czat','Czat',['cz']]];
   let gi=grp.findIndex(g=>g[2].includes(clubTab));if(gi<0)gi=klGrp;else klGrp=gi;
-  const own=tab==='klub',tabs=own?rolTabs('Klub',grp.map((g,i)=>({a:'ctab',id:g[2][0],n:g[0],s:g[1],on:i===gi,dot:i===0&&(apN||chN),sub:g[2].map(id=>({id,n:NAVL[id],on:clubTab===id,b:id==='pr'&&apN?apN:id==='cz'&&chN?(chN>9?'9+':chN):0}))})),'clkt')
+  const own=tab==='klub',tabs=own?rolTabs('Klub',grp.map((g,i)=>({a:'ctab',id:g[2][0],n:g[0],s:g[1],on:i===gi,dot:g[2][0]==='cz'?chN:i===0&&apN,sub:g[2].length<2?null:g[2].map(id=>({id,n:NAVL[id],on:clubTab===id,b:id==='pr'&&apN?apN:0}))})),'clkt')
     :G.t.length>1?`<section class="panel"><h2>${{liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>`:'';
   const NR=L.t.length-1,ZK=zoneK(),opp=L.t[1+(L.round%NR)],kv=(a,b)=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`;
   let body;
