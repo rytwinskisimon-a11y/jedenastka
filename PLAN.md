@@ -1211,4 +1211,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Ekran: `mlBoard`, `mlswap`. Test: `build/swp_ui.py`; baza: 80 przeliczeń na prawdziwych meczach bez błędu.
 
 ## Paczka z energią (1.01.2027, SQL 140, ui 676, core 110)
-- SQL 140: paczka z energią. Pierwsza wygrana klubu w danym dniu (liga, puchar kraju) daje paczkę właścicielowi i zawodnikom, także z ławki. 20 energii 50%, 40 30%, 80 15%, 150 5%. Najwyżej 5 nieotwartych, wejście do gry najpóźniej dzień po meczu. Dzień meczu: rewards.d.wd, stan: S.ep {n,d,l}. Miejsce: Klub, Przegląd (epBar), okno „Skąd wziąć energię”, Postać „Czeka na Ciebie”. Decyzja właściciela: nie w zakładce z kartami. Od meczów 2.01.
+- SQL 140: paczka z energią. Pierwsza wygrana klubu w lidze w danym dniu (bez pucharu, decyzja właściciela, SQL 141) daje paczkę właścicielowi i zawodnikom, także z ławki. 20 energii 50%, 40 30%, 80 15%, 150 5%. Najwyżej 5 nieotwartych, wejście do gry najpóźniej dzień po meczu. Dzień meczu: rewards.d.wd, stan: S.ep {n,d,l}. Miejsce: Klub, Przegląd (epBar), okno „Skąd wziąć energię”, Postać „Czeka na Ciebie”. Decyzja właściciela: nie w zakładce z kartami. Od meczów 2.01.

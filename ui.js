@@ -850,7 +850,7 @@ function pstWait(){
   if(!S.inv.length&&um()<TIERS[1])add('trening/tal/osrodek','Strój na start za darmo','sześć przedmiotów, razem +60 um','kit0','Odbierz');
   const R=QUESTS.map(q=>({q,s:questState(q)})).filter(x=>x.s.ok);if(R.length)add('trening/tal/dzienny-cel',pl(R.length,['nagroda czeka','nagrody czekają','nagród czeka'])+' za zadania',R.slice(0,2).map(x=>qRew(x.q,x.s.l)).join(', ')+(R.length>2?' i więcej':''),'questall','Odbierz');
   const d=S.draws||0;if(d)add('nag/p-los','Masz '+pkFree(d)+' w paczkach','czekają w Mieście, w Moich paczkach','kaall','Otwórz');
-  if(epN())add('nag/p-en',epN()>1?'Masz '+pl(epN(),['paczkę','paczki','paczek'])+' z energią':'Masz paczkę z energią','za wygraną Twojego klubu','epopen','Otwórz');
+  if(epN())add('nag/p-en',epN()>1?'Masz '+pl(epN(),['paczkę','paczki','paczek'])+' z energią':'Masz paczkę z energią','za wygraną klubu w lidze','epopen','Otwórz');
   if(xmDay()>=0){const X=xmState(),n=xmReady();add('swieta/gwiazda','Święta w Jedenastce',`dziś ${X.c.length} z 3 zadań, masz ${pl(X.st,XM_GW)}`,'xmgo',n?'Odbierz: '+n:'Zobacz')}
   if(pspCan()){const o=PSP.filter(x=>um()>=x.req).sort((a,b)=>b.req-a.req)[0];add('nag/p-eur','Możesz podpisać sponsora',`${esc(o.n)}: ${fmt(pspVal(o.i))} € od razu`,'stattab','Wybierz','p')}
   if(pioLive())add('nowosci/pionier','Skin Pionier za darmo',`zadania do ${pioEnd()}, masz ${pioN()} z 3`,'pio','Zobacz');
@@ -1263,7 +1263,7 @@ async function enOpen(){
 function epBar(){
   const n=epN(),p=wday(now()),t=Math.round(Date.UTC(p.y,p.m-1,p.d)/864e5),d=S.ep?+S.ep.d||0:0;
   const st=n?`<button class="tdb" type="button" data-act="epopen">Otwórz</button>`:`<em>${d>=t?'dzisiejsza odebrana':t<20820?'od jutrzejszych meczów':'czeka na wygraną'}</em>`;
-  return `<section class="trday span epb${n?' on':''}"><span class="epi"><img src="img/paczki/pe.webp?v=1" alt="" width="72" height="108" decoding="async">${n>1?`<i class="num">×${n}</i>`:''}</span><div class="ept"><b>${n>1?'Paczki z energią':'Paczka z energią'}</b><p>Wygrajcie mecz ligi albo pucharu, a każdy gracz w klubie dostanie paczkę. Jedna dziennie, także dla ławki.</p></div><dl>${EPK.map(x=>`<div><dt class="num">+${x[0]}</dt><dd>${x[1]}%</dd></div>`).join('')}</dl>${st}</section>`}
+  return `<section class="trday span epb${n?' on':''}"><span class="epi"><img src="img/paczki/pe.webp?v=1" alt="" width="72" height="108" decoding="async">${n>1?`<i class="num">×${n}</i>`:''}</span><div class="ept"><b>${n>1?'Paczki z energią':'Paczka z energią'}</b><p>Wygrana w lidze daje paczkę każdemu graczowi w klubie, także z ławki. Jedna dziennie.</p></div><dl>${EPK.map(x=>`<div><dt class="num">+${x[0]}</dt><dd>${x[1]}%</dd></div>`).join('')}</dl>${st}</section>`}
 // Kolekcja jako galeria kart: z lewej wszystkie karty, z prawej wybrana w dużym rozmiarze
 function kGallery(has,cnt,sel,foot,only){
   const list=only||CARDS,co=COLS[sel.col],own=has(sel);
@@ -4004,7 +4004,7 @@ function enBox(){
     const e=energy(),mx=enMax(),L=loginState(),got=L.last===today(),li=L.streak,rl=Math.max(0,REST_MAX-(S.day.rest||0)),rc=restCost(),re=Math.round(house().rest*(evToday('rest')?1.5:1)),dn=S.day.done||0,gf=(S.day.gift||[]).includes(150),cx=Math.max(0,CX_MAX-(S.day.cx||0)),
       row=(im,h,d,k,t,off)=>`<li class="${off?'off':''}"><img src="img/${im}.webp" alt="" width="46" height="46"><p><b>${h}</b><span>${d}</span></p>${off?`<em>${off}</em>`:`<button class="tdb" type="button" data-eb="${k}">${t}</button>`}</li>`;
     w.innerHTML=`<div class="pollb jtb enb" role="dialog" aria-modal="true" aria-labelledby="eb-h"><h2 id="eb-h">Skąd wziąć energię</h2><p class="pollq">Masz <b>${e} z ${mx}</b>. ${e>=mx?'Zapas jest pełny, więc teraz nic nie przybywa.':'Sama wraca 1 co 90 sekund, pełna będzie '+cpkWhen(now()+(mx-e)*EN_MS)+'.'}</p><ul class="jtl">
-      ${row('nag/p-en','Paczka z energią',epN()?`masz ${pl(epN(),['paczkę','paczki','paczek'])}, w środku od ${EPK[0][0]} do ${EPK[3][0]} energii`:'gdy Twój klub wygra mecz, jedna dziennie','ep','Otwórz',epN()?'':S.club||S.team?'czeka na wygraną':'potrzebny klub')}
+      ${row('nag/p-en','Paczka z energią',epN()?`masz ${pl(epN(),['paczkę','paczki','paczek'])}, w środku od ${EPK[0][0]} do ${EPK[3][0]} energii`:'za wygraną klubu w lidze, jedna dziennie','ep','Otwórz',epN()?'':S.club||S.team?'czeka na wygraną':'potrzebny klub')}
       ${row('maj/h'+(S.house||0),'Odpoczynek w domu',`+${re} energii za ${fmt(rc)} €, dziś zostało ${rl} z ${REST_MAX}`,'rest','Odpocznij',!rl?'na dziś koniec':e>=mx?'masz pełną':S.eur<rc?'brakuje euro':'')}
       ${row('trening/tal/dzienny-cel','Nagroda za obecność',got?'jutro: '+loginText(li%7):'dzisiaj: '+loginText(li%7),'cal','Odbierz',got?'odebrana':'')}
       ${row('trening/um/kondycja','Prezent za trening',dn>=DAY_CAP?'+60 energii, jeśli wybierzesz ją po pełnych '+DAY_CAP+' treningu':gf?'po pełnych '+DAY_CAP+' treningu możesz wybrać +60, masz '+dn:'+25 energii po 150 treningu, masz '+Math.min(150,dn),'tr',dn>=150&&!gf||dn>=DAY_CAP&&!S.day.bonus?'Odbierz':'Trenuj',dn>=DAY_CAP&&S.day.bonus?'odebrany':'')}
