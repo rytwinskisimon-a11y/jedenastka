@@ -1505,7 +1505,7 @@ function vMiasto(){
     return `<div class="trv3 jobv karv">${ktabs}${karTab==='d'?kdView():({m:pM,l:pL,a:pA,k:pK,w:pW})[karTab]||pM}</div>`;
   }
   // Samo Miasto to same kafle, bez ramki i bez banera (decyzja właściciela). Szpital wróci na listę, gdy będzie gotowy.
-  return `<div class="city cityx">${CITY.filter(c=>c[0]!=='szpital'&&(c[0]!=='lab'||labOn())).map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp?v=3)" aria-hidden="true"></i><b>${c[1]}${cityRdy(c[0])?'<i class="cdot" role="img" aria-label="coś do odebrania"></i>':''}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div>`;
+  return `<div class="city cityx">${CITY.filter(c=>c[0]!=='szpital'&&(c[0]!=='lab'||labOn())).map(c=>`<button class="tile" data-act="city" data-id="${c[0]}" ${c[2]?'disabled':''}><i style="--ph:url(img/kafle/${c[0]}.webp?v=4)" aria-hidden="true"></i><b>${c[1]}${cityRdy(c[0])?'<i class="cdot" role="img" aria-label="coś do odebrania"></i>':''}</b><small>${CITYD[c[0]]||''}</small><span>${c[2]?'Wkrótce':cityStatus(c[0])}</span></button>`).join('')}</div>`;
 }
 // Liga: wspólne rozgrywki wszystkich graczy. Dane przychodzą z serwera, tabela liczy się z wyników.
 let LG=null,lgAt=0,lgTry=0,lgTab='t',lgDay=-1,lgMine=false,lgOld=false,viaClub=false,lgSel='',MYN=null,LGX=null,cupTab='k',lgClubSel=0;
