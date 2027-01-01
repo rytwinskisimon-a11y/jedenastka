@@ -2929,7 +2929,7 @@ function vPoczta(){
 let CHAT=null,chatAt=0,chatSent=0;
 // Zakładki czatu: każda pokazuje tylko swoje wpisy.
 // Liczba przy zakładce i przy ikonie czatu to nowe wpisy innych graczy od ostatniej wizyty (numer ostatniego wpisu trzyma przeglądarka).
-const CHROOM=[['o','Pogaduchy','Ogólny','Napisz do wszystkich','Pogaduchy','Rozmowy o wszystkim.'],['c','Czat klubowy','Klubowy','Napisz do swojego klubu','Czat klubowy','Widzi go tylko Twój klub.'],['k','Szukam klubu','Szukam','Szukasz klubu, graczy albo sparingu? Napisz','Szukam klubu','Szukasz klubu, graczy do drużyny albo rywala na sparing? Napisz tutaj.'],['p','Pomoc','Pomoc','Zadaj pytanie o grę','Pomoc','Pytania o grę i zgłaszanie błędów.'],['z','Zasady','Zasady','','Zasady czatu','']],CHIDS=['o','c','k','p'];
+const CHROOM=[['o','Pogaduchy','Ogólny','Napisz do wszystkich','Pogaduchy','Rozmowy o wszystkim.'],['k','Szukam klubu','Szukam','Szukasz klubu, graczy albo sparingu? Napisz','Szukam klubu','Szukasz klubu, graczy do drużyny albo rywala na sparing? Napisz tutaj.'],['p','Pomoc','Pomoc','Zadaj pytanie o grę','Pomoc','Pytania o grę i zgłaszanie błędów.'],['c','Czat klubowy','Klubowy','Napisz do swojego klubu','Czat klubowy','Widzi go tylko Twój klub.'],['z','Zasady','Zasady','','Zasady czatu','']],CHIDS=['o','k','p','c'];
 let chRoom='o',CHTOP=[],chTopAt=0,chSeen=null;
 try{const x=localStorage.getItem('jd-chr');if(CHROOM.some(c=>c[0]===x&&x!=='z'))chRoom=x;chSeen=JSON.parse(localStorage.getItem('jd-chs')||'null')}catch(e){}
 function chMax(L,all){const v={...(chSeen||{})};for(const m of L)if(m.room&&(all||m.room===chRoom)&&!(v[m.room]>=+m.id))v[m.room]=+m.id;const t=JSON.stringify(v);if(chSeen&&t===JSON.stringify(chSeen))return;chSeen=v;try{localStorage.setItem('jd-chs',t)}catch(e){}}
