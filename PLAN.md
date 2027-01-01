@@ -1199,3 +1199,6 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **ui 669:** wpis „Paczki kart” ma własną grafikę `img/start/il-paczki.webp` (`build/paczki/wpis.py`), zamiast świątecznego prezentu.
 - **ui 670:** Klub, sprawy do zrobienia (`.kltd`) to okno „Czeka na Ciebie” z belką jak na Postaci; zdjęcie i tytuł (`hb`) dalej ma okno „Klub”.
 - **ui 671:** przegląd zdjęć pod kątem błędów generatora: helikopter bez lustrzanych napisów, but bez paska podobnego do znanej marki, łuk pola karnego na tablicy taktycznej, kafelki lig z falującą flagą zamiast tłumu (`build/babole.py`, oryginały w `build/odlozone/babole`). Zostaje: linie rogu na `um-dosrodkowania` (decyzja właściciela).
+
+## Trening w weekend (1.01.2027, CORE_V 109, ui 672)
+- `dayLim()` w core.js: sobota i niedziela 500 energii, reszta 400. Nagroda za pełny trening i prezenty zostają przy 150/300/400 (`DAY_CAP`). Znacznik „Weekend: limit 500” (`weLim`). Test: `build/wkl.mjs`, ekran: `build/wkl_ui.py`.

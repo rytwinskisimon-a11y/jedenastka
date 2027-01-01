@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=108;
+const CORE_V=109;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -224,7 +224,7 @@ function tCut(){return house().cut/2}
 function tEur(k){return Math.max(T_EUR,Math.round((T_EUR+.5*Math.max(0,S.sk[k]||0))*(1-tCut())*(1-TS_K.tm*tsL(0))/5)*5)}
 function qCost(){if(!Array.isArray(S.qc)||S.qc.length!==S.q.length)S.qc=S.q.map(()=>T_EUR);return S.qc}
 let evDay=null;
-const WEEK={1:{id:'rest',n:'Dzień odnowy',d:'Odpoczynek w domu oddaje o połowę więcej energii.',w:'Miasto, Dom'},2:{id:'duel',n:'Dzień pojedynków',d:'Wygrany sparing na triki płaci o połowę więcej.',w:'Miasto, Pojedynki'},3:{id:'coach',n:'Szkółka treningowa',d:'Trening w Ośrodku szkoleniowym daje o 25% więcej um.',w:'Trening, Ośrodek szkoleniowy'},4:{id:'pen',n:'Dzień karnych',d:'Każdy gol z rzutów karnych daje dwa razy więcej euro.',w:'Miasto, Rzuty karne'},5:{id:'pay',n:'Dzień wypłaty',d:'Każda praca płaci o 25% więcej.',w:'Miasto, Praca'},6:{id:'cards',n:'Dzień kolekcjonera',d:'Możesz kupić 8 losowań kart zamiast 5. Trwa też trening weekendowy.',w:'Miasto, Karty'},0:{id:'match',n:'Dzień meczowy',d:'Premia za mecz ligowy jest o 25% wyższa. Trwa też trening weekendowy.',w:'Klub i liga'}};
+const WEEK={1:{id:'rest',n:'Dzień odnowy',d:'Odpoczynek w domu oddaje o połowę więcej energii.',w:'Miasto, Dom'},2:{id:'duel',n:'Dzień pojedynków',d:'Wygrany sparing na triki płaci o połowę więcej.',w:'Miasto, Pojedynki'},3:{id:'coach',n:'Szkółka treningowa',d:'Trening w Ośrodku szkoleniowym daje o 25% więcej um.',w:'Trening, Ośrodek szkoleniowy'},4:{id:'pen',n:'Dzień karnych',d:'Każdy gol z rzutów karnych daje dwa razy więcej euro.',w:'Miasto, Rzuty karne'},5:{id:'pay',n:'Dzień wypłaty',d:'Każda praca płaci o 25% więcej.',w:'Miasto, Praca'},6:{id:'cards',n:'Dzień kolekcjonera',d:'Możesz kupić 8 losowań kart zamiast 5. Trwa też trening weekendowy, a zwykły trening ma limit 500 energii.',w:'Miasto, Karty'},0:{id:'match',n:'Dzień meczowy',d:'Premia za mecz ligowy jest o 25% wyższa. Trwa też trening weekendowy, a zwykły trening ma limit 500 energii.',w:'Klub i liga'}};
 function evToday(id){const e=WEEK[evNow()];return !!e&&e.id===id}
 function dkey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 const FORM_MS=90*60000;
@@ -445,10 +445,12 @@ function newPlayer(name,pos,nat){
   ensureTrain();
 }
 function ensureKitSafe(){if(S&&!S.inv)ensureKit()}
+// Limit zwykłego treningu: w tygodniu 400, w sobotę i niedzielę 500. Nagroda za pełny trening zawsze przy DAY_CAP.
+function dayLim(){return isWeekend()?500:DAY_CAP}
 function train(k){
   ensureTrain();
   if(S.q.length>=Q_MAX)return toast('Kolejka jest pełna. Mieści '+Q_MAX+' treningów.');
-  if(S.day.used+T_EN>DAY_CAP)return toast('Dzienny limit treningu wykorzystany. Wraca o północy.');
+  if(S.day.used+T_EN>dayLim())return toast('Dzienny limit treningu wykorzystany. Wraca o północy.');
   if(energy()<T_EN)return toast('Za mało energii. Trening kosztuje '+T_EN+'.');
   const c=tEur(k);if(S.eur<c)return toast('Za mało euro. Ten trening kosztuje '+fmt(c)+' €. Zarobisz w Mieście.');
   qCost();S.en-=T_EN;S.eur-=c;S.day.used+=T_EN;if(!S.q.length)S.qAt=now();S.q.push(k);S.qc.push(c);
@@ -457,7 +459,7 @@ function train(k){
 // licząc już to, co stoi w kolejce. Plan pokazuje strona, a wykonuje serwer.
 function fillPlan(){
   ensureTrain();const w=POS[S.pos].w,g=trainGain(),v={},L=[];for(const k in w)v[k]=+S.sk[k]||0;for(const k of S.q)if(k in v)v[k]+=g;
-  let n=Math.min(Q_MAX-S.q.length,Math.floor(energy()/T_EN),Math.floor((DAY_CAP-S.day.used)/T_EN)),eur=S.eur,cost=0;
+  let n=Math.min(Q_MAX-S.q.length,Math.floor(energy()/T_EN),Math.floor((dayLim()-S.day.used)/T_EN)),eur=S.eur,cost=0;
   while(n-->0){const k=Object.keys(w).sort((a,b)=>w[b]/v[b]-w[a]/v[a])[0],c=tEur(k);if(eur<c)break;eur-=c;cost+=c;v[k]+=g;L.push(k)}
   return {L,cost}}
 function trainFill(){
@@ -483,7 +485,7 @@ function claim(id){
 function xCost(k){return Math.round((500+S.sk[k]*8)*(1-car().cut)/10)*10}
 function express(k){
   ensureTrain();const en=T_EN*X_N,c=xCost(k);
-  if(S.day.used+en>DAY_CAP)return toast('Za mało dziennego limitu. Ekspres zużywa '+en+'.');
+  if(S.day.used+en>dayLim())return toast('Za mało dziennego limitu. Ekspres zużywa '+en+'.');
   if(energy()<en)return toast('Za mało energii. Ekspres kosztuje '+en+'.');
   if(S.eur<c)return toast('Za mało euro. Ten ekspres kosztuje '+fmt(c)+' €.');
   const g=X_N*trainGain();S.en-=en;S.eur-=c;S.day.used+=en;S.sk[k]+=g;S.pot+=2;const card=Math.random()<.04;if(card)addDraw(1);toast(SK[k]+' +'+g+' um od ręki'+(card?'. Zdobyto losowanie karty':''));
