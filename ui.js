@@ -2174,7 +2174,8 @@ function klTodo(){
   {const c=xiClub(),T=c&&c.tm;if(T&&T.man&&Array.isArray(T.xi)){const cn=T.c||[4,4,2],bad=T.xi.find((p,i)=>p&&p.f!=null&&p.f<78&&(T.bench||[]).some(q=>q&&q.p===lineOf(cn,i)&&(+q.r||0)*(+q.f||0)>(+p.r||0)*p.f*1.03));if(bad)add('forma','Zmęczony zawodnik w składzie',`forma ${Math.round(bad.f)}%, na ławce jest lepszy`,go('ctab','sk','Zmień skład'))}}
   const L=o.slice(0,3);return L.length?`<section class="trday span kltd"><div class="tdh"><b>Czeka na Ciebie</b><span>${pl(L.length,['rzecz','rzeczy','rzeczy'])}</span></div><ul class="kwl" style="--n:${L.length}">${L.join('')}</ul></section>`:''}
 // Klub, Zadania: codzienne zadania od sponsora i zadania klubowe z głównej listy. To te same zadania i ten sam postęp, więc nagroda odebrana tutaj znika też z zakładki Zadania
-const KLQ=['don','kibice','spar','wygr','mecz','awans','tyt','puchar','wierny'];
+// Na razie wyłączona (KLQ_ON): wróci razem ze wspólnymi zadaniami klubu
+const KLQ_ON=false,KLQ=['don','kibice','spar','wygr','mecz','awans','tyt','puchar','wierny'];
 function klqL(){return KLQ.map(id=>QUESTS.find(q=>q.id===id)).filter(q=>q&&(S.club||q.id!=='kibice'&&q.id!=='spar')).map(q=>({q,s:questState(q)}))}
 function klqN(){const K=S.club;return klqL().filter(x=>x.s.ok).length+(K&&K.sponsor?SPT.filter(q=>q.v()>=q.t&&!(S.day.spc||[]).includes(q.id)).length:0)}
 function klqView(){
@@ -3402,11 +3403,11 @@ function vKlub(){
     if(!LG||Date.now()-lgAt>300000)lgFetch();const m=LG&&LG.mine;if(!ME&&Date.now()-mailAt>60000)mailFetch();
     const n=MYN&&MYN.next,lv=ME&&ME.leave?new Date(ME.leave):null,as=isAsst();if(as)asLoad();
     // te same trzy grupy co u właściciela, bez zakładek, do których asystent nie ma dostępu
-    chHas();const chN=clubTab==='cz'?0:chNew('c'),AG=[['Klub','Klub',[['g','Przegląd','Przegląd'],['pr','Prośby','Prośby']]],['Drużyna','Drużyna',[['sk','Skład i taktyka','Skład'],['rz','Rozwój drużyny','Rozwój']]],['Rozbudowa','Rozbudowa',[['s','Stadion','Stadion'],['bd','Budynki','Budynki'],['mt','Materiały','Materiały']]],['Zadania','Zadania',[['za','Zadania','Zadania']]],['Czat','Czat',[['cz','Czat','Czat']]]],
+    chHas();const chN=clubTab==='cz'?0:chNew('c'),AG=[['Klub','Klub',[['g','Przegląd','Przegląd'],['pr','Prośby','Prośby']]],['Drużyna','Drużyna',[['sk','Skład i taktyka','Skład'],['rz','Rozwój drużyny','Rozwój']]],['Rozbudowa','Rozbudowa',[['s','Stadion','Stadion'],['bd','Budynki','Budynki'],['mt','Materiały','Materiały']]],...(KLQ_ON?[['Zadania','Zadania',[['za','Zadania','Zadania']]]]:[]),['Czat','Czat',[['cz','Czat','Czat']]]],
       at=AG.some(g=>g[2].some(t=>t[0]===clubTab))?clubTab:'g',ag=AG.findIndex(g=>g[2].some(t=>t[0]===at));
-    const nav=as?rolTabs('Klub',AG.map((g,x)=>({a:'ctab',id:g[2][0][0],n:g[0],s:g[1],on:x===ag,dot:g[2][0][0]==='cz'?chN:g[2][0][0]==='za'&&klqN(),sub:g[2].length<2?null:g[2].map(t=>({id:t[0],n:t[1],on:t[0]===at}))})),'clkt'):`<div class="toptabs ptt3p chrm" role="group" aria-label="Klub">${[['g','Przegląd'],['za','Zadania'],['cz','Czat']].map(t=>`<button type="button" data-act="ctab" data-id="${t[0]}" aria-pressed="${(['cz','za'].includes(clubTab)?clubTab:'g')===t[0]}"><span>${t[1]}</span>${t[0]==='za'&&klqN()?'<i class="trdot" role="img" aria-label="nagroda czeka"></i>':''}${t[0]==='cz'?`<i class="chn num" aria-label="nowe wiadomości" ${chN?'':'hidden'}>${chN>9?'9+':chN}</i>`:''}</button>`).join('')}</div>`;
+    const nav=as?rolTabs('Klub',AG.map((g,x)=>({a:'ctab',id:g[2][0][0],n:g[0],s:g[1],on:x===ag,dot:g[2][0][0]==='cz'?chN:g[2][0][0]==='za'&&klqN(),sub:g[2].length<2?null:g[2].map(t=>({id:t[0],n:t[1],on:t[0]===at}))})),'clkt'):`<div class="toptabs ${KLQ_ON?'ptt3p':'ptt2p'} chrm" role="group" aria-label="Klub">${[['g','Przegląd'],...(KLQ_ON?[['za','Zadania']]:[]),['cz','Czat']].map(t=>`<button type="button" data-act="ctab" data-id="${t[0]}" aria-pressed="${(clubTab==='cz'||KLQ_ON&&clubTab==='za'?clubTab:'g')===t[0]}"><span>${t[1]}</span>${t[0]==='za'&&klqN()?'<i class="trdot" role="img" aria-label="nagroda czeka"></i>':''}${t[0]==='cz'?`<i class="chn num" aria-label="nowe wiadomości" ${chN?'':'hidden'}>${chN>9?'9+':chN}</i>`:''}</button>`).join('')}</div>`;
     if(clubTab==='cz')return `<div class="trv3 jobv">${nav}${chClub()}</div>`;
-    if(clubTab==='za')return `<div class="trv3 jobv">${nav}<div class="cols">${klqView()}</div></div>`;
+    if(KLQ_ON&&clubTab==='za')return `<div class="trv3 jobv">${nav}<div class="cols">${klqView()}</div></div>`;
     if(as&&AS_V[at])return `<div class="trv3 jobv">${nav}<div class="cols">${AS&&AS.k?asBoss(AS_V[at]):'<section class="trday span"><p class="tdn">Wczytuję dane klubu…</p></section>'}</div></div>`;
     if(as&&clubTab==='sk')return `<div class="trv3 jobv">${nav}<div class="cols">${skSwitch()+(skTab==='t'?(xiClub()&&xiClub().tm?tacLive()+squadBoard():'<section class="trday span"><p class="tdn">Wczytuję skład…</p></section>'):squadBoard()+xiPanel())}</div></div>`;
     if(as&&clubTab==='pr')return `<div class="trv3 jobv">${nav}<div class="cols">${clAppView()}</div></div>`;
@@ -3450,7 +3451,7 @@ function vKlub(){
   // menu klubu w jednym panelu, podzielone na cztery krótkie grupy zamiast jednej długiej listy
   const NAVL={l:'Tabela ligi',t:'Terminarz',r:'Puchar kraju',eu:'Puchary europejskie',rk:'Ranking klubów'};for(const t of CLUBNAV.klub.t)NAVL[t[0]]=t[1];
   // Menu klubu: trzy grupy jako zakładki u góry, pod nimi krótki rząd podzakładek wybranej grupy. Treść ma całą szerokość.
-  const apN=tab==='klub'&&clApps()?clApps().ap.length:0,chN=tab==='klub'&&chHas()&&clubTab!=='cz'?chNew('c'):0,grp=[['Klub','Klub',['g','hi','pm','pr','kk']],['Drużyna','Drużyna',['sk','rz','rt']],['Stadion i finanse','Stadion',['s','bd','mt','fi']],['Zadania','Zadania',['za']],['Czat','Czat',['cz']]];
+  const apN=tab==='klub'&&clApps()?clApps().ap.length:0,chN=tab==='klub'&&chHas()&&clubTab!=='cz'?chNew('c'):0,grp=[['Klub','Klub',['g','hi','pm','pr','kk']],['Drużyna','Drużyna',['sk','rz','rt']],['Stadion i finanse','Stadion',['s','bd','mt','fi']],...(KLQ_ON?[['Zadania','Zadania',['za']]]:[]),['Czat','Czat',['cz']]];
   let gi=grp.findIndex(g=>g[2].includes(clubTab));if(gi<0)gi=klGrp;else klGrp=gi;
   const own=tab==='klub',tabs=own?rolTabs('Klub',grp.map((g,i)=>({a:'ctab',id:g[2][0],n:g[0],s:g[1],on:i===gi,dot:g[2][0]==='cz'?chN:g[2][0]==='za'?klqN():i===0&&apN,sub:g[2].length<2?null:g[2].map(id=>({id,n:NAVL[id],on:clubTab===id,b:id==='pr'&&apN?apN:0}))})),'clkt')
     :G.t.length>1?`<section class="panel"><h2>${{liga:'Liga',rozgrywki:'Puchary'}[tab]||'Menu'}</h2>${vm(G.t,'Sekcje')}</section>`:'';
@@ -3550,7 +3551,7 @@ function vKlub(){
   }
   return own?`<div class="trv3 jobv klv">${tabs}<div class="cols">${body}</div></div>`:tabs?`<div class="trn"><div class="trside">${tabs}</div><div class="cols">${body}</div></div>`:`<div class="cols">${body}</div>`;
 }
-const CLUBNAV={klub:{t:[['g','Przegląd'],['cz','Czat'],['za','Zadania'],['hi','Historia'],['s','Stadion'],['bd','Budynki klubowe'],['mt','Materiały'],['fi','Finanse i sponsor'],['sk','Skład i taktyka'],['rz','Rozwój drużyny'],['rt','Rynek transferowy'],['pm','Zarząd'],['pr','Prośby'],['kk','Karty klubowe']]},
+const CLUBNAV={klub:{t:[['g','Przegląd'],['cz','Czat'],...(KLQ_ON?[['za','Zadania']]:[]),['hi','Historia'],['s','Stadion'],['bd','Budynki klubowe'],['mt','Materiały'],['fi','Finanse i sponsor'],['sk','Skład i taktyka'],['rz','Rozwój drużyny'],['rt','Rynek transferowy'],['pm','Zarząd'],['pr','Prośby'],['kk','Karty klubowe']]},
   mecz:{t:[['m','Mecz']]},
   liga:{t:[['l','Tabela'],['t','Terminarz'],['pir','Ligi polskie'],['k','Kluby'],['f','Szukaj zawodnika']],x:['c','p']},
   rozgrywki:{t:[['r','Puchar Krajowy i sparingi'],['eu','Puchary europejskie']]}};
