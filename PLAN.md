@@ -1151,3 +1151,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Błąd Nowego Roku: `today()` pisze datę bez zer (2027-1-1), baza z zerami (2027-01-01). W ui.js daty z bazy porównujemy tylko z `todayS()`. Dotyczyło Typera i Drużyny dnia, nagrody nie ucierpiały.
 - Czat w klubie to osobna, czwarta zakładka obok Klub, Drużyna, Stadion (ui 646, decyzja właściciela), bez rozwijanego menu, z kropką przy nowych wpisach. Tak samo u asystenta; zawodnik ma Przegląd i Czat.
 - Czat: przewija się tylko lista wpisów (`chFit`, ui 649), zakładki, nagłówek i pole do pisania stoją. Kto czyta starsze wpisy, zostaje na swoim miejscu, gdy dojdzie nowy. Test: `czs_ui.py`.
+- Postęp zadania „Mecenas klubu” przy polu wpłaty (`donQ`, ui 650): u właściciela w Finansach, u zawodnika w „Wesprzyj klub”, z przejściem do Zadań. Test `dq_ui.py`.

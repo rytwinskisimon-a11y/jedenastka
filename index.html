@@ -3059,10 +3059,12 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 /* Czat: przewija się tylko lista wpisów, reszta okna stoi */
 .playing #view .cwl{position:relative;min-height:0;overflow-y:auto;overflow-anchor:none;border-top:1px solid rgba(190,220,196,.2);scrollbar-width:thin;scrollbar-color:#4d9a51 rgba(0,0,0,.35)}
 @media(max-width:700px){.playing #view .toptabs.chrm button{position:relative;overflow:visible}.playing #view .toptabs.chrm .chn{position:absolute;top:-5px;right:1px;margin:0;min-width:16px;height:16px;padding:0 4px;font-size:10.5px;line-height:16px}}
+.donq{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}.donq p{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:0;font-size:14px}.donq .bar{margin:8px 0}.donq .lnk{min-height:32px;padding-right:0!important;margin:0!important}
+@media(min-width:1025px){.playing #view:not([data-t=europa]) .hb:not(.xmh):not(.xmb):not(.srh):has(.donq)::before{background-size:auto,1240px auto,auto!important}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=118"></script>
-<script src="ui.js?v=649"></script>
+<script src="ui.js?v=650"></script>
 </body>
 </html>
