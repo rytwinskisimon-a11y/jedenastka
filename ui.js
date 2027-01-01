@@ -1207,7 +1207,7 @@ async function pkOpen(n){
   n=Math.min(Math.floor(n)||0,S?S.draws||0:0,PK_MAX);if(n<1||pkOn)return;pkOn=true;
   const rd=matchMedia('(prefers-reduced-motion:reduce)').matches,wt=ms=>new Promise(r=>setTimeout(r,rd?Math.min(ms,30):ms)),old=lastDraw,ret=document.activeElement,w=document.createElement('div'),ty=n>=5?5:n>=3?3:1;
   w.id='pko';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Otwieranie paczki');w.tabIndex=-1;
-  w.innerHTML=`<button class="pkx" type="button" data-pk="x" aria-label="Zamknij">×</button><div class="pks"><div class="pkw" style="--pp:url(img/paczki/p${ty}.webp)"><i class="pkr"></i><i class="pkd"></i><i class="pkt"></i></div></div><p class="pkm" aria-live="polite"></p><div class="pkf"></div>`;
+  w.innerHTML=`<button class="pkx" type="button" data-pk="x" aria-label="Zamknij">×</button><div class="pks"><div class="pkw" style="--pp:url(img/paczki/p${ty}.webp?v=2)"><i class="pkr"></i><i class="pkd"></i><i class="pkt"></i></div></div><p class="pkm" aria-live="polite"></p><div class="pkf"></div>`;
   let off=false;const end=()=>{if(off)return;off=true;pkOn=false;removeEventListener('keydown',key,true);document.documentElement.classList.remove('pkon');w.classList.add('out');setTimeout(()=>w.remove(),rd?0:200);if(ret&&ret.isConnected)ret.focus({preventScroll:true})},
     key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}else if(e.key==='Tab'){const f=[...w.querySelectorAll('button:not([disabled])')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey?i<1:i===f.length-1||i<0){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}};
   w.addEventListener('click',e=>{if(e.target.closest('[data-pk=x]'))end()});document.body.append(w);document.documentElement.classList.add('pkon');addEventListener('keydown',key,true);w.focus({preventScroll:true});
@@ -1436,7 +1436,7 @@ function vMiasto(){
     const dr=S.draws||0;
     const rr0=lastDraw[lastDraw.length-1],own=c=>S.cards[c.id]>0,row=(a,b)=>`<div><span>${a}</span><b class="num">${b}</b></div>`;
     // Moje paczki: zdobyte i kupione karty układają się same w paczki po 5, 3 i 1. Serwer zna tylko liczbę kart (S.draws)
-    const PN={1:'1 karta',3:'3 karty',5:'5 kart'},my=[[5,Math.floor(dr/5)],[3,Math.floor(dr%5/3)],[1,dr%5%3]].filter(x=>x[1]),np=my.reduce((a,x)=>a+x[1],0),im=n=>`<img src="img/paczki/p${n}.webp" alt="" width="480" height="720" decoding="async">`;
+    const PN={1:'1 karta',3:'3 karty',5:'5 kart'},my=[[5,Math.floor(dr/5)],[3,Math.floor(dr%5/3)],[1,dr%5%3]].filter(x=>x[1]),np=my.reduce((a,x)=>a+x[1],0),im=n=>`<img src="img/paczki/p${n}.webp?v=2" alt="" width="480" height="720" decoding="async">`;
     const pO=([n,k])=>`<article class="pk"><button class="pkb" type="button" data-act="draw" data-id="${n}" aria-label="Otwórz paczkę: ${PN[n]}">${im(n)}${k>1?`<i class="pkq num">×${k}</i>`:''}</button><button class="tdb" type="button" data-act="draw" data-id="${n}">Otwórz</button></article>`;
     // Kup: trzy karty to trzy zwykłe zakupy po jednej (pkBuy3), cena jest więc trzykrotna
     const pS=n=>{const left=buyLeft()>=n,c=n===3?3*drawPrice(1):drawPrice(n);return `<article class="pk"><span class="pkb">${im(n)}</span><button class="tdb gh" type="button" data-act="${n===3?'pkb3':'buyDraw'}" data-id="${n}" ${left?'':'disabled'} aria-label="Kup paczkę: ${PN[n]}">${left?eurK(c):'Kupisz jutro'}</button></article>`};

@@ -1195,3 +1195,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 
 - **ui 665 (1 stycznia):** pełny przegląd gry. Postać: kraj zawsze pod klubem (od 1400 px nachodził na nazwę i pozycję). Strona główna: sekcja „Zagraj w reprezentacji” (znika sama po 24 stycznia), nowe zrzuty w „Zobacz grę” i w poradniku (`?v=15`).
 - **ui 666:** „O grze” (w grze i na podstronie): kafel i rozdział o reprezentacji i Pucharze Świata; po 28 stycznia zmienić daty. Podstrony mówią też o koncie przez Google.
+- **ui 668:** paczki kart narysowane od nowa (`build/paczki/paczki.py KATALOG`): 720×1080, równe zgrzewy, jeden prążek na ząbek, bez okruchów na łączeniu; `?v=2`.
