@@ -1177,3 +1177,7 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 
 ## 2027-01-01: flagi w profilu reprezentacji (ui 660)
 - Okno z nazwą kraju ma falującą flagę (`img/flagi/XX.webp`, 16 krajów, zmienna `--fl` w `.nthd`). Robi je `build/flagi/flagi.py`: materiał z Canvy (media MAHfZ7isE4o) i wzory z flag-icons (MIT, `img/flagi/LICENCJA.txt`). Ostrzejszy materiał: podać pełny plik zamiast `sukno-mini.png`. Nowy kraj turnieju trzeba dopisać w skrypcie.
+
+## 2027-01-01: reprezentacja dla każdego od 100 um (SQL 137, ui 661, decyzja właściciela)
+- `nt_tick` co minutę daje kraj każdemu od 100 um, bez warunku drugiego dnia i aktywności. Nikt nie wypada za nieobecność, `nt_kick` wyłączony. Jednorazowo rozdzielono 74 graczy po pozycjach i sile, dotychczasowi zostali w swoich krajach.
+- Kadra kraju bez limitu. DO ZROBIENIA przed 25 stycznia (zanim któraś kadra przekroczy 18): selekcjoner wybiera osiemnastkę (11 + 7 rezerwowych) i może podmienić kogoś na lepszego spoza niej; automatyczny skład powinien pomijać tych, którzy nie grają od 3 dni.
