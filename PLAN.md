@@ -1198,3 +1198,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **ui 668:** paczki kart narysowane od nowa (`build/paczki/paczki.py KATALOG`): 720×1080, równe zgrzewy, jeden prążek na ząbek, bez okruchów na łączeniu; `?v=2`.
 - **ui 669:** wpis „Paczki kart” ma własną grafikę `img/start/il-paczki.webp` (`build/paczki/wpis.py`), zamiast świątecznego prezentu.
 - **ui 670:** Klub, sprawy do zrobienia (`.kltd`) to okno „Czeka na Ciebie” z belką jak na Postaci; zdjęcie i tytuł (`hb`) dalej ma okno „Klub”.
+- **ui 671:** przegląd zdjęć pod kątem błędów generatora: helikopter bez lustrzanych napisów, but bez paska podobnego do znanej marki, łuk pola karnego na tablicy taktycznej, kafelki lig z falującą flagą zamiast tłumu (`build/babole.py`, oryginały w `build/odlozone/babole`). Zostaje: linie rogu na `um-dosrodkowania` (decyzja właściciela).
