@@ -1212,3 +1212,7 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 
 ## Paczka z energią (1.01.2027, SQL 140, ui 676, core 110)
 - SQL 140: paczka z energią. Pierwsza wygrana klubu w lidze w danym dniu (bez pucharu, decyzja właściciela, SQL 141) daje paczkę właścicielowi i zawodnikom, także z ławki. 20 energii 50%, 40 30%, 80 15%, 150 5%. Najwyżej 5 nieotwartych, wejście do gry najpóźniej dzień po meczu. Dzień meczu: rewards.d.wd, stan: S.ep {n,d,l}. Miejsce: Klub, Przegląd (epBar), okno „Skąd wziąć energię”, Postać „Czeka na Ciebie”. Decyzja właściciela: nie w zakładce z kartami. Od meczów 2.01.
+
+## Puchary europejskie i medale (1.01.2027, ui 682–687)
+- Nowe trofea i medale Pucharu Mistrzów (granat, laur) i Pucharu Europejskiego (skręcona bryła, miedź). Źródła i skrypty: build/puchary, stare: build/odlozone. Bez herbu i bez wstążek na pucharach (decyzja właściciela).
+- Tabela ligi: 1. złoto i puchar mistrza, 2–4 niebieski i Puchar Mistrzów, 5–8 pomarańczowy i Puchar Europejski (lgZn, lgCup). Kolory jak w zakładkach pucharów.
