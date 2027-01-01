@@ -1194,3 +1194,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - `flag(kod)` zwraca obrazek `img/flagi/m/XX.webp` (300 x 200, 48 krajów) zamiast uproszczonego rysunku. Wzory: svg-country-flags (domena publiczna), USA z flag-icons (MIT). Robi je `build/flagi/male.py`, nowy kraj w `NAT` wymaga pliku.
 
 - **ui 665 (1 stycznia):** pełny przegląd gry. Postać: kraj zawsze pod klubem (od 1400 px nachodził na nazwę i pozycję). Strona główna: sekcja „Zagraj w reprezentacji” (znika sama po 24 stycznia), nowe zrzuty w „Zobacz grę” i w poradniku (`?v=15`).
+- **ui 666:** „O grze” (w grze i na podstronie): kafel i rozdział o reprezentacji i Pucharze Świata; po 28 stycznia zmienić daty. Podstrony mówią też o koncie przez Google.
