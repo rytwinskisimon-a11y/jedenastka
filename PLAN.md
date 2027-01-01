@@ -1138,3 +1138,7 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Świadomy wybór innej linii zapisany jest w numerze w `pub.lx`: zawodnik komputera 999999000 + linia*100 + numer, gracz 900000000 + linia*10000000 + pid (linia 1 obrona, 2 pomoc, 3 atak). Zwykły numer oznacza grę na swojej pozycji. Czyta to `club_team_try`, pisze `xiCode` w ui.js. Test: `sk2_ui.py`. Składy i siły wszystkich 97 klubów przed zmianą i po niej były identyczne.
 - Kara za grę nie na swojej pozycji: **65% siły** (decyzja właściciela 31.12, SQL 132, ui 644). Jedna wartość na serwerze: `public.off_pos()`, na ekranie `OFFP` w ui.js; przy zmianie poprawić obie oraz teksty.
 - Kolor karty zawsze pokazuje prawdziwą pozycję zawodnika, także gdy gra w innej linii (skład i profil klubu, `natOf`).
+
+## Plan Pro i większy serwer bazy (1.01.2027)
+- Projekt jest na planie Pro, limit wydatków włączony. Baza przełączona z Nano na Micro (1 GB pamięci) o 3:56, bez dopłaty. Dane przed i po takie same: 188 graczy, 73 kluby z właścicielem, 576 meczów.
+- `league_info` zapamiętuje statystyki ligi do następnego wyniku (SQL 133). Następne miejsce do przyspieszenia: `club_team` (ok. 9 ms na klub, 16 klubów na wejście do Ligi).
