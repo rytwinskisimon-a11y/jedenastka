@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=110;
+const CORE_V=111;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -446,7 +446,7 @@ function newPlayer(name,pos,nat){
 }
 function ensureKitSafe(){if(S&&!S.inv)ensureKit()}
 // Limit zwykłego treningu: w tygodniu 400, w sobotę i niedzielę 500. Nagroda za pełny trening zawsze przy DAY_CAP.
-function dayLim(){return isWeekend()?500:DAY_CAP}
+function dayLim(){return isWeekend()?600:DAY_CAP}
 function train(k){
   ensureTrain();
   if(S.q.length>=Q_MAX)return toast('Kolejka jest pełna. Mieści '+Q_MAX+' treningów.');

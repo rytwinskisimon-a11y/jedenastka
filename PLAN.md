@@ -1219,3 +1219,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Ui 688: Puchar kraju, Puchar Mistrzów i Puchar Europejski mają podzakładkę Nagrody w układzie Pucharu Świata (`cpPt`, `CPSUB`, `cupPrize`, styl `.cpz`).
 - Ui 689: nagrody pucharu kraju w układzie nagród ligi (`cupPrizeK`), decyzja właściciela.
 - Ui 690: nowy puchar mistrza ligi (złoty, flaga na tarczy) i medale ligi z tym pucharem, skrypt build/puchary/liga.py (zastępuje flagi.py dla l1–l3 i pucharu ligi).
+- Ui 692, core 111: limit zwykłego treningu w sobotę i niedzielę 600 (wcześniej 500), decyzja właściciela 1.01.
