@@ -1202,6 +1202,10 @@ function kCard(c,own,o){
   const stl=`--kn:${kn}${own&&c.r===3?`;--kf:url(img/legendy/${c.no}f${KCV})`:''}`;
   if(o.pic)return `<span class="${cls}" style="${stl}">${inner}</span>`;
   return o.big?`<div class="${cls}" style="${stl}">${inner}</div>`:`<button type="button" class="${cls}" style="${stl}" data-act="card" data-id="${c.id}" aria-pressed="${!!o.sel}" aria-label="Karta ${c.no}: ${nm}, ${RAR_N[c.r]}${own?', '+S4.map((v,i)=>KD_SN[KD_ST[i]]+' '+v).join(', ')+(o.n>1?', sztuk: '+o.n:''):', brak w kolekcji'}">${inner}</button>`}
+// Wielkość napisów na kartach: szerokość mierzymy raz na grupę kart i zapisujemy na rodzicu jako --u
+{const C=document.getElementsByClassName('kc'),ob=new WeakSet(),ro=new ResizeObserver(L=>{for(const e of L){const k=e.target,w=e.contentRect.width;if(!k.isConnected)ro.unobserve(k);else if(w>0&&k.parentNode)k.parentNode.style.setProperty('--u',(w/112).toFixed(3)+'px')}}),
+kcU=()=>{if(!C.length)return;const P=new Set();for(const k of C){const p=k.parentNode;if(P.has(p))continue;P.add(p);if(!ob.has(k)){ob.add(k);ro.observe(k)}}};
+new MutationObserver(kcU).observe(document.documentElement,{childList:true,subtree:true})}
 // Duża karta przechyla się za myszką albo palcem
 {let k0=null;const off=()=>{if(k0){k0.style.removeProperty('--rx');k0.style.removeProperty('--ry');k0=null}};
 addEventListener('pointermove',e=>{const k=e.target.closest&&e.target.closest('.kc.big');if(k!==k0)off();if(!k)return;k0=k;const r=k.getBoundingClientRect();k.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*18+'deg');k.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*12+'deg')},{passive:true});
