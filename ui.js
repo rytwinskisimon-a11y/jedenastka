@@ -3021,10 +3021,20 @@ function chatItems(){
 function chPut(){
   const el=document.getElementById('chatlist');if(!el)return;
   const A=chatItems(),M=new Map(A),have=new Map();
+  // kto czyta starsze wpisy, zostaje na swoim miejscu, gdy u góry dojdzie nowy
+  const st=el.scrollTop,ref=st>4?[...el.children].find(n=>n.offsetTop+n.offsetHeight>st&&M.get(n._k)===n._h):null,ry=ref?ref.offsetTop:0;
   for(const n of [...el.children])if(n._k&&M.get(n._k)===n._h)have.set(n._k,n);else n.remove();
   let at=el.firstChild;
   for(const [k,h] of A){let n=have.get(k);if(!n){const t=document.createElement('template');t.innerHTML=h;n=t.content.firstElementChild;n._k=k;n._h=h}if(n===at)at=at.nextSibling;else el.insertBefore(n,at)}
+  chFit(el);if(ref&&ref.isConnected)el.scrollTop=st+ref.offsetTop-ry;
 }
+// Lista wpisów przewija się we własnym oknie: sięga do dolnego paska, a zakładki, nagłówek i pole do pisania zostają na miejscu
+function chFit(el){
+  el=el||document.getElementById('chatlist');if(!el)return;let b=innerHeight;
+  for(const q of ['.foot','#tabbar']){const e=document.querySelector(q);if(e&&!e.hidden&&/fixed|sticky/.test(getComputedStyle(e).position)){const t=e.getBoundingClientRect();if(t.height&&t.top>innerHeight/2)b=Math.min(b,t.top)}}
+  const h=Math.max(innerWidth<=700?250:280,Math.floor(b-(el.getBoundingClientRect().top+scrollY)-16))+'px';if(el.style.maxHeight!==h)el.style.maxHeight=h;
+}
+addEventListener('resize',()=>{if(!(innerWidth<=700&&document.activeElement&&document.activeElement.id==='f-chat'))chFit()},{passive:true});
 // Czat przerysowuje się tylko wtedy, gdy zmieniła się zakładka albo coś obok listy. Inaczej zostaje pole z tekstem, klawiatura w telefonie i miejsce czytania.
 let chKey='';
 function chStay(){chSync();const k=tab+'|'+chRoom+'|'+chKl+'|'+fsBar()+'|'+(tab==='czat'?fbPanel()+susPanel():(isAsst()?'a':'')+(clApps()?clApps().ap.length:'')),ok=k===chKey&&chOn()&&!!document.querySelector('#view #chatform');chKey=k;if(!ok)return false;if(!CHAT||Date.now()-chatAt>7000)chatLoad();chPut();chDots();chatTick();return true}
