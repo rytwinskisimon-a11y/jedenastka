@@ -1161,3 +1161,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Karty wersja trzecia w grze (ui 652, 1.01): komplet 50. `piecz.py` robi obrazki bez napisów (`img/legendy/N`, `Ns`, folia `Nf`, twarz `Nt` z `twarze.py`, puste `img/karty/kR`), 112 x 166 jednostek; napisy rysuje `kCard` (style `.kc` na końcu game.css, stare reguły usunięte). Po zmianie obrazków podnieść `KCV`. Grafika startowa: `start.py`. Zawodnicy 47 i 48 z Canvy. Test `nk2_ui.py`.
 - Kafel „Bronienie” ma zdjęcie z Canvy bez bramki (`um-bronienie.webp`, ui 654).
 - Karty bez `container-type` (ui 653): sto kontenerów blokowało Kolekcje na 2 s. Szerokość mierzy `kcU` raz na rodzica (`--u` w px), sekcje Kolekcji mają `content-visibility:auto`. Pomiar: `perf_ui.py` (procesor 4x wolniejszy).
+- Zrzuty na stronie głównej robi `build/gal10.py` (wersja obrazków `v=14`), obrazki kart `build/karty-nowe/v3/start.py` (`il-karty-legend`, `il-pojedynek`, `v=2`).
