@@ -1,6 +1,12 @@
 [
  {
   "d": "1.01.2027",
+  "t": "Paczki kart",
+  "x": "Karty wyciągasz teraz z paczek po 1, 3 albo 5 kart. Góra paczki się odrywa, karty wychodzą ze środka, a Ty odkrywasz je jedna po drugiej albo wszystkie naraz. Paczki są w Mieście, w zakładce Karty, pod przyciskiem „Losuj”. Zmienił się tylko sposób otwierania. Jedno losowanie to nadal jedna karta, a szanse i ceny zostają bez zmian.",
+  "img": "ogolny"
+ },
+ {
+  "d": "1.01.2027",
   "t": "Nowe karty legend",
   "x": "Wszystkie 50 kart legend ma nowy wygląd. Każdy zawodnik dostał własne zdjęcie i pozę, a numer karty stoi na diamencie w kolorze klasy. Najwyższa liczba na karcie jest podświetlona, a karty legendarne mają złotą folię, która łapie światło. W Mieście, w zakładce Karty, najedź na dużą kartę myszką albo przesuń po niej palcem. Zmienił się tylko wygląd. Twoje karty, ich poziomy, liczby i nagrody zostają bez zmian.",
   "img": "ogolny"

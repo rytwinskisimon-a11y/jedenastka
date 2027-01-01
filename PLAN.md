@@ -1162,3 +1162,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Kafel „Bronienie” ma zdjęcie z Canvy bez bramki (`um-bronienie.webp`, ui 654).
 - Karty bez `container-type` (ui 653): sto kontenerów blokowało Kolekcje na 2 s. Szerokość mierzy `kcU` raz na rodzica (`--u` w px), sekcje Kolekcji mają `content-visibility:auto`. Pomiar: `perf_ui.py` (procesor 4x wolniejszy).
 - Zrzuty na stronie głównej robi `build/gal10.py` (wersja obrazków `v=14`), obrazki kart `build/karty-nowe/v3/start.py` (`il-karty-legend`, `il-pojedynek`, `v=2`).
+- Paczki kart (ui 656): `pkOpen(n)` w ui.js, okno `#pko`, style `.pk*` na końcu game.css. Paczki zużywają zwykłe losowania (1, 3, 5, najwyżej `PK_MAX` 50 naraz), serwer i szanse bez zmian. Obrazki `img/paczki`, tył `img/karty/tyl.webp` robi `build/paczki/paczki.py`; herb zawsze z `ikona-512.png`, a nie ze starego `logo-znak.png`. Testy `pk_ui.py` (płynność), `pk2_ui.py` (klatki), `pk3_ui.py` (serwer).
