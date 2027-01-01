@@ -1185,3 +1185,7 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 ## 2027-01-01: selekcjoner wybiera kadrę (SQL 138, ui 662, decyzja właściciela)
 - `nt_squad.poza`: gracz poza kadrą, zostaje w kraju. W kadrze najwyżej 18 (`NT_MAX`). Zakładka Kadra u selekcjonera: „Zwolnij” i „Powołaj” (akcja `ntkick`, `in:1` powołuje). Selekcjoner nie zwolni siebie, zamknięcie 24.01 o 22:00, powiadomienie najwyżej raz na 6 h. Nowy gracz wchodzi do kadry, dopóki jest mniej niż 18 osób, potem czeka poza nią. Test: `nk18_ui.py`.
 - Silnik turnieju ma brać tylko `not poza`; nagrody dla tych, którzy są w kadrze. Otwarte: automatyczny skład powinien pomijać tych, którzy nie grają od 3 dni.
+
+## 2027-01-01: flagi w pucharach krajowych (ui 663, decyzja właściciela)
+- Baner Pucharu kraju ma falującą flagę zamiast kibiców (małe twarze z generatora były zniekształcone): `img/tla/pk-XX.webp` (2400 x 264) i `-m` na telefon (960 x 640), robi je `build/pkraj/baner.py OUT`. Stare zdjęcia w `build/odlozone`.
+- Materiał w pełnej ostrości `build/flagi/sukno.png`. Sposób na pełną jakość z Canvy bez pobierania: otwarta edycja projektu, tymczasowe strony z powiększonymi fragmentami obrazu, podglądy po 600 px, na końcu `cancel`. Flagi reprezentacji przeliczone z niego (`flagi/flagi.py sukno.png OUT`, `?v=2`).

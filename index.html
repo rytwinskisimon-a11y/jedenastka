@@ -2941,8 +2941,8 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(max-width:700px){.playing #view .rzfl button{background-size:auto,cover}}
 .playing #view[data-t=rozgrywki] .rzfl em{display:none}
 /* puchar krajowy: baner z kibicami danego kraju */
-.playing #view[data-t=rozgrywki] .trhd.hb.pPL{--ph:url(img/tla/pk-PL.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pEN{--ph:url(img/tla/pk-EN.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pES{--ph:url(img/tla/pk-ES.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pIT{--ph:url(img/tla/pk-IT.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pDE{--ph:url(img/tla/pk-DE.webp)}.playing #view[data-t=rozgrywki] .trhd.hb.pFR{--ph:url(img/tla/pk-FR.webp)}
-.playing #view[data-t=rozgrywki] .trhd.hb.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(8,7,5,.84),rgba(8,7,5,.62) 50%,rgba(8,7,5,.42)),var(--ph) 100% 20%/cover no-repeat,#0b0a06!important}
+.playing #view[data-t=rozgrywki] .trhd.hb.pPL{--ph:url(img/tla/pk-PL.webp?v=2);--phm:url(img/tla/pk-PL-m.webp?v=2)}.playing #view[data-t=rozgrywki] .trhd.hb.pEN{--ph:url(img/tla/pk-EN.webp?v=2);--phm:url(img/tla/pk-EN-m.webp?v=2)}.playing #view[data-t=rozgrywki] .trhd.hb.pES{--ph:url(img/tla/pk-ES.webp?v=2);--phm:url(img/tla/pk-ES-m.webp?v=2)}.playing #view[data-t=rozgrywki] .trhd.hb.pIT{--ph:url(img/tla/pk-IT.webp?v=2);--phm:url(img/tla/pk-IT-m.webp?v=2)}.playing #view[data-t=rozgrywki] .trhd.hb.pDE{--ph:url(img/tla/pk-DE.webp?v=2);--phm:url(img/tla/pk-DE-m.webp?v=2)}.playing #view[data-t=rozgrywki] .trhd.hb.pFR{--ph:url(img/tla/pk-FR.webp?v=2);--phm:url(img/tla/pk-FR-m.webp?v=2)}
+.playing #view[data-t=rozgrywki] .trhd.hb.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(8,7,5,.8),rgba(8,7,5,.44) 50%,rgba(8,7,5,.3)),var(--ph) 100% 50%/cover no-repeat,#0b0a06!important}
 /* kolory kraju w lidze i pucharze krajowym: paski okien, wybrany kafelek, zakładki, wiersz mojego klubu */
 .playing #view[data-k=PL]:is([data-t=liga],[data-t=rozgrywki]){--kh1:rgba(124,20,38,.95);--kh2:rgba(56,8,17,.97);--kg:255,196,204;--kl:rgba(244,190,198,.2);--tla:rgba(44,8,15,.64);--tlb:rgba(26,5,9,.78);--hv:26,5,9;--r0:rgba(26,5,9,.5);--r1:rgba(244,190,198,.06);--rme:linear-gradient(90deg,rgba(206,44,70,.5),rgba(206,44,70,.2));--accent:#ff9aa8;--muted:#d3bfc1;--s1:#c4213d;--s2:#8c1328;--sr:#e0405c}
 .playing #view[data-k=EN]:is([data-t=liga],[data-t=rozgrywki]){--kh1:rgba(96,103,117,.95);--kh2:rgba(40,44,53,.97);--kg:255,255,255;--kl:rgba(226,232,242,.2);--tla:rgba(28,31,38,.64);--tlb:rgba(16,18,23,.78);--hv:16,18,23;--r0:rgba(16,18,23,.5);--r1:rgba(226,232,242,.06);--rme:linear-gradient(90deg,rgba(170,180,200,.5),rgba(170,180,200,.2));--accent:#dfe6f2;--muted:#c3c8d1;--s1:#7d8697;--s2:#525a69;--sr:#d5dce8}
@@ -3085,10 +3085,13 @@ html.pkon{overflow:hidden}
 .playing #view .nthd .kst.jobn.dst{background:rgba(20,4,9,.58)!important}.playing #view .nthd.hb>.in{text-shadow:0 1px 3px rgba(0,0,0,.75)}
 @media(max-width:700px){.playing #view .nthd.hb.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(30,7,13,.72),rgba(30,7,13,.3)),linear-gradient(0deg,#1e070d 30%,rgba(30,7,13,.55) 62%,transparent),var(--fl) 100% 0/auto 72% no-repeat,#1e070d!important}}
 .playing #view .ntkn>.bface,.playing #view .ntkn>:first-child{padding:0!important}
+/* Puchar kraju: falująca flaga, na telefonie osobny wyższy obraz */
+.playing #view[data-t=rozgrywki] .trhd .tdh>span{color:#fff!important;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.7)!important}
+@media(max-width:700px){.playing #view[data-t=rozgrywki] .trhd.hb.hb.hb.hb.hb.hb.hb.hb:not(.x):not(.y)::before{background:linear-gradient(90deg,rgba(8,7,5,.62),rgba(8,7,5,.4)),var(--phm,var(--ph)) 50% 50%/cover no-repeat,#0b0a06!important}}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=118"></script>
-<script src="ui.js?v=662"></script>
+<script src="ui.js?v=663"></script>
 </body>
 </html>
