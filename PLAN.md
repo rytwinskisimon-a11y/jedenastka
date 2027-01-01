@@ -1174,3 +1174,6 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Przejęcie klubu czołówki od 500 um (mnożnik 1,20 i 1,25) albo 100 um (1,10 i 1,15) (`club_need`), bez progów 1000-5000. Zostaje blokada dla tych, którzy w tym sezonie odeszli z klubu, bo klub przechodzi z punktami.
 - Właściciel nie chce wpisu w aktualnościach o tej zmianie. Poprawione tylko opisy zasad w grze i poradniku.
 - Typer na 2.01 liczy szanse już z nową siłą (`app.lvl` w `tip_make`). Symulacja: `build/liga2/sym5.py`. Do sprawdzenia po 2-3 kolejkach rewanżu: wyniki gracze kontra komputer (przed zmianą, kolejki 10-13: 7 wygranych, 2 remisy, 67 porażek graczy).
+
+## 2027-01-01: flagi w profilu reprezentacji (ui 660)
+- Okno z nazwą kraju ma falującą flagę (`img/flagi/XX.webp`, 16 krajów, zmienna `--fl` w `.nthd`). Robi je `build/flagi/flagi.py`: materiał z Canvy (media MAHfZ7isE4o) i wzory z flag-icons (MIT, `img/flagi/LICENCJA.txt`). Ostrzejszy materiał: podać pełny plik zamiast `sukno-mini.png`. Nowy kraj turnieju trzeba dopisać w skrypcie.
