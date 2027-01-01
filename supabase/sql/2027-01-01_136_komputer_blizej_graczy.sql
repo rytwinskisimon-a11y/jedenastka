@@ -24,9 +24,9 @@ $$
          * (1 + (((('x' || substr(md5(b.id::text || ':d' || to_char(p_at, 'YYYYMMDD') || case when extract(hour from p_at) < 15 then 'a' else 'b' end), 1, 6))::bit(24)::int % 601) - 300) / 10000.0)), 5)
   from b
 $$;
--- Przejęcie klubu czołówki: od 500 um zamiast 1000-5000. Zostaje warunek z club_can: kto w tym sezonie odszedł z klubu, czeka do nowego.
+-- Przejęcie klubu czołówki: od 500 um (dwa najmocniejsze w lidze) albo 100 um (dwa kolejne) zamiast 1000-5000. Zostaje warunek z club_can: kto w tym sezonie odszedł z klubu, czeka do nowego.
 create or replace function public.club_need(p_factor numeric) returns integer language sql immutable set search_path to '' as
-$$ select case when p_factor >= 1.10 then 500 else 0 end $$;
+$$ select case when p_factor >= 1.20 then 500 when p_factor >= 1.10 then 100 else 0 end $$;
 create or replace function public.club_gift(p_id smallint) returns jsonb language sql stable set search_path to '' as
 $$
   select jsonb_build_object('st', least(5, (s.j->>'lv')::int), 'fans', least((s.j->>'fans')::numeric::int,

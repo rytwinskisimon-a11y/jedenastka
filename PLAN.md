@@ -1169,8 +1169,8 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - W grze nie piszemy „losuj/losowanie" o kartach, tylko „karta w paczce". Serwer jeszcze wysyła „losowania", tekst podmienia `loTx` w ui.js. Przy następnej zmianie core.js poprawić u źródła.
 - Gdy przybywa paczek, komunikat ma przycisk „Moje paczki". Ikona nagrody: `img/nag/p-los.webp` (`build/paczki/ikona.py`).
 
-## 2027-01-01: kluby komputera bliżej graczy (SQL 136, ui 658, decyzja właściciela)
+## 2027-01-01: kluby komputera bliżej graczy (SQL 136, ui 659, decyzja właściciela)
 - Rusza samo 2.01 o 16:00 (warunek czasu w `club_factor`), przed 16. kolejką. `club_levels(lg)`: wolne kluby w kolejności mnożnika: 70% siły lidera graczy, potem przy górnej ćwiartce, środku i dolnej ćwiartce aktywnych klubów graczy. Liczone na bieżąco, więc rosną z graczami. Siłę reguluje pierwsza liczba 0,60 w `club_levels`.
-- Przejęcie klubu czołówki od 500 um (`club_need`), bez progów 1000-5000. Zostaje blokada dla tych, którzy w tym sezonie odeszli z klubu, bo klub przechodzi z punktami.
+- Przejęcie klubu czołówki od 500 um (mnożnik 1,20 i 1,25) albo 100 um (1,10 i 1,15) (`club_need`), bez progów 1000-5000. Zostaje blokada dla tych, którzy w tym sezonie odeszli z klubu, bo klub przechodzi z punktami.
 - Właściciel nie chce wpisu w aktualnościach o tej zmianie. Poprawione tylko opisy zasad w grze i poradniku.
 - Typer na 2.01 liczy szanse już z nową siłą (`app.lvl` w `tip_make`). Symulacja: `build/liga2/sym5.py`. Do sprawdzenia po 2-3 kolejkach rewanżu: wyniki gracze kontra komputer (przed zmianą, kolejki 10-13: 7 wygranych, 2 remisy, 67 porażek graczy).
