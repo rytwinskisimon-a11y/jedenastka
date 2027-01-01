@@ -1197,3 +1197,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - **ui 666:** „O grze” (w grze i na podstronie): kafel i rozdział o reprezentacji i Pucharze Świata; po 28 stycznia zmienić daty. Podstrony mówią też o koncie przez Google.
 - **ui 668:** paczki kart narysowane od nowa (`build/paczki/paczki.py KATALOG`): 720×1080, równe zgrzewy, jeden prążek na ząbek, bez okruchów na łączeniu; `?v=2`.
 - **ui 669:** wpis „Paczki kart” ma własną grafikę `img/start/il-paczki.webp` (`build/paczki/wpis.py`), zamiast świątecznego prezentu.
+- **ui 670:** Klub, sprawy do zrobienia (`.kltd`) to okno „Czeka na Ciebie” z belką jak na Postaci; zdjęcie i tytuł (`hb`) dalej ma okno „Klub”.

@@ -1271,7 +1271,7 @@ const KFOTO=['mecz/tlo-gol.webp',...['um-atak','um-skutecznosc','um-strzaly','um
 function heroMark(){
   const v=$('#view');if(!v||v.querySelector('.mpitch,.mpct')||tab==='statystyki'||tab==='toplisty'||tab==='czat'||(tab==='klub'&&clubTab==='cz')||(tab==='miasto'&&(!cityTab||cityTab==='karty')))return;
   const hd=v.querySelector('.trday.trhd'); // baner pucharu ma pierwszeństwo przed okienkami nad nim
-  for(const e of v.querySelectorAll('.panel:not(.pfsz),.trday,.dcard')){if(e.matches('.dcard'))break;if(hd&&e!==hd||e.matches('.tcamp')||e.parentNode.closest('.panel,.trday,.fsb'))continue;const h=e.offsetHeight;if(h<84)continue;if(h<=(innerWidth<=700?680:460)&&!e.matches('.clov')&&tab!=='kariera'&&!(tab==='klub'&&clubTab==='hi'))e.classList.add('hb');heroBar(e);break}
+  for(const e of v.querySelectorAll('.panel:not(.pfsz),.trday,.dcard')){if(e.matches('.dcard'))break;if(hd&&e!==hd||e.matches('.tcamp,.kltd')||e.parentNode.closest('.panel,.trday,.fsb'))continue;const h=e.offsetHeight;if(h<84)continue;if(h<=(innerWidth<=700?680:460)&&!e.matches('.clov')&&tab!=='kariera'&&!(tab==='klub'&&clubTab==='hi'))e.classList.add('hb');heroBar(e);break}
 }
 // Pasek z nazwą dla pierwszego okna, które go nie ma (np. okno z herbem klubu). Taki sam tytuł w środku okna już się nie powtarza.
 function heroT(){
@@ -2170,7 +2170,7 @@ function klTodo(){
     if(k)add(k,`${BLD[k].n}, poziom ${bld(k)+1}`,`${KLB[k]}, koszt ${eurK(bldCost(k))}`,go('bld',k,'Buduj'));
     else if(upWhy('st')==='')add('st','Stadion, poziom '+(K.st+1),`+${50*(K.st+1)} kibiców i wyższe budynki, koszt ${eurK(stCost())}`,go('stUp','','Rozbuduj'))}
   {const c=xiClub(),T=c&&c.tm;if(T&&T.man&&Array.isArray(T.xi)){const cn=T.c||[4,4,2],bad=T.xi.find((p,i)=>p&&p.f!=null&&p.f<78&&(T.bench||[]).some(q=>q&&q.p===lineOf(cn,i)&&(+q.r||0)*(+q.f||0)>(+p.r||0)*p.f*1.03));if(bad)add('forma','Zmęczony zawodnik w składzie',`forma ${Math.round(bad.f)}%, na ławce jest lepszy`,go('ctab','sk','Zmień skład'))}}
-  return o.length?`<ul class="span kltd" aria-label="Do zrobienia w klubie">${o.slice(0,3).join('')}</ul>`:''}
+  const L=o.slice(0,3);return L.length?`<section class="trday span kltd"><div class="tdh"><b>Czeka na Ciebie</b><span>${pl(L.length,['rzecz','rzeczy','rzeczy'])}</span></div><ul class="kwl" style="--n:${L.length}">${L.join('')}</ul></section>`:''}
 function myNext3(n){
   const my=LG&&LG.mine;if(!LG||Date.now()-lgAt>300000||(my&&my.lg!==LG.lg&&!lgSel))lgFetch();
   // gracz ogląda akurat inną ligę: trzy mecze biorę z zapamiętanych danych jego własnej ligi, a gdy ich nie ma, dociągam je w tle
