@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=109;
+const CORE_V=110;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -560,6 +560,17 @@ function cardUp(r){
   lastDraw=[{c:n,isNew,rr:1,up:1}];cardSel=n.id;toast('Awans kart: karta '+RAR_N[r+1]+' nr '+n.no+' ('+n.n+')'+(isNew?', nowa w kolekcji.':', powtórka.'));
 }
 const pl=(n,f)=>n+' '+(n===1?f[0]:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?f[1]:f[2]),LOS=['losowanie','losowania','losowań'];
+// Paczka z energią: za pierwszą wygraną klubu w danym dniu (liga albo puchar), dla każdego gracza z klubu, także z ławki.
+// Dzień meczu przysyła baza (d.wd). Kto wejdzie do gry najpóźniej dzień po meczu, dostaje paczkę. S.ep: n ile czeka, d dzień ostatniej, l ostatnio otwarta
+const EPK=[[20,50],[40,30],[80,15],[150,5]],EPK_MAX=5;
+function epDay(x){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x||''));return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):0}
+function epGive(wd){
+  const d=epDay(wd),p=wday(now()),t=Math.round(Date.UTC(p.y,p.m-1,p.d)/864e5),E=S.ep&&typeof S.ep==='object'?S.ep:(S.ep={n:0,d:0});
+  if(!d||d>t||d<t-1||d<=(E.d||0))return 0;E.d=d;if((E.n||0)>=EPK_MAX)return 0;E.n=(E.n||0)+1;return 1}
+function epOpen(){
+  ensureTrain();const E=S.ep;if(!E||!(E.n>0))return toast('Nie masz teraz paczki z energią.');
+  let r=Math.random()*EPK.reduce((a,x)=>a+x[1],0),x=EPK[0][0];for(const [v,w] of EPK){if(r<w){x=v;break}r-=w}
+  energy();S.en+=x;E.n--;E.l={x,t:now()};toast('Z paczki: +'+x+' energii.')}
 function addDraw(n){ensureTrain();S.draws=(S.draws||0)+n}
 function drawCards(n){
   ensureTrain();n=Math.min(n,S.draws||0);if(n<1)return toast('Nie masz losowań. Zdobędziesz je w treningu i pojedynkach.');
@@ -1263,7 +1274,7 @@ const CLUB_UM=100;
 // Nagrody z bazy (mecze ligi i pucharu, koniec sezonu). Każda ma numer; gracz pamięta ostatni odebrany, więc żadna nie wpadnie dwa razy.
 // Kwota to mnożnik stawki z najlepszej dostępnej pracy, więc rośnie razem z graczem. Mecz dopisuje się też do statystyk kariery.
 function inboxApply(rows){
-  ensureTrain();let n=0,eur=0,pot=0,los=0,last='',mails=0,kbS=0;const num=(x,mx)=>Math.max(0,Math.min(mx,Math.floor(+x||0)));
+  ensureTrain();let n=0,eur=0,pot=0,los=0,last='',mails=0,kbS=0,epS=0;const num=(x,mx)=>Math.max(0,Math.min(mx,Math.floor(+x||0)));
   for(const r of Array.isArray(rows)?rows.slice(0,60):[]){
     let club='';const id=r&&+r.id,d=r&&r.d&&typeof r.d==='object'?r.d:{};if(!Number.isInteger(id)||id<=(S.rwId||0))continue;S.rwId=id;
     const msg=d.k==='msg',e=Math.round(num(d.w,5000)*wage()/100)*100+(msg?0:num(d.eur,1e12)),p=num(d.pot,1000),l=num(d.los,25);S.eur+=e;
@@ -1293,6 +1304,7 @@ function inboxApply(rows){
     if(d.fin&&typeof d.fin==='object'&&honAdd(String(d.fin.c||''),+d.fin.pl,String(d.fin.lg||''),d.fin.ok===true))club+=' Medal jest w Twojej gablocie.'+titCard(String(d.fin.c),+d.fin.pl,String(d.fin.lg||'').slice(0,2),num(d.fin.s,9999)||Math.max(1,cardSeason()));
     // nagroda indywidualna na koniec sezonu ligi
     if(d.ind&&typeof d.ind==='object'&&HONI.includes(String(d.ind.c||'-'))&&honAdd(String(d.ind.c),+d.ind.pl,String(d.ind.lg||''),true))club+=' Medal jest w Twojej gablocie.';
+    if(d.st&&d.st.r==='w'&&d.wd)epS+=epGive(d.wd);
     if(d.st&&typeof d.st==='object'&&(S.club||S.team)&&S.career&&S.career.length){const C=cur(),gf=num(d.st.gf,20),ga=num(d.st.ga,20),sc=SCORE[S.pos]||[0,0];let g=0,a=0;
       if(d.st.g!=null){g=Math.min(gf,num(d.st.g,20));a=Math.min(gf-g,num(d.st.a,20))}else for(let i=0;i<gf;i++){const x=Math.random();if(x<sc[0])g++;else if(x<sc[0]+sc[1])a++}
       C.m++;C.sm++;C[d.st.r==='w'?'w':d.st.r==='d'?'d':'l']++;C.gf+=gf;C.ga+=ga;if(!ga)C.cs++;C.g+=g;C.sg+=g;C.a+=a;C.sa+=a;C.iv=(C.iv||0)+num(d.st.iv,60);C.sv=(C.sv||0)+num(d.st.sv,60);C.siv=(C.siv||0)+num(d.st.iv,60);C.ssv=(C.ssv||0)+num(d.st.sv,60);C.sconc=(C.sconc||0)+ga;
@@ -1309,7 +1321,7 @@ function inboxApply(rows){
     if(typeof d.t==='string'){last=d.t.slice(0,140);if(S.club){ensureClub();clubLog(['win','loss','draw','info'].includes(d.k)?d.k:'info',last+(e?' Premia '+fmt(e)+' €.':'')+club)}}
     n++;
   }
-  if(n){const ex=(pot?', talent +'+pot:'')+(los?', losowania kart +'+los:'')+(kbS?', budżet klubu +'+fmt(kbS)+' €':'');toast(n===1?last+(eur||ex?' Na konto '+fmt(eur)+' €'+ex+'.':''):'Nowe w poczcie: '+n+(mails?' (wiadomości od graczy: '+mails+')':'')+'.'+(eur||ex?' Na konto razem '+fmt(eur)+' €'+ex+'.':''))}
+  if(n){const ex=(pot?', talent +'+pot:'')+(los?', losowania kart +'+los:'')+(kbS?', budżet klubu +'+fmt(kbS)+' €':'')+(epS?', '+pl(epS,['paczka','paczki','paczek'])+' z energią':'');toast(n===1?last+(eur||ex?' Na konto '+fmt(eur)+' €'+ex+'.':''):'Nowe w poczcie: '+n+(mails?' (wiadomości od graczy: '+mails+')':'')+'.'+(eur||ex?' Na konto razem '+fmt(eur)+' €'+ex+'.':''))}
   return n;
 }
 // Opłata naliczona przez bazę (na przykład powiększenie kadry klubu): w stawkach z najlepszej pracy albo w euro.
@@ -1816,6 +1828,7 @@ const ACT={
   dset:{v:a=>Array.isArray(a[0])&&a[0].length<=3&&a[0].every(x=>typeof x==='string'&&x.length<24),f:a=>setDset(a[0])},
   stard:{v:a=>isInt(a[0],0,STARS_N-1),f:a=>starDuel(a[0])},
   draw:{v:a=>isInt(a[0],1,100000),f:a=>drawCards(a[0]),ld:1},
+  epOpen:{v:a=>a.length===0,f:()=>epOpen()},
   reroll:{f:()=>reroll(),ld:1},
   cardUp:{v:a=>isInt(a[0],0,2),f:a=>cardUp(a[0]),ld:1},
   buyDraw:{v:a=>a[0]===1||a[0]===5,f:a=>buyDraws(a[0])},
@@ -1946,6 +1959,7 @@ function sane(){
   for(const k in S.sk)if(!own(SK,k))return false;
   if(S.draws!=null&&!pos(S.draws))return false;
   if(S.donT!=null&&!pos(S.donT))return false;
+  if(S.ep!=null&&(typeof S.ep!=='object'||!pos(S.ep.n)||S.ep.n>EPK_MAX))return false;
   if(S.bank&&!pos(S.bank.amt))return false;
   if(S.club){const K=S.club;if(!ok(K.q)||(K.budget!=null&&(!pos(K.budget)||!pos(K.fans)||!ok(K.zg)))||(K.kd!=null&&!pos(K.kd))||(K.kp!=null&&!pos(K.kp))||(K.mats&&Object.keys(MATS).some(t=>K.mats[t]!=null&&!pos(K.mats[t]))))return false}
   return true;

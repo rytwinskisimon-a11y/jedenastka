@@ -1,6 +1,11 @@
 [
  {
   "d": "1.01.2027",
+  "t": "Paczki z energią",
+  "x": "Od jutra, 2 stycznia, pierwsza wygrana Twojego klubu w danym dniu daje paczkę z energią. Liczy się liga i puchar kraju. Paczkę dostaje każdy gracz w klubie, właściciel i zawodnicy, także z ławki. W środku jest 20, 40, 80 albo 150 energii. Otworzysz ją w Klubie, w Przeglądzie. Energia dolicza się także ponad pełny zapas, więc nic nie przepada. Wejdź do gry najpóźniej następnego dnia po meczu, a nieotwartych paczek możesz mieć najwyżej pięć."
+ },
+ {
+  "d": "1.01.2027",
   "t": "Zamiana miejsc w trakcie meczu",
   "x": "W trakcie meczu możesz teraz zamienić miejscami dwóch zawodników na boisku, na przykład środkowego pomocnika ze skrzydłowym albo napastnika z pomocnikiem. W meczu, w oknie Zmiany i taktyka, kliknij jednego zawodnika, potem drugiego i potwierdź. Masz na to trzy zamiany w meczu, osobno od zmian z ławki i zmian taktyki. W tej samej linii siła drużyny się nie zmienia, a kto zagra nie na swojej pozycji, ma 65% siły. Dziękujemy graczowi, który to podpowiedział."
  },

@@ -2275,7 +2275,7 @@ body.osron{overflow:hidden}
 .nxr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:46px;padding:5px 8px;border-radius:3px}.nxr:nth-child(odd),.clrt .mt5>div:nth-child(odd):not(.me){background:rgba(233,239,228,.04)}
 .nxr .crest,.nxr .crestimg{width:26px;height:31px;margin:0 auto;object-fit:contain}.nxr b{display:block;overflow:hidden;font-weight:600;font-size:14.5px;line-height:1.25;text-overflow:ellipsis;white-space:nowrap;color:#fff}.nxr span{display:block;margin-top:1px;font-size:12.5px;line-height:1.3;color:var(--muted)}.nxr .lnk,.clrt .mt5 b .lnk{display:inline;color:#fff}.nxt{text-align:right}
 /* Przegląd klubu: do zrobienia, najbliższy mecz, forma */
-.klv .kltd{order:0}@media(min-width:1000px){.jobv.klv>.cols:has(>.kltd){grid-template-rows:auto auto 1fr}.jobv.klv>.cols>.kltd{grid-column:1/-1;grid-row:1}.jobv.klv>.cols:has(>.kltd)>.clov{grid-row:2}.jobv.klv>.cols:has(>.kltd)>.clev{grid-row:3}.jobv.klv>.cols:has(>.kltd)>.clrt{grid-row:2/4}}
+.klv .kltp{order:0}@media(min-width:1000px){.jobv.klv>.cols:has(>.kltp){grid-template-rows:auto auto 1fr}.jobv.klv>.cols>.kltp{grid-column:1/-1;grid-row:1}.jobv.klv>.cols:has(>.kltp)>.clov{grid-row:2}.jobv.klv>.cols:has(>.kltp)>.clev{grid-row:3}.jobv.klv>.cols:has(>.kltp)>.clrt{grid-row:2/4}}
 .klb{margin:0 0 8px;padding:12px 10px 12px;text-align:center;background:rgba(233,239,228,.06);border-radius:4px}.klb>p{margin:0 0 10px;font-size:13px;color:var(--muted)}.klv2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px}.klv2>div{min-width:0}.klv2 .crest,.klv2 .crestimg{display:block;width:46px;height:54px;margin:0 auto 6px;object-fit:contain}.klv2 b{display:block;font:700 14.5px/1.2 var(--body);color:#fff;overflow-wrap:anywhere}.klv2 b .lnk{display:inline;color:#fff;text-align:center}.klv2 span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}.klv2 strong{padding-top:12px;font:900 27px/1 var(--display);color:#fff}.klv2 strong small{display:block;margin-top:5px;font:600 13px/1 var(--body);color:var(--muted)}
 .klp{display:flex;gap:2px;height:6px;margin:14px 0 6px}.klp i{min-width:3px;border-radius:2px;background:var(--accent)}.klp i:nth-child(2){background:#9aa69b}.klp i:nth-child(3){background:#d9634f}.klpt{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--muted)}.klpt b{color:#fff}.klb>.tdb{display:flex;justify-content:center;width:100%;min-height:36px;margin-top:12px}
 .klf{display:flex;align-items:center;gap:5px;margin-top:16px}.klf span{margin-right:7px;font-size:13px;color:var(--muted)}.klf .fd{width:26px;height:26px;border-radius:50%}.klf .fd:not(.w):not(.l){background:#7d897f}
@@ -3105,10 +3105,17 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 @media(max-width:420px){.welm{display:block;width:max-content;margin:0 0 4px auto}}.kpt .welm{display:block;width:max-content;margin:0 0 4px auto}
 .klqd{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.klqd{grid-template-columns:minmax(0,1fr)}}
 #view .klqs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* Paczka z energią: piorun z liczbą zamiast kart */
+.pkel .pkr{background:radial-gradient(50% 42% at 50% 54%,rgba(226,244,255,.95),rgba(80,168,255,.55) 36%,transparent)}
+.pke{position:relative;z-index:1;display:grid;justify-items:center;text-align:center;animation:pke .9s cubic-bezier(.2,.8,.3,1.1) both}.pke::before{content:"";position:absolute;inset:-8% -60% 20%;z-index:-1;background:radial-gradient(closest-side,rgba(74,164,255,.5),transparent)}.pke.top::before{background:radial-gradient(closest-side,rgba(255,206,70,.65),transparent)}.pke img{display:block;width:auto;height:min(340px,42vh);filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}.pke b{margin-top:10px;font:900 72px/1 var(--display);color:#ffd84a;text-shadow:0 3px 14px rgba(0,0,0,.7)}.pke span{font-size:19px;color:#fff}
+@keyframes pke{0%{opacity:0;transform:translateY(30%) scale(.5)}45%{opacity:1;transform:translateY(-14%) scale(1.04)}100%{transform:none}}
+#view .epb{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px 20px;padding:12px 18px}.epi{position:relative;display:block}.epi img{display:block;width:56px;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}.epb:not(.on) .epi img{opacity:.75}.epi i{position:absolute;right:-9px;top:3px;padding:3px 6px;background:var(--gold);color:#171204;font:800 15px/1 var(--display);border-radius:3px}.ept b{font:700 18px/1.25 var(--display)}.ept p{margin:3px 0 0;max-width:62ch;color:#c3cfc6}.epb dl{display:flex;gap:6px;margin:0}.epb dl div{min-width:54px;padding:6px 8px;text-align:center;background:var(--r1)}.epb dt{font:800 18px/1.1 var(--display);color:#ffd84a}.epb dd{margin:3px 0 0;font-size:13px;color:#c3cfc6}.epb>em{font-style:normal;color:#c3cfc6;text-align:right;max-width:13ch}
+@media(max-width:760px){#view .epb{grid-template-columns:auto minmax(0,1fr);padding:12px}.epb dl{grid-column:1/-1}.epb dl div{flex:1;min-width:0}.epb>.tdb{grid-column:1/-1}.epb>em{grid-column:1/-1;max-width:none;text-align:center}}
+.kltp{display:grid;gap:inherit;min-width:0}#view .epb>.tdb{justify-content:center;text-align:center}
 /* /KAFLE */
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
-<script src="core.js?v=119"></script>
-<script src="ui.js?v=675"></script>
+<script src="core.js?v=120"></script>
+<script src="ui.js?v=676"></script>
 </body>
 </html>
