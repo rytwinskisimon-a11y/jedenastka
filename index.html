@@ -2974,9 +2974,12 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 .feat .kc b{margin:0}
 .ftx{align-self:start;width:30px;height:30px;margin-top:-4px;padding:0;font:400 22px/1 var(--body);color:#9fb0a5;background:none;border:0;cursor:pointer}.ftx:hover{color:#fff}
 .ftt{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#b8862a,#f6d675);transform-origin:0 50%}
-@media(prefers-reduced-motion:no-preference){.feat{animation:ftIn .4s cubic-bezier(.2,.8,.3,1) both}.ftt{animation:ftT 9s linear both}}
+@media(prefers-reduced-motion:no-preference){.feat{animation:ftIn .4s cubic-bezier(.2,.8,.3,1) both}.ftt{animation:ftT var(--ft,9s) linear both}}
 @keyframes ftIn{from{opacity:0;transform:translateX(40px)}}@keyframes ftT{to{transform:scaleX(0)}}
 @media(max-width:700px){.feat{right:10px;grid-template-columns:72px minmax(0,1fr) 30px;width:318px;gap:12px;padding:10px 4px 13px 10px}.feat div>b,.feat .lnk b{margin:3px 0 6px;font-size:18px}.feat small,.feat div>span{font-size:13px}.feat strong{font-size:14.5px}}
+.feat.fen{background:radial-gradient(150px 130px at 60px 50%,rgba(70,150,255,.3),transparent 72%),linear-gradient(180deg,#16242c,#070d12);box-shadow:0 0 0 1px rgba(96,170,255,.42),0 16px 40px rgba(0,0,0,.6)}
+.feat.fen small{color:#7cc0ff}.feat.fen .ftc{display:grid;place-items:center}.feat.fen .ftc img{display:block;width:76px;height:auto}.feat.fen strong{gap:6px;font-size:18px}.feat.fen .ftt{background:linear-gradient(90deg,#2f6fc4,#8ccbff)}
+@media(max-width:700px){.feat.fen .ftc img{width:60px}.feat.fen strong{font-size:16px}}
 /* licznik graczy, widzi go tylko administrator */
 #pcnt{position:fixed;right:14px;bottom:52px;z-index:40;display:flex;align-items:flex-end;gap:6px}
 #pcnt>*{border-radius:3px;background:linear-gradient(180deg,rgba(30,44,36,.97),rgba(8,16,12,.97));box-shadow:0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.45)}
@@ -3159,6 +3162,6 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=122"></script>
-<script src="ui.js?v=697"></script>
+<script src="ui.js?v=698"></script>
 </body>
 </html>

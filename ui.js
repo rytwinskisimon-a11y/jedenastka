@@ -4059,20 +4059,22 @@ function jtShow(){
   w.innerHTML=`<div class="pollb jtb" role="dialog" aria-modal="true" aria-labelledby="jt-h"><h2 id="jt-h">Dobry początek!</h2><p class="pollq">Możesz teraz spokojnie zamknąć grę. Trening w kolejce i mecze toczą się dalej. Oto co na Ciebie czeka:</p><ul class="jtl">${R.join('')}</ul><button class="btn" type="button" data-jt="1">Gram dalej</button></div>`;
   const close=()=>{document.removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-jt]'))close()});document.addEventListener('keydown',key);document.body.appendChild(w);try{w.querySelector('.btn').focus({preventScroll:true})}catch(e){}}
-// Ogłoszenie w prawym górnym rogu, gdy ktoś zdobędzie kartę legendarną. Zapisuje je baza (feat_cards), gra pyta o nowe co 20 sekund.
-// Pokazują się po kolei, każde przez 9 sekund. Numer ostatniego widzianego pamięta przeglądarka, więc odświeżenie strony ich nie powtarza.
+// Ogłoszenie w prawym górnym rogu, gdy ktoś zdobędzie kartę legendarną albo wyciągnie 150 energii z paczki. Zapisuje je baza (feat_cards, feat_energy), gra pyta o nowe co 20 sekund.
+// Pokazują się po kolei: legenda przez 9 sekund, energia przez 6. Numer ostatniego widzianego pamięta przeglądarka, więc odświeżenie strony ich nie powtarza.
+// Własnej energii nie ogłaszamy, bo gracz widzi ją już w oknie otwierania paczki.
+const FT_EN='en150';
 let ftAt=0,ftBusy=false,ftQ=[],ftT=0;
 function ftGet(){try{return +localStorage.getItem('jd-ft')||0}catch(e){return 0}}
 function ftCheck(){
   if(!S||document.hidden||ftBusy||!sb||!sb.rpc||Date.now()-ftAt<20000)return;ftAt=Date.now();ftBusy=true;
   sb.rpc('feats_new',{p_after:ftGet()}).then(r=>{ftBusy=false;const d=r&&!r.error&&r.data;if(!d)return;try{localStorage.setItem('jd-ft',String(+d.id||0))}catch(e){}
-    for(const x of Array.isArray(d.l)?d.l:[])if(CARDS.some(c=>c.id===x[2]))ftQ.push(x);ftNext()},()=>{ftBusy=false})}
+    for(const x of Array.isArray(d.l)?d.l:[])if(x[2]===FT_EN?!x[3]:CARDS.some(c=>c.id===x[2]))ftQ.push(x);ftNext()},()=>{ftBusy=false})}
 function ftNext(){
-  if($('#feat')||!ftQ.length)return;const x=ftQ.shift(),c=CARDS.find(q=>q.id===x[2]),w=document.createElement('div');w.id='feat';w.className='feat';w.setAttribute('role','status');
-  w.innerHTML=`<span class="ftc" aria-hidden="true">${kCard(c,1,{pic:1,l:0})}</span><div><small>Legendarna karta</small>${x[3]?'<b>Masz ją!</b>':`<button type="button" class="lnk" data-ft="g"><b>${esc(x[1])}</b></button>`}<span>${x[3]?'w Twojej kolekcji':'trafia kartę'}<strong>${flag(c.nat)}${esc(c.n)}</strong></span></div><button type="button" class="ftx" data-ft="x" aria-label="Zamknij">×</button><i class="ftt" aria-hidden="true"></i>`;
+  if($('#feat')||!ftQ.length)return;const x=ftQ.shift(),en=x[2]===FT_EN,c=en?null:CARDS.find(q=>q.id===x[2]),ms=en?6000:9000,w=document.createElement('div');w.id='feat';w.className=en?'feat fen':'feat';w.setAttribute('role','status');w.style.setProperty('--ft',ms+'ms');
+  w.innerHTML=`<span class="ftc" aria-hidden="true">${en?'<img src="img/paczki/pe.webp?v=1" alt="" width="72" height="108">':kCard(c,1,{pic:1,l:0})}</span><div><small>${en?'Paczka z energią':'Legendarna karta'}</small>${x[3]?'<b>Masz ją!</b>':`<button type="button" class="lnk" data-ft="g"><b>${esc(x[1])}</b></button>`}<span>${en?'trafia najwyższą nagrodę':x[3]?'w Twojej kolekcji':'trafia kartę'}<strong>${en?'<img src="img/nag/p-en.webp" alt="" width="22" height="22">+150 energii':flag(c.nat)+esc(c.n)}</strong></span></div><button type="button" class="ftx" data-ft="x" aria-label="Zamknij">×</button><i class="ftt" aria-hidden="true"></i>`;
   const end=()=>{clearTimeout(ftT);w.classList.add('out');setTimeout(()=>{w.remove();setTimeout(ftNext,400)},250)};
   w.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;if(b.dataset.ft==='g'&&LOCAL.gracz)LOCAL.gracz(x[1]);end()});
-  document.body.appendChild(w);ftT=setTimeout(end,9000)}
+  document.body.appendChild(w);ftT=setTimeout(end,ms)}
 // Samouczek pojedynków na karty: każdy gracz widzi go sam z siebie raz (pamięta to baza, seen_first), potem otwiera go przycisk w zakładce Pojedynki.
 const KT_UM=200,KT_C=['k1','k20','k31'],KT_S=2,KT_OP='k14';
 let ktBusy=false;
