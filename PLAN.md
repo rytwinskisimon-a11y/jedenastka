@@ -1221,3 +1221,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - Ui 690: nowy puchar mistrza ligi (złoty, flaga na tarczy) i medale ligi z tym pucharem, skrypt build/puchary/liga.py (zastępuje flagi.py dla l1–l3 i pucharu ligi).
 - Ui 692, core 111: limit zwykłego treningu w sobotę i niedzielę 600 (wcześniej 500), decyzja właściciela 1.01.
 - Ui 694 (2.01): ligi wróciły do standardowych zielonych pasków, zakładek i ramek kafelków. Kolory kraju zostały tylko w Pucharze kraju.
+- (ui 695, zasady 112) Dzienny limit wpłat zawodnika do klubu (`donCap`): z 40 na 300 stawek z pracy, czyli pełny dzień pracy (`WORK_CAP`), nadal co najmniej 20 tys. €. Powód: gracze z 9–20 tys. um codziennie dobijali do 21 tys. €, a mieli po kilkaset tysięcy. Słabe drugie konta niczego na tym nie zyskują. Test `build/dcap.mjs`.
