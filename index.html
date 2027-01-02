@@ -2777,10 +2777,7 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(max-width:900px){.hbg i{background-image:url(img/stadion-zima-1280.webp)}}
 @media(min-width:1025px){.playing .foot{position:sticky;bottom:0;z-index:29;isolation:isolate;background:none}.playing .foot::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,18,13,.74),rgba(4,10,7,.86))}.playing.nav2 .side{max-height:calc(100vh - var(--hh,56px) - 32px)!important}}
 @media(max-width:1024px){.playing .foot .hbg{display:none}}
-/* pod górnym paskiem tło przechodzi łagodnie w treść, więc przewijane kafelki znikają miękko i nie zostaje po nich ciemny pasek */
-.playing .head>.hbg{-webkit-mask-image:linear-gradient(#000 calc(100% - 12px),transparent);mask-image:linear-gradient(#000 calc(100% - 12px),transparent)}
-@media(min-width:1025px){.playing .head>.hbg{bottom:-18px;clip-path:polygon(0 0,100% 0,100% 100%,92px 100%,92px calc(100% - 18px),0 calc(100% - 18px))}}
-@media(max-width:1024px){.playing .head>.hbg{bottom:-14px}.playing.railopen .head>.hbg{bottom:0;-webkit-mask-image:none;mask-image:none}}
+/* przewijana treść chowa się równo z dolną krawędzią górnego paska (.hbg kończy się razem z nim) */
 /* jedna ramka: górny pasek, boczne menu i stopka mają ten sam odcień, więc na stykach nie ma szwu */
 @media(min-width:1025px){.playing{--rama:rgba(5,13,9,.84)}.playing.nav2 .head::before,.playing.nav2 .head::after{background:linear-gradient(180deg,rgba(24,36,29,.84),var(--rama))}.playing.nav2 .body::before,.playing .foot::before{background:var(--rama)}
 .playing.nav2 #nav a{min-height:clamp(36px,calc((100vh - var(--hh,56px) - 36px)/12),58px)}}
@@ -3164,6 +3161,6 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=122"></script>
-<script src="ui.js?v=699"></script>
+<script src="ui.js?v=700"></script>
 </body>
 </html>
