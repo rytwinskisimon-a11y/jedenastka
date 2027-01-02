@@ -2472,9 +2472,6 @@ button.clnx{width:100%;margin:-5px 0;padding:5px 8px 5px 0;font:inherit;color:in
 @media(max-width:1024px){.srb{box-sizing:border-box;flex-basis:100%;width:100%;max-width:100vw;height:auto;min-height:30px;margin:-2px 0 0;padding:0 14px 7px;gap:8px;font-size:12px;line-height:1.2}.srb>span{white-space:nowrap}.srb .srl{min-width:20px}.srb .sre{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.srw{min-width:0;padding:5px 11px;font-size:12px;line-height:1.2}}
 @media(max-width:700px){.srh{grid-template-columns:minmax(0,1fr)}.srh1{gap:14px}.srbd.big{width:104px}.srbd.big b{font-size:42px}.srh h2{font-size:27px}.srh1 p{font-size:15px}.srh2 img{width:52px}.srall{width:100%}.srg{grid-template-columns:repeat(3,minmax(0,1fr))}.srg img{width:54px;height:54px}.srg li>i{height:66px}.srg img.srk{width:47px;height:66px}.srg li>b{font-size:13.5px}}
 @media(max-width:350px){.srb>img{display:none}}
-/* Ogłoszenie o legendarnej karcie */
-.feat{position:fixed;top:calc(var(--hh,77px) + 8px);right:16px;z-index:80;display:grid;grid-template-columns:74px minmax(0,1fr) 28px;align-items:center;gap:14px;width:330px;max-width:calc(100% - 20px);padding:12px 8px 12px 14px;background:linear-gradient(100deg,#3a2c07,#12241a 62%);border:1px solid #d9ad2b;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);transition:opacity .25s,transform .25s}.feat.out{opacity:0;transform:translateX(24px)}.feat small{display:block;font:800 17px/1.1 var(--display);color:#f2c230}.feat .lnk{margin:0;padding:0;text-align:left;color:#fff}.feat b{display:block;margin:4px 0 2px;font:800 21px/1.15 var(--display);color:#fff;overflow-wrap:anywhere}.feat div>span{font-size:14px;line-height:1.35;color:var(--ink)}.ftx{align-self:start;width:28px;height:28px;padding:0;font:400 22px/1 var(--body);color:var(--muted);background:none;border:0;cursor:pointer}.ftx:hover{color:#fff}@media(prefers-reduced-motion:no-preference){.feat{animation:ftIn .35s cubic-bezier(.2,.8,.3,1) both}}@keyframes ftIn{from{opacity:0;transform:translateX(40px)}}@media(max-width:700px){.feat{right:10px;grid-template-columns:56px minmax(0,1fr) 28px;width:290px;gap:10px;padding:9px 6px 9px 10px}.feat b{font-size:18px}.feat small{font-size:15px}.feat div>span{font-size:13px}}
-.feat div>.lnk,.feat div>span{display:block;max-width:100%;text-align:left}.feat div>span{margin-top:3px}
 /* Małe ikony przy nagrodach */
 .rwi{white-space:nowrap}.rwi img{display:inline-block;width:1.35em;height:1.35em;min-width:18px;min-height:18px;margin:-.2em .3em -.2em 0;vertical-align:middle;object-fit:contain}.xmk .rwi,.xmg .rwi{white-space:normal}.xmk .rwi img{display:block;margin:0 auto 3px}.kdlt li .rwi img,.kdrw .rwi img{width:1.5em;height:1.5em}
 @media(max-width:700px){.skp .rwi img{display:none}}
@@ -2965,6 +2962,21 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 @media(max-width:400px){.playing #view .clhB :is(th,td){padding-left:4px;padding-right:4px}.playing #view .clhB th{font-size:9.6px;letter-spacing:0}.playing #view .clhB td{font-size:12.5px}
 .playing #view .sktile .skp{font-size:11.5px;letter-spacing:-.01em}.playing #view .sktile .skc{gap:6px}.playing #view .sktile .skbt{padding-left:9px;padding-right:9px}.playing #view .sktile .skp .rwi img{display:none}}
 @media(max-width:400px){.playing #view .qstc button{padding-left:4px;padding-right:4px;font-size:11.5px;letter-spacing:-.01em}.playing #view .qstc button small{padding-left:4px;padding-right:4px}}
+/* ogłoszenie: ktoś zdobył legendarną kartę */
+.feat{position:fixed;top:calc(var(--hh,77px) + 12px);right:16px;z-index:80;display:grid;grid-template-columns:92px minmax(0,1fr) 30px;align-items:center;gap:16px;box-sizing:border-box;width:372px;max-width:calc(100% - 20px);padding:12px 8px 15px 14px;overflow:hidden;border-radius:3px;background:radial-gradient(150px 130px at 60px 50%,rgba(240,185,60,.26),transparent 72%),linear-gradient(180deg,#18261e,#070e0a);box-shadow:0 0 0 1px rgba(240,196,83,.38),0 16px 40px rgba(0,0,0,.6);transition:opacity .25s,transform .25s}
+.feat.out{opacity:0;transform:translateX(24px)}
+.feat .ftc .kc{cursor:inherit}
+.feat small{display:block;font:600 13.5px/1.2 var(--body);color:#f0c453}
+.feat .lnk{display:block;max-width:100%;min-height:0;margin:0;padding:0;text-align:left;color:#fff;text-decoration:none;background:none;border:0}
+.feat div>b,.feat .lnk b{display:block;margin:5px 0 9px;font:700 21px/1.18 var(--body);color:#fff;overflow-wrap:anywhere}.feat .lnk:hover b{color:#8fdc7a}
+.feat div>span{display:block;font:400 13.5px/1.3 var(--body);color:#b9c6bd}
+.feat strong{display:flex;align-items:center;gap:0;margin-top:4px;font:600 15.5px/1.2 var(--body);color:#fff}.feat strong :is(img,svg,.fl){flex:none}
+.feat .kc b{margin:0}
+.ftx{align-self:start;width:30px;height:30px;margin-top:-4px;padding:0;font:400 22px/1 var(--body);color:#9fb0a5;background:none;border:0;cursor:pointer}.ftx:hover{color:#fff}
+.ftt{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#b8862a,#f6d675);transform-origin:0 50%}
+@media(prefers-reduced-motion:no-preference){.feat{animation:ftIn .4s cubic-bezier(.2,.8,.3,1) both}.ftt{animation:ftT 9s linear both}}
+@keyframes ftIn{from{opacity:0;transform:translateX(40px)}}@keyframes ftT{to{transform:scaleX(0)}}
+@media(max-width:700px){.feat{right:10px;grid-template-columns:72px minmax(0,1fr) 30px;width:318px;gap:12px;padding:10px 4px 13px 10px}.feat div>b,.feat .lnk b{margin:3px 0 6px;font-size:18px}.feat small,.feat div>span{font-size:13px}.feat strong{font-size:14.5px}}
 /* licznik graczy, widzi go tylko administrator */
 #pcnt{position:fixed;right:14px;bottom:52px;z-index:40;display:flex;align-items:flex-end;gap:6px}
 #pcnt>*{border-radius:3px;background:linear-gradient(180deg,rgba(30,44,36,.97),rgba(8,16,12,.97));box-shadow:0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.45)}
@@ -3147,6 +3159,6 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=122"></script>
-<script src="ui.js?v=696"></script>
+<script src="ui.js?v=697"></script>
 </body>
 </html>

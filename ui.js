@@ -4069,7 +4069,7 @@ function ftCheck(){
     for(const x of Array.isArray(d.l)?d.l:[])if(CARDS.some(c=>c.id===x[2]))ftQ.push(x);ftNext()},()=>{ftBusy=false})}
 function ftNext(){
   if($('#feat')||!ftQ.length)return;const x=ftQ.shift(),c=CARDS.find(q=>q.id===x[2]),w=document.createElement('div');w.id='feat';w.className='feat';w.setAttribute('role','status');
-  w.innerHTML=`<span class="ftc" aria-hidden="true">${kdCard([c.id,0])}</span><div><small>Karta legendarna!</small>${x[3]?'<b>To Ty!</b>':`<button type="button" class="lnk" data-ft="g"><b>${esc(x[1])}</b></button>`}<span>${x[3]?'Masz kartę':'ma kartę'}: ${esc(c.n)}</span></div><button type="button" class="ftx" data-ft="x" aria-label="Zamknij">×</button>`;
+  w.innerHTML=`<span class="ftc" aria-hidden="true">${kCard(c,1,{pic:1,l:0})}</span><div><small>Legendarna karta</small>${x[3]?'<b>Masz ją!</b>':`<button type="button" class="lnk" data-ft="g"><b>${esc(x[1])}</b></button>`}<span>${x[3]?'w Twojej kolekcji':'trafia kartę'}<strong>${flag(c.nat)}${esc(c.n)}</strong></span></div><button type="button" class="ftx" data-ft="x" aria-label="Zamknij">×</button><i class="ftt" aria-hidden="true"></i>`;
   const end=()=>{clearTimeout(ftT);w.classList.add('out');setTimeout(()=>{w.remove();setTimeout(ftNext,400)},250)};
   w.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;if(b.dataset.ft==='g'&&LOCAL.gracz)LOCAL.gracz(x[1]);end()});
   document.body.appendChild(w);ftT=setTimeout(end,9000)}
