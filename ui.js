@@ -2368,16 +2368,16 @@ function invName(){
   sb.rpc('invite_from',{p_code:INV.c}).then(r=>{if(!r||r.error)return;if(!r.data){INV=null;try{localStorage.removeItem('jd-inv')}catch(e){}document.querySelectorAll('.invb').forEach(e=>e.remove());return}INV.n=String(r.data).slice(0,24);document.querySelectorAll('.invn').forEach(e=>{e.textContent=INV.n})},()=>{});
 }
 const invBar=c=>INV?`<p class="invb ${c||''}">Zaprasza Cię <b class="invn">${esc(INV.n||'znajomy')}</b>. Za 100 um i własny klub dostaniesz 50 energii i 3 karty w paczce.</p>`:'';
-const NAV2_MQ=matchMedia('(min-width:1025px)'),NAV2_Q=['kalendarz','poczta','czat','zapros'];
-// Na komputerze wizytówka gracza i skróty (kalendarz, poczta, czat, zaproszenia) siedzą w górnym pasku; na telefonie wracają do wysuwanego menu.
+const NAV2_MQ=matchMedia('(min-width:1025px)'),NAV2_Q=['poczta','czat','kalendarz','zapros'];
+// W górnym pasku jest tylko avatar z licznikiem, nazwa i poziom. Poczta, czat, kalendarz, zaproszenia, ustawienia i wylogowanie są w menu pod nazwą, a w bocznym pasku zostaje sama gra.
 // Zadania zostają w bocznym pasku pod Treningiem, z krótszym podpisem.
 // Górny pasek na komputerze to dwa skośne bloki, a między nimi widać stadion. Pod nimi leży to samo nieruchome tło co pod stroną (.hbg),
 // więc przewijana treść jest równo ucięta pod paskiem i nie prześwituje. Gdy brakuje miejsca na wycięcie, pasek jest cały.
 function headCut(){
   const h=document.querySelector('.head'),st=$('#status');if(!h||!st||!document.body.classList.contains('playing'))return;
   if(!NAV2_MQ.matches){h.classList.remove('hfull');h.style.setProperty('--h1',Math.round(st.getBoundingClientRect().height)+'px');return}
-  const w=h.getBoundingClientRect(),L=[...h.querySelectorAll('.who,#hico,#srb')].reduce((a,e)=>{const r=e.getBoundingClientRect();return r.width?Math.max(a,r.right):a},0),f=st.querySelector('.stat');if(!f||!L)return;
-  const l=L-w.left+34,r=w.right-f.getBoundingClientRect().left+34;
+  const w=h.getBoundingClientRect(),L=[...h.querySelectorAll('.who,#srb')].reduce((a,e)=>{const r=e.getBoundingClientRect();return r.width?Math.max(a,r.right):a},0),f=st.querySelector('.stat');if(!f||!L)return;
+  const sk=(parseFloat(getComputedStyle(h).getPropertyValue('--sk'))||30)+4,l=L-w.left+sk,r=w.right-f.getBoundingClientRect().left+sk;
   h.classList.toggle('hfull',l+r>w.width+8);h.style.setProperty('--hl',Math.round(l)+'px');h.style.setProperty('--hr',Math.round(r)+'px');
 }
 // Telefon: w górnym pasku są naraz trzy liczby, następne trzy po przesunięciu palcem albo strzałką
@@ -2388,21 +2388,27 @@ function nav2Place(){
   document.body.classList.add('nav2');document.documentElement.classList.add('nav2h');
   // wysokość górnego paska: boczne menu zaczyna się tuż pod nim, a przewijanie do elementu nie chowa go pod paskiem
   if(!head._ro&&self.ResizeObserver){head._ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--hh',head.getBoundingClientRect().height.toFixed(2)+'px')});head._ro.observe(head)}
-  let ico=$('#hico');if(!ico){ico=document.createElement('nav');ico.id='hico';ico.setAttribute('aria-label','Skróty')}
   {const z=nav.querySelector('a[href="#osiagniecia"] span');if(z)z.textContent='Zadania'}
   if(self.ResizeObserver&&!head._rc){head._rc=new ResizeObserver(headCut);for(const e of [head,who,$('#srb'),...st.children])if(e)head._rc.observe(e)}
-  if(NAV2_MQ.matches){
-    if(who.parentNode!==head)head.insertBefore(who,st);if(ico.parentNode!==head)head.insertBefore(ico,st);
-    for(const h of NAV2_Q){const a=nav.querySelector(`a[href="#${h}"]`);if(!a)continue;const ph=document.createComment('skrót');a.before(ph);a._ph=ph;a.title=(a.querySelector('span')||a).textContent.trim();ico.appendChild(a)}
-    // ustawienia konta i wylogowanie to na komputerze dwie ikony obok skrótów, na telefonie zwykłe odnośniki w menu
-    for(const id of ['#acc-go','#logout']){const a=$(id);if(a)ico.appendChild(a)}
-  }else{
-    for(const id of ['#acc-go','#logout']){const a=$(id);if(a&&a.parentNode!==nav)nav.appendChild(a)}
-    if(who.parentNode!==side)side.insertBefore(who,side.firstChild);
-    for(const a of [...ico.querySelectorAll('a')]){if(a._ph){a._ph.replaceWith(a);a._ph=null;a.removeAttribute('title')}}
-    if(ico.parentNode)ico.remove();
+  const pc=NAV2_MQ.matches,row=document.querySelector('.hrow');let hb=$('#hmb'),hm=$('#hmen');
+  if(!hm){
+    hb=document.createElement('button');hb.type='button';hb.id='hmb';hb.title='Menu konta';hb.setAttribute('aria-label','Menu konta');hb.setAttribute('aria-controls','hmen');hb.setAttribute('aria-expanded','false');hb.innerHTML='<em class="num" hidden></em>';
+    hm=document.createElement('nav');hm.id='hmen';hm.setAttribute('aria-label','Menu konta');hm.hidden=true;head.appendChild(hm);
+    for(const h of NAV2_Q){const a=nav.querySelector(`a[href="#${h}"]`);if(a)hm.appendChild(a)}
+    for(const id of ['#acc-go','#logout']){const a=$(id);if(a)hm.appendChild(a)}
+    for(const id of ['#p-ini','#hme'])if($(id))$(id).tabIndex=-1;
+    new MutationObserver(hmSum).observe(hm,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   }
+  // avatar i nazwa: na komputerze osobny blok na początku paska, na telefonie drugi rząd obok przycisku menu gry
+  if(pc){if(who.parentNode!==head)head.insertBefore(who,st)}else if(who.parentNode!==side)side.insertBefore(who,side.firstChild);
+  const at=pc||!row?who:row;if(hb.parentNode!==at)at.appendChild(hb);hmSum();
 }
+// Menu konta pod nazwą gracza: otwiera kliknięcie w avatar albo nazwę, zamyka wybór, kliknięcie obok i Escape
+// Licznik na avatarze: suma liczników z menu, żeby nowe wiadomości było widać bez otwierania
+function hmSum(){const m=$('#hmen'),e=document.querySelector('#hmb em');if(!m||!e)return;let n=0;m.querySelectorAll('em,.mb').forEach(x=>{if(!x.hidden)n+=parseInt(x.textContent,10)||0});const t=n>99?'99+':String(n);if(e.textContent!==t)e.textContent=t;e.hidden=!n;const l='Menu konta'+(n?', nowe: '+t:'');if($('#hmb').getAttribute('aria-label')!==l)$('#hmb').setAttribute('aria-label',l)}
+function hmSet(o){const b=$('#hmb'),m=$('#hmen');if(!b||!m)return;if(o&&document.body.classList.contains('railopen'))navClose();m.hidden=!o;b.setAttribute('aria-expanded',!!o)}
+document.addEventListener('click',e=>{const m=$('#hmen');if(!m||!e.target.closest)return;if(e.target.closest('#hmb'))hmSet(m.hidden);else if(!m.hidden)hmSet(false)});
+document.addEventListener('keydown',e=>{const m=$('#hmen');if(e.key==='Escape'&&m&&!m.hidden){hmSet(false);$('#hmb').focus()}});
 function rzWrap(cur,html){return `<div class="trv3 rzv">${rzTabs(cur)}${html}</div>`}
 // ===== Rozgrywki: jedna pozycja w menu, wybór rozgrywek w belce u góry =====
 // Zakładki u góry ekranu. Grupa z podstronami rozwija listę: myszą po najechaniu (kliknięcie otwiera pierwszą podstronę), dotykiem i klawiaturą po kliknięciu.
@@ -4170,7 +4176,7 @@ function render(){
   document.body.classList.add('playing');$('#status').hidden=false;$('#side').hidden=false;{const fg=$('#foot-game'),fc=$('#fclock');if(fg)fg.hidden=false;if(fc&&fc.hidden){fc.hidden=false;clockTick()}}
   sideInfo();
   $('#p-flag').innerHTML=flag(S.nat);$('#p-name').textContent=S.name;$('#p-meta').textContent=POS[S.pos].n+' · '+S.age+' lat'+(S.club?' · '+S.club.name:'');
-  {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||tab==='reprezentacje'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hico a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),hb=document.querySelector('.hbd');if(tb){tb.hidden=false;if(hb)hb.hidden=![...document.querySelectorAll('#nav a em,#nav a .mb')].some(e=>!e.hidden&&!tb.querySelector('a[href="'+e.parentNode.getAttribute('href')+'"]'))}}
+  {const cur=tab==='kariera'?'statystyki':tab==='rozgrywki'||tab==='europa'||tab==='reprezentacje'||(NAV2&&NAV2_MQ.matches&&tab==='nazywo')?'liga':tab==='kalendarz'&&calTab==='s'?'swieta':tab;xmNav();document.querySelectorAll('#nav a,#tabbar a,#hmen a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}{const tb=$('#tabbar'),hb=document.querySelector('.hbd');if(tb){tb.hidden=false;if(hb)hb.hidden=![...document.querySelectorAll('#nav a em,#nav a .mb')].some(e=>!e.hidden&&!tb.querySelector('a[href="'+e.parentNode.getAttribute('href')+'"]'))}}
   {const hu=clubHue();document.documentElement.style.setProperty('--club',hu==null?'#3d9e5a':'hsl('+hu+' 58% 48%)')}
   const rl=$('.rzlist'),rk=rl&&tab==='liga'?lgSel+'|'+lgDay+'|'+lgMine+'|'+rl.scrollTop:'';
   const oldP=document.querySelector('#view .mpitch'),oldC=document.querySelector('#view .mpct'),oldS=[...document.querySelectorAll('#view .lock-scene')];const chv=tab==='czat'||chKlub();if(!chv||!chStay()){$('#view').innerHTML=fsBar()+VIEWS[tab]();if(chv)chPut()}mpKeep(oldP);mctKeep(oldC);szWarm();szScene(oldS);heroMark();imWait();kfWarm();imWarm();if(tab==='szatnia')itWarm(1);mSrc();osrPos();if(rk){const nl=$('.rzlist'),q=rk.split('|');if(nl&&+q[3]&&rlKey===q.slice(0,3).join('|'))nl.scrollTop=+q[3]}rlKey=lgSel+'|'+lgDay+'|'+lgMine;tidyNotes();drawSky();tick();tutAfter();{const V=$('#view'),s=tab==='miasto'?cityTab:tab==='klub'?clubTab:tab==='kalendarz'?calTab:tab==='liga'?(lgOld?'':lgTab):tab==='europa'?cupTab:'';if(V.dataset.t!==tab)V.dataset.t=tab;if((V.dataset.s||'')!==(s||''))V.dataset.s=s||'';const k=LG&&(tab==='rozgrywki'||(tab==='liga'&&!lgOld&&['t','m','s','n','k'].includes(lgTab)))?lgSel||LG.lg:'';if(k){if(V.dataset.k!==k)V.dataset.k=k}else if(V.dataset.k)delete V.dataset.k}

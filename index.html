@@ -2656,7 +2656,7 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(min-width:1025px){
 .playing.nav2 .app>.head.head{background:none!important;box-shadow:none;min-height:56px;isolation:isolate;-webkit-backdrop-filter:none;backdrop-filter:none}
 .playing.nav2 .head>.hbg i::before,.playing.nav2 .head>.hbg i::after{content:"";position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(30,43,35,.8),rgba(5,12,8,.86))}
-.playing.nav2 .head>.hbg i::before{left:0;width:var(--hl,50%);clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%)}.playing.nav2 .head>.hbg i::after{right:0;width:var(--hr,50%);clip-path:polygon(30px 0,100% 0,100% 100%,0 100%)}
+.playing.nav2 .head>.hbg i::before{left:0;width:var(--hl,50%);clip-path:polygon(0 0,100% 0,calc(100% - var(--sk,30px)) 100%,0 100%)}.playing.nav2 .head>.hbg i::after{right:0;width:var(--hr,50%);clip-path:polygon(var(--sk,30px) 0,100% 0,100% 100%,0 100%)}
 .playing.nav2 .head.hfull>.hbg i::before{width:100%;clip-path:none}.playing.nav2 .head.hfull>.hbg i::after{display:none}
 .playing.nav2 .body::before{background:linear-gradient(90deg,rgba(4,12,8,.8),rgba(4,12,8,.62))}
 .playing.nav2 #nav a[aria-current=page]{background:linear-gradient(90deg,rgba(47,138,56,.5),rgba(47,138,56,.12))!important}
@@ -2962,9 +2962,25 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 .playing #view .sktile .skp{font-size:11.5px;letter-spacing:-.01em}.playing #view .sktile .skc{gap:6px}.playing #view .sktile .skbt{padding-left:9px;padding-right:9px}.playing #view .sktile .skp .rwi img{display:none}}
 @media(max-width:400px){.playing #view .qstc button{padding-left:4px;padding-right:4px;font-size:11.5px;letter-spacing:-.01em}.playing #view .qstc button small{padding-left:4px;padding-right:4px}}
 /* duże ekrany: górny pasek nie dotyka krawędzi okna, nad nim widać kawałek stadionu */
-@media(min-width:1025px){.playing.nav2 .app>.head.head{min-height:66px;padding-top:15px!important}.playing.nav2 .head.head>.hbg i::before,.playing.nav2 .head.head>.hbg i::after{top:10px}}
+@media(min-width:1025px){.playing.nav2 .app>.head.head{--sk:34px;min-height:76px;padding-top:15px!important}.playing.nav2 .head.head>.hbg i::before,.playing.nav2 .head.head>.hbg i::after{top:10px}}
+/* od 1281 px pasek ma 80 px wysokości; ikony i liczby zostają nieduże, żeby było wokół nich miejsce. Węższe laptopy mają pasek 66 px */
+@media(min-width:1281px){.playing.nav2 .app>.head.head{--sk:44px;min-height:90px}.playing.nav2 .head.head>.who{gap:13px}.playing.nav2 .head.head>.who .badge{width:48px;height:48px;font-size:20px}.playing.nav2 .head.head>.who b{font-size:18px}.playing.nav2 .head.head #hmb em{left:38px}
+.playing.nav2 .head.head .srb{flex-basis:216px;height:50px;gap:8px 10px;padding:0 16px;font-size:13.5px}.playing.nav2 .head.head .srb .sre{font-size:12.5px}.playing.nav2 .head.head .srb>img{width:28px;height:auto}
+.playing.nav2 .head.head .stat{height:50px;row-gap:3px}.playing.nav2 .head.head .stat b{font-size:19px!important}.playing.nav2 .head.head .stat small{font-size:12px!important}.playing.nav2 .head.head .stat>.stic{width:25px;height:25px}}
+@media(min-width:1025px) and (max-width:1280px){.playing.nav2 .head.head .srb{flex-basis:182px}}
+@media(min-width:1501px){.playing.nav2 .head.head .srb{flex-basis:238px}.playing.nav2 .head.head .stat b{font-size:20px!important}.playing.nav2 .head.head .stat small{font-size:12.5px!important}.playing.nav2 .head.head .stat>.stic{width:28px;height:28px}.playing.nav2 .head.head .stat{column-gap:11px!important}}
 /* boczne menu węższe o 12 px, treść zaczyna się bliżej lewej krawędzi */
 @media(min-width:1025px){.playing.nav2 .body.body{grid-template-columns:80px minmax(0,1fr)!important}.playing.nav2 .body.body::before{width:80px}.playing.nav2 #nav#nav a em{left:calc(50% + 4px)}}
+/* na górze tylko avatar z licznikiem, nazwa i poziom; kalendarz, poczta, czat, zaproszenia, ustawienia i wylogowanie są w menu pod nazwą gracza */
+#hmb{position:absolute;inset:-4px 0 -4px -4px;padding:0;background:none;border:0;border-radius:3px;cursor:pointer}#hmb:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+#hmb::after{content:"";position:absolute;right:7px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid #93a593;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}#hmb:hover::after{border-color:#fff}#hmb[aria-expanded=true]::after{margin-top:-2px;border-color:#fff;transform:rotate(225deg)}
+@media(min-width:1025px){.playing.nav2 .head.head>.who{position:relative;padding-right:26px!important}}
+@media(max-width:1024px){.playing .hrow>#hmb{position:relative;grid-area:1/2/3/4;inset:auto;align-self:stretch;justify-self:stretch}.playing .hrow>#hmb::after{right:2px;top:20px;margin-top:-4px}.playing .hrow>#hmb[aria-expanded=true]::after{margin-top:0}.playing .hrow>#hmb em{left:27px;top:5px}.playing .hme b{padding-right:20px}.playing .hrow>.srb{position:relative;z-index:1}#hmen#hmen{left:48px}}
+#hmen{position:absolute;left:0;top:100%;z-index:50;min-width:236px;background:rgba(5,12,8,.98);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 30px rgba(0,0,0,.5)}#hmen[hidden],body:not(.playing) :is(#hmen,#hmb){display:none}
+#hmen :is(a,button){display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin:0;padding:8px 18px;font:600 15px/1.2 var(--body);text-align:left;text-decoration:none;color:#e4ece0;background:none;border:0;border-top:1px solid rgba(233,239,228,.08);cursor:pointer}#hmen>:first-child{border-top:0}
+#hmen :is(a,button):hover{color:#fff;background:rgba(28,46,34,.97)}#hmen :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:-2px}#hmen a[aria-current=page]{color:#fff;background:linear-gradient(90deg,rgba(47,118,55,.97),rgba(28,78,35,.97))}
+#hmb em,#hmen :is(em,.mb){display:grid;place-items:center;box-sizing:border-box;min-width:19px;height:19px;padding:0 5px;font:700 11.5px/1 var(--body);font-style:normal;color:#1a1400;background:var(--gold);border-radius:10px}#hmb em{position:absolute;left:31px;top:-1px;box-shadow:0 0 0 2px #0d1610}#hmen :is(em,.mb){order:3;margin-left:auto}:is(#hmb,#hmen) :is(em,.mb):is([hidden],:empty){display:none}
+#hmen svg{flex:none;width:21px;height:21px;color:#aebdac}#hmen span{position:static;width:auto;height:auto;clip-path:none}
 /* ogłoszenie: ktoś zdobył legendarną kartę */
 .feat{position:fixed;top:calc(var(--hh,77px) + 12px);right:16px;z-index:80;display:grid;grid-template-columns:92px minmax(0,1fr) 30px;align-items:center;gap:16px;box-sizing:border-box;width:372px;max-width:calc(100% - 20px);padding:12px 8px 15px 14px;overflow:hidden;border-radius:3px;background:radial-gradient(150px 130px at 60px 50%,rgba(240,185,60,.26),transparent 72%),linear-gradient(180deg,#18261e,#070e0a);box-shadow:0 0 0 1px rgba(240,196,83,.38),0 16px 40px rgba(0,0,0,.6);transition:opacity .25s,transform .25s}
 .feat.out{opacity:0;transform:translateX(24px)}
@@ -3165,6 +3181,6 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=122"></script>
-<script src="ui.js?v=703"></script>
+<script src="ui.js?v=704"></script>
 </body>
 </html>
