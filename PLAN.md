@@ -1226,3 +1226,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - (ui 696, SQL 142) Obok licznika graczy okienko z podziałem klubów według liczby osób (3, 2, 1, wolne), tylko dla administratora. Funkcja `clubs_count`, odświeżanie po kliknięciu jak przy liczniku, „–” zwija oba. Test `pc_ui.py`.
 - (ui 697) Ogłoszenie o legendarnej karcie w stylu gry: większa karta (`kCard`), nazwa gracza, flaga i nazwisko z karty, złoty pasek odliczający 9 sekund. Style `.feat` są teraz w game.css, stare usunięte z index.html. Test `build/feat_ui.py`.
 - (ui 698, SQL 143) Ogłoszenie, gdy ktoś wyciągnie 150 energii z paczki: to samo okienko w niebieskiej wersji (`.fen`), 6 sekund, bez ogłaszania własnego trafienia. Wyzwalacz `players_feat_energy` zapisuje do `feats` (k `en`, c `en150`).
+- (ui 699) Od 1025 px górny pasek jest odsunięty od krawędzi o 10 px, nad nim widać stadion (życzenie właściciela). Telefon i tablet bez zmian. Test `build/odst_ui.py`.
