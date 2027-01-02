@@ -2,7 +2,7 @@
 // Ten sam plik działa w dwóch miejscach. W przeglądarce służy do pokazywania stanu gry (liczy energię, ceny, potencjał).
 // Na serwerze wykonuje akcje gracza: sekcja „Serwer” na końcu pliku zawiera listę dozwolonych akcji i sprawdzanie ich danych.
 // Przeglądarka niczego nie zapisuje sama. Każda akcja idzie na serwer, a ten odsyła nowy stan gry.
-const CORE_V=111;
+const CORE_V=112;
 const EN_MS=90000;
 let S=null,lastDraw=[],cardSel='k1',casBet='',casStake=1000,casRes=null,penRes=null,trPick=[],kLast=[],kSel=1;
 // Czas gry. Serwer ustawia clockAt na chwilę żądania. Przeglądarka poprawia swój zegar o różnicę względem serwera (clockFix)
@@ -1354,7 +1354,8 @@ function donSum(){
 // Wpłata gracza do klubu, w którym gra, ale którego nie prowadzi. Dwa kroki: donOut pobiera euro graczowi, donIn dodaje je do budżetu w stanie właściciela.
 // Serwer zapisuje oba stany naraz (club_give w bazie). Limit dzienny i kilka dni w klubie są po to, żeby drugie konto nie karmiło klubu.
 const DON_DAYS=2,DON_MIN=500;
-function donCap(){return Math.max(20000,Math.round(40*wage()/1000)*1000)}
+// Limit to tyle, ile daje pełny dzień pracy (WORK_CAP energii). Słabe konta i tak nie zarobią więcej, więc limit niczego im nie ułatwia, a silny gracz może realnie pomóc klubowi.
+function donCap(){return Math.max(20000,Math.round(WORK_CAP*wage()/1000)*1000)}
 function donLeft(){ensureTrain();return Math.max(0,donCap()-(S.day.don||0))}
 function donOut(d){
   const x=d&&d.x;if(S.club)return 'Masz własny klub. Wpłacasz do niego w zakładce Finanse i sponsor.';
