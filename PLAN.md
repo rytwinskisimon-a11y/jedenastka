@@ -1228,4 +1228,4 @@ Google odrzuca logowanie w przeglądarkach wbudowanych w aplikacje (Facebook, In
 - (ui 698, SQL 143) Ogłoszenie, gdy ktoś wyciągnie 150 energii z paczki: to samo okienko w niebieskiej wersji (`.fen`), 6 sekund, bez ogłaszania własnego trafienia. Wyzwalacz `players_feat_energy` zapisuje do `feats` (k `en`, c `en150`).
 - (ui 699) Od 1025 px górny pasek jest odsunięty od krawędzi o 10 px, nad nim widać stadion (życzenie właściciela). Telefon i tablet bez zmian. Test `build/odst_ui.py`.
 - (ui 700) Przewijana treść chowa się równo z dolną krawędzią górnego paska na wszystkich rozmiarach; usunięte wcześniejsze łagodne przejście, bo zostawiało pas tła (życzenie właściciela). Test `build/scr_ui.py`.
-- (ui 701) Tło pod górnym paskiem (`.hbg`) kończy się 2 px nad jego krawędzią: przy skali 110-175% wystawało jasną kreską. Test `build/szew_ui.py` (9 skal).
+- (ui 702) Ciemny pasek na górze leży teraz w tej samej warstwie co nieruchome zdjęcie (`.hbg i::before/::after`), a nie w `.head::before/::after`. Osobne warstwy przy skali 110-175% zostawiały na styku jasną albo ciemną kreskę (próby z ui 700 i 701). Test `build/szew_ui.py` (9 skal).

@@ -2655,9 +2655,9 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing .foot{background:linear-gradient(180deg,rgba(9,18,13,.7),rgba(4,10,7,.84))}
 @media(min-width:1025px){
 .playing.nav2 .app>.head.head{background:none!important;box-shadow:none;min-height:56px;isolation:isolate;-webkit-backdrop-filter:none;backdrop-filter:none}
-.playing.nav2 .head::before,.playing.nav2 .head::after{content:"";position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(30,43,35,.8),rgba(5,12,8,.86))}
-.playing.nav2 .head::before{left:0;width:var(--hl,50%);clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%)}.playing.nav2 .head::after{right:0;width:var(--hr,50%);clip-path:polygon(30px 0,100% 0,100% 100%,0 100%)}
-.playing.nav2 .head.hfull::before{width:100%;clip-path:none}.playing.nav2 .head.hfull::after{display:none}
+.playing.nav2 .head>.hbg i::before,.playing.nav2 .head>.hbg i::after{content:"";position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(30,43,35,.8),rgba(5,12,8,.86))}
+.playing.nav2 .head>.hbg i::before{left:0;width:var(--hl,50%);clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%)}.playing.nav2 .head>.hbg i::after{right:0;width:var(--hr,50%);clip-path:polygon(30px 0,100% 0,100% 100%,0 100%)}
+.playing.nav2 .head.hfull>.hbg i::before{width:100%;clip-path:none}.playing.nav2 .head.hfull>.hbg i::after{display:none}
 .playing.nav2 .body::before{background:linear-gradient(90deg,rgba(4,12,8,.8),rgba(4,12,8,.62))}
 .playing.nav2 #nav a[aria-current=page]{background:linear-gradient(90deg,rgba(47,138,56,.5),rgba(47,138,56,.12))!important}
 .playing.nav2 .head .stat>.stic{grid-row:1/3;align-self:center;justify-self:center;width:28px;height:28px;object-fit:contain}
@@ -2713,10 +2713,10 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .hrow{display:contents}.hme,.hum,.hbt,.stnx{display:none}
 @media(max-width:1024px){.playing .tabbar{background:rgba(6,15,10,.9)!important;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 .playing.nav2 .app>.head.head{background:none!important;box-shadow:none;isolation:isolate;flex-wrap:wrap!important;z-index:45}
-.playing.nav2 .head::before,.playing.nav2 .head::after{content:"";position:absolute;left:0;z-index:-1;pointer-events:none}
-.playing.nav2 .head::before{top:0;height:var(--h1,34px);width:100%;background:rgba(7,15,10,.94)}
-.playing.nav2 .head::after{top:var(--h1,34px);bottom:0;width:88%;background:linear-gradient(180deg,rgba(30,43,35,.95),rgba(9,18,13,.95));box-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%)}
-.playing.nav2 .head.hfull::after{width:100%;clip-path:none}
+.playing.nav2 .head>.hbg i::before,.playing.nav2 .head>.hbg i::after{content:"";position:absolute;left:0;z-index:-1;pointer-events:none}
+.playing.nav2 .head>.hbg i::before{top:0;height:var(--h1,34px);width:100%;background:rgba(7,15,10,.94)}
+.playing.nav2 .head>.hbg i::after{top:var(--h1,34px);bottom:0;width:88%;background:linear-gradient(180deg,rgba(30,43,35,.95),rgba(9,18,13,.95));box-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%)}
+.playing.nav2 .head.hfull>.hbg i::after{width:100%;clip-path:none}
 .playing.nav2 .head .stats{flex:0 0 100%!important;order:0;border-bottom:1px solid rgba(170,214,184,.12)}
 .playing.nav2 .head .stat>svg{display:none!important}.playing.nav2 .head .stat>.stic{display:block;object-fit:contain}
 .playing .hrow{order:2;flex:0 0 88%;box-sizing:border-box;display:grid;grid-template-columns:48px 44px minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:11px;row-gap:5px;height:60px;padding:0 40px 0 0}
@@ -2742,7 +2742,7 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing.railopen #nav #nav-xm{order:1}.playing.railopen #nav a[href="#statystyki"]{order:2}.playing.railopen #nav a[href="#szatnia"]{order:3}.playing.railopen #nav a[href="#trening"]{order:4}.playing.railopen #nav a[href="#osiagniecia"]{order:5}.playing.railopen #nav a[href="#miasto"]{order:6}.playing.railopen #nav a[href="#klub"]{order:7}.playing.railopen #nav a[href="#kadra"]{order:8}.playing.railopen #nav a[href="#mecz"]{order:9}.playing.railopen #nav a[href="#liga"]{order:10}.playing.railopen #nav a[href="#nazywo"]{order:11}.playing.railopen #nav a[href="#typer"]{order:12}.playing.railopen #nav a[href="#toplisty"]{order:13}.playing.railopen #nav a[href="#poczta"]{order:14;border-top:1px solid rgba(170,214,184,.16)}.playing.railopen #nav a[href="#czat"]{order:15}.playing.railopen #nav a[href="#kalendarz"]{order:16}.playing.railopen #nav a[href="#zapros"]{order:17}
 }
 @keyframes rlin{from{transform:translateX(-100%)}}
-@media(min-width:701px) and (max-width:1024px){.playing.nav2 .head .stat>.stic{grid-row:1/3;align-self:center;width:26px;height:26px}.playing.nav2 .head .stat{grid-template-columns:auto auto!important;column-gap:9px!important}.playing.nav2 .head::after{width:470px}.playing .hrow{flex-basis:470px}}
+@media(min-width:701px) and (max-width:1024px){.playing.nav2 .head .stat>.stic{grid-row:1/3;align-self:center;width:26px;height:26px}.playing.nav2 .head .stat{grid-template-columns:auto auto!important;column-gap:9px!important}.playing.nav2 .head>.hbg i::after{width:470px}.playing .hrow{flex-basis:470px}}
 /* telefon: trzy liczby naraz, następne po przesunięciu palcem albo strzałką; um stoi większe przy profilu */
 @media(max-width:700px){.playing.nav2 .head .stats{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:33.3333%;justify-content:start!important;box-sizing:border-box;flex:0 0 calc(100% - 30px)!important;width:calc(100% - 30px)!important;gap:0!important;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .playing.nav2 .head .stats::-webkit-scrollbar{display:none}
@@ -2750,7 +2750,7 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 .playing.nav2 .head .stat>.stic{flex:none;width:20px;height:20px}.playing.nav2 .head .stat>b{font-size:17px!important;line-height:1!important}.playing.nav2 .head .stat>small{display:none!important}
 .playing.nav2 .head .stat:nth-child(1){display:none!important}.playing.nav2 .head .stat:nth-child(3){order:1}.playing.nav2 .head .stat:nth-child(5){order:2}.playing.nav2 .head .stat:nth-child(4){order:3}.playing.nav2 .head .stat:nth-child(2){order:5}.playing.nav2 .head .stat:nth-child(6){order:6}
 .playing.nav2 .head .stnx:not([hidden]){order:1;display:grid;place-items:center;flex:0 0 30px;height:34px;padding:0;background:none;border:0;cursor:pointer}.stnx::before{content:"";width:8px;height:8px;margin-left:-5px;border:solid #cfdccb;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}.stnx.back::before{margin-left:5px;transform:rotate(135deg)}.stnx:focus-visible{outline:2px solid #fff;outline-offset:-4px}}
-@media(max-width:374px){.playing .hrow{grid-template-columns:42px 40px minmax(0,1fr) auto;column-gap:8px;padding-right:32px}.hbt{width:42px}.hme img{width:40px;height:40px}.hum b{font-size:21px}.playing.nav2 .head::after{width:94%}.playing .hrow{flex-basis:94%}.playing.nav2 .head .srb .sre{display:none}}
+@media(max-width:374px){.playing .hrow{grid-template-columns:42px 40px minmax(0,1fr) auto;column-gap:8px;padding-right:32px}.hbt{width:42px}.hme img{width:40px;height:40px}.hum b{font-size:21px}.playing.nav2 .head>.hbg i::after{width:94%}.playing .hrow{flex-basis:94%}.playing.nav2 .head .srb .sre{display:none}}
 @media(prefers-reduced-motion:reduce){.playing.railopen .side:not([hidden]){animation:none}}
 @media(max-width:1024px){.playing.railopen #nav :is(a,button)>span{display:block;max-width:92px;text-align:center;margin:0;padding:0;font:inherit;letter-spacing:0;text-transform:none;white-space:normal;color:inherit;background:none;border:0}}
 @media(max-width:411px){.playing.nav2 .head .srb .sre{display:none}}
@@ -2777,10 +2777,11 @@ body:has(.land2) #foot-links :is(a[href^="/"],[data-pub=o],[data-pub=guide],[dat
 @media(max-width:900px){.hbg i{background-image:url(img/stadion-zima-1280.webp)}}
 @media(min-width:1025px){.playing .foot{position:sticky;bottom:0;z-index:29;isolation:isolate;background:none}.playing .foot::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,18,13,.74),rgba(4,10,7,.86))}.playing.nav2 .side{max-height:calc(100vh - var(--hh,56px) - 32px)!important}}
 @media(max-width:1024px){.playing .foot .hbg{display:none}}
-/* przewijana treść chowa się równo z dolną krawędzią górnego paska. Tło (.hbg) kończy się 2 px wyżej, bo przy skali ekranu 110-175% wystawało spod paska jasną kreską */
-.playing .head>.hbg{bottom:2px}.playing.railopen .head>.hbg{bottom:0}
+/* przewijana treść chowa się równo z dolną krawędzią górnego paska. */
+/* ciemny pasek leży w tej samej warstwie co zdjęcie (.hbg i) i wystaje 4 px poza jej obcięcie, więc na dolnej krawędzi nie ma styku, na którym przy skali 110-175% robiła się kreska */
+.playing.nav2 .head>.hbg i::before,.playing.nav2 .head>.hbg i::after{z-index:0;bottom:auto}@media(min-width:1025px){.playing.nav2 .head>.hbg i::before,.playing.nav2 .head>.hbg i::after{height:calc(var(--hh,66px) - 6px)}}@media(max-width:1024px){.playing.nav2 .head>.hbg i::after{height:calc(var(--hh,95px) - var(--h1,34px) + 4px)}}
 /* jedna ramka: górny pasek, boczne menu i stopka mają ten sam odcień, więc na stykach nie ma szwu */
-@media(min-width:1025px){.playing{--rama:rgba(5,13,9,.84)}.playing.nav2 .head::before,.playing.nav2 .head::after{background:linear-gradient(180deg,rgba(24,36,29,.84),var(--rama))}.playing.nav2 .body::before,.playing .foot::before{background:var(--rama)}
+@media(min-width:1025px){.playing{--rama:rgba(5,13,9,.84)}.playing.nav2 .head>.hbg i::before,.playing.nav2 .head>.hbg i::after{background:linear-gradient(180deg,rgba(24,36,29,.84),var(--rama))}.playing.nav2 .body::before,.playing .foot::before{background:var(--rama)}
 .playing.nav2 #nav a{min-height:clamp(36px,calc((100vh - var(--hh,56px) - 36px)/12),58px)}}
 @media(min-width:1025px) and (max-height:720px){.playing.nav2 #nav a{gap:2px;padding:2px 4px!important}}
 /* stopka jest jedną nieprzezroczystą warstwą (tło razem z odcieniem), a menu zachodzi pod nią, więc na samym dole strony nie prześwituje jasna kreska */
@@ -2961,7 +2962,7 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 .playing #view .sktile .skp{font-size:11.5px;letter-spacing:-.01em}.playing #view .sktile .skc{gap:6px}.playing #view .sktile .skbt{padding-left:9px;padding-right:9px}.playing #view .sktile .skp .rwi img{display:none}}
 @media(max-width:400px){.playing #view .qstc button{padding-left:4px;padding-right:4px;font-size:11.5px;letter-spacing:-.01em}.playing #view .qstc button small{padding-left:4px;padding-right:4px}}
 /* duże ekrany: górny pasek nie dotyka krawędzi okna, nad nim widać kawałek stadionu */
-@media(min-width:1025px){.playing.nav2 .app>.head.head{min-height:66px;padding-top:15px!important}.playing.nav2 .head.head::before,.playing.nav2 .head.head::after{top:10px}}
+@media(min-width:1025px){.playing.nav2 .app>.head.head{min-height:66px;padding-top:15px!important}.playing.nav2 .head.head>.hbg i::before,.playing.nav2 .head.head>.hbg i::after{top:10px}}
 /* ogłoszenie: ktoś zdobył legendarną kartę */
 .feat{position:fixed;top:calc(var(--hh,77px) + 12px);right:16px;z-index:80;display:grid;grid-template-columns:92px minmax(0,1fr) 30px;align-items:center;gap:16px;box-sizing:border-box;width:372px;max-width:calc(100% - 20px);padding:12px 8px 15px 14px;overflow:hidden;border-radius:3px;background:radial-gradient(150px 130px at 60px 50%,rgba(240,185,60,.26),transparent 72%),linear-gradient(180deg,#18261e,#070e0a);box-shadow:0 0 0 1px rgba(240,196,83,.38),0 16px 40px rgba(0,0,0,.6);transition:opacity .25s,transform .25s}
 .feat.out{opacity:0;transform:translateX(24px)}
@@ -3162,6 +3163,6 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=122"></script>
-<script src="ui.js?v=701"></script>
+<script src="ui.js?v=702"></script>
 </body>
 </html>
