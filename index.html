@@ -2963,6 +2963,8 @@ body.playing::before{background-image:linear-gradient(180deg,rgba(5,14,11,0) 36%
 @media(max-width:400px){.playing #view .qstc button{padding-left:4px;padding-right:4px;font-size:11.5px;letter-spacing:-.01em}.playing #view .qstc button small{padding-left:4px;padding-right:4px}}
 /* duże ekrany: górny pasek nie dotyka krawędzi okna, nad nim widać kawałek stadionu */
 @media(min-width:1025px){.playing.nav2 .app>.head.head{min-height:66px;padding-top:15px!important}.playing.nav2 .head.head>.hbg i::before,.playing.nav2 .head.head>.hbg i::after{top:10px}}
+/* boczne menu węższe o 12 px, treść zaczyna się bliżej lewej krawędzi */
+@media(min-width:1025px){.playing.nav2 .body.body{grid-template-columns:80px minmax(0,1fr)!important}.playing.nav2 .body.body::before{width:80px}.playing.nav2 #nav#nav a em{left:calc(50% + 4px)}}
 /* ogłoszenie: ktoś zdobył legendarną kartę */
 .feat{position:fixed;top:calc(var(--hh,77px) + 12px);right:16px;z-index:80;display:grid;grid-template-columns:92px minmax(0,1fr) 30px;align-items:center;gap:16px;box-sizing:border-box;width:372px;max-width:calc(100% - 20px);padding:12px 8px 15px 14px;overflow:hidden;border-radius:3px;background:radial-gradient(150px 130px at 60px 50%,rgba(240,185,60,.26),transparent 72%),linear-gradient(180deg,#18261e,#070e0a);box-shadow:0 0 0 1px rgba(240,196,83,.38),0 16px 40px rgba(0,0,0,.6);transition:opacity .25s,transform .25s}
 .feat.out{opacity:0;transform:translateX(24px)}
@@ -3163,6 +3165,6 @@ img.flag{object-fit:cover;outline:1px solid rgba(255,255,255,.16);outline-offset
 </style>
 <script src="vendor/supabase.js?v=2.120.1"></script>
 <script src="core.js?v=122"></script>
-<script src="ui.js?v=702"></script>
+<script src="ui.js?v=703"></script>
 </body>
 </html>
