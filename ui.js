@@ -4845,18 +4845,24 @@ function socHtml(lab){return SOCIAL.filter(x=>/^https:\/\//.test(x[2])).map(x=>`
 function socMount(){const el=$('#soc');if(!el)return;const h=socHtml(false);el.innerHTML=h?'<span class="soc-l">Społeczność</span>'+h:'';el.hidden=!h}
 try{socMount()}catch(e){}
 // Nick administratora gry jest czerwony wszędzie, gdzie stoi sam: ranking, czat, profil, tabele, kulka na boisku.
-// Licznik graczy tylko dla administratora: liczbę podaje baza i nikomu innemu jej nie zwraca. Odświeża się tylko po kliknięciu, „–” zwija do małej zakładki
-let pcN=null,pcBusy=false;
+// Licznik graczy i podział klubów według liczby osób, tylko dla administratora: baza nikomu innemu tych liczb nie zwraca. Odświeżają się tylko po kliknięciu, „–” zwija oba okienka
+let pcN=null,pcK=null,pcBusy=false;
 const pcMin=v=>{try{if(v!=null)localStorage.setItem('jd-pc',v?'1':'');return localStorage.getItem('jd-pc')==='1'}catch(e){return false}};
+function pcTab(){
+  if(!pcK)return '';const kl=n=>n===1?'klub':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'kluby':'klubów';
+  const R=[...new Set([3,2,1,0,...Object.keys(pcK).map(Number)])].filter(Number.isInteger).sort((a,b)=>b-a);
+  return `<button type="button" data-k="r" class="pcl" aria-label="Gracze w klubach. Odśwież" title="Ile osób jest w klubie, razem z właścicielem. Kliknij, żeby odświeżyć">${R.map(n=>{const k=+pcK[n]||0;return `<span>${n?n+(n===1?' osoba':n<5?' osoby':' osób'):'wolne'}</span><b>${fmt(k)}</b><span>${kl(k)}</span>`}).join('')}</button>`;
+}
 function pcDraw(){
   let e=$('#pcnt');if(!S||S.name!=='ADMIN'||pcN==null){if(e)e.remove();return}
   if(!e){e=document.createElement('div');e.id='pcnt';e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;if(b.dataset.k==='m'){pcMin(!pcMin());pcDraw()}else pcGet(1)});document.body.appendChild(e)}
   const m=pcMin();e.className=m?'min':'';
-  e.innerHTML=m?'<button type="button" data-k="m" aria-label="Pokaż liczbę graczy" title="Pokaż liczbę graczy">‹</button>':`<button type="button" data-k="r" class="num" aria-label="Graczy: ${pcN}. Odśwież" title="Zarejestrowani gracze. Kliknij, żeby odświeżyć">${fmt(pcN)}</button><button type="button" data-k="m" aria-label="Zwiń" title="Zwiń">–</button>`;
+  e.innerHTML=m?'<div><button type="button" data-k="m" aria-label="Pokaż liczbę graczy" title="Pokaż liczbę graczy">‹</button></div>':`${pcTab()}<div><button type="button" data-k="r" class="num" aria-label="Graczy: ${pcN}. Odśwież" title="Zarejestrowani gracze. Kliknij, żeby odświeżyć">${fmt(pcN)}</button><button type="button" data-k="m" aria-label="Zwiń" title="Zwiń">–</button></div>`;
 }
 function pcGet(man){
   if(!S||S.name!=='ADMIN'||!sb||!sb.rpc||pcBusy||(!man&&document.hidden))return pcDraw();pcBusy=true;const e=$('#pcnt');if(e&&man)e.classList.add('load');
-  sb.rpc('players_count').then(r=>{pcBusy=false;const n=r&&!r.error?r.data:null;if(Number.isInteger(n))pcN=n;pcDraw()},()=>{pcBusy=false;pcDraw()});
+  const q=f=>Promise.resolve(sb.rpc(f)).then(r=>r&&!r.error?r.data:null,()=>null);
+  Promise.all([q('players_count'),q('clubs_count')]).then(([n,k])=>{pcBusy=false;if(Number.isInteger(n))pcN=n;if(k&&typeof k==='object')pcK=k;pcDraw()});
 }
 // liczba wczytuje się raz, przy wejściu do gry; potem zmienia się tylko po kliknięciu
 setInterval(()=>{if(pcN==null)pcGet();else if(!S)pcDraw()},4000);
